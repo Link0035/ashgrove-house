@@ -1927,7 +1927,7 @@ const clock=new THREE.Clock();let hudT=0;
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),1/30),t=clock.elapsedTime;
  if(!xr){camera.rotation.set(pitch,yaw,0,'YXZ');const hs=grounded?Math.hypot(vel.x,vel.z):0;bobT+=dt*hs*2.6;camera.position.y+=((1.6+Math.sin(bobT)*.022*Math.min(1,hs/3))-camera.position.y)*Math.min(1,dt*12)}
  if(state!=='menu'){
-  if(xr&&spawnWait>0){if(--spawnWait===0)spawn()}
+  if(xr&&spawnWait>0){if(--spawnWait===0)spawn(state==='play'?CUR.spawn:LOBBY)}
   else{if(state==='play'||state==='lobby'){if(state==='play')runTime+=dt;step(dt/3);step(dt/3);step(dt/3);world(dt,t);if(state==='lobby')lobbyTick(dt,t)}if(xr)vrInput()}
   animGuns(dt);hudT-=dt;if(hudT<=0){hudT=.25;drawHud();showGun()}
   if(msgTimer>0&&(msgTimer-=dt)<=0){msgP.m.visible=false;$('toast').textContent=''}}
