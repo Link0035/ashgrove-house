@@ -19,7 +19,15 @@ Open **https://link0035.github.io/ashgrove-house/** in the Meta Quest Browser an
 ## Desktop extras
 
 - **G** throws a bottle, **V** sets a bear trap.
-- **K** in the lobby turns on monster mode: you play the Visitor and hunt the other players (click to attack).
+- **K** in the lobby picks a monster to play (click to attack).
+
+## Be a monster
+
+- In the lobby, touch the red **Be a monster** button (VR) or press **K** (desktop) to cycle through every monster. Next run you are that monster: right trigger (VR) or click attacks, and a radar in the corner pings roughly where the survivors are every few seconds.
+
+## Doors
+
+- Walk into a door or touch it to open it; grip it (VR) or press E (desktop) to shut it again. Monsters open doors; the Butcher smashes them.
 
 ## Co-op
 
