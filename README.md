@@ -44,6 +44,8 @@ Monsters never stand still waiting: when they lose track of you they sweep the a
 - **Lost pages:** three pages hidden on every map, 36 in all. Touch one (VR) or press E (desktop) to read it. Find them all for a secret ending and the Keeper's lantern torch colour.
 - **Nightmare mode:** unlocked after escaping any map. Touch the purple button by the Be a monster button (or press J). Two hunters, faster monsters, more power cuts, half the batteries.
 - **Torch colours:** buy them at the small table by the fireplace.
+- **They learn:** hide in closets a lot and monsters start checking closets (your favourite first); keep escaping the same way and one will wait there.
+- **Caught in co-op?** You come back as a monster and hunt the friends who are still alive.
 - **Smarter monsters in co-op:** each monster picks who to chase by who it can see, who is nearest, and who is lit up or noisy, and two monsters try not to chase the same person.
 
 ## Doors
