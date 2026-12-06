@@ -1286,8 +1286,12 @@ function bodyHit(x,z,y,r,cb){for(const b of solids){if(b.noLos||b.max.y<=y+.45||
 function monCollide(m,r=.3){for(let it=0;it<2;it++)bodyHit(m.pos.x,m.pos.z,m.pos.y,r,(b,dx,dz,d)=>{if(d>1e-4){m.pos.x+=dx/d*(r-d);m.pos.z+=dz/d*(r-d)}else{const f=[m.pos.x-b.min.x,b.max.x-m.pos.x,m.pos.z-b.min.z,b.max.z-m.pos.z];let k=0;for(let j=1;j<4;j++)if(f[j]<f[k])k=j;if(k===0)m.pos.x=b.min.x-r;else if(k===1)m.pos.x=b.max.x+r;else if(k===2)m.pos.z=b.min.z-r;else m.pos.z=b.max.z+r}})}
 function walkBlocked(a,b,y,r=.28){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz),n=Math.ceil(L/.3);for(let i=1;i<=n;i++){const t=i/n;if(bodyHit(a.x+dx*t,a.z+dz*t,y,r))return t*L>L-.6&&i===n?false:true}return false}
 // a different set of monsters every run, more on bigger levels (about one per 800 m² of floor, 2 to 12; distinct kinds first, then doubles); the Super Visitor always comes once the key is taken
-function pickRoster(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const away=m=>m.cfg.home&&m.cfg.home!==CUR.name,pool=[...sh(monsters.filter(m=>!m.cfg.after&&m.sk===m.kind&&!away(m)&&!m.cfg.home)),...sh(monsters.filter(m=>!m.cfg.after&&m.sk!==m.kind&&!m.cfg.hunter&&!m.cfg.home))],n=Math.max(2,Math.min(CUR.name==='the Campsite'?4:12,Math.round((CUR.area||1400)/800)+(Math.random()*3|0)-1)),shuf=pool,inRun=new Set(shuf.slice(0,n));for(const m of monsters)if(m.cfg.home&&m.cfg.home===CUR.name&&m.sk===m.kind)inRun.add(m);if(NIGHT.on){const hs=sh(monsters.filter(m=>m.cfg.hunter&&!m.cfg.after&&m.sk===m.kind&&!m.cfg.home));for(const h of hs.slice(0,2))inRun.add(h)}
- for(const m of monsters){const a=m.cfg.after?monsters.find(k=>k.kind===m.cfg.after):null;m.out=a?false:!inRun.has(m);if(m.out){m.off=true;m.g.visible=false;release(m)}}}
+function pickRoster(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const away=m=>m.cfg.home&&m.cfg.home!==CUR.name,pool=[...sh(monsters.filter(m=>!m.cfg.after&&m.sk===m.kind&&!away(m)&&!m.cfg.home)),...sh(monsters.filter(m=>!m.cfg.after&&m.sk!==m.kind&&!m.cfg.hunter&&!m.cfg.home))],n=Math.max(2,Math.min(CUR.name==='the Campsite'?4:8,Math.round((CUR.area||1400)/800)+(Math.random()*3|0)-1)),shuf=pool,inRun=new Set(shuf.slice(0,n));for(const m of monsters)if(m.cfg.home&&m.cfg.home===CUR.name&&m.sk===m.kind)inRun.add(m);if(NIGHT.on){const hs=sh(monsters.filter(m=>m.cfg.hunter&&!m.cfg.after&&m.sk===m.kind&&!m.cfg.home));for(const h of hs.slice(0,2))inRun.add(h)}
+ for(const m of monsters){const a=m.cfg.after?monsters.find(k=>k.kind===m.cfg.after):null;m.out=a?false:!inRun.has(m);if(m.out){m.off=true;m.g.visible=false;release(m)}}safeStart()}
+// nothing starts the run anywhere near the survivors: any monster placed close to the spawn point is moved to the far side of the map
+function safeStart(){const S=CUR.spawn,[r0,r1]=CUR.range,dd=N=>Math.hypot(N.x-S.x,N.z-S.z);let mx=0;for(let i=r0;i<r1;i++)if(!NODES[i].dead)mx=Math.max(mx,dd(NODES[i]));
+ const lim=Math.min(36,mx*.6),far=[];for(let i=r0;i<r1;i++){const N=NODES[i];if(!N.dead&&dd(N)>lim&&Math.abs(N.y-S.y)<12)far.push(N)}if(!far.length)return;const used=[];
+ for(const m of monsters){if(m.out)continue;if(dd(m.pos)>=lim*.9){used.push(m.pos.clone());continue}let b=null;for(let k=0;k<60&&!b;k++){const N=far[(Math.random()*far.length)|0];if(used.every(u=>u.distanceTo(N)>10))b=N}b=b||far[(Math.random()*far.length)|0];m.pos.copy(b);m.path=[];used.push(b.clone())}}
 function superSay(){tone(40,2.5,'sawtooth',.2,.5);hiss(2,.3,300,'lowpass');say('Something worse has come for the key. The Super Visitor is hunting you.',3.5,'#ff5a4a')}
 function fillSpawns(C){const[r0,r1]=C.range,used=Object.values(C.spawns);let ki=0;
  for(const mm of monsters){const k=mm.sk;ki++;if(C.spawns[k])continue;if(mm.cfg.after){C.spawns[k]=C.spawns[mm.cfg.after].clone();continue}
@@ -1306,9 +1310,9 @@ function damageMonster(m,dmg,from,pi=-1,dir=new V(0,0,1),mine=true){if(m.dead||m
 
 // ---------- guns and loot ----------
 const GUNS={
- revolver:{name:'Revolver',mag:6,dmg:1.4,pellets:1,spread:.012,rate:.45,reload:1.6,loud:3.5,color:0x4a4a50,len:.22},
+ revolver:{name:'Revolver',mag:6,dmg:1.4,pellets:1,spread:.006,rate:.45,reload:1.6,loud:3.5,color:0x4a4a50,len:.22},
  shotgun:{name:'Shotgun',mag:2,dmg:.75,pellets:7,spread:.07,rate:.8,reload:2.2,loud:5,color:0x5a3a20,len:.5},
- rifle:{name:'Lever rifle',mag:8,dmg:3.2,pellets:1,spread:.003,rate:.6,reload:2.4,loud:4.5,color:0x3a2a1a,len:.65}};
+ rifle:{name:'Lever rifle',mag:8,dmg:3.2,pellets:1,spread:.0015,rate:.6,reload:2.4,loud:4.5,color:0x3a2a1a,len:.65}};
 const inv={owned:[],cur:'revolver',mag:{},res:{},cool:0,reloading:0,hp:3};
 // detailed gun models: blued steel, brass and walnut, built from simple parts so Quest 2 stays smooth
 const steel=new THREE.MeshPhongMaterial({color:0x2b2e33,specular:0x9aa0a8,shininess:70,emissive:0x15171c}),brass=new THREE.MeshPhongMaterial({color:0xb08a3a,specular:0xfff0c0,shininess:90}),
@@ -1364,7 +1368,7 @@ function castRay(o,d,maxD=40){let best=null,bt=maxD,kind=null,hitPart=-1,arm=0;
 function aimFrom(){const part=gunParts[inv.cur];part.localToWorld(mo.copy(part.userData.tip));if(xr){part.getWorldQuaternion(sq);aimAssist()}else{camera.getWorldPosition(mo);camera.getWorldQuaternion(sq)}}
 // in VR the gun gently locks onto a monster within about 10 degrees of where it points, so you can shoot from the hip with a bent arm
 const _af=new V(),_at=new V(),_aq=new THREE.Quaternion();
-function aimAssist(){_af.set(0,0,-1).applyQuaternion(sq);let best=null,bd=Math.cos(10*Math.PI/180);
+function aimAssist(){_af.set(0,0,-1).applyQuaternion(sq);{const r0=castRay(mo,_af,40);if(r0.kind==='mon'||r0.kind==='pvp')return}let best=null,bd=Math.cos(3.5*Math.PI/180);
  for(const m of monsters){if(m.dead||m.off||!m.g.visible)continue;const tp=new V(m.pos.x,m.pos.y+m.cfg.hit[1]*.62,m.pos.z),d=tp.distanceTo(mo);if(d>30||d<.3)continue;_at.subVectors(tp,mo).normalize();const c=_at.dot(_af);if(c>bd&&!blocked(mo,tp)){bd=c;best=_at.clone()}}
  if(best){_aq.setFromUnitVectors(_af,best);sq.premultiply(_aq)}}
 function fire(){const G=GUNS[inv.cur];if(inv.cool>0||inv.reloading>0||!gunOut())return;
@@ -1381,7 +1385,7 @@ function fire(){const G=GUNS[inv.cur];if(inv.cool>0||inv.reloading>0||!gunOut())
    if(NET.mode==='client'){toHost({t:'dmg',m:monsters.indexOf(r.hit),d:G.dmg,p:r.part,dir:md.toArray()});const pt=r.hit.parts[r.part];if(pt&&!pt.lost&&pt.hp-G.dmg<=0)detachPart(r.hit,r.part,md)}else damageMonster(r.hit,G.dmg,head,r.part,md.clone())}
   const p=new THREE.Mesh(puffGeo,new THREE.MeshBasicMaterial({color:r.hit?0x7a0a0a:0xbbaa88,transparent:true}));p.position.copy(hp_);p.userData.life=.5;scene.add(p);puffs.push(p);
   if(!r.hit&&i===0)setTimeout(()=>ricochet(hp_.clone()),40+r.t*3)}
- kickSpread=Math.min(2,kickSpread+.8);
+ kickSpread=Math.min(1.2,kickSpread+.5);
  if(inv.mag[inv.cur]<=0)setTimeout(startReload,350)}
 let kickSpread=0,leverT=0;
 function startReload(){if(inv.reloading>0||inv.res[inv.cur]<=0||inv.mag[inv.cur]>=GUNS[inv.cur].mag)return;const k=inv.cur,G=GUNS[k];inv.reloading=G.reload;
@@ -1390,7 +1394,7 @@ function startReload(){if(inv.reloading>0||inv.res[inv.cur]<=0||inv.mag[inv.cur]
  else{const n=Math.min(G.mag-inv.mag[k],inv.res[k]);for(let i=0;i<n;i++)setTimeout(()=>mech('shell'),150+i*(G.reload*1000-500)/n);setTimeout(()=>{leverT=.45;mech('lever')},G.reload*1000-300)}}
 function finishReload(){const G=GUNS[inv.cur],need=G.mag-inv.mag[inv.cur],n=Math.min(need,inv.res[inv.cur]);inv.mag[inv.cur]+=n;inv.res[inv.cur]-=n}
 // recoil, reload poses and crosshair, every frame
-function animGuns(dt){kick=Math.max(0,kick-dt*7);kickSpread=Math.max(0,kickSpread-dt*2.2);flashMesh.material.opacity=Math.max(0,flashMesh.material.opacity-dt*25);
+function animGuns(dt){kick=Math.max(0,kick-dt*7);kickSpread=Math.max(0,kickSpread-dt*3);flashMesh.material.opacity=Math.max(0,flashMesh.material.opacity-dt*25);
  const k=inv.cur,part=gunParts[k],w=part.userData.wrap,G=GUNS[k],heavy=k==='revolver'?1:1.5,rl=inv.reloading>0?Math.min(1,(G.reload-inv.reloading)*5,inv.reloading*5):0;
  w.position.set(0,kick*.012*heavy,kick*.05*heavy);w.rotation.set(kick*.35*heavy+rl*.5,0,rl*(k==='revolver'?.9:.3));
  if(part.userData.br)part.userData.br.rotation.x=k==='shotgun'?rl*.55:0;
