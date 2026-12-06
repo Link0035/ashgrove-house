@@ -1284,7 +1284,7 @@ function bodyHit(x,z,y,r,cb){for(const b of solids){if(b.noLos||b.max.y<=y+.45||
 function monCollide(m,r=.3){for(let it=0;it<2;it++)bodyHit(m.pos.x,m.pos.z,m.pos.y,r,(b,dx,dz,d)=>{if(d>1e-4){m.pos.x+=dx/d*(r-d);m.pos.z+=dz/d*(r-d)}else{const f=[m.pos.x-b.min.x,b.max.x-m.pos.x,m.pos.z-b.min.z,b.max.z-m.pos.z];let k=0;for(let j=1;j<4;j++)if(f[j]<f[k])k=j;if(k===0)m.pos.x=b.min.x-r;else if(k===1)m.pos.x=b.max.x+r;else if(k===2)m.pos.z=b.min.z-r;else m.pos.z=b.max.z+r}})}
 function walkBlocked(a,b,y,r=.28){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz),n=Math.ceil(L/.3);for(let i=1;i<=n;i++){const t=i/n;if(bodyHit(a.x+dx*t,a.z+dz*t,y,r))return t*L>L-.6&&i===n?false:true}return false}
 // a different set of monsters every run, more on bigger levels (about one per 800 m² of floor, 2 to 12; distinct kinds first, then doubles); the Super Visitor always comes once the key is taken
-function pickRoster(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const away=m=>m.cfg.home&&m.cfg.home!==CUR.name,pool=[...sh(monsters.filter(m=>!m.cfg.after&&m.sk===m.kind&&!away(m)&&!m.cfg.home)),...sh(monsters.filter(m=>!m.cfg.after&&m.sk!==m.kind&&!m.cfg.hunter&&!m.cfg.home))],n=Math.max(2,Math.min(12,Math.round((CUR.area||1400)/800)+(Math.random()*3|0)-1)),shuf=pool,inRun=new Set(shuf.slice(0,n));for(const m of monsters)if(m.cfg.home&&m.cfg.home===CUR.name&&m.sk===m.kind)inRun.add(m);if(NIGHT.on){const hs=sh(monsters.filter(m=>m.cfg.hunter&&!m.cfg.after&&m.sk===m.kind&&!m.cfg.home));for(const h of hs.slice(0,2))inRun.add(h)}
+function pickRoster(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const away=m=>m.cfg.home&&m.cfg.home!==CUR.name,pool=[...sh(monsters.filter(m=>!m.cfg.after&&m.sk===m.kind&&!away(m)&&!m.cfg.home)),...sh(monsters.filter(m=>!m.cfg.after&&m.sk!==m.kind&&!m.cfg.hunter&&!m.cfg.home))],n=Math.max(2,Math.min(CUR.name==='the Campsite'?4:12,Math.round((CUR.area||1400)/800)+(Math.random()*3|0)-1)),shuf=pool,inRun=new Set(shuf.slice(0,n));for(const m of monsters)if(m.cfg.home&&m.cfg.home===CUR.name&&m.sk===m.kind)inRun.add(m);if(NIGHT.on){const hs=sh(monsters.filter(m=>m.cfg.hunter&&!m.cfg.after&&m.sk===m.kind&&!m.cfg.home));for(const h of hs.slice(0,2))inRun.add(h)}
  for(const m of monsters){const a=m.cfg.after?monsters.find(k=>k.kind===m.cfg.after):null;m.out=a?false:!inRun.has(m);if(m.out){m.off=true;m.g.visible=false;release(m)}}}
 function superSay(){tone(40,2.5,'sawtooth',.2,.5);hiss(2,.3,300,'lowpass');say('Something worse has come for the key. The Super Visitor is hunting you.',3.5,'#ff5a4a')}
 function fillSpawns(C){const[r0,r1]=C.range,used=Object.values(C.spawns);let ki=0;
@@ -2838,13 +2838,22 @@ beginMap(0,-400,MAPS.length);
  {const bx=126,bz=3.2;col(bx-3.5,-.3,bz-1,bx+.5,.6,bz+1);dbox(bx-3.5,-.3,bz-.9,bx+.5,.5,bz+.9,CS.hull);dbox(bx-3.4,.45,bz-.85,bx+.4,.5,bz+.85,CS.stripe);dbox(bx-.3,.5,bz-.25,bx+.2,1.2,bz+.25,CS.metal)}
  glow(103.84,2.6,-.4,103.86,2.8,.4,0x40ff60);glow(SH+.08,2.1,-.4,SH+.1,2.3,.4,0xff3020);
  for(const[x,z]of[[20,2.6],[40,-2.6],[70,2.6],[96,-2.6]]){col(x-.1,0,z-.1,x+.1,3.2,z+.1);dbox(x-.06,0,z-.06,x+.06,3.2,z+.06,M.metal);glow(x-.18,3,z-.18,x+.18,3.25,z+.18,0xffd890)}
+ // the woods grow right up between the cabins: clumps of pines and thick brush break up every sight line (paths, doorways and the campfire stay clear)
+ {const X=[[0,-3,112,3],[16,22.5,94,27.5],[16,-27.5,94,-22.5],[16.5,-27,19.5,27],[50.5,-27,53.5,27],[90.5,-27,93.5,27],[39,-7,53,7],[0,-11,16,13],[12.5,-13,15.5,13],[43,15,61,34],[60,23,63.5,27],[46,31,50,35.5],[43,-34,61,-16],[39.5,-27,44,-23],[91,27,107,45],[93,-46,104,-34],[90,-50,101,-38.5],[98,8,108,15],[98,-15,108,-8],[101,-8,113,8],[28,-51,36,-43],[18.5,46.5,21.5,49.5]];
+  for(const cx of[24,33,60,69,78,87])X.push([cx-4,4.5,cx+4,14],[cx-4,-14,cx+4,-4.5]);for(const cx of[28,37,73,82])X.push([cx-4,26.5,cx+4,36],[cx-4,-36,cx+4,-26.5]);
+  for(const[x,z]of[[8,4],[30,4.5],[64,-4.5],[80,4.5],[52,20.5],[56,-20.5],[94,-44],[106,0],[28,33],[82,-33],[100,38],[36,-33],[18,44],[60,48]])X.push([x-1.2,z-1.2,x+1.2,z+1.2]);
+  const ok=(x,z,m)=>x>2&&x<110&&z>-53.5&&z<53.5&&X.every(([a,b,c,d])=>x<a-m||x>c+m||z<b-m||z>d+m);
+  for(let x=3;x<110;x+=3.6)for(let z=-52;z<53;z+=3.6){const px=x+rnd(-1.2,1.2),pz=z+rnd(-1.2,1.2),r=Math.random();
+   if(r<.5&&ok(px,pz,1.1)){pine(px,pz,rnd(.75,1.25));X.push([px-.5,pz-.5,px+.5,pz+.5])}
+   else if(r<.8&&ok(px,pz,.9)){const s=rnd(.8,1.3);col(px-.6*s,0,pz-.6*s,px+.6*s,1.3*s,pz+.6*s);dsph(px,.5*s,pz,.85*s,CS.needles,1.2,.75,1.1);dsph(px+.4*s,.75*s,pz-.2*s,.55*s,CS.needles);X.push([px-.8,pz-.8,px+.8,pz+.8])}
+   else if(r<.86&&ok(px,pz,1.2))campLog(px,pz,rnd(2,3.5),rnd(0,3.14))}}
  // lights: the campfire, the mess hall, the counsellors' lodge, the boathouse
  const L1=pLight(0xff8030,5,20,CF[0],1.2,CF[1]),L2=pLight(0xffd8a0,4,18,52,2.9,25),L3=pLight(0xffd090,3.5,16,52,2.7,-25),L4=pLight(0xa0c0ff,3,16,108,2.9,0);
  const ss=[makeSeal(44.16,1.6,24,Math.PI/2),makeSeal(52,1.6,-31.84,0),makeSeal(95.5,1.5,-47.84,0)];
  for(const c of[[8,0,4],[30,0,4.5],[64,0,-4.5],[80,0,4.5],[52,0,20.5],[56,0,-20.5],[94,0,-44],[106,0,0],[28,0,33],[82,0,-33],[100,0,38,'shotgun'],[36,0,-33,'rifle'],[18,0,44],[60,0,48]])addChest(...c);
  const nav=genNav([{x0:0,z0:-55,x1:SH,z1:55,y:0},{x0:SH,z0:-1.5,x1:128,z1:1.5,y:.05}],ln,lock,1.5);
  endMap({name:'the Campsite',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(6,0,0),keyPos:MP(50.2,.82,-30.9),exitZone:[112.6,-401.5,127.5,-398.5],
-  spawns:{},env:{fog:0x0a1018,dens:.035,sky:0x4a5a80,gnd:0x1a2014,hi:1.3},
+  spawns:{},env:{fog:0x0a1018,dens:.05,sky:0x4a5a80,gnd:0x1a2014,hi:1.3},
   txt:{key:'Find the boathouse key',unlock:'The boathouse is unlocked',seals:'Break the seals',open:'The boat is free. Get down the dock!',exit:'Through the boathouse gate and onto the dock'}});}
 Math.random=_MRc2;
 // ================= THE CEMETERY (St. Aldric's): a fog-drowned churchyard, a bell tower, mausoleums, a hedge maze and the gravedigger's cottage =================
