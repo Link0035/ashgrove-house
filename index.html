@@ -35,8 +35,8 @@ small{display:block;color:#8a7f73;font-size:13px;line-height:1.5}
 <h1>Ashgrove House</h1>
 <h2>A small wind-up doll, a dark house, and the one who keeps it</h2>
 <p>You have no legs, only two cloth hands. Drag and fling yourself through the house. The Housekeeper walks these halls with her lantern. She hears every slap of your hands and sees your torch, so move softly and keep to the dark.</p>
-<p><b>Eight maps, with more coming.</b> In the gatehouse lobby, touch a sign on the back wall (or press E near it) to vote: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School or the Carnival. The map with the most votes is played when you walk through the red door. Ties are random, and with no votes you get a map you haven't just played.</p>
-<ol><li>Find the key. Every map hides it somewhere deep, often on another floor or in a far wing.</li><li>The key opens the exit: the front door, the loading shutter, the ambulance doors, the lobby airlock, the mine lift, the elevator, the gym doors or the carnival front gate. The moment you pick it up, everything in the building knows. Run for the exit.</li></ol>
+<p><b>Twelve maps.</b> In the gatehouse lobby, touch a sign on the back wall (or press E near it) to vote: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway or the Toy Factory. The map with the most votes is played when you walk through the red door. Ties are random, and with no votes you get a map you haven't just played.</p>
+<ol><li>Find the key. Every map hides it somewhere deep, often on another floor or in a far wing.</li><li>The key opens the exit: the front door, the loading shutter, the ambulance doors, the lobby airlock, the mine lift, the elevator, the gym doors, the carnival front gate, the escape hatch, the ski room door, the maintenance room or the loading bay. The moment you pick it up, everything in the building knows. Run for the exit.</li></ol>
 <p>Three things live here, and only one hunts you at a time. The others hang back in the dark and wait their turn. <b>The Housekeeper</b> carries a lantern and sees your torch. <b>The Tenant</b> is blind, crawls, climbs and hunts by sound. <b>The Mourner</b> stands still in dark rooms and freezes in your torchlight.</p>
 <p>You start with a revolver. Loot chests for ammo and bandages, and climb to the high ones for a shotgun and a lever rifle. Gunshots are loud. Hide in a wardrobe or the pantry if nothing saw you go in.</p>
 <p>You start in the gatehouse lobby. Earn coins by finding the key (60), putting monsters down (30), opening chests (15) and escaping (100). Spend them on guns, ammo and bandages. Die in the house and you lose what you bought.</p>
@@ -2115,6 +2115,294 @@ beginMap(200,-200,MAPS.length);
   spawns:{},env:{fog:0x150c1c,dens:.04,sky:0x6a5a90,gnd:0x2a2016,hi:1.35},
   txt:{key:'Find the gate key at the end of the ghost train',unlock:'The turnstile gate is open',seals:'Break the seals',open:'The turnstile gate is open. Run for the front gate!',exit:'Escape through the front gate'}});}
 Math.random=_MRk;
+// ---------- the sunken cruise ship: two cabin decks, a flooded dining saloon under a grand ballroom, and the engine room ----------
+const _MRp=Math.random;Math.random=seeded(7349);
+const TP={
+ hull:tex((g,w,h)=>{g.fillStyle='#b8b4a4';g.fillRect(0,0,w,h);g.fillStyle='rgba(60,70,60,.25)';g.fillRect(0,h*.7,w,h*.3);g.fillStyle='#5a6a6a';g.fillRect(0,h*.68,w,h*.02);g.fillStyle='rgba(40,40,30,.5)';for(let x=8;x<w;x+=32)for(const y of[8,h*.66,h-8]){g.beginPath();g.arc(x,y,2.5,0,7);g.fill()}
+  for(let i=0;i<26;i++){const x=rnd(0,w),y=rnd(0,h*.6);g.fillStyle=`rgba(${rnd(110,150)|0},${rnd(50,70)|0},20,${rnd(.25,.55)})`;g.fillRect(x,y,rnd(2,6),rnd(30,200));g.beginPath();g.arc(x+2,y,rnd(3,7),0,7);g.fill()}
+  for(let i=0;i<12;i++){g.fillStyle=`rgba(40,80,50,${rnd(.15,.35)})`;g.beginPath();g.arc(rnd(0,w),rnd(h*.7,h),rnd(6,20),0,7);g.fill()}grime(g,w,h,2600,.12)},256,512),
+ deck:tex((g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=`hsl(28,${rnd(25,35)}%,${rnd(22,30)}%)`;g.fillRect(0,i*32,w,31);g.fillStyle='rgba(0,0,0,.5)';g.fillRect((i*97)%w,i*32,2,32)}for(let i=0;i<30;i++){g.fillStyle=`rgba(50,90,70,${rnd(.1,.3)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(4,16),0,7);g.fill()}grime(g,w,h,2000,.12)}),
+ carpet:tex((g,w,h)=>{g.fillStyle='#5a1420';g.fillRect(0,0,w,h);g.strokeStyle='rgba(200,160,70,.55)';g.lineWidth=3;for(let x=0;x<=w;x+=64)for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(x,y-20);g.lineTo(x+20,y);g.lineTo(x,y+20);g.lineTo(x-20,y);g.closePath();g.stroke()}
+  for(let i=0;i<14;i++){g.fillStyle=`rgba(20,40,30,${rnd(.2,.4)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(10,40),0,7);g.fill()}grime(g,w,h,2500,.12)}),
+ plate:tex((g,w,h)=>{g.fillStyle='#4a4e4e';g.fillRect(0,0,w,h);g.fillStyle='rgba(120,125,120,.6)';for(let x=0;x<w;x+=16)for(let y=0;y<h;y+=16){g.save();g.translate(x+8,y+8);g.rotate((x+y)%32?.8:-.8);g.fillRect(-5,-1.2,10,2.4);g.restore()}for(let i=0;i<20;i++){g.fillStyle=`rgba(120,60,20,${rnd(.2,.4)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(6,26),0,7);g.fill()}grime(g,w,h,2000,.12)}),
+ water:tex((g,w,h)=>{g.fillStyle='#1a4a48';g.fillRect(0,0,w,h);g.strokeStyle='rgba(160,230,220,.25)';g.lineWidth=2;for(let i=0;i<40;i++){g.beginPath();const x=rnd(0,w),y=rnd(0,h);g.ellipse(x,y,rnd(8,30),rnd(3,8),rnd(0,3),0,7);g.stroke()}}),
+};
+const PM={hull:L(TP.hull),deck:L(TP.deck),carpet:L(TP.carpet),plate:L(TP.plate),glass:new THREE.MeshBasicMaterial({color:0x10403e}),water:new THREE.MeshBasicMaterial({map:TP.water,color:0x5a9a96,transparent:true,opacity:.42,depthWrite:false}),
+ brass:lam(0x9a7a30,0x140c02),weed:lam(0x1e3a1a,0x020802),cloth:lam(0xd8d0c0),engine:lam(0x3a3e40),red:lam(0x7a1a1a),rust:lam(0x6a3a1c),life:lam(0xd05a20)};
+function seaweed(x,z,y,h){for(let k=0;k<4;k++){const a=k*1.6+rnd(0,1),hh=h*rnd(.6,1);cgeo(new THREE.ConeGeometry(.05,hh,4),x+Math.sin(a)*.12,y+hh/2,z+Math.cos(a)*.12,PM.weed,rnd(-.25,.25),0,rnd(-.25,.25))}}
+function porthole(x,y,z,ax){const g=new THREE.TorusGeometry(.26,.05,6,16);cgeo(g,x,y,z,PM.brass,0,ax==='x'?0:Math.PI/2,0);cgeo(new THREE.CircleGeometry(.22,16),x,y,z,PM.glass,0,ax==='x'?0:Math.PI/2,0)}
+Object.assign(FURN,{
+ cabin(r,o){const y=r.y,W=RW(r),D=RD(r);for(const[f,R]of[['+x',RL],['-x',RR]]){const b=R(r,2,1.2,2.1);bed(f,...b,y,M.metal);col(b[0],y+1.25,b[1],b[2],y+1.35,b[3]);dbox(b[0],y+1.25,b[1],b[2],y+1.35,b[3],M.metal);dbox(b[0]+.05,y+1.35,b[1]+.05,b[2]-.05,y+1.5,b[3]-.05,PM.cloth);
+   for(const xx of[b[0]+.03,b[2]-.06])for(const zz of[b[1]+.03,b[3]-.06])dbox(xx,y,zz,xx+.04,y+1.5,zz+.04,M.metal)}
+  table(r.x0+W/2-.35,RZ(r,D-1.4)-.3,r.x0+W/2+.35,RZ(r,D-1.4)+.3,.7,y);chair(r.x0+W/2,RZ(r,D-2.2),r.s>0?'+z':'-z',y);if(!o.noCloset&&r.i%2===0)closet('+x',...RL(r,1.45,4.2,5.8),y);
+  if(Math.random()<.6)crate(...RR(r,.6,4.6,5.5),.5,y);for(let k=0;k<2;k++)porthole(r.x0+W/2+(k?1:-1)*1.2,y+1.6,r.zb-r.s*.17,'x');if(y===0)for(let k=0;k<2;k++)seaweed(r.x0+rnd(.6,W-.6),RZ(r,rnd(3,D-1)),y,rnd(.6,1.4))},
+ captain(r){const y=r.y,W=RW(r),D=RD(r),d=RB(r,.9,W/2-1,W/2+1);desk(RF(r),...d,y,false);chair(r.x0+W/2,RZ(r,D-1.6),r.s>0?'+z':'-z',y);bed('+x',...RL(r,2,1.2,2.4),y);bookcase('-x',...RR(r,.4,1.4,4.4),2.1,y);
+  dsph(r.x0+W/2+.6,y+.9,(d[1]+d[3])/2,.18,PM.brass);dcyl(r.x0+W/2+.6,y+.8,(d[1]+d[3])/2,.04,.08,.08,M.wood);painting(r.x0+W/2,y+1.7,r.zb-r.s*.17,r.s>0?'-z':'+z',1.1,.8);return d},
+ galley(r){FURN.kitchen(r)},
+});
+beginMap(-200,-200,MAPS.length);
+{const UF=4.2,HT=3.8,TOP=UF+HT,W=PM.hull,ZW=13;
+ const SW=wing({xw:0,xe:60,zc:0,dN:11,dS:11,halls:[0,9],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xd8f0e8});
+ slab(-.2,-ZW-.2,100.2,ZW+.2,0,PM.plate,.3,{noLos:true});box(-.2,TOP,-ZW-.2,100.2,TOP+.3,ZW+.2,M.ceil,{noLos:true});
+ box(0,.16,-ZW,80,.17,ZW,PM.water,{solid:false,ts:6});
+ const HST=[],hsl=[];for(const xc of[3,57]){stairs(xc-1.3,3,xc+1.3,9.3,'+z',0,UF,M.steel);stairs(xc-1.3,-9.3,xc+1.3,-3,'-z',0,UF,M.steel);HST.push([xc-1.4,2.8,xc+1.4,9.3],[xc-1.4,-9.3,xc+1.4,-2.8]);
+  for(const s of[1,-1]){const z0=s>0?2.8:-9.3,z1=s>0?9.3:-2.8;railZ(xc-1.45,z0,z1,UF);railZ(xc+1.45,z0,z1,UF);railX(s>0?2.75:-2.75,xc-1.4,xc+1.4,UF)}
+  hsl.push([xc,0,2.4,xc,UF,10],[xc,0,-2.4,xc,UF,-10])}
+ slabH(0,-ZW,60,ZW,UF,HST,PM.deck);
+ {const P=[[['hall','cabin','cabin','galley','cabin','x','cabin','storage','cabin','hall'],['hall','cabin','storage','cabin','cabin','x','restroom','cabin','cabin','hall']],
+   [['hall','cabin','cabin','office','cabin','x','cabin','cabin','cabin','hall'],['hall','cabin','restroom','cabin','cabin','x','cabin','office','cabin','hall']]];
+  furnishWing(SW,r=>P[r.fi][r.s>0?0:1][r.i],r=>r.fi===1&&r.i===8&&r.s>0?{type:'captain'}:null)}
+ const kr=SW.rooms.find(r=>r.fi===1&&r.i===8&&r.s>0),kd=kr.ret,kp=[(kd[0]+kd[2])/2-.4,kr.y+.8,(kd[1]+kd[3])/2];
+ // portholes along both hull sides of the service corridors
+ for(const y of[0,UF])for(let x=2;x<60;x+=3)for(const z of[ZW-.17,-ZW+.17])porthole(x,y+1.7,z,'x');
+ // ---- east block: dining saloon below, ballroom above, engine room past the watertight door ----
+ for(const y of[0,UF]){const h=y?HT:UF-.3;wallZ(60,-ZW,ZW,[[0,3.6],[11.8,1.6],[-11.8,1.6]],y,h,W)}
+ wallX(ZW,60,100,[],0,TOP,W);wallX(-ZW,60,100,[],0,TOP,W);wallZ(80,-ZW,ZW,[[0,2.4]],0,UF-.3,W);wallZ(80,-ZW,ZW,[],UF,HT,W);wallZ(100,-ZW,ZW,[[0,1.8]],0,TOP,W);
+ const lock=box(79.9,0,-1.2,80.1,DH,1.2,M.steel,{ts:1}),exit=box(99.9,0,-.9,100.1,DH,.9,M.steel,{ts:1});
+ for(const s of[-1,1])dcyl(80+s*.18,1.3,0,.45,.45,.08,M.metal,16,0,Math.PI/2);
+ slab(100,-1.5,102.6,1.5,0,M.steel,.3,{noLos:true});wallX(-1.65,100.15,102.6,[],0,2.8,M.steel);wallX(1.65,100.15,102.6,[],0,2.8,M.steel);wallZ(102.6,-1.5,1.5,[],0,2.8,M.steel);box(100,2.8,-1.65,102.6,3,1.65,M.metal);
+ glow(99.84,2.7,-.4,99.86,2.9,.4,0xff3020);glow(79.84,2.7,-.4,79.86,2.9,.4,0x40ff60);
+ // grand staircase from the saloon up to the ballroom
+ stairs(64,-1.3,70.3,1.3,'+x',0,UF,M.wood);slabH(60,-ZW,80,ZW,UF,[[63.9,-1.4,70.4,1.4]],PM.carpet);railX(-1.45,63.9,70.3,UF,PM.brass);railX(1.45,63.9,70.3,UF,PM.brass);railZ(63.85,-1.4,1.4,UF,PM.brass);
+ dbox(64,.002,-1.3,70.3,.01,1.3,PM.red);
+ // dining saloon: round tables, a grand piano, a buffet counter
+ for(const[x,z]of[[63,-6],[67.5,-8.5],[72,-6],[76.5,-9],[63,6.5],[67.5,8.5],[72,6],[76.5,9],[75.5,-2.5],[75.5,3]]){col(x-.6,0,z-.6,x+.6,.76,z+.6);dcyl(x,.74,z,.62,.62,.04,PM.cloth,16);dcyl(x,.37,z,.06,.12,.72,M.metal,8);
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;if(Math.random()<.75)chair(x+Math.sin(a)*.95,z+Math.cos(a)*.95,['+z','+x','-z','-x'][k],0);else dbox(x+Math.sin(a)*1.1-.25,0,z+Math.cos(a)*1.1-.25,x+Math.sin(a)*1.1+.25,.08,z+Math.cos(a)*1.1+.25,M.wood)}}
+ col(77,0,10.6,79.6,1,12.8);dbox(77,0,10.6,79.6,1,12.8,M.dark);dbox(77.2,1,10.8,79.4,1.06,12.6,M.dark);dbox(78.9,1.06,10.8,79.4,1.6,12.6,M.dark);
+ counter('+z',62,-12.85,70,-12.1,1);for(let k=0;k<12;k++)seaweed(rnd(61,79),rnd(-12,12),0,rnd(.6,1.6));
+ // ballroom: chandeliers, a bandstand, life rings, a bar
+ for(const[x,z]of[[66,-6],[66,6],[75,0]]){dcyl(x,TOP-.6,z,.02,.02,1.2,M.metal,4);dcyl(x,TOP-1.3,z,.7,.25,.4,PM.brass,12);for(let k=0;k<8;k++){const a=k/8*Math.PI*2;glow(x+Math.sin(a)*.65-.04,TOP-1.55,z+Math.cos(a)*.65-.04,x+Math.sin(a)*.65+.04,TOP-1.45,z+Math.cos(a)*.65+.04,0xffe0a0)}}
+ box(75,UF,-ZW+.15,79.85,UF+.5,-6,M.wood,{ts:1});for(const[x,z]of[[76,-11],[78,-9],[77.5,-12]])chair(x,z,'+z',UF+.5);drum(78.6,-11.6,UF+.5);
+ cabinetBody('-z',62,11.9,70,12.85,1.1,UF,M.stone,5);for(const x of[62.5,64,65.5,67])dcyl(x,UF+1.2,12.4,.04,.06,.25,lam(0x2a4a2a),6);
+ for(const[x,z]of[[61,-12.82],[71,12.82],[79.8,-6]]){const g=new THREE.TorusGeometry(.32,.09,6,14);cgeo(g,x,UF+1.8,z,PM.life,0,Math.abs(z)>12?0:Math.PI/2,0)}
+ closet('+x',60.2,-9.6,61.65,-8,UF);closet('-x',78.4,6,79.85,7.6,UF);closet('+z',71,-12.85,72.6,-11.4);closet('-x',78.4,-8,79.85,-6.4);
+ for(const s of[-1,1])for(let x=62;x<80;x+=3)porthole(x,UF+1.9,s*(ZW-.17),'x');
+ // engine room: two huge engines, a catwalk, pipes and pooled water
+ box(80,.18,-ZW,100,.19,ZW,PM.water,{solid:false,ts:6});
+ for(const z of[-6,6]){box(83,0,z-2.2,96,2.8,z+2.2,PM.engine,{ts:1});for(let x=84;x<96;x+=2){dcyl(x,3.3,z,.45,.45,1,M.steel,10);dcyl(x,3.85,z,.5,.5,.1,PM.rust,10)}dcyl(82.2,1.4,z,.9,.9,1.4,PM.rust,16,0,Math.PI/2);
+  for(let k=0;k<4;k++)glow(96.01,.8+k*.4,z-.6,96.03,1+k*.4,z-.2,k%2?0xff3010:0x40ff40)}
+ slab(80,-ZW,100,-10.6,UF,PM.plate,.15);slab(80,10.6,100,ZW,UF,PM.plate,.15);railX(-10.6,80,97.3,UF);railX(10.6,80,97.3,UF);stairs(97.4,-10.4,99.8,-4.6,'-z',0,UF,M.steel);railZ(97.35,-10.4,-4.6,0);stairs(97.4,4.6,99.8,10.4,'+z',0,UF,M.steel);railZ(97.35,4.6,10.4,0);
+ for(const y of[5.2,6.4])for(const z of[-3,3])pipe(80.2,99.8,y,z,.16);for(let k=0;k<8;k++)seaweed(rnd(81,99),rnd(-2,2),0,rnd(.8,1.8));
+ closet('+z',86,-ZW+.15,87.6,-11.6+.15);
+ // lights: dim green over the cabins, warm in the saloon, red emergency in the engine room
+ const L1=pLight(0x9ae0c8,4.5,22,30,3.2,0),L2=pLight(0xb0e8d0,4,20,30,UF+3,0),L3=pLight(0xffc890,5,22,70,UF+2.6,0),L4=pLight(0xff3018,5,20,90,6,0);
+ const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-ZW+.16,0),makeSeal(70,1.6,ZW-.16,Math.PI)];
+ SW.rooms.forEach((r,k)=>{if(k%4===1)addChest(r.x0+RW(r)/2+.9,r.y,RZ(r,1.2),k===9?'shotgun':k===25?'rifle':undefined)});
+ for(const c of[[62,0,-2.6],[78,0,-1],[61,UF,4],[78.5,UF,2],[89,0,0],[98.8,UF,12],[3,0,12.2],[57,UF,-12.2],[70,0,11.5]])addChest(...c);
+ const ln=[...SW.links,...hsl,[59.1,0,11.8,60.9,0,11.8],[59.1,0,-11.8,60.9,0,-11.8],[59.1,UF,11.8,60.9,UF,11.8],[59.1,UF,-11.8,60.9,UF,-11.8],
+  [59.1,0,0,60.9,0,0],[59.1,UF,0,60.9,UF,0],[63.2,0,0,71.2,UF,0],[79.1,0,0,80.9,0,0],[98.6,0,-4,98.6,UF,-11.2],[98.6,0,4,98.6,UF,11.2]];
+ const nav=genNav([{x0:0,z0:-ZW,x1:100,z1:ZW,y:0},{x0:0,z0:-ZW,x1:80,z1:ZW,y:UF},{x0:80,z0:-ZW,x1:100,z1:-10.6,y:UF},{x0:80,z0:10.6,x1:100,z1:ZW,y:UF}],ln,lock,1.2);
+ endMap({name:'the Sunken Ship',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(3,0,0),keyPos:MP(...kp),exitZone:[-200+100.4,-200-1.4,-200+102.5,-200+1.4],
+  spawns:{},env:{fog:0x0a2224,dens:.055,sky:0x6a9a98,gnd:0x1a2a22,hi:1.2},
+  txt:{key:"Find the captain's key in the captain's cabin upstairs",unlock:'The engine room door unlocks',seals:'Break the seals',open:'The watertight door groans open. Get to the escape hatch!',exit:'Escape through the hatch in the engine room'}});}
+Math.random=_MRp;
+// ---------- the snowed-in mountain lodge: two floors of guest rooms, a great hall with a gallery and fireplace, a kitchen and the ski room ----------
+const _MRl=Math.random;Math.random=seeded(3313);
+const TL={
+ log:tex((g,w,h)=>{const n=8,s=h/n;for(let i=0;i<n;i++){const gr=g.createLinearGradient(0,i*s,0,(i+1)*s);gr.addColorStop(0,'#3a2414');gr.addColorStop(.2,'#7a5432');gr.addColorStop(.6,'#8a6440');gr.addColorStop(1,'#2a180c');g.fillStyle=gr;g.fillRect(0,i*s,w,s);
+  g.strokeStyle='rgba(40,25,10,.4)';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();const y=i*s+rnd(4,s-4);g.moveTo(0,y);g.bezierCurveTo(w*.3,y+rnd(-3,3),w*.6,y+rnd(-3,3),w,y);g.stroke()}g.fillStyle='rgba(20,12,6,.8)';g.fillRect(0,(i+1)*s-2,w,2)}grime(g,w,h,1800,.1)}),
+ floor:tex((g,w,h)=>{g.fillStyle='#1a0e06';g.fillRect(0,0,w,h);for(let i=0;i<6;i++){g.fillStyle=`hsl(25,${rnd(35,45)}%,${rnd(24,32)}%)`;g.fillRect(i*w/6,0,w/6-1,h);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(i*w/6,(i*71)%h,w/6,2)}grime(g,w,h,1800,.1)}),
+ stone:tex((g,w,h)=>{g.fillStyle='#3a3836';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle=`hsl(30,${rnd(4,10)}%,${rnd(30,48)}%)`;const x=rnd(0,w),y=rnd(0,h);g.beginPath();g.ellipse(x,y,rnd(14,30),rnd(10,20),rnd(0,3),0,7);g.fill()}grime(g,w,h,2000,.15)}),
+ snow:tex((g,w,h)=>{g.fillStyle='#d8e0e8';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${rnd(150,200)|0},${rnd(170,210)|0},230,${rnd(.1,.3)})`;g.fillRect(rnd(0,w),rnd(0,h),rnd(2,6),rnd(2,6))}}),
+ rug:tex((g,w,h)=>{g.fillStyle='#6a1a14';g.fillRect(0,0,w,h);g.strokeStyle='#c8a050';g.lineWidth=6;g.strokeRect(14,14,w-28,h-28);g.fillStyle='#1a3a4a';for(let i=0;i<5;i++)for(let j=0;j<5;j++){g.save();g.translate(40+i*44,40+j*44);g.rotate(.785);g.fillRect(-10,-10,20,20);g.restore()}grime(g,w,h,1500,.12)}),
+};
+const LM={log:L(TL.log),floor:L(TL.floor),stone:L(TL.stone),snow:L(TL.snow),rug:L(TL.rug),win:new THREE.MeshBasicMaterial({color:0x8aa0c0}),fire:new THREE.MeshBasicMaterial({color:0xff7a20}),ember:new THREE.MeshBasicMaterial({color:0xffc040}),
+ antler:lam(0xd8ccb0),fur:lam(0x4a3424),green:lam(0x2a4a2a),red:lam(0x8a2020),ski:lam(0x2050a0),ski2:lam(0xc02020)};
+function lwin(x,y,z,ax,w=1.1,h=1.3){if(ax==='x'){glow(x-w/2,y,z-.02,x+w/2,y+h,z+.02,0x8aa0c0);dbox(x-w/2-.06,y-.06,z-.05,x+w/2+.06,y,z+.05,M.wood);dbox(x-.03,y,z-.04,x+.03,y+h,z+.04,M.wood);dbox(x-w/2,y+h/2-.03,z-.04,x+w/2,y+h/2+.03,z+.04,M.wood);dbox(x-w/2,y,z-.04,x+w/2,y+h*.35,z+.04,LM.snow)}
+ else{glow(x-.02,y,z-w/2,x+.02,y+h,z+w/2,0x8aa0c0);dbox(x-.05,y-.06,z-w/2-.06,x+.05,y,z+w/2+.06,M.wood);dbox(x-.04,y,z-.03,x+.04,y+h,z+.03,M.wood);dbox(x-.04,y+h/2-.03,z-w/2,x+.04,y+h/2+.03,z+w/2,M.wood);dbox(x-.04,y,z-w/2,x+.04,y+h*.35,z+w/2,LM.snow)}}
+function antlers(x,y,z,ax){const s=ax==='x'?[1,0]:[0,1];dbox(x-.12,y-.15,z-.12,x+.12,y+.15,z+.12,M.wood);for(const d of[-1,1]){const g=new THREE.CylinderGeometry(.025,.04,.6,5);cgeo(g,x+d*.25*s[0],y+.3,z+d*.25*s[1],LM.antler,s[1]*d*.6,0,-s[0]*d*.6);for(let k=0;k<2;k++)cgeo(new THREE.CylinderGeometry(.015,.025,.25,4),x+d*(.3+k*.08)*s[0],y+.35+k*.12,z+d*(.3+k*.08)*s[1],LM.antler,0,0,0)}}
+function drift(x,z,y,r){dsph(x,y,z,r,LM.snow,1.4,.45,1);col(x-r*1.1,y,z-r*.8,x+r*1.1,y+r*.35,z+r*.8)}
+Object.assign(FURN,{
+ guest(r,o){const y=r.y,W=RW(r),D=RD(r);bed(RF(r)==='-z'?'-z':'+z',...RB(r,2.1,W/2-.8,W/2+.8),y);for(const u of[W/2-1.25,W/2+1.25]){const b=RB(r,.45,u-.22,u+.22);cabinetBody(RF(r),...b,.55,y,M.wood,1);lamp((b[0]+b[2])/2,y+.55,(b[1]+b[3])/2)}
+  dbox(r.x0+.6,y+.002,Math.min(RZ(r,D-3.6),RZ(r,D-1.2)),r.x1-.6,y+.012,Math.max(RZ(r,D-3.6),RZ(r,D-1.2)),LM.rug);armchair(r.x0+1,RZ(r,2.2),'+x',y);if(!o.noCloset&&r.i%2===1)closet('-x',...RR(r,1.45,1.2,2.8),y);else cabinetBody('-x',...RR(r,.5,1.4,2.8),1.1,y,M.wood,2);
+  lwin(r.x0+W/2,y+1,r.zb-r.s*.17,'x');if(Math.random()<.4)crate(...RL(r,.6,4.2,5),.45,y)},
+});
+beginMap(400,0,MAPS.length);
+{const UF=4.2,HT=3.8,TOP=UF+HT,W=LM.log,ZW=13;
+ const SW=wing({xw:0,xe:48,zc:0,dN:11,dS:11,halls:[0,7],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xffd8a0});
+ slab(-.2,-ZW-.2,84.2,ZW+.2,0,LM.floor,.3,{noLos:true});box(-.2,TOP,-ZW-.2,72.2,TOP+.3,ZW+.2,M.ceil,{noLos:true});box(72,UF-.3,-ZW-.2,84.2,UF,ZW+.2,M.ceil,{noLos:true});
+ const HST=[],hsl=[];for(const xc of[3,45]){stairs(xc-1.3,3,xc+1.3,9.3,'+z',0,UF,M.wood);stairs(xc-1.3,-9.3,xc+1.3,-3,'-z',0,UF,M.wood);HST.push([xc-1.4,2.8,xc+1.4,9.3],[xc-1.4,-9.3,xc+1.4,-2.8]);
+  for(const s of[1,-1]){const z0=s>0?2.8:-9.3,z1=s>0?9.3:-2.8;railZ(xc-1.45,z0,z1,UF,M.wood);railZ(xc+1.45,z0,z1,UF,M.wood);railX(s>0?2.75:-2.75,xc-1.4,xc+1.4,UF,M.wood)}
+  hsl.push([xc,0,2.4,xc,UF,10],[xc,0,-2.4,xc,UF,-10])}
+ slabH(0,-ZW,48,ZW,UF,HST,LM.floor);
+ {const P=[[['hall','guest','guest','storage','x','guest','restroom','hall'],['hall','guest','restroom','guest','x','storage','guest','hall']],
+   [['hall','guest','guest','restroom','x','guest','guest','hall'],['hall','guest','storage','guest','x','office','guest','hall']]];
+  furnishWing(SW,r=>P[r.fi][r.s>0?0:1][r.i],r=>r.fi===1&&r.i===5&&r.s<0?{type:'office',keepBack:false}:null)}
+ const kr=SW.rooms.find(r=>r.fi===1&&r.i===5&&r.s<0),kd=kr.ret,kp=[(kd[0]+kd[2])/2-.4,kr.y+.8,(kd[1]+kd[3])/2];
+ for(const y of[0,UF])for(let x=3;x<48;x+=6)for(const z of[ZW-.17,-ZW+.17])lwin(x,y+1,z,'x',.9,1.1);
+ // ---- the great hall: double height, gallery on the wing side, fireplace on the east wall ----
+ for(const y of[0,UF]){const h=y?HT:UF-.3;wallZ(48,-ZW,ZW,[[0,3.6],[11.8,1.6],[-11.8,1.6]],y,h,W)}
+ wallX(ZW,48,84,[],0,TOP,W);wallX(-ZW,48,84,[],0,TOP,W);wallZ(72,-ZW,ZW,[[-8,1.6],[8,1.6]],0,UF-.3,W);box(71.85,UF-.3,-ZW,72.15,TOP,ZW,W,{tsy:4.2});wallZ(84,-ZW,ZW,[[-8,1.8]],0,UF-.3,W);wallX(0,72,84,[],0,UF-.3,W);
+ const lock=box(71.9,0,-8.8,72.1,DH,-7.2,M.door,{ts:1}),exit=box(83.9,0,-8.9,84.1,DH,-7.1,M.door,{ts:1});
+ slab(84,-10,87,-6,0,LM.snow,.3,{noLos:true});wallX(-10.15,84.15,87,[],0,2.8,W);wallX(-5.85,84.15,87,[],0,2.8,W);wallZ(87,-10,-6,[],0,2.8,W);box(84,2.8,-10.15,87,3,-5.85,M.wood);drift(85.5,-9.2,0,.7);
+ glow(83.84,2.7,-8.4,83.86,2.9,-7.6,0xff3020);glow(71.84,2.7,-8.4,71.86,2.9,-7.6,0x40ff60);
+ slab(48,-ZW,50.4,ZW,UF,LM.floor);railZ(50.45,-9.6,ZW,UF,M.wood);stairs(50.5,-12.9,52.3,-5.6,'-z',0,UF,M.wood);railZ(52.35,-12.9,-5.6,0,M.wood);
+ // fireplace
+ box(70.4,0,-2.4,71.85,.2,2.4,LM.stone,{ts:1});box(70.4,.2,-2.4,71.85,1.1,-1.1,LM.stone,{ts:1});box(70.4,.2,1.1,71.85,1.1,2.4,LM.stone,{ts:1});col(70.4,.2,-1.1,71.85,1.1,1.1);dbox(71.5,.2,-1.1,71.84,1.1,1.1,M.dark);box(70.9,1.1,-2.4,71.85,TOP,2.4,LM.stone,{ts:1});box(70.2,1.1,-2.6,71.85,1.3,2.6,LM.stone,{ts:1});
+ for(let k=0;k<5;k++)dbox(70.8,.2+k*.04,-.8+k*.25,71.3,.32+k*.04,-.6+k*.25,M.wood);glow(70.75,.3,-.7,71.3,.62,.7,0xff7a20);glow(70.85,.55,-.4,71.2,.9,.4,0xffc040);antlers(70.18,2.6,0,'z');
+ // long table, sofas, a bear-skin rug, coat stands, the trophy wall
+ table(56,-3,66,-1.4,.78,0);for(let x=57;x<66;x+=1.6){chair(x,-3.5,'+z');chair(x,-.9,'-z')}
+ dbox(62,.002,2,68,.014,7,LM.rug);for(const[x,z,f]of[[64,1.6,'+z'],[64,7.6,'-z'],[61.6,4.6,'+x'],[66.6,4.6,'-x']])armchair(x,z,f);table(63.3,3.9,64.7,5.3,.45);
+ dsph(57,.05,8,.9,LM.fur,1.4,.08,1);dsph(57,.2,9.2,.25,LM.fur);
+ for(const z of[-10,-4,4,10])antlers(71.75,3.2,z,'z');for(const x of[54,60,66])for(const z of[ZW-.17,-ZW+.17])lwin(x,1,z,'x',1.2,2.2);
+ for(let k=0;k<4;k++){const x=rnd(54,69),z=rnd(-11,11);if(Math.abs(z)<4)continue;drift(x,z>0?12:-12,0,rnd(.5,.9))}
+ closet('+z',54,-12.85,55.6,-11.4);closet('-z',66,11.4,67.6,12.85);
+ for(const[x,z]of[[56,0],[64,0]]){dcyl(x,TOP-.8,z,.02,.02,1.6,M.metal,4);dcyl(x,TOP-1.7,z,.8,.8,.08,M.wood,12);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;glow(x+Math.sin(a)*.75-.04,TOP-1.66,z+Math.cos(a)*.75-.04,x+Math.sin(a)*.75+.04,TOP-1.5,z+Math.cos(a)*.75+.04,0xffd890)}}
+ // kitchen (south-east) and ski room (north-east)
+ cabinetBody('-x',83,1,83.85,8,.9,0,M.stone,5);fridge('-x',83,8.4,83.85,9.6,0,false);table(76,4,79,6,.78);for(const x of[76.6,78.4]){chair(x,3.5,'+z');chair(x,6.5,'-z')}cabinetBody('-z',73,12.15,79,12.85,.9,0,M.stone,4);
+ for(let k=0;k<5;k++)dcyl(73.5+k*1.1,1.2,12.6,.12,.12,.25,M.metal,8);closet('+z',80.5,.15,82.1,1.6);
+ for(let k=0;k<7;k++){const x=73+k*1.4;dbox(x,0,-12.85,x+.06,1.9,-12.6,k%2?LM.ski:LM.ski2);dbox(x+.2,0,-12.85,x+.26,1.9,-12.6,k%2?LM.ski:LM.ski2)}col(72.9,0,-12.9,82.8,1.9,-12.5);
+ table(76,-6,79,-4,.9,0,M.wood);for(let k=0;k<4;k++){const x=73.2+k*.6;dbox(x,0,-1,x+.4,.3,-.4,M.dark)}cabinetBody('-x',83.2,-4,83.85,-1,1.9,0,M.metal,3);closet('-z',73,-1.6,74.6,-.15);
+ drift(80,-3,0,.8);lwin(78,1,-ZW+.17,'x',1,1.1);
+ // lights: warm lamps in the wing, the fire in the hall, cold blue in the ski room
+ const L1=pLight(0xffc888,4.5,22,24,3.2,0),L2=pLight(0xffc080,4,20,24,UF+3,0),L3=pLight(0xff8a3a,6,22,68,2,0),L4=pLight(0xa0c0ff,3.5,14,78,3,-6);
+ const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-ZW+.16,0),makeSeal(60,1.6,ZW-.16,Math.PI)];
+ SW.rooms.forEach((r,k)=>{if(k%4===1)addChest(r.x0+RW(r)/2+.9,r.y,RZ(r,1.2),k===9?'shotgun':k===21?'rifle':undefined)});
+ for(const c of[[50,0,-6],[68,0,-11],[49,UF,-11],[49.5,UF,10],[60,0,11.5],[80,0,10],[82,0,-11],[3,0,12.2],[45,UF,-12.2]])addChest(...c);
+ const ln=[...SW.links,...hsl,[47.1,0,11.8,48.9,0,11.8],[47.1,0,-11.8,48.9,0,-11.8],[47.1,UF,11.8,48.9,UF,11.8],[47.1,UF,-11.8,48.9,UF,-11.8],[47.1,0,0,48.9,0,0],[47.1,UF,0,48.9,UF,0],
+  [71.1,0,8,72.9,0,8],[71.1,0,-8,72.9,0,-8],[51.4,0,-5,51.4,UF,-12.4],[51.4,UF,-12.4,49.6,UF,-12.4]];
+ const nav=genNav([{x0:0,z0:-ZW,x1:84,z1:ZW,y:0},{x0:0,z0:-ZW,x1:50.4,z1:ZW,y:UF}],ln,lock,1.2);
+ endMap({name:'the Mountain Lodge',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(3,0,0),keyPos:MP(...kp),exitZone:[400+84.4,-9.6,400+86.6,-6.4],
+  spawns:{},env:{fog:0x1a1e26,dens:.045,sky:0xa8b8d0,gnd:0x3a2a1a,hi:1.25},
+  txt:{key:"Find the owner's key in the study upstairs",unlock:'The ski room is unlocked',seals:'Break the seals',open:'The ski room door unlocks. Get out through the back!',exit:'Escape through the ski room door'}});}
+Math.random=_MRl;
+// ---------- the subway: a ticket hall over an island platform, a parked train, tunnels with a service gallery, and the maintenance room ----------
+const _MRw=Math.random;Math.random=seeded(6029);
+const TW={
+ tile:tex((g,w,h)=>{g.fillStyle='#bab8ae';g.fillRect(0,0,w,h);g.strokeStyle='rgba(60,60,55,.5)';g.lineWidth=2;for(let y=0;y<=h;y+=16){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();for(let x=(y/16%2)*16;x<w;x+=32){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+16);g.stroke()}}
+  g.fillStyle='#1e5a3a';g.fillRect(0,h*.62,w,h*.05);g.fillStyle='#1e3a5a';g.fillRect(0,h*.82,w,h*.18);for(let i=0;i<20;i++){g.fillStyle=`rgba(50,40,20,${rnd(.08,.25)})`;g.fillRect(rnd(0,w),rnd(0,h*.6),rnd(3,9),rnd(30,160))}grime(g,w,h,2600,.1)},256,512),
+ poster:tex((g,w,h)=>{g.fillStyle='#d8d0b0';g.fillRect(0,0,w,h);g.fillStyle='#8a2020';g.fillRect(0,0,w,h*.25);g.fillStyle='#f0e8d0';g.font='bold 30px serif';g.textAlign='center';g.fillText('MIND THE GAP',w/2,h*.16);g.fillStyle='#202020';g.font='22px serif';
+  ['Last train','departs at','midnight.','It never','arrived.'].forEach((t,i)=>g.fillText(t,w/2,h*.38+i*30));g.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<6;i++)g.fillRect(rnd(0,w),rnd(0,h),rnd(10,60),rnd(2,6));grime(g,w,h,900,.15)},256,384),
+ name:tex((g,w,h)=>{g.fillStyle='#1e3a5a';g.fillRect(0,0,w,h);g.fillStyle='#e8e8e0';g.fillRect(8,8,w-16,h-16);g.fillStyle='#1e3a5a';g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('HOLLOW STREET',w/2,h/2+3);grime(g,w,h,900,.12)},768,128),
+ sleeper:tex((g,w,h)=>{g.fillStyle='#3a3430';g.fillRect(0,0,w,h);for(let i=0;i<400;i++){g.fillStyle=`hsl(30,8%,${rnd(15,40)}%)`;g.fillRect(rnd(0,w),rnd(0,h),rnd(3,8),rnd(3,8))}for(let y=0;y<h;y+=48){g.fillStyle='#4a3a2a';g.fillRect(0,y,w,20)}}),
+};
+const WM={tile:L(TW.tile),poster:L(TW.poster),name:L(TW.name),bed:L(TW.sleeper),edge:lam(0xd0b020),car:lam(0x8a9298),carD:lam(0x3a4048),seat:lam(0x2a4a7a),rail:lam(0x6a6460),cage:lam(0x2a2a2a)};
+function subLamp(x,y,z){dbox(x-.15,y-.2,z-.15,x+.15,y,z+.15,WM.cage);glow(x-.1,y-.18,z-.1,x+.1,y-.05,z+.1,0xffe0a0)}
+beginMap(-400,0,MAPS.length);
+{const PY=1,CY=6,CH=4,TH4=4.5,ZW=10;
+ slab(-24.2,-ZW-.2,124.2,ZW+.2,0,WM.bed,.3,{noLos:true,ts:3});
+ // ---- the station hall: island platform between two track pits, concourse above ----
+ wallX(ZW,0,64,[],0,CY+CH,WM.tile);wallX(-ZW,0,64,[],0,CY+CH,WM.tile);wallZ(0,-ZW,ZW,[[-7.3,5.2],[7.3,5.2]],0,CY+CH,WM.tile);wallZ(64,-ZW,ZW,[[-7.3,5.2],[7.3,5.2]],0,CY+CH,WM.tile);
+ box(0,0,-4.5,64,PY,4.5,M.conc,{ts:2});dbox(0,PY+.002,-4.5,64,PY+.012,-4.1,WM.edge);dbox(0,PY+.002,4.1,64,PY+.012,4.5,WM.edge);
+ for(const z of[-7.3,7.3])for(const dz of[-.75,.75])dbox(-24,.02,z+dz-.05,124,.16,z+dz+.05,WM.rail);
+ for(const[x0,x1,zs,f]of[[58.5,61.5,4.5,'-z'],[2.5,5.5,4.5,'-z'],[58.5,61.5,-6.5,'+z'],[2.5,5.5,-6.5,'+z']])stairs(x0,zs,x1,zs+2,f,0,PY,M.conc);
+ for(let x=5;x<62;x+=6)for(const z of[-3.3,3.3]){col(x-.3,PY,z-.3,x+.3,CY-.3,z+.3);dbox(x-.3,PY,z-.3,x+.3,CY-.3,z+.3,WM.tile)}
+ for(const x of[18,42,52]){col(x-1,PY,-.3,x+1,PY+.45,.3);dbox(x-1,PY+.4,-.3,x+1,PY+.45,.3,M.wood);dbox(x-.9,PY,-.25,x-.8,PY+.4,.25,M.metal);dbox(x+.8,PY,-.25,x+.9,PY+.4,.25,M.metal)}
+ for(const x of[20,44])for(const z of[ZW-.16,-ZW+.16])cgeo(new THREE.PlaneGeometry(4.5,.75),x,3.6,z,WM.name,0,z>0?Math.PI:0,0);
+ for(const x of[10,26,38,56])for(const z of[ZW-.17,-ZW+.17])cgeo(new THREE.PlaneGeometry(1,1.5),x,2.4,z,WM.poster,0,z>0?Math.PI:0,0);
+ for(let x=4;x<62;x+=8)glow(x-.8,CY-.33,-.12,x+.8,CY-.31,.12,0xe8f4ff);
+ // the train parked on the north track: walk in through its open doors
+ {const x0=12,x1=32,z0=4.6,z1=7.8;box(x0,.3,z0,x1,PY,z1,WM.carD,{ts:1});for(const x of[14,18,26,30])for(const z of[z0+.3,z1-.3])dcyl(x,.35,z,.3,.3,.15,M.metal,10,Math.PI/2);
+  wallX(z0,x0,x1,[[15,2],[20,2],[25,2],[29.5,2]],PY,2.7,WM.car);wallX(z1,x0,x1,[],PY,2.7,WM.car);wallZ(x0,z0,z1,[],PY,2.7,WM.car);wallZ(x1,z0,z1,[],PY,2.7,WM.car);box(x0-.1,PY+2.7,z0-.15,x1+.1,PY+2.9,z1+.15,WM.car,{ts:1});
+  dbox(x0,PY+.002,z0,x1,PY+.012,z1,WM.seat);for(const[a,b]of[[12.3,14],[16,19],[21,24],[26,28.5],[30.5,31.7]]){col(a,PY,z1-.65,b,PY+.45,z1-.15);dbox(a,PY+.25,z1-.65,b,PY+.45,z1-.15,WM.seat)}
+  for(let x=13;x<32;x+=2.5)dcyl(x,PY+1.35,z0+1.4,.025,.025,2.7,M.steel,6);for(let x=x0+.5;x<x1-.5;x+=1.6)glow(x,PY+1.3,z1+.14,x+1,PY+2.1,z1+.16,0x101418);glow(x0+2,PY+2.65,z0+1.4,x1-2,PY+2.68,z0+1.8,0xd8e8ff)}
+ // ---- the concourse (ticket hall) above the platform ----
+ const H1=[5.9,-1.4,13.6,1.4],H2=[27.9,-1.4,35.6,1.4];stairs(6,-1.3,13.5,1.3,'+x',PY,CY,M.conc);stairs(28,-1.3,35.5,1.3,'+x',PY,CY,M.conc);slabH(0,-ZW,64,ZW,CY,[H1,H2],M.conc);box(0,CY+CH,-ZW,64,CY+CH+.3,ZW,M.ceil,{noLos:true});
+ for(const h of[H1,H2]){railX(-1.45,h[0],h[2],CY);railX(1.45,h[0],h[2],CY);railZ(h[0]-.05,-1.4,1.4,CY)}
+ for(let k=0;k<6;k++){const z=-8.5+k*3.4;if(Math.abs(z)<1)continue;col(43.8,CY,z-.9,44.2,CY+1,z+.9);dbox(43.8,CY,z-.9,44.2,CY+1,z+.9,M.steel);dbox(43.7,CY+.8,z+.9,44.3,CY+.85,z+1.4,M.steel)}
+ wallZ(46,4,ZW,[[7,1.6]],CY,CH,WM.tile);wallX(4,46,64,[[50,1.6],[60,1.6]],CY,CH,WM.tile);wallZ(55,4,ZW,[],CY,CH,WM.tile);
+ wallZ(46,-ZW,-4,[[-7,1.6]],CY,CH,WM.tile);wallX(-4,46,64,[[50,1.6],[60,1.6]],CY,CH,WM.tile);wallZ(55,-ZW,-4,[],CY,CH,WM.tile);
+ // ticket office, station master's office (key), staff room, washrooms
+ cabinetBody('-z',47.5,9.1,51,9.85,1.1,CY,M.stone,4);filing('-z',52,9,53.4,9.85,CY);closet('-x',53.4,4.2,54.85,5.8,CY);
+ const kd=[59,7.8,61.4,8.8];desk('-z',...kd,CY,false);chair(60.2,7.2,'+z',CY);filing('-x',63,4.4,63.85,5.8,CY);bookcase('-z',56,9.4,58,9.85,2,CY);dbox(56,CY+1.2,4.16,58,CY+2.4,4.2,WM.poster);
+ table(48,-8,51,-6,.75,CY);for(const x of[48.6,50.4]){chair(x,-8.5,'+z',CY);chair(x,-5.5,'-z',CY)}vending('-z',52.4,-9.85,53.6,-9.1,CY);closet('+x',46.15,-6,47.6,-4.4,CY);
+ for(const x of[57,59.5,62]){sinkU('+z',x-.4,-9.85,x+.4,-9.35,CY)}closet('-z',61,-5.6,62.6,-4.15,CY);
+ // benches, vending machines, a shuttered street entrance
+ for(const[x,z]of[[20,-8],[20,8],[38,-8],[38,8]]){col(x-1,CY,z-.3,x+1,CY+.45,z+.3);dbox(x-1,CY+.4,z-.3,x+1,CY+.45,z+.3,M.wood)}vending('-z',24,9.1,25.2,9.85,CY);vending('+z',30,-9.85,31.2,-9.1,CY);
+ stairs(.15,-3,4,3,'-x',CY,CY+2.4,M.conc);box(.15,CY+2.4,-3,1.5,CY+CH,3,M.metal,{ts:1});for(let k=0;k<10;k++)dbox(1.49,CY+2.4+k*.16,-3,1.52,CY+2.46+k*.16,3,M.steel);
+ for(let x=6;x<62;x+=8)glow(x-.8,CY+CH-.04,-.15,x+.8,CY+CH-.02,.15,0xe8f0ff);
+ // ---- tunnels: two tracks east and west, a service gallery between them, a derailed car ----
+ for(const[a,b]of[[-24,0],[64,110]]){wallX(ZW,a,b,[],0,TH4,M.conc);wallX(-ZW,a,b,[],0,TH4,M.conc);box(a,TH4,-ZW,b,TH4+.3,ZW,M.ceil,{noLos:true})}
+ wallZ(-24,-ZW,ZW,[],0,TH4,M.conc);wallX(4.6,-24,0,[[-4,1.6]],0,TH4,M.block);wallX(-4.6,-24,0,[[-4,1.6]],0,TH4,M.block);
+ wallX(4.6,64,104,[[72,1.6],[88,1.6],[100,1.6]],0,TH4,M.block);wallX(-4.6,64,104,[[72,1.6],[88,1.6],[100,1.6]],0,TH4,M.block);wallZ(104,-4.6,4.6,[],0,TH4,M.block);
+ for(const[a,b]of[[-24,0],[64,110]])for(let x=a+3;x<b;x+=7)for(const z of[-9.7,9.7])subLamp(x,3.6,z);
+ for(let x=-23;x<110;x+=.8){if(x>-.5&&x<64.5)continue;for(const z of[-7.3,7.3])dbox(x,.005,z-1.2,x+.25,.06,z+1.2,M.wood)}
+ cgeo(new THREE.BoxGeometry(12,2.8,3),-14,1.9,7.2,WM.car,0,.08,.16);col(-20,0,5.4,-8,2.8,9.2);cgeo(new THREE.BoxGeometry(10,2.8,3),80,1.6,7.3,WM.car,.14,0,-.05);col(75,0,5.2,85,2.6,9.4);
+ for(const[x,z]of[[68,0],[80,-2],[95,2]])crate(x-.6,z-.6,x+.6,z+.6,1);for(const x of[76,92]){col(x-.8,0,-3.2,x+.8,1.6,-1.6);dcyl(x,.8,-2.4,.7,.7,1.6,M.metal,12)}pipe(64.2,103.8,3.4,4.3,.12);pipe(64.2,103.8,3.4,-4.3,.12);
+ closet('+z',84,-4.45,85.6,-3);closet('-z',-16,3,-14.4,4.45);closet('+z',96,-9.85,97.6,-8.4);
+ // ---- the floodgate (locked) and the maintenance room with the way out ----
+ const lock=box(109.9,0,-ZW,110.1,TH4,ZW,M.gate,{ts:1});
+ wallX(ZW,110,124,[],0,TH4,M.conc);wallX(-ZW,110,124,[],0,TH4,M.conc);wallZ(124,-ZW,ZW,[[0,1.8]],0,TH4,M.conc);box(110,TH4,-ZW,124,TH4+.3,ZW,M.ceil,{noLos:true});
+ const exit=box(123.9,0,-.9,124.1,DH,.9,M.steel,{ts:1});slab(124,-1.5,126.6,1.5,0,M.conc,.3,{noLos:true});wallX(-1.65,124.15,126.6,[],0,2.8,M.conc);wallX(1.65,124.15,126.6,[],0,2.8,M.conc);wallZ(126.6,-1.5,1.5,[],0,2.8,M.conc);box(124,2.8,-1.65,126.6,3,1.65,M.metal);
+ glow(123.84,2.7,-.4,123.86,2.9,.4,0xff3020);for(const z of[-6,6])glow(109.8,3.8,z-.4,109.84,4,z+.4,0x40ff60);
+ for(const z of[-6,6]){col(114,0,z-1.5,118,2.2,z+1.5);dbox(114,0,z-1.5,118,2.2,z+1.5,M.metal);dcyl(116,2.6,z,.4,.4,.8,M.steel,10)}cabinetBody('-x',123,-9,123.85,-5,1.9,0,M.metal,3);table(112,-9.5,114,-8.5,.9,0,M.metal);
+ // lights: flickery white platform, concourse, red emergency in the east tunnels, the maintenance room
+ const L1=pLight(0xd8e8ff,5,26,32,4.5,0),L2=pLight(0xe0f0ff,4.5,22,32,CY+3.2,0),L3=pLight(0xff2a18,4,22,88,3.6,0),L4=pLight(0xffd090,3.5,14,117,3.6,0);
+ const ss=[makeSeal(.16,2,-7.3,Math.PI/2),makeSeal(30,CY+1.6,-ZW+.16,0),makeSeal(-23.84,1.5,0,Math.PI/2)];
+ for(const c of[[22,PY,6.4],[40,PY,-2.4],[60,PY,2.4],[8,0,-9],[50,CY,8.8],[52,CY,-9.2],[62,CY,-7],[36,CY,8.6],[2,CY,-8.6],[-18,0,-7.3,'shotgun'],[-10,0,0],[70,0,0],[96,0,0,'rifle'],[100,0,7.3],[90,0,-7.3]])addChest(...c);
+ const kp=[(kd[0]+kd[2])/2-.4,CY+.8,(kd[1]+kd[3])/2];
+ const ln=[[60,PY,4.1,60,0,6.9],[4,PY,4.1,4,0,6.9],[60,PY,-4.1,60,0,-6.9],[4,PY,-4.1,4,0,-6.9],[5.4,PY,0,14.1,CY,0],[27.4,PY,0,36.1,CY,0],
+  [72,0,3.7,72,0,5.5],[72,0,-3.7,72,0,-5.5],[88,0,3.7,88,0,5.5],[88,0,-3.7,88,0,-5.5],[100,0,3.7,100,0,5.5],[100,0,-3.7,100,0,-5.5],[-4,0,3.7,-4,0,5.5],[-4,0,-3.7,-4,0,-5.5],
+  [46.9,CY,7,45.1,CY,7],[46.9,CY,-7,45.1,CY,-7],[50,CY,3.1,50,CY,4.9],[60,CY,3.1,60,CY,4.9],[50,CY,-3.1,50,CY,-4.9],[60,CY,-3.1,60,CY,-4.9]];
+ const nav=genNav([{x0:-24,z0:-ZW,x1:124,z1:ZW,y:0},{x0:0,z0:-ZW,x1:64,z1:ZW,y:PY},{x0:0,z0:-ZW,x1:64,z1:ZW,y:CY}],ln,lock,1.2);
+ endMap({name:'the Subway',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(40,PY,0),keyPos:MP(...kp),exitZone:[-400+124.4,-1.4,-400+126.5,1.4],
+  spawns:{},env:{fog:0x101418,dens:.05,sky:0x8a96a0,gnd:0x2a2622,hi:1.15},
+  txt:{key:"Find the station master's key in the ticket hall",unlock:'The floodgate rises',seals:'Break the seals',open:'The floodgate is up. Run down the east tunnel!',exit:'Escape through the maintenance room'}});}
+Math.random=_MRw;
+// ---------- the toy factory: a production floor with conveyors and presses, a catwalk up to the foreman's office, a paint shop, a doll room and the shipping warehouse ----------
+const _MRf=Math.random;Math.random=seeded(8821);
+const TF={
+ wall:tex((g,w,h)=>{g.fillStyle='#8a8478';g.fillRect(0,0,w,h);g.fillStyle='#c8a830';g.fillRect(0,h*.86,w,h*.05);g.fillStyle='#2a2a2a';for(let x=0;x<w;x+=32)g.fillRect(x,h*.86,14,h*.05);g.strokeStyle='rgba(40,36,30,.4)';g.lineWidth=2;for(let y=0;y<h*.86;y+=32){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+  for(let i=0;i<16;i++){g.fillStyle=`rgba(${rnd(80,120)|0},40,20,${rnd(.15,.4)})`;g.fillRect(rnd(0,w),rnd(0,h*.8),rnd(3,8),rnd(30,140))}grime(g,w,h,2400,.12)},256,512),
+ floor:tex((g,w,h)=>{g.fillStyle='#4a4a46';g.fillRect(0,0,w,h);for(let i=0;i<10;i++){g.fillStyle=`rgba(20,20,18,${rnd(.15,.35)})`;g.beginPath();g.ellipse(rnd(0,w),rnd(0,h),rnd(10,40),rnd(6,20),rnd(0,3),0,7);g.fill()}g.strokeStyle='rgba(0,0,0,.3)';g.strokeRect(0,0,w,h);grime(g,w,h,2600,.12)}),
+ grate:tex((g,w,h)=>{g.fillStyle='#2a2c2c';g.fillRect(0,0,w,h);g.fillStyle='#5a5e5e';for(let x=0;x<w;x+=16)g.fillRect(x,0,4,h);for(let y=0;y<h;y+=32)g.fillRect(0,y,w,4)}),
+ sign:tex((g,w,h)=>{g.fillStyle='#e8d8b0';g.fillRect(0,0,w,h);g.fillStyle='#b02020';g.font='bold 64px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('JOLLY TOY CO.',w/2,h*.38);g.fillStyle='#204070';g.font='italic 34px serif';g.fillText('Every toy needs a friend',w/2,h*.72);
+  g.fillStyle='rgba(120,20,20,.75)';g.font='bold 30px sans-serif';g.save();g.translate(w*.78,h*.85);g.rotate(-.12);g.fillText('BE OUR FRIEND',0,0);g.restore();grime(g,w,h,1200,.15)},768,192),
+};
+const FM={wall:L(TF.wall),floor:L(TF.floor),grate:L(TF.grate,{transparent:false}),sign:L(TF.sign),belt:lam(0x1a1a1a),frame:lam(0xc8a020),press:lam(0x3a5a7a),skin:lam(0xe0c8a8),eye:lam(0x080808),dress:[lam(0x8a2a4a),lam(0x2a4a8a),lam(0x4a7a3a),lam(0xa07020)],plush:lam(0x8a5a30),plushL:lam(0xc89a60),paint:[lam(0xc02020,0x200000),lam(0x2060c0),lam(0xe0c020),lam(0x30a040)],box:lam(0xa08060)};
+// a small doll: head, eyes, dress (facing +z, or -z when s<0, or along x)
+function doll(x,y,z,f='+z',sc=1,mi=0){const d={'+z':[0,1],'-z':[0,-1],'+x':[1,0],'-x':[-1,0]}[f];dcyl(x,y+.12*sc,z,.04*sc,.1*sc,.24*sc,FM.dress[mi%4],8);dsph(x,y+.3*sc,z,.075*sc,FM.skin,1,1,1,8,6);
+ for(const s of[-1,1]){const ox=d[1]*s*.028*sc,oz=-d[0]*s*.028*sc;dsph(x+ox+d[0]*.065*sc,y+.31*sc,z+oz+d[1]*.065*sc,.014*sc,FM.eye,1,1,1,5,4)}}
+function bear(x,y,z,sc=1){dsph(x,y+.25*sc,z,.25*sc,FM.plush,1,1.1,.9);dsph(x,y+.62*sc,z,.17*sc,FM.plush);for(const s of[-1,1]){dsph(x+s*.13*sc,y+.76*sc,z,.06*sc,FM.plush);dsph(x+s*.2*sc,y+.12*sc,z+.08*sc,.08*sc,FM.plush);dsph(x+s*.22*sc,y+.35*sc,z,.07*sc,FM.plush);dsph(x+s*.06*sc,y+.66*sc,z+.15*sc,.022*sc,FM.eye)}dsph(x,y+.58*sc,z+.15*sc,.06*sc,FM.plushL)}
+function conveyor(x0,x1,z,w=1.2){col(x0,0,z-w/2,x1,.9,z+w/2);dbox(x0,.75,z-w/2,x1,.9,z+w/2,FM.belt);dbox(x0,.6,z-w/2-.05,x1,.75,z+w/2+.05,FM.frame);for(let x=x0+.3;x<x1;x+=1.8)for(const s of[-1,1])dbox(x-.05,0,z+s*(w/2-.05)-.05,x+.05,.6,z+s*(w/2-.05)+.05,FM.frame);
+ for(let x=x0+.5;x<x1-.3;x+=rnd(.6,1.4)){const k=(Math.random()*3)|0;if(k===0)dsph(x,.98,z+rnd(-.3,.3),.08,FM.skin);else if(k===1)dbox(x-.05,.9,z-.15,x+.05,.94,z+.15,FM.skin);else bear(x,.9,z,.35)}}
+function press(x,z){col(x-1,0,z-1,x+1,3.4,z+1);dbox(x-1,0,z-1,x+1,.6,z+1,FM.press);for(const[a,b]of[[-1,-1],[.7,-1],[-1,.7],[.7,.7]])dbox(x+a,.6,z+b,x+a+.3,3.2,z+b+.3,FM.press);dbox(x-1,3.2,z-1,x+1,3.4,z+1,FM.press);dbox(x-.55,1.6,z-.55,x+.55,2.6,z+.55,M.steel);dcyl(x,2.9,z,.15,.15,.6,M.steel,8);
+ for(let k=0;k<6;k++)dbox(x-1.01+k*.34,.62,z+1,x-.84+k*.34,.9,z+1.01,k%2?FM.frame:FM.belt)}
+beginMap(0,400,MAPS.length);
+{const HH=9,CW=4.5,W=FM.wall;
+ slab(-.2,-20.2,84.2,32.2,0,FM.floor,.3,{noLos:true,ts:3});box(-.2,HH,-20.2,60.2,HH+.3,20.2,M.ceil,{noLos:true});box(-.2,4,20,60.2,4.3,32.2,M.ceil,{noLos:true});box(60,7,-20.2,84.2,7.3,20.2,M.ceil,{noLos:true});
+ wallX(-20,0,84,[],0,HH,W);wallZ(0,-20,32,[],0,HH,W);wallX(20,0,60,[[10,1.6],[30,1.6],[50,1.6]],0,HH,W);wallX(32,0,60,[],0,4,W);wallZ(60,20,32,[],0,4,W);wallX(20,60,84,[],0,7,W);
+ wallZ(60,-20,20,[[0,1.8]],0,HH,W);wallZ(84,-20,20,[[0,2.4]],0,7,W);
+ const lock=box(59.9,0,-.9,60.1,DH,.9,M.steel,{ts:1}),exit=box(83.9,0,-1.2,84.1,DH,1.2,M.steel,{ts:1});
+ slab(84,-2,87,2,0,M.conc,.3,{noLos:true});wallX(-2.15,84.15,87,[],0,3,M.conc);wallX(2.15,84.15,87,[],0,3,M.conc);wallZ(87,-2,2,[],0,3,M.conc);box(84,3,-2.15,87,3.2,2.15,M.metal);
+ glow(83.84,2.7,-.4,83.86,2.9,.4,0xff3020);glow(59.84,2.7,-.4,59.86,2.9,.4,0x40ff60);
+ cgeo(new THREE.PlaneGeometry(9,2.25),30,6.2,-19.83,FM.sign);
+ // ---- production floor ----
+ conveyor(8,24,-6);conveyor(28,44,-6);conveyor(8,24,2);conveyor(28,44,2);conveyor(8,24,10);conveyor(28,44,10);for(const[x,z]of[[6,-6],[46,2],[6,10],[46,-6]])press(x,z);
+ for(const[x,z]of[[50,8],[52,-4],[14,15.5],[36,15.5],[20,-12],[34,-12]]){crate(x-.7,z-.7,x+.7,z+.7,1.1);for(let k=0;k<4;k++)dsph(x+rnd(-.5,.5),1.2,z+rnd(-.5,.5),.08,FM.skin)}
+ for(let x=10;x<44;x+=4){dbox(x-.02,HH-1.2,-14,x+.02,HH,-14+.04,M.metal);for(const z of[-6,2,10])if(Math.random()<.6){const y=HH-2.6-rnd(0,1);dbox(x-.01,y+.4,z-.01,x+.01,HH,z+.01,M.metal);doll(x,y,z,'+z',2.2,(x+z)|0)}}
+ for(const z of[-6,2,10])dbox(8,HH-.6,z-.04,44,HH-.5,z+.04,M.metal);
+ bear(52,0,14,5);col(50.8,0,12.9,53.2,2.6,15.1);
+ // catwalk along the north wall, two stairs up, the foreman's office over the east end
+ slab(0,-20,48,-17.6,CW,FM.grate,.12);slab(48,-20,60,-13,CW,FM.grate,.12);railX(-17.6,4.5,43.9,CW);railX(-17.6,0,1.9,CW);railZ(48,-17.6,-13,CW);railX(-13,48,51.1,CW);
+ stairs(2,-17.5,4.4,-10.5,'-z',0,CW,M.steel);railZ(4.45,-17.5,-10.5,0);stairs(44,-17.5,46.4,-10.5,'-z',0,CW,M.steel);railZ(43.95,-17.5,-10.5,0);
+ for(const x of[12,24,36,50,58])for(const z of[-17.7,x>=48?-13.1:-17.7])dbox(x-.06,0,z-.06,x+.06,CW,z+.06,M.metal);
+ wallX(-13.2,51.2,60,[],CW,3,W);wallZ(51.2,-20,-13.2,[[-16,1.6]],CW,3,W);box(51,CW+3,-20,60,CW+3.2,-13,M.ceil);glow(51.04,CW+1.2,-19.3,51.08,CW+2.2,-18.3,0x3a4a50);for(const x of[54,57])glow(x-.6,CW+1.2,-13.04,x+.6,CW+2.2,-13,0x3a4a50);
+ const kd=[55.4,-19.2,58,-18.2];desk('+z',...kd,CW,false);chair(56.7,-17.6,'-z',CW);filing('-x',59,-16.4,59.85,-15,CW);closet('-x',58.4,-15,59.85,-13.4+.0,CW);dbox(55.6,CW+1.5,-19.84,58,CW+2.4,-19.8,FM.sign);
+ // ---- annex: paint shop, doll room, break room ----
+ wallZ(20,20,32,[[26,1.4,1]],0,4,W);wallZ(40,20,32,[[26,1.6]],0,4,W);
+ table(2,23,8,24.5,.9,0,M.metal);table(2,28,8,29.5,.9,0,M.metal);for(let k=0;k<10;k++){const x=rnd(2.3,7.7),z=k<5?rnd(23.2,24.3):rnd(28.2,29.3);dcyl(x,1,z,.08,.08,.18,FM.paint[k%4],8)}
+ col(12,0,29.5,19.85,2.6,31.85);dbox(12,0,29.5,19.85,2.6,31.85,M.white);dbox(12.2,.2,29.48,19.6,2.4,29.5,M.dark);for(let k=0;k<5;k++)doll(13+k*1.3,1.1,29.3,'+z',1.5,k);
+ for(let k=0;k<6;k++){const x=rnd(10,18),z=rnd(22,27);dbox(x,.002,z,x+rnd(.4,1),.008,z+rnd(.3,.8),FM.paint[k%4])}closet('+x',.15,21,1.6,22.6);
+ for(const x0 of[20.4,36.8])for(const[za,zb]of[[20.4,25],[27,31.6]]){for(let s=0;s<4;s++){const y=.5+s*.6;dbox(x0,y,za,x0+2.8,y+.04,zb,M.wood)}col(x0-.25,0,za-.25,x0+2.8,2.6,zb+.25)}
+ for(const x0 of[20.4,36.8])for(let s=0;s<4;s++)for(let z=21;z<31.4;z+=.45)if(z<24.8||z>27.2)doll(x0+(x0<30?2.4:.4),.54+s*.6,z,x0<30?'+x':'-x',1,(s*7+z*3)|0);
+ cabinetBody('-z',27,30.8,33,31.85,1.6,0,M.wood,3);for(let k=0;k<5;k++)dbox(27.3+k*1.15,1.6,31,27.9+k*1.15,2.4,31.6,[FM.box,M.wood][k%2]);bear(30,0,25,1.6);closet('+z',33,20.15,34.6,21.6);
+ table(44,24,48,26,.75);for(const x of[44.8,47.2]){chair(x,23.5,'+z');chair(x,26.5,'-z')}vending('-z',52,31.1,53.2,31.85);for(let k=0;k<6;k++)cabinetBody('-x',59,22+k*.6,59.85,22.55+k*.6,1.9,0,M.metal,1);closet('-z',41,30.4,42.6,31.85);
+ // ---- shipping warehouse past the locked door ----
+ for(const z of[-16,-9,9,16])rack(63,z-.6,81,z+.6,4.2,4,0);for(let k=0;k<8;k++){const x=rnd(63.5,80),z=[-16,-9,9,16][k%4];for(let j=0;j<3;j++)dbox(x+j*.6,1.02+(k%3)*1.2,z-.4,x+j*.6+.5,1.5+(k%3)*1.2,z+.4,FM.box)}
+ crate(66,-3,67.4,-1.6,1.2);crate(74,2,75.4,3.4,1.2);crate(78,-4,79.6,-2.4,1.4);
+ // lights
+ const L1=pLight(0xffe0b0,5.5,26,16,7,0),L2=pLight(0xffd8a0,5,24,40,7,0),L3=pLight(0xffc890,4,20,30,3.4,26),L4=pLight(0xd0e0ff,4,22,72,5.5,0);
+ for(let x=6;x<58;x+=8)for(const z of[-10,4])glow(x-1,HH-.05,z-.15,x+1,HH-.03,z+.15,0xfff0d0);
+ const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,19.84,Math.PI),makeSeal(70,1.6,-19.84,0)];
+ for(const c of[[4,0,-17],[26,0,-2],[26,0,6],[50,0,-16],[3,CW,-18.8],[40,CW,-18.8],[10,0,26],[30,0,22],[50,0,22],[56,0,30],[72,0,0],[2,0,6,'shotgun'],[57,0,17,'rifle']])addChest(...c);
+ const kp=[(kd[0]+kd[2])/2-.4,CW+.8,(kd[1]+kd[3])/2];
+ const ln=[[3.2,0,-10,3.2,CW,-18.8],[45.2,0,-10,45.2,CW,-18.8],[10,0,19.1,10,0,20.9],[30,0,19.1,30,0,20.9],[50,0,19.1,50,0,20.9],[39.1,0,26,40.9,0,26],[50.3,CW,-16,52.1,CW,-16],[59.1,0,0,60.9,0,0]];
+ const nav=genNav([{x0:0,z0:-20,x1:84,z1:32,y:0},{x0:0,z0:-20,x1:60,z1:-13,y:CW}],ln,lock,1.2);
+ endMap({name:'the Toy Factory',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(3,0,0),keyPos:MP(...kp),exitZone:[84.4,400-1.6,86.6,400+1.6],
+  spawns:{},env:{fog:0x16140f,dens:.045,sky:0xa09880,gnd:0x2a2620,hi:1.2},
+  txt:{key:"Find the foreman's key in the office up on the catwalk",unlock:'The warehouse door unlocks',seals:'Break the seals',open:'The warehouse door clanks open. Get to the loading bay!',exit:'Escape through the loading bay'}});}
+Math.random=_MRf;
 
 // ---------- lobby map vote ----------
 let myVote=-1,lastPlayed=[],netTally=null;const votes=new Map();

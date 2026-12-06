@@ -6,6 +6,10 @@ An original multiplayer VR horror game that runs in the browser (WebXR, built wi
 
 Open **https://link0035.github.io/ashgrove-house/** in the Meta Quest Browser and tap **Enter VR**. It also runs on a desktop browser with mouse and keyboard.
 
+## Maps
+
+Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway and the Toy Factory. Each one hides a key that unlocks the way out.
+
 ## VR controls
 
 - Swing your arms against the floor and walls to move (with or without the gun in hand); grip a surface to climb.
