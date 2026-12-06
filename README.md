@@ -8,7 +8,7 @@ Open **https://link0035.github.io/ashgrove-house/** in the Meta Quest Browser an
 
 ## Maps
 
-Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway and the Toy Factory. Each one hides a key that unlocks the way out. The key is placed somewhere new every game, always on a clear surface you can see and reach, away from the exit. The School, Hospital, Science Lab, Sunken Ship and Mountain Lodge each have a second two-floor wing joined by corridors, and the Subway has a closed Line 2 platform, service galleries and pump and generator rooms.
+Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway and the Toy Factory. Each one hides a key that unlocks the way out. The key is placed somewhere new every game, always on a clear surface you can see and reach, away from the exit. The School, Hospital, Science Lab, Sunken Ship, Mountain Lodge and Toy Factory each have a second two-floor wing joined by corridors, and the Subway has a closed Line 2 platform, service galleries and pump and generator rooms.
 
 ## Monsters
 

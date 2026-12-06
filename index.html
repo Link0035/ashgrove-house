@@ -2642,7 +2642,7 @@ function press(x,z){col(x-1,0,z-1,x+1,3.4,z+1);dbox(x-1,0,z-1,x+1,.6,z+1,FM.pres
 beginMap(0,400,MAPS.length);
 {const HH=9,CW=4.5,W=FM.wall;
  slab(-.2,-20.2,84.2,32.2,0,FM.floor,.3,{noLos:true,ts:3});box(-.2,HH,-20.2,60.2,HH+.3,20.2,M.ceil,{noLos:true});box(-.2,4,20,60.2,4.3,32.2,M.ceil,{noLos:true});box(60,7,-20.2,84.2,7.3,20.2,M.ceil,{noLos:true});
- wallX(-20,0,84,[],0,HH,W);wallZ(0,-20,32,[],0,HH,W);wallX(20,0,60,[[10,1.6],[30,1.6],[50,1.6]],0,HH,W);wallX(32,0,60,[],0,4,W);wallZ(60,20,32,[],0,4,W);wallX(20,60,84,[],0,7,W);
+ wallX(-20,0,84,[],0,HH,W);wallZ(0,-20,32,[],0,HH,W);wallX(20,0,60,[[10,1.6],[30,1.6],[50,1.6]],0,HH,W);wallX(32,0,60,[[10.5,1.6],[47.5,1.6]],0,4,W);wallZ(60,20,32,[],0,4,W);wallX(20,60,84,[],0,7,W);
  wallZ(60,-20,20,[[0,1.8]],0,HH,W);wallZ(84,-20,20,[[0,2.4]],0,7,W);
  const lock=box(59.9,0,-.9,60.1,DH,.9,M.steel,{ts:1}),exit=box(83.9,0,-1.2,84.1,DH,1.2,M.steel,{ts:1});
  slab(84,-2,87,2,0,M.conc,.3,{noLos:true});wallX(-2.15,84.15,87,[],0,3,M.conc);wallX(2.15,84.15,87,[],0,3,M.conc);wallZ(87,-2,2,[],0,3,M.conc);box(84,3,-2.15,87,3.2,2.15,M.metal);
@@ -2672,14 +2672,15 @@ beginMap(0,400,MAPS.length);
  // ---- shipping warehouse past the locked door ----
  for(const z of[-16,-9,9,16])rack(63,z-.6,81,z+.6,4.2,4,0);for(let k=0;k<8;k++){const x=rnd(63.5,80),z=[-16,-9,9,16][k%4];for(let j=0;j<3;j++)dbox(x+j*.6,1.02+(k%3)*1.2,z-.4,x+j*.6+.5,1.5+(k%3)*1.2,z+.4,FM.box)}
  crate(66,-3,67.4,-1.6,1.2);crate(74,2,75.4,3.4,1.2);crate(78,-4,79.6,-2.4,1.4);
+ const FA=annex({xw:0,xe:56,zN0:32,gap:10,dN:12,dS:12,halls:[0,7],UF:4.2,HT:3.8,mat:W,rw:7,lc:0xffe0b0,floor:FM.floor,stair:M.steel,conn:[10.5,47.5],types:['storage','office','art','storage','kitchen','restroom','office','storage','lab']});
  // lights
  const L1=pLight(0xffe0b0,5.5,26,16,7,0),L2=pLight(0xffd8a0,5,24,40,7,0),L3=pLight(0xffc890,4,20,30,3.4,26),L4=pLight(0xd0e0ff,4,22,72,5.5,0);
  for(let x=6;x<58;x+=8)for(const z of[-10,4])glow(x-1,HH-.05,z-.15,x+1,HH-.03,z+.15,0xfff0d0);
- const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,19.84,Math.PI),makeSeal(70,1.6,-19.84,0)];
+ const ss=[makeSeal(.16,1.5,FA.zc,Math.PI/2),makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,19.84,Math.PI),makeSeal(70,1.6,-19.84,0)];
  for(const c of[[4,0,-17],[26,0,-2],[26,0,6],[50,0,-16],[3,CW,-18.8],[40,CW,-18.8],[10,0,26],[30,0,22],[50,0,22],[56,0,30],[72,0,0],[2,0,6,'shotgun'],[57,0,17,'rifle']])addChest(...c);
  const kp=[(kd[0]+kd[2])/2-.4,CW+.8,(kd[1]+kd[3])/2];
  const ln=[[3.2,0,-10,3.2,CW,-18.8],[45.2,0,-10,45.2,CW,-18.8],[10,0,19.1,10,0,20.9],[30,0,19.1,30,0,20.9],[50,0,19.1,50,0,20.9],[39.1,0,26,40.9,0,26],[50.3,CW,-16,52.1,CW,-16],[59.1,0,0,60.9,0,0]];
- const nav=genNav([{x0:0,z0:-20,x1:84,z1:32,y:0},{x0:0,z0:-20,x1:60,z1:-13,y:CW}],ln,lock,1.2);
+ ln.push(...FA.links);const nav=genNav([{x0:0,z0:-20,x1:84,z1:32,y:0},{x0:0,z0:-20,x1:60,z1:-13,y:CW},...FA.levels],ln,lock,1.2);
  endMap({name:'the Toy Factory',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(3,0,0),keyPos:MP(...kp),exitZone:[84.4,400-1.6,86.6,400+1.6],
   spawns:{},env:{fog:0x16140f,dens:.045,sky:0xa09880,gnd:0x2a2620,hi:1.2},
   txt:{key:"Find the foreman's key in the office up on the catwalk",unlock:'The warehouse door unlocks',seals:'Break the seals',open:'The warehouse door clanks open. Get to the loading bay!',exit:'Escape through the loading bay'}});}
