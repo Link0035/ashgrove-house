@@ -8,11 +8,17 @@ Open **https://link0035.github.io/ashgrove-house/** in the Meta Quest Browser an
 
 ## Maps
 
-Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway and the Toy Factory. Each one hides a key that unlocks the way out. The key is placed somewhere new every game, always on a clear surface you can see and reach, away from the exit. The School, Hospital, Science Lab, Sunken Ship, Mountain Lodge and Toy Factory each have a second two-floor wing joined by corridors, and the Subway has a closed Line 2 platform, service galleries and pump and generator rooms.
+Seventeen maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway, the Toy Factory, the Campsite, the Cemetery, the Mall, the Prison and the Marina. Each one hides a key that unlocks the way out. The key is placed somewhere new every game, always on a clear surface you can see and reach, away from the exit. The School, Hospital, Science Lab, Sunken Ship, Mountain Lodge and Toy Factory each have a second two-floor wing joined by corridors, and the Subway has a closed Line 2 platform, service galleries and pump and generator rooms.
+
+- **The Campsite:** a big summer camp in the woods with 20 cabins you can walk into and hide in (every cabin has a closet), a mess hall, the counsellors' lodge, outhouses, a tool shed, and the boathouse and dock as the way out.
+- **The Cemetery:** a fog-drowned churchyard with a church you can search, a bell tower you can climb, eight family tombs, a hedge maze with a statue at its heart and the gravedigger's cottage.
+- **The Mall:** two floors of dead shops round a skylit atrium (clothes shops with fitting rooms to hide in, toys, books, an arcade), a food court and the parking garage.
+- **The Prison:** a two-tier cell block, the admin wing (guard room lockers, the warden's office, the infirmary), the cafeteria and showers, and the exercise yard with its guard towers.
+- **The Marina:** piers out over black water, moored boats, a houseboat you can go inside, shipping containers, the harbour office, a restaurant and the ferry.
 
 ## Monsters
 
-Monsters never stand still waiting: when they lose track of you they sweep the area around where survivors were last heard. New this update: the Clown, the Blob, the Machine, the Dolls, the Glutton and the Amalgam (it can be knocked down but always gets back up). Every monster now breathes, leans into a chase, lunges when it attacks, flinches when hit and turns its head to track you.
+Monsters never stand still waiting: when they lose track of you they sweep the area around where survivors were last heard. New this update: the Clown, the Blob, the Machine, the Dolls, the Glutton and the Amalgam (it can be knocked down but always gets back up). Every monster now breathes, leans into a chase, lunges when it attacks, flinches when hit and turns its head to track you. **The Groundskeeper** haunts the Campsite: a huge, silent caretaker in an oilskin coat, his face hidden behind a mask carved from a slice of birch log, carrying a lantern and a rusty boat hook. He never runs, never stops, and kicks doors in when he is chasing you.
 
 ## VR controls
 
