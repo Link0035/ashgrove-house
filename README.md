@@ -8,7 +8,7 @@ Open **https://link0035.github.io/ashgrove-house/** in the Meta Quest Browser an
 
 ## VR controls
 
-- Swing your arms against the floor and walls to move (with or without the gun in hand), or walk with the **left stick**; grip a surface to climb.
+- Swing your arms against the floor and walls to move (with or without the gun in hand); grip a surface to climb.
 - Jump: shove down hard on the floor and lift your hands off.
 - **B** draws or holsters the gun (right hand), **right trigger** fires, **A** reloads.
 - Push the **right stick up** to switch guns; the right stick also snap-turns.
