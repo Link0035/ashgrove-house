@@ -369,9 +369,12 @@ const inZone=(p,z)=>p.x>z[0]&&p.x<z[2]&&p.z>z[1]&&p.z<z[3]&&p.y>(z[4]||0)&&p.y<(
 const HR=.085;let MAXV=7.5;
 const mittGeo=new THREE.SphereGeometry(HR,14,10);
 const hands=[0,1].map(i=>{const grip=renderer.xr.getControllerGrip(i);rig.add(grip);
- const mat=new THREE.MeshLambertMaterial({color:0xcbb89a,emissive:0x080604});grip.add(new THREE.Mesh(mittGeo,mat));
- const h={grip,mat,src:null,stuck:false,contact:new V(),normal:new V(),world:new V(),prev:new V(),speed:0,cool:0,side:'right',trig:false};
- grip.addEventListener('connected',e=>{h.src=e.data;h.side=e.data.handedness;equip(h)});
+ const mat=new THREE.MeshLambertMaterial({color:0xcbb89a,emissive:0x080604}),fur=new THREE.MeshLambertMaterial({color:0x2a2420,emissive:0x050403});
+ const vis=new THREE.Group();grip.add(vis);const palm=new THREE.Mesh(mittGeo,mat);palm.scale.set(1,.62,1.15);vis.add(palm);const cuff=new THREE.Mesh(new THREE.CylinderGeometry(HR*.8,HR*.95,.09,10).rotateX(Math.PI/2),fur);cuff.position.z=.08;vis.add(cuff);
+ const fingers=[];for(let k=0;k<4;k++){const f=new THREE.Group();f.position.set(-.039+k*.026,-.005,-HR*.9);const seg1=new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,.05,6).rotateX(Math.PI/2).translate(0,0,-.025),mat);f.add(seg1);vis.add(f);fingers.push(f)}
+ const th=new THREE.Group();th.position.set(.05,-.01,-.02);th.rotation.y=-.7;th.add(new THREE.Mesh(new THREE.CylinderGeometry(.011,.013,.045,6).rotateX(Math.PI/2).translate(0,0,-.022),mat));vis.add(th);
+ const h={grip,mat,vis,fingers,th,curl:0,src:null,stuck:false,contact:new V(),normal:new V(),world:new V(),prev:new V(),speed:0,cool:0,side:'right',trig:false};
+ grip.addEventListener('connected',e=>{h.src=e.data;h.side=e.data.handedness;if(h.side==='left')h.th.position.x=-.05,h.th.rotation.y=.7;equip(h)});
  grip.addEventListener('disconnected',()=>{h.src=null;h.stuck=false});return h});
 
 function equip(h){if(h.side==='left'){h.grip.add(wrist);if(xr){h.grip.add(torch);torch.position.set(0,.02,-.05);torch.rotation.set(-.3,0,0)}}
@@ -1726,7 +1729,7 @@ let standH=0,stepN=0;function step(dt){
  toWorld(camera.position,head);off.set(0,0,0);let n=0;
  if(xr)for(const h of hands){h.cool-=dt;h.grab=!!h.src?.gamepad?.buttons[1]?.pressed;if(!h.src){h.stuck=false;continue}
   h.prev.copy(h.world);toWorld(h.grip.position,h.world);h.speed=h.speed*.8+.2*h.world.distanceTo(h.prev)/dt;
-  if(h.stuck){tmp.subVectors(h.world,h.contact);if(h.grab?tmp.length()>.9:(tmp.dot(h.normal)>.05||tmp.length()>.5))h.stuck=false;else{off.sub(tmp);n++;continue}}
+  if(h.stuck){tmp.subVectors(h.world,h.contact);if(h.grab?tmp.length()>.9:(tmp.dot(h.normal)>.035||tmp.length()>1))h.stuck=false;else{off.sub(tmp);n++;continue}}
   pushOut(h.world,h.grab?HR+.035:HR,push);if(h.grab&&push.lengthSq()>1e-8&&push.length()<.04)push.multiplyScalar(1e-3);
   // a fast swing can carry a hand deep into a floor in one frame; always resolve that upward, never down through the floor
   {const g=groundAt(h.world.x,h.world.z,h.prev.y+HR*.5);if(h.prev.y>=g-.02&&h.world.y<g+HR&&h.world.y>g-.6)push.set(0,g+HR-h.world.y,0);else if(push.y<-.01&&Math.abs(push.y)>Math.hypot(push.x,push.z))push.set(0,0,0)}
@@ -1734,7 +1737,7 @@ let standH=0,stepN=0;function step(dt){
    if(h.cool<=0){const sp=Math.min(1.3,h.speed/3);tone(60+Math.random()*30,.1,'triangle',.05+.25*sp,.5);hiss(.06,.04+.2*sp,900);buzz(h,.15+sp*.5,25);if(sp>.25)noise(h.contact,sp*1.6)}h.cool=.15}}
  if(n){off.divideScalar(n);if(off.length()>.25)off.setLength(.25);rig.position.add(off);hist.push(off.clone().divideScalar(dt));if(hist.length>8)hist.shift();
   vel.set(0,0,0);let wsum=0;hist.forEach((v,i)=>{const w=i+1;vel.addScaledVector(v,w);wsum+=w});vel.divideScalar(wsum);wasTouching=true}
- else{if(wasTouching){vel.multiplyScalar(highJump?1.75:1.45);if(vel.y>.6)vel.y=Math.max(vel.y*1.35,highJump?4.6:3.4);MAXV=highJump?11:7.5;if(vel.length()>MAXV)vel.setLength(MAXV);wasTouching=false;hist.length=0}
+ else{if(wasTouching){vel.multiplyScalar(highJump?1.6:1.3);if(vel.y>.8)vel.y=Math.max(vel.y*1.15,highJump?4:2.8);MAXV=highJump?10:7.5;if(vel.length()>MAXV)vel.setLength(MAXV);wasTouching=false;hist.length=0}
   vel.y-=9.8*dt;vel.multiplyScalar(1-.04*dt);if(!xr)desktopMove(dt);rig.position.addScaledVector(vel,dt)}
  // optional thumbstick walking on the left stick, for anyone who finds arm-swinging tiring
  let stick=false;if(xr&&state!=='menu'){const L=hands.find(h=>h.side==='left'),ax=L?.src?.gamepad?.axes;if(ax){const sx=ax[2]??0,sy=ax[3]??0;if(Math.hypot(sx,sy)>.18){stick=true;camera.getWorldDirection(tmp);tmp.y=0;tmp.normalize();const rx=-tmp.z,rz=tmp.x,spd=3.2,wx=(tmp.x*-sy+rx*sx)*spd,wz=(tmp.z*-sy+rz*sx)*spd,k=Math.min(1,dt*(grounded?12:2.5));
@@ -1745,8 +1748,10 @@ let standH=0,stepN=0;function step(dt){
  const drop=xr?Math.min(.88,Math.max(.45,standH*.48)):.9;
  body(head,.18);tmp.copy(head);tmp.y-=drop-.25;body(tmp,.25);
  if(grounded&&!wasGround&&fall<-3.5){hiss(.15,.25,500);noise(head,Math.min(1.5,-fall/4))}
- if(grounded&&!n&&xr&&!stick){const k=Math.exp(-3.5*dt);vel.x*=k;vel.z*=k}
- toWorld(camera.position,head)}
+ if(grounded&&!n&&xr&&!stick){const k=Math.exp(-4.5*dt);vel.x*=k;vel.z*=k}
+ toWorld(camera.position,head);
+ if(xr)for(const h of hands){if(!h.vis)continue;if(h.stuck){h.grip.updateMatrixWorld(true);h.vis.position.copy(h.grip.worldToLocal(tmp.copy(h.contact).sub(rig.position).add(rig.position)))}else h.vis.position.set(0,0,0);
+  const want=h.grab||(h.src?.gamepad?.buttons[0]?.pressed&&!(h.side==='right'&&gunHeld))?1:h.stuck?.35:0;h.curl+=(want-h.curl)*Math.min(1,dt*18);for(const f of h.fingers)f.rotation.x=-h.curl*1.5;h.th.rotation.x=-h.curl*.8;h.vis.visible=!(h.side==='right'&&gunHeld)}}
 const nrm=new V();
 function body(c,r){pushOut(c,r,push);if(push.lengthSq()<1e-10)return;rig.position.add(push);head.add(push);
  nrm.copy(push).normalize();const vn=vel.dot(nrm);if(vn<0)vel.addScaledVector(nrm,-vn);if(nrm.y>.5)grounded=true;if(Math.abs(nrm.y)<.3)wallTouch=true}
