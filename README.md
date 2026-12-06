@@ -8,7 +8,11 @@ Open **https://link0035.github.io/ashgrove-house/** in the Meta Quest Browser an
 
 ## Maps
 
-Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway and the Toy Factory. Each one hides a key that unlocks the way out.
+Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital, the Science Lab, the Cave System, the Backrooms, the School, the Carnival, the Sunken Ship, the Mountain Lodge, the Subway and the Toy Factory. Each one hides a key that unlocks the way out. The key is placed somewhere new every game, always on something you can reach and away from the exit.
+
+## Monsters
+
+Monsters never stand still waiting: when they lose track of you they sweep the area around where survivors were last heard. New this update: the Clown, the Blob, the Machine, the Dolls, the Glutton and the Amalgam (it can be knocked down but always gets back up). Every monster now breathes, leans into a chase, lunges when it attacks, flinches when hit and turns its head to track you.
 
 ## VR controls
 
@@ -23,6 +27,7 @@ Twelve maps, voted on in the lobby: Ashgrove House, the Warehouse, the Hospital,
 ## Desktop extras
 
 - **G** throws a bottle, **V** sets a bear trap.
+- Walking into a stair step climbs it automatically.
 - **K** in the lobby picks a monster to play (click to attack).
 
 ## Be a monster
