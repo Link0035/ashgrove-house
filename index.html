@@ -54,6 +54,8 @@ small{display:block;color:#8a7f73;font-size:13px;line-height:1.5}
 <script type="module">
 import * as THREE from 'three';
 const V=THREE.Vector3,$=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a);
+// the maps are built a piece at a time, letting the page breathe between them, with a progress count on the buttons (a phone-class headset can take a while)
+let LOADK=0;const LOADN=17,LOADP=()=>{LOADK++;const t='Loading '+Math.round(LOADK/LOADN*100)+'%';for(const id of['vr','desk']){const b=$(id);if(b){b.disabled=true;b.textContent=t}}return new Promise(r=>setTimeout(r,0))};LOADP();
 
 // ---------- renderer / scene ----------
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -1669,6 +1671,7 @@ function trailer(x0,z0,x1,z1){col(x0,0,z0,x1,3.8,z1);container(x0,z0,x1,z1,1.25,
  for(const z of[z0+.4,z1-.6])dbox(x1-3,0,z,x1-2.8,1.1,z+.2,M.steel);dbox(x0-.06,.95,z0+.2,x0,1.15,z0+.5,M.ledA||M.rackO);dbox(x0-.06,.95,z1-.5,x0,1.15,z1-.2,M.ledA||M.rackO)}
 function yardPole(x,z,c=0xffe2b0){col(x-.15,0,z-.15,x+.15,6.2,z+.15);dcyl(x,3.1,z,.07,.1,6.2,M.metal,8);dbox(x-.12,0,z-.12,x+.12,.5,z+.12,M.conc);dbox(x-.9,6.1,z-.08,x+.1,6.2,z+.08,M.metal);dbox(x-1.1,5.92,z-.22,x-.5,6.1,z+.22,M.metal);glow(x-1.05,5.9,z-.17,x-.55,5.92,z+.17,c)}
 // ================= WAREHOUSE (3 levels) =================
+await LOADP();
 beginMap(200,0,MAPS.length);
 {const GM=4.5,TP=9,RF=13.5;
  slab(-.2,-15.2,40.2,15.2,0,M.conc,.3,{noLos:true});box(-.2,RF,-15.2,40.2,RF+.3,15.2,M.ceil,{noLos:true});
@@ -1786,6 +1789,7 @@ function orLamp(x,z,y=0){dcyl(x,y+3.9,z,.03,.03,.6,M.steel,6);dcyl(x,y+3.5,z,.35
 function washer(x0,z0,x1,z1,f,y=0){col(x0,y,z0,x1,y+1,z1);const F=frame(f,x0,z0,x1,z1,y);F.b(0,0,0,F.L,1,F.D,M.white);F.c(F.L/2,.5,F.D,.25,.25,.02,M.glass,16);F.b(.1,.85,F.D,F.L-.1,.92,F.D+.01,M.metal)}
 function sinkU(f,x0,z0,x1,z1,y=0){cabinetBody(f,x0,z0,x1,z1,.85,y,M.white);const F=frame(f,x0,z0,x1,z1,y);F.b(F.L/2-.25,.85,.1,F.L/2+.25,.88,F.D-.1,M.steel);F.b(F.L/2-.02,.88,.05,F.L/2+.02,1.15,.1,M.steel);F.b(F.L/2-.3,1.2,0,F.L/2+.3,1.8,.02,M.glass)}
 function stall(x0,z0,x1,z1,y=0){for(const x of[x0,x1-.05])box(x,y+.15,z0,x+.05,y+2,z1,M.white,{ts:1});dcyl((x0+x1)/2,y+.22,z0+.4,.2,.18,.44,M.white,12);dbox((x0+x1)/2-.2,y,z0+.05,(x0+x1)/2+.2,y+.8,z0+.25,M.white)}
+await LOADP();
 beginMap(-200,0,MAPS.length);
 {const UF=4.5,HT=4.2,W=M.tile;
  slab(-.2,-14.2,36.2,14.2,0,M.lino,.3,{noLos:true});box(-.2,UF+HT,-14.2,36.2,UF+HT+.3,14.2,M.ceil,{noLos:true});
@@ -1882,6 +1886,7 @@ function specTank(x,z,y=0,broken=false){col(x-.5,y,z-.5,x+.5,y+(broken?.4:2.4),z
  if(broken){for(let i=0;i<5;i++){const a=rnd(0,6.28);dbox(x+Math.cos(a)*.45,y+.3,z+Math.sin(a)*.45,x+Math.cos(a)*.45+.08,y+.3+rnd(.2,.6),z+Math.sin(a)*.45+.03,M.glass)}dbox(x-1,y+.005,z-.8,x+1.2,y+.012,z+.9,M.specL)}
  else{dcyl(x,y+1.25,z,.46,.46,1.9,M.glass,16);dcyl(x,y+1.2,z,.44,.44,1.8,M.specL,16);dsph(x,y+1.3,z,.22,M.flesh,.8,2.2,.7);dsph(x,y+1.85,z,.13,M.flesh)}dcyl(x,y+2.6,z,.06,.06,.4,M.steel,6)}
 function microscope(x,z,y){dbox(x-.1,y,z-.12,x+.1,y+.03,z+.12,M.resin);dbox(x-.03,y,z+.06,x+.03,y+.3,z+.12,M.resin);dbox(x-.08,y+.12,z-.06,x+.08,y+.14,z+.06,M.resin);dcyl(x,y+.28,z+.02,.025,.025,.18,M.white,8,.5)}
+await LOADP();
 beginMap(0,200,MAPS.length);
 {const UF=4.5,HT=4.2,W=M.labW,TOP=UF+HT;
  slab(-.2,-15.2,40.2,15.2,0,M.epoxy,.3,{noLos:true});box(-.2,TOP,-15.2,40.2,TOP+.3,15.2,M.ceil,{noLos:true});
@@ -1993,6 +1998,7 @@ function mineCart(x0,z0,x1,z1){col(x0,0,z0,x1,1.1,z1);dbox(x0,.25,z0,x1,1.1,z1,M
 function stoneTablet(x,y,z,ry){const ax=Math.abs(Math.sin(ry))>.5;// tablet set into the wall, the seal floats on it
  if(ax)dbox(x-(ry>0?.45:-.45),y-.6,z-.5,x,y+.6,z+.5,M.stone);else dbox(x-.5,y-.6,z-(Math.abs(ry)<.1?.45:-.45),x+.5,y+.6,z,M.stone)}
 const _MRc=Math.random;Math.random=(function(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})(4242);
+await LOADP();
 beginMap(0,-200,MAPS.length);
 {const LH=2.4,CT=6,CS=2,Z0=-18;
  const CORE=[
@@ -2119,6 +2125,7 @@ function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a
 function drum(x,z,y=0){col(x-.3,y,z-.3,x+.3,y+.9,z+.3);dcyl(x,y+.45,z,.29,.29,.9,M.rackB,12);for(const yy of[.1,.8])dcyl(x,y+yy,z,.3,.3,.04,M.metal,12)}
 function tank(x,z,y,r,h){col(x-r,y,z-r,x+r,y+h,z+r);dcyl(x,y+h/2,z,r,r,h-.2,M.metal,16);dsph(x,y+h-.1,z,r,M.metal,1,.35,1);dcyl(x,y+h*.6,z+r,.1,.1,.03,M.ivory,10,Math.PI/2);dcyl(x+r*.7,y+h+.4,z,.08,.08,.8,M.metal,8)}
 const _MRb=Math.random;Math.random=seeded(1337);
+await LOADP();
 beginMap(200,200,MAPS.length);
 {const C=20,R=18,CS=4,Z0=-36,XE=80,L2=4,H0=3,H2=2.8;const X=c=>c*CS,Z=r=>Z0+r*CS,key=(c,r)=>c+','+r;
  const manila=[[1,5],[2,5],[1,6],[2,6]].map(p=>key(...p));
@@ -2225,6 +2232,7 @@ Object.assign(FURN,{
   drum(r.x0+.7,RZ(r,1.6),y);dbox(r.x1-1.5,y,RZ(r,1.2),r.x1-.3,y+1,RZ(r,2.6),M.dark);col(r.x1-1.5,y,Math.min(RZ(r,1.2),RZ(r,2.6)),r.x1-.3,y+1,Math.max(RZ(r,1.2),RZ(r,2.6)))},
  library(r){const y=r.y,W=RW(r),D=RD(r);for(let u=1.3;u<W-1;u+=1.9){const a=RZ(r,2.4),b=RZ(r,D-1.3);bookcase('+x',r.x0+u,Math.min(a,b),r.x0+u+.4,Math.max(a,b),2,y,true)}table(r.x0+1,RZ(r,1.2)-.4,r.x1-1,RZ(r,1.2)+.4,.75,y)},
 });
+await LOADP();
 beginMap(-200,200,MAPS.length);
 {const UF=4.2,HT=3.8,TOP=UF+HT,W=SM.wall;
  const SW=wing({xw:0,xe:56,zc:0,dN:12,dS:12,halls:[0,7],outN:[[17.5,1.6],[38.5,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:7,lc:0xfff4dc});
@@ -2316,6 +2324,7 @@ function caravan(x0,z0,x1,z1,mat){box(x0,.4,z0,x1,2.7,z1,mat,{ts:1});col(x0,0,z0
  else{for(const z of[z0+1.2,z1-1.2])for(const x of[x0-.02,x1+.02])dcyl(x,.38,z,.38,.38,.18,M.rubber,12,0,Math.PI/2);for(let z=z0+1;z<z1-1;z+=1.6)for(const x of[x0-.01,x1+.01])glow(x-.005,1.5,z,x+.005,2.1,z+.8,Math.random()<.3?0x4a3a18:0x101418)}}
 function horse(x,y,z,ry,mat){const P=[[.9,.32,.28,0,0,0],[.22,.45,.2,.42,.25,0],[.36,.18,.18,.6,.45,0],[.07,.42,.07,.3,-.36,.08],[.07,.42,.07,.3,-.36,-.08],[.07,.42,.07,-.3,-.36,.08],[.07,.42,.07,-.3,-.36,-.08],[.06,.3,.04,-.5,-.05,0]];
  for(const[w,h,d,px,py,pz]of P){const g=new THREE.BoxGeometry(w,h,d);g.translate(px,py,pz);cgeo(g,x,y,z,mat,0,ry,0)}const s=new THREE.BoxGeometry(.3,.06,.3);s.translate(0,.18,0);cgeo(s,x,y,z,CM.red,0,ry,0)}
+await LOADP();
 beginMap(200,-200,MAPS.length);
 {const FX=84;
  slab(-.3,-36.3,FX+.3,36.3,0,M.dirt,.3,{noLos:true,ts:4});dbox(0,.003,-3.2,74,.013,3.2,CM.path);col(-1,18,-37,89,18.4,37);
@@ -2432,6 +2441,7 @@ Object.assign(FURN,{
   dsph(r.x0+W/2+.6,y+.9,(d[1]+d[3])/2,.18,PM.brass);dcyl(r.x0+W/2+.6,y+.8,(d[1]+d[3])/2,.04,.08,.08,M.wood);painting(r.x0+W/2,y+1.7,r.zb-r.s*.17,r.s>0?'-z':'+z',1.1,.8);return d},
  galley(r){FURN.kitchen(r)},
 });
+await LOADP();
 beginMap(-200,-200,MAPS.length);
 {const UF=4.2,HT=3.8,TOP=UF+HT,W=PM.hull,ZW=13;
  const SW=wing({xw:0,xe:60,zc:0,dN:11,dS:11,halls:[0,9],outN:[[15,1.6],[45,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xd8f0e8});
@@ -2510,6 +2520,7 @@ Object.assign(FURN,{
   dbox(r.x0+.6,y+.002,Math.min(RZ(r,D-3.6),RZ(r,D-1.2)),r.x1-.6,y+.012,Math.max(RZ(r,D-3.6),RZ(r,D-1.2)),LM.rug);armchair(r.x0+1,RZ(r,2.2),'+x',y);if(!o.noCloset&&r.i%2===1)closet('-x',...RR(r,1.45,1.2,2.8),y);else cabinetBody('-x',...RR(r,.5,1.4,2.8),1.1,y,M.wood,2);
   lwin(r.x0+W/2,y+1,r.zb-r.s*.17,'x');if(Math.random()<.4)crate(...RL(r,.6,4.2,5),.45,y)},
 });
+await LOADP();
 beginMap(400,0,MAPS.length);
 {const UF=4.2,HT=3.8,TOP=UF+HT,W=LM.log,ZW=13;
  const SW=wing({xw:0,xe:48,zc:0,dN:11,dS:11,halls:[0,7],outN:[[15,1.6],[33,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xffd8a0});
@@ -2574,6 +2585,7 @@ const TW={
 const WM={tile:L(TW.tile),poster:L(TW.poster),name:L(TW.name),line2:L(TW.line2),bed:L(TW.sleeper),edge:lam(0xd0b020),car:lam(0x8a9298),carD:lam(0x3a4048),seat:lam(0x2a4a7a),rail:lam(0x6a6460),cage:lam(0x2a2a2a)};
 function subLamp(x,y,z){dbox(x-.15,y-.2,z-.15,x+.15,y,z+.15,WM.cage);glow(x-.1,y-.18,z-.1,x+.1,y-.05,z+.1,0xffe0a0)}
 function subBench(x,z,y,alongZ){const[a,b]=alongZ?[.3,1]:[1,.3];col(x-a,y,z-b,x+a,y+.45,z+b);dbox(x-a,y+.4,z-b,x+a,y+.45,z+b,M.wood);for(const s of[-1,1]){const lx=alongZ?x:x+s*(a-.12),lz=alongZ?z+s*(b-.12):z;dbox(lx-(alongZ?a-.05:.04),y,lz-(alongZ?.04:b-.05),lx+(alongZ?a-.05:.04),y+.4,lz+(alongZ?.04:b-.05),M.metal)}}
+await LOADP();
 beginMap(-400,0,MAPS.length);
 {const PY=1,CY=6,CH=4,TH4=4.5,ZW=10;
  slab(-24.2,-ZW-.2,124.2,ZW+.2,0,WM.bed,.3,{noLos:true,ts:3});for(const[x0,z0,x1,z1]of[[-13.4,-28.6,-10.6,-ZW-.2],[-13.4,-28.6,90.6,-25.9],[87.9,-28.6,90.6,-ZW-.2],[33.1,-26,35.9,-ZW-.2],[9.9,-40.1,24.1,-28.4],[39.9,-40.1,54.1,-28.4],[63.9,-26,74.1,-15.9],[95.9,ZW+.2,98.6,36.9],[98.4,21.9,106.1,30.1]])slab(x0,z0,x1,z1,0,M.conc,.3,{noLos:true,ts:3});slab(10,37,100.2,53.2,0,WM.bed,.3,{noLos:true,ts:3});
@@ -2710,6 +2722,7 @@ function conveyor(x0,x1,z,w=1.2){col(x0,0,z-w/2,x1,.9,z+w/2);dbox(x0,.75,z-w/2,x
  for(let x=x0+.5;x<x1-.3;x+=rnd(.6,1.4)){const k=(Math.random()*3)|0;if(k===0)dsph(x,.98,z+rnd(-.3,.3),.08,FM.skin);else if(k===1)dbox(x-.05,.9,z-.15,x+.05,.94,z+.15,FM.skin);else bear(x,.9,z,.35)}}
 function press(x,z){col(x-1,0,z-1,x+1,3.4,z+1);dbox(x-1,0,z-1,x+1,.6,z+1,FM.press);for(const[a,b]of[[-1,-1],[.7,-1],[-1,.7],[.7,.7]])dbox(x+a,.6,z+b,x+a+.3,3.2,z+b+.3,FM.press);dbox(x-1,3.2,z-1,x+1,3.4,z+1,FM.press);dbox(x-.55,1.6,z-.55,x+.55,2.6,z+.55,M.steel);dcyl(x,2.9,z,.15,.15,.6,M.steel,8);
  for(let k=0;k<6;k++)dbox(x-1.01+k*.34,.62,z+1,x-.84+k*.34,.9,z+1.01,k%2?FM.frame:FM.belt)}
+await LOADP();
 beginMap(0,400,MAPS.length);
 {const HH=9,CW=4.5,W=FM.wall;
  slab(-.2,-20.2,84.2,32.2,0,FM.floor,.3,{noLos:true,ts:3});box(-.2,HH,-20.2,60.2,HH+.3,20.2,M.ceil,{noLos:true});box(-.2,4,20,60.2,4.3,32.2,M.ceil,{noLos:true});box(60,7,-20.2,84.2,7.3,20.2,M.ceil,{noLos:true});
@@ -2787,6 +2800,7 @@ function cabin(cx,zDoor,side,n,big){const W=big?8:6,D=big?6:5,x0=cx-W/2,x1=cx+W/
  if(big){table(cx-1,(z0+z1)/2-.5,cx+1,(z0+z1)/2+.5,.75);chair(cx-1.4,(z0+z1)/2,'+x');chair(cx+1.4,(z0+z1)/2,'-x')}
  closet(side>0?'+z':'-z',x1-1.75,side>0?zDoor+.12:zDoor-1.57,x1-.15,side>0?zDoor+1.57:zDoor-.12);
  return[cx,0,zDoor-side*.9,cx,0,zDoor+side*.9]}
+await LOADP();
 beginMap(0,-400,MAPS.length);
 {const SH=112;// lake shore
  slab(-.3,-55.3,SH+.3,55.3,0,CS.grass,.3,{noLos:true,ts:10});slab(SH-.1,-60,175,60,-1.6,M.dirt,.3,{noLos:true,ts:8});box(SH,-.36,-60,175,-.34,60,PM.water,{solid:false,ts:12});
@@ -2884,6 +2898,7 @@ function maus(cx,zDoor,side,name){const W=4.6,D=5,x0=cx-W/2,x1=cx+W/2,z0=side>0?
  mbox(cx-.35,0,back+inS*1.2+(inS>0?0:-2),cx+.45,.85,back+inS*1.2+(inS>0?2:0),CMm.stone,{ts:1});glow(cx+.05-.04,.85,back+inS*2.6-.04,cx+.05+.04,1.05,back+inS*2.6+.04,0xffc060);
  closet(side>0?'-z':'+z',x1-1.7,side>0?z1-1.5:z0+.05,x1-.1,side>0?z1-.05:z0+1.5);
  return[cx,0,zDoor-side*.9,cx,0,zDoor+side*.9]}
+await LOADP();
 beginMap(400,400,MAPS.length);
 {const EW=100,UP_C=3.4,R=[];const res=(a,b,c,d)=>R.push([a,b,c,d]),free=(x,z,m=.8)=>R.every(([a,b,c,d])=>x<a-m||x>c+m||z<b-m||z>d+m);
  slab(-.3,-50.3,EW+.3,50.3,0,CS.grass,.3,{noLos:true,ts:10});slab(EW-.2,-3.2,126,3.2,0,M.dirt,.3,{noLos:true,ts:4});
@@ -2986,6 +3001,7 @@ function shopF(kind,x0,x1,zf,zb,y,name,closetOK=true){const dir=zb>zf?1:-1,cx=(x
  else if(kind==='books'){for(let d=2.8;d<D-2;d+=2.4){const[a,b]=zr(zIn(d),zIn(d+.5));bookcase(fz,x0+1.2,a,x0+5.4,b,2,y);bookcase(fz,x1-5.4,a,x1-1.2,b,2,y)}armchair(cx,zIn(D-1.2),fz,y)}
  else if(kind==='arcade'){for(let d=2.6;d<D-1;d+=1.3)for(const[xa,xb,f]of[[x0+.1,x0+.9,'+x'],[x1-.9,x1-.1,'-x']]){const z=zIn(d);mbox(xa,y,z-.45,xb,y+1.8,z+.45,ML.glassC,{ts:1});const sx=f==='+x'?xb+.01:xa-.01;glow(sx-.01,y+1.05,z-.3,sx+.01,y+1.55,z+.3,[0x2a5a8a,0x8a2a6a,0x3a8a3a,0x8a6a1a][(Math.random()*4)|0])}
   if(closetOK){const[a,b]=back(1.5);closet(fz,cx-.8,a,cx+.8,b,y)}}}
+await LOADP();
 beginMap(-400,400,MAPS.length);
 {const UP=4.5,BX=[8,21.33,34.67,48,61.33,74.67,88],ln=[],RH=8.5;
  slab(-.3,-18.3,112,18.3,0,ML.tile,.3,{noLos:true,ts:3});slab(112,-16.3,142,16.3,0,M.conc,.3,{noLos:true,ts:4});slab(142,-3.3,157,3.3,0,M.conc,.3,{noLos:true,ts:4});
@@ -3046,6 +3062,7 @@ const TPr={
  sign:tex((g,w,h)=>{g.fillStyle='#1a1a18';g.fillRect(0,0,w,h);g.fillStyle='#d8c060';g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('BLOCK C',w/2,h/2);grime(g,w,h,800,.2)},512,128),
 };
 const PR={wall:L(TPr.wall),floor:L(TPr.floor),sign:L(TPr.sign),steel:lam(0x6a6e70,0x060606),mat:lam(0x8a8a70),orange:lam(0xb85a1a),white:lam(0xc0c0b8),tile:lam(0x9aa8a8),glassD:lam(0x0a1012)};
+await LOADP();
 beginMap(400,-400,MAPS.length);
 {const UPP=4,HH=8.4,ln=[];
  slab(-22.3,-14.3,72,14.3,0,PR.floor,.3,{noLos:true,ts:4});slab(72,-30.3,112.3,30.3,0,M.dirt,.3,{noLos:true,ts:8});slab(112,-2.3,124,2.3,0,M.dirt,.3,{noLos:true,ts:3});
@@ -3118,6 +3135,7 @@ const TMa={
  sign:tex((g,w,h)=>{g.fillStyle='#e8e4d8';g.fillRect(0,0,w,h);g.fillStyle='#1a3a5a';g.font='bold 70px serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SALTMARSH MARINA',w/2,h/2-10);g.font='32px serif';g.fillText('moorings · fuel · ferry',w/2,h/2+52);grime(g,w,h,900,.2)},1024,256),
 };
 const MA={deck:L(TMa.deck),cont:[0x7a2a1a,0x1a4a6a,0x2a5a2a,0x8a6a1a,0x5a5a5a].map(c=>new THREE.MeshLambertMaterial({map:TMa.cont,color:c})),sign:L(TMa.sign),hull:lam(0xd8d4c8),hullB:lam(0x1a2a3a),stripe:lam(0x1a3a6a),glassB:lam(0x0a1418),rope:lam(0x8a7a50),buoy:lam(0xc84020),siding:lam(0x7a8a8a),white:lam(0xc8c8c0)};
+await LOADP();
 beginMap(-400,-400,MAPS.length);
 {const SX=46,ln=[],D=[],DY=.05;
  // land, the sea bed, the water
@@ -3687,6 +3705,7 @@ $('vr').onclick=async()=>{audioOn();standH=0;try{const s=await navigator.xr.requ
  catch(e){$('vrnote').textContent='Could not start VR here: '+e.message}};
 $('voice').onchange=async e=>{if(e.target.checked)await voiceStart();else if(VOICE.on){VOICE.stream.getTracks().forEach(t=>t.stop());VOICE.on=false;for(const v of VOICE.calls.values())v.call.close();VOICE.calls.clear()}};
 $('quick').onclick=netQuick;$('host').onclick=netHost;$('join').onclick=()=>netJoin($('code').value);
+$('desk').disabled=false;$('desk').textContent='Play on desktop';$('vr').textContent='Checking VR…';
 (async()=>{let ok=false;try{ok=!!navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr')}catch(e){}
  $('vr').disabled=!ok;$('vr').textContent=ok?'Enter VR':'VR not available';if(!ok)$('vrnote').textContent='Open this page in the Meta Quest Browser to play in VR.'})();
 camera.add(torch);torch.position.set(-.18,-.12,0);
