@@ -1779,20 +1779,22 @@ function snapTurn(a){toWorld(camera.position,head);const before=head.clone();rig
 const NET={mode:null,peer:null,conns:new Map(),host:null,id:'me',remotes:new Map(),name:'Doll '+(1+Math.random()*90|0),snapT:0,poseT:0};
 const MAXP=6,PUB='ashgrove-pub-',netSt=t=>{$('netst').textContent=t};
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=res;s.onerror=()=>rej(new Error('could not load the networking library'));document.head.appendChild(s)})}
-function makePeer(id){return new Promise((res,rej)=>{const p=id?new window.Peer(id):new window.Peer();const to=setTimeout(()=>{p.destroy();rej(new Error('timeout'))},8000);
+function makePeer(id){return new Promise((res,rej)=>{const p=id?new window.Peer(id):new window.Peer();const to=setTimeout(()=>{p.destroy();rej(new Error('server-timeout'))},15000);
  p.on('open',()=>{clearTimeout(to);res(p)});p.on('error',e=>{clearTimeout(to);rej(e)})})}
 function becomeHost(peer,label){NET.mode='host';NET.peer=peer;NET.id=peer.id;voiceListen(peer);
  peer.on('connection',c=>{c.on('open',()=>{if(NET.conns.size>=MAXP-1){c.send({t:'full'});setTimeout(()=>c.close(),400);return}NET.conns.set(c.peer,c);c.send({t:'welcome',id:c.peer});netMsg('A player joined')});
   c.on('data',d=>hostData(c.peer,d));c.on('close',()=>{NET.conns.delete(c.peer);dropRemote(c.peer);netMsg('A player left')})});
  peer.on('error',e=>console.warn('peer',e.type));netSt(label)}
 function tryJoin(peer,id){return new Promise((res,rej)=>{const c=peer.connect(id);let done=false;const fail=e=>{if(!done){done=true;peer.off('error',onErr);rej(e)}};
- const onErr=e=>{if(e.type==='peer-unavailable')fail(e)};peer.on('error',onErr);setTimeout(()=>fail(new Error('timeout')),5000);
+ const onErr=e=>{if(e.type==='peer-unavailable')fail(e)};peer.on('error',onErr);setTimeout(()=>fail(new Error('timeout')),15000);
  c.on('data',d=>{if(!done){if(d.t==='welcome'){done=true;peer.off('error',onErr);res(c)}else if(d.t==='full')fail(new Error('full'));return}clientData(d)});c.on('close',()=>{if(done&&NET.mode==='client'){NET.mode=null;netMsg('The host left the game');netSt('Disconnected')}})})}
 function becomeClient(peer,c){NET.mode='client';NET.peer=peer;NET.host=c;NET.id=peer.id;voiceListen(peer)}
 async function netHost(){try{netSt('Connecting…');await loadPeer();const code=Array.from({length:4},()=>'ACDEFGHJKMNPQRTWXY'[Math.random()*18|0]).join('');
  const p=await makePeer('ashgrove-'+code);NET.code=code;becomeHost(p,`Hosting private game · code ${code} · share it with friends`)}catch(e){netSt('Could not host: '+(e.type||e.message))}}
 async function netJoin(code){code=(code||'').trim().toUpperCase();if(code.length!==4)return netSt('Enter the 4-letter code');NET.code=code;
- try{netSt('Joining…');await loadPeer();const p=await makePeer();const c=await tryJoin(p,'ashgrove-'+code);becomeClient(p,c);netSt(`Joined game ${code}`)}catch(e){netSt('Could not join: '+(e.message==='full'?'that game is full':'no game with that code'))}}
+ try{netSt('Joining…');await loadPeer();const p=await makePeer();let c=null,err=null;for(let a=0;a<2&&!c;a++){try{if(a)netSt('Still trying…');c=await tryJoin(p,'ashgrove-'+code)}catch(e){err=e;if(e.type==='peer-unavailable'||e.message==='full')break}}
+  if(!c)throw err;becomeClient(p,c);netSt(`Joined game ${code}`)}catch(e){console.warn('join failed',e);
+  netSt(e.message==='full'?'Could not join: that game is full':e.type==='peer-unavailable'?`No game with code ${code}. Check the code, and make sure the host tapped Host private game and kept the game open.`:e.message==='server-timeout'?'Could not reach the game server. Check the internet connection and try again.':e.message==='timeout'?`Found game ${code} but could not connect to it. Try again; if it keeps failing, put both devices on the same Wi-Fi.`:'Could not join: '+(e.type||e.message))}}
 async function netQuick(){try{netSt('Looking for a public game…');await loadPeer();const p=await makePeer();
  for(let n=1;n<=6;n++){try{const c=await tryJoin(p,PUB+n);becomeClient(p,c);return netSt(`Joined public game ${n}`)}catch(e){}}
  p.destroy();for(let n=1;n<=6;n++){try{const h=await makePeer(PUB+n);becomeHost(h,`Hosting public game ${n} · anyone can quick-join`);return}catch(e){if(e.type!=='unavailable-id')throw e}}
