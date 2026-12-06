@@ -347,7 +347,7 @@ cabinetBody('+x',5.15,-30,5.7,-28,1.8);barrel(7,-27.5);barrel(7.7,-27.6,.9);
 
 flushDeco();
 // ---------- objectives ----------
-const key=new THREE.Group();{const km=new THREE.MeshLambertMaterial({color:0xc9a04a,emissive:0x3a2a08});const r=new THREE.Mesh(new THREE.TorusGeometry(.05,.015,6,12),km);r.position.x=-.08;key.add(r);
+const key=new THREE.Group();key.scale.setScalar(1.3);{const km=new THREE.MeshLambertMaterial({color:0xc9a04a,emissive:0x3a2a08});const r=new THREE.Mesh(new THREE.TorusGeometry(.05,.015,6,12),km);r.position.x=-.08;key.add(r);
  const s=new THREE.Mesh(new THREE.BoxGeometry(.16,.02,.02),km);s.position.x=.03;key.add(s);const t=new THREE.Mesh(new THREE.BoxGeometry(.02,.04,.02),km);t.position.set(.1,-.02,0);key.add(t)}
 key.position.set(13.4,.91,-33.9);
 const sealGeo=new THREE.PlaneGeometry(.7,.7);
@@ -1561,6 +1561,20 @@ const FURN={
  lockers(r,o){const y=r.y;if(!o.keepBack)for(let u=.4;u<RW(r)-1.5;u+=1.65)closet(RF(r),...RB(r,1.3,u,u+1.55),y);table(r.x0+RW(r)/2-1.2,RZ(r,3)-.25,r.x0+RW(r)/2+1.2,RZ(r,3)+.25,.45,y)},
  landing(r){},
 };
+// a second two-floor wing north of a map's main wing, joined to it by covered corridors: more rooms, more loops, more places to hide
+function annex(o){const TOP=o.UF+o.HT,zS=o.zN0+o.gap,zc=zS+2+o.dS,zN=zc+2+o.dN,lc=o.lc||0xe8f4ff;
+ const W=wing({xw:o.xw,xe:o.xe,zc,dN:o.dN,dS:o.dS,halls:o.halls,floors:[{y:0,h:o.UF-.3},{y:o.UF,h:o.HT}],mat:o.mat,rw:o.rw,lc,outS:o.conn.map(x=>[x,1.6])});
+ slab(o.xw-.2,o.zN0+.2,o.xe+.2,zN+.2,0,o.floor,.3,{noLos:true});box(o.xw-.2,TOP,zS-.2,o.xe+.2,TOP+.3,zN+.2,M.ceil,{noLos:true});
+ const H=[],L=[...W.links];
+ for(const h of o.halls){const xc=o.xw+W.rw*(h+.5);stairs(xc-1.3,zc+3,xc+1.3,zc+9.3,'+z',0,o.UF,o.stair);stairs(xc-1.3,zc-9.3,xc+1.3,zc-3,'-z',0,o.UF,o.stair);H.push([xc-1.4,zc+2.8,xc+1.4,zc+9.3],[xc-1.4,zc-9.3,xc+1.4,zc-2.8]);
+  for(const s of[1,-1]){const z0=s>0?zc+2.8:zc-9.3,z1=s>0?zc+9.3:zc-2.8;railZ(xc-1.45,z0,z1,o.UF);railZ(xc+1.45,z0,z1,o.UF);railX(zc+s*2.75,xc-1.4,xc+1.4,o.UF)}
+  L.push([xc,0,zc+2.4,xc,o.UF,zc+10],[xc,0,zc-2.4,xc,o.UF,zc-10])}
+ slabH(o.xw,zS,o.xe,zN,o.UF,H,o.floor);
+ for(const x of o.conn){wallZ(x-1.25,o.zN0,zS,[],0,o.UF-.3,o.mat);wallZ(x+1.25,o.zN0,zS,[],0,o.UF-.3,o.mat);box(x-1.25,o.UF-.3,o.zN0,x+1.25,o.UF,zS,M.ceil,{noLos:true});
+  for(let z=o.zN0+2.5;z<zS-1;z+=3.5)glow(x-.4,o.UF-.33,z-.2,x+.4,o.UF-.31,z+.2,lc);L.push([x,0,o.zN0-.9,x,0,o.zN0+.9],[x,0,zS-.9,x,0,zS+.9])}
+ furnishWing(W,r=>o.types[(r.i*7+r.fi*3+(r.s>0?0:5))%o.types.length],r=>null);
+ W.rooms.forEach((r,k)=>{if(k%4===1)addChest(r.x0+RW(r)/2+.8,r.y,RZ(r,1.3))});
+ return{W,links:L,levels:[{x0:o.xw,z0:o.zN0,x1:o.xe,z1:zN,y:0},{x0:o.xw,z0:zS,x1:o.xe,z1:zN,y:o.UF}],zN,zS,zc}}
 function furnishWing(W,plan,special){const s0=solids.length;for(const r of W.rooms){const sp=special(r)||{};const t=sp.type||plan(r);if(t&&FURN[t])r.ret=FURN[t](r,sp)}
  // drop any doorway link that furniture ended up standing in, so monsters never try to squeeze through it
  const hit=(x,y,z)=>{for(let k=s0;k<solids.length;k++){const b=solids[k];if(x>b.min.x-.32&&x<b.max.x+.32&&z>b.min.z-.32&&z<b.max.z+.32&&y+.25<b.max.y&&y+1.5>b.min.y)return true}return false};
@@ -1734,7 +1748,7 @@ beginMap(-200,0,MAPS.length);
  for(const z of[-12.5,-9.5,-6.5])for(const x of[18.4,21.8])filing('+z',x,z,x+1.8,z+.6,UF);desk('-x',22.5,-4.6,23.8,-2.6,UF);
  for(let x=24.3;x<27.5;x+=1.2)stall(x,-13.85,x+1.1,-11.8,UF);for(const z of[-8,-6])sinkU('-x',29.3,z,29.85,z+1.2,UF);
  // ---- west wing: two more floors of wards, theatres and offices ----
- const HW=wing({xw:-60,xe:0,zc:0,dN:12,dS:12,halls:[0,9],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6});
+ const HW=wing({xw:-60,xe:0,zc:0,dN:12,dS:12,halls:[0,9],outN:[[-45,1.6],[-15,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6});
  slab(-60.2,-14.2,-.2,14.2,0,M.lino,.3,{noLos:true});box(-60.2,UF+HT,-14.2,-.2,UF+HT+.3,14.2,M.ceil,{noLos:true});
  // two grand stairways at each end of the main hall: one flight climbs north, one climbs south
  const HST=[],hsl=[];for(const xc of[-57,-3]){stairs(xc-1.3,3,xc+1.3,9.3,'+z',0,UF,M.steel);stairs(xc-1.3,-9.3,xc+1.3,-3,'-z',0,UF,M.steel);HST.push([xc-1.4,2.8,xc+1.4,9.3],[xc-1.4,-9.3,xc+1.4,-2.8]);
@@ -1747,16 +1761,17 @@ beginMap(-200,0,MAPS.length);
  {const P=[[['hall','ward','surgery','pharmacy','supply','x','surgery','exam','pharmacy','hall'],['hall','surgery','ward','restroom','exam','x','ward','pharmacy','supply','hall']],
    [['hall','patient','surgery','office','ward','x','patient','pharmacy','patient','hall'],['hall','patient','ward','pharmacy','supply','x','surgery','restroom','ward','hall']]];
   furnishWing(HW,r=>P[r.fi][r.s>0?0:1][r.i],r=>r.fi===1&&r.i===3&&r.s>0?{type:'office'}:(r.fi===0&&r.i===4&&r.s>0)||(r.fi===1&&r.i===6&&r.s<0)?{keepBack:true}:null)}
+ const HA=annex({xw:-60,xe:0,zN0:14,gap:10,dN:12,dS:12,halls:[0,9],UF,HT,mat:W,rw:6,floor:M.lino,stair:M.steel,conn:[-45,-15],types:['ward','surgery','pharmacy','supply','exam','patient','office','restroom','ward','patient']});
  const hk=HW.rooms.find(r=>r.fi===1&&r.i===3&&r.s>0),hkp=[(hk.ret[0]+hk.ret[2])/2-.6,hk.y+.82,hk.zb-hk.s*.75];
  const hws=[sealOn(HW.rooms.find(r=>r.fi===0&&r.i===4&&r.s>0),T3.alarm),sealOn(HW.rooms.find(r=>r.fi===1&&r.i===6&&r.s<0),T3.alarm)];
  HW.rooms.forEach((r,k)=>{if(k%5===3)addChest(r.x0+RW(r)/2+.8,r.y,RZ(r,1.3),k%15===3?'shotgun':undefined)});
  // lights
  const L1=pLight(0xd8f0ff,6,20,18,3.6,0),L2=pLight(0xd8f0ff,5,18,18,UF+3.6,0),L3=pLight(0xd8f0ff,5,20,-30,3.4,0);
- const al=[makeSeal(.16,1.5,-9,Math.PI/2,T3.alarm),makeSeal(15,1.6,-13.84,0,T3.alarm),makeSeal(14.84+2.9,UF+1.6,13.84,Math.PI,T3.alarm),...hws];
+ const al=[makeSeal(-59.84,1.5,HA.zc,Math.PI/2,T3.alarm),makeSeal(.16,1.5,-9,Math.PI/2,T3.alarm),makeSeal(15,1.6,-13.84,0,T3.alarm),makeSeal(14.84+2.9,UF+1.6,13.84,Math.PI,T3.alarm),...hws];
  for(const c of[[10.6,.75,13.2],[3,1.05,-8.5,'shotgun'],[22.5,.45,-6.7],[29.2,1,-12],[20,UF+.76,8.4],[32,UF+.75,7.6],[18.9,UF+1.3,-12.2,'rifle'],[.8,UF+1,-7.5],[25,1,13.2],[32,1.05,4.85]])addChest(...c);
  const ln=[[1.8,0,3.2,1.8,UF,10.7],[34.2,0,-3.2,34.2,UF,-10.7]];for(let x=3;x<36;x+=6)for(const y of[0,UF])ln.push([x,y,1.1,x,y,2.9],[x,y,-1.1,x,y,-2.9]);
  ln.push([21,0,7.1,21,0,8.9],[11.1,0,7,12.9,0,7],[11.1,UF,7,12.9,UF,7],[23.1,0,6.2,24.9,0,6.2],[23.1,UF,6.2,24.9,UF,6.2],...HW.links,...hsl,[-1,0,0,1,0,0],[-1,UF,0,1,UF,0]);
- const nav=genNav([{x0:-60,z0:-14,x1:36,z1:14,y:0},{x0:-60,z0:-14,x1:36,z1:14,y:UF}],ln,lock,1.2);
+ ln.push(...HA.links);const nav=genNav([{x0:-60,z0:-14,x1:36,z1:14,y:0},{x0:-60,z0:-14,x1:36,z1:14,y:UF},...HA.levels],ln,lock,1.2);
  endMap({name:'the Hospital',lights:[L1,L2,L3],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:al,spawn:MP(33,0,0),keyPos:MP(...hkp),exitZone:[-200+36.4,-3,-200+42,3],
   spawns:{stalker:MP(18,0,0),housekeeper:MP(-20,UF,0),tenant:MP(-30,0,0),mourner:MP(9,UF,-8)},env:{fog:0x0d1214,dens:.032,sky:0x90a8b0,gnd:0x34403a,hi:1.3},
   txt:{key:'Find the morgue key in the west wing',unlock:'The morgue is unlocked',seals:'Silence the alarm panels',open:'The ambulance doors buzz open. Get out.',exit:'Escape through the ambulance doors'}});}
@@ -1867,12 +1882,13 @@ beginMap(0,200,MAPS.length);
  // ---- upper corridor ----
  seats(13,1.55,3,'-z',UF);watercooler(25,1.6,UF);planter(29.4,-1.85,30.4,-1.2,.6);
  // ---- west wing: research labs, cryo, servers and staff quarters ----
- const LW=wing({xw:-56,xe:0,zc:0,dN:13,dS:13,floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:7});
+ const LW=wing({xw:-56,xe:0,zc:0,dN:13,dS:13,outN:[[-38.5,1.6],[-10.5,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:7});
  slab(-56.2,-15.2,-.2,15.2,0,M.epoxy,.3,{noLos:true});box(-56.2,TOP,-15.2,-.2,TOP+.3,15.2,M.ceil,{noLos:true});
  const lst=roomStairs(LW.rooms[0],UF,M.steel);slabH(-56,-15,0,15,UF,[lst.hole],M.epoxy);lst.rails();
  {const P=[[['stair','lab','cryo','kitchen','lab','storage','specimen','servers'],['storage','lab','servers','restroom','lab','cryo','kitchen','specimen']],
    [['landing','office','dorm','lab','office','dorm','restroom','specimen'],['office','dorm','specimen','office','lab','dorm','storage','office']]];
   furnishWing(LW,r=>P[r.fi][r.s>0?0:1][r.i],r=>r.fi===1&&r.i===0&&r.s<0?{type:'office'}:(r.fi===0&&r.i===4&&r.s>0)||(r.fi===1&&r.i===5&&r.s<0)?{keepBack:true}:null)}
+ const LA=annex({xw:-56,xe:0,zN0:15,gap:10,dN:13,dS:13,halls:[0,7],UF,HT,mat:W,rw:7,floor:M.epoxy,stair:M.steel,conn:[-38.5,-10.5],types:['lab','cryo','office','storage','specimen','servers','dorm','kitchen','lab','restroom']});
  const lk=LW.rooms.find(r=>r.fi===1&&r.i===0&&r.s<0),lkp=[(lk.ret[0]+lk.ret[2])/2-.6,lk.y+.82,lk.zb-lk.s*.75];
  const lws=[sealOn(LW.rooms.find(r=>r.fi===0&&r.i===4&&r.s>0),T4.bio),sealOn(LW.rooms.find(r=>r.fi===1&&r.i===5&&r.s<0),T4.bio)];
  LW.rooms.forEach((r,k)=>{if(k%5===2)addChest(r.x0+RW(r)/2+1,r.y,RZ(r,1.3),k%15===2?'rifle':undefined)});
@@ -1882,7 +1898,7 @@ beginMap(0,200,MAPS.length);
  for(const c of[[3,.93,7.05],[15,.93,8.3],[26.5,.75,5,'shotgun'],[36.8,1.1,-8.4],[5,.76,-7.85],[12.6,.76,-5,'rifle'],[1.4,UF+.76,14.3],[12.5,UF+.75,3.5],[29,UF+.76,8.5],[22.5,UF+.45,-8.8]])addChest(...c);
  const ln=[[9.1,0,9,10.9,0,9],[19.1,0,7,20.9,0,7],[.8,0,-1.1,8.3,UF,-1.1],[27.8,0,-3.2,27.8,UF,-10.7],[31.1,0,8,32.9,0,8],[10,0,-9.1,10,0,-10.9]];
  for(const[x]of DN)for(const y of[0,UF])ln.push([x,y,1.1,x,y,2.9]);for(const[x]of DS0)ln.push([x,0,-1.1,x,0,-2.9]);for(const[x]of DS1)ln.push([x,UF,-1.1,x,UF,-2.9]);ln.push(...LW.links,lst.link,[-1,0,0,1,0,0],[-1,UF,.6,1,UF,.6]);
- const nav=genNav([{x0:-55.2,z0:-15,x1:40,z1:15,y:0},{x0:-55.2,z0:-15,x1:32,z1:15,y:UF}],ln,lock,1.2);
+ ln.push(...LA.links);const nav=genNav([{x0:-55.2,z0:-15,x1:40,z1:15,y:0},{x0:-55.2,z0:-15,x1:32,z1:15,y:UF},...LA.levels],ln,lock,1.2);
  endMap({name:'the Science Lab',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:bz,spawn:MP(37,0,0),keyPos:MP(...lkp),exitZone:[40.4,197,44,203],
   spawns:{stalker:MP(18,0,0),housekeeper:MP(-20,UF,0),tenant:MP(-28,0,0),mourner:MP(15,UF,-6)},env:{fog:0x0b1014,dens:.03,sky:0x9ab0c0,gnd:0x303a40,hi:1.3},
   txt:{key:'Find the keycard in the west wing offices',unlock:'The server room is unlocked',seals:'Purge the containment breaches',open:'Lockdown lifted. The airlock is open.',exit:'Escape through the lobby airlock'}});}
@@ -2083,7 +2099,7 @@ beginMap(200,200,MAPS.length);
  const place=(lv,c,r,f,d,l,fn)=>{const cx=X(c)+2+rnd(-.2,.2),cz=Z(r)+2+rnd(-.2,.2),y=lv?L2:0;let x0,z0,x1,z1;
   if(f==='+x'){x0=X(c)+.15;x1=x0+d;z0=cz-l/2;z1=cz+l/2}else if(f==='-x'){x1=X(c)+CS-.15;x0=x1-d;z0=cz-l/2;z1=cz+l/2}else if(f==='+z'){z0=Z(r)+.15;z1=z0+d;x0=cx-l/2;x1=cx+l/2}else{z1=Z(r)+CS-.15;z0=z1-d;x0=cx-l/2;x1=cx+l/2}fn(x0,z0,x1,z1,y)};
  const inward={'+x':'+x','-x':'-x','+z':'+z','-z':'-z'},flip={'+x':'-x','-x':'+x','+z':'-z','-z':'+z'};
- const P0=[(f)=>[.75,1.2,(a,b,c,d,y)=>vending(f,a,b,c,d,y)],(f)=>[.4,.4,(a,b,c,d,y)=>watercooler((a+c)/2,(b+d)/2,y)],(f)=>[.6,.5,(a,b,c,d,y)=>filing(f,a,b,c,d,y)],
+ const P0=[(f)=>[.6,.5,(a,b,c,d,y)=>filing(f,a,b,c,d,y)],(f)=>[.4,.4,(a,b,c,d,y)=>watercooler((a+c)/2,(b+d)/2,y)],(f)=>[.6,.5,(a,b,c,d,y)=>filing(f,a,b,c,d,y)],
   (f)=>[.8,1.4,(a,b,c,d,y)=>{col(a,y,b,c,y+.9,d);dbox(a,y,b,c,y+.5,d,M.card);dbox(a+.05,y+.5,b+.05,(a+c)/2+.1,y+.9,(b+d)/2+.1,M.card)}],
   (f)=>[.8,1.6,(a,b,c,d,y)=>{desk(f,a,b,c,d,y);const F=frame(f,a,b,c,d,y);const[px,pz]=f==='+x'?[c+.5,(b+d)/2]:f==='-x'?[a-.5,(b+d)/2]:f==='+z'?[(a+c)/2,d+.5]:[(a+c)/2,b-.5];chair(px,pz,flip[f],y)}],
   (f)=>[.9,1.6,(a,b,c,d,y)=>{col(a,y,b,c,y+.22,d);dbox(a,y,b,c,y+.22,d,M.sheet);dbox(a+.2,y+.22,b+.2,a+.6,y+.24,b+.6,null,0x6a5020)}],
@@ -2136,7 +2152,7 @@ Object.assign(FURN,{
 });
 beginMap(-200,200,MAPS.length);
 {const UF=4.2,HT=3.8,TOP=UF+HT,W=SM.wall;
- const SW=wing({xw:0,xe:56,zc:0,dN:12,dS:12,halls:[0,7],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:7,lc:0xfff4dc});
+ const SW=wing({xw:0,xe:56,zc:0,dN:12,dS:12,halls:[0,7],outN:[[17.5,1.6],[38.5,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:7,lc:0xfff4dc});
  slab(-.2,-14.2,80.2,14.2,0,SM.floor,.3,{noLos:true});box(-.2,TOP,-14.2,80.2,TOP+.3,14.2,M.ceil,{noLos:true});
  // stairways in the hall at each end of the main corridor
  const HST=[],hsl=[];for(const xc of[3.5,52.5]){stairs(xc-1.3,3,xc+1.3,9.3,'+z',0,UF,M.conc);stairs(xc-1.3,-9.3,xc+1.3,-3,'-z',0,UF,M.conc);HST.push([xc-1.4,2.8,xc+1.4,9.3],[xc-1.4,-9.3,xc+1.4,-2.8]);
@@ -2148,6 +2164,7 @@ beginMap(-200,200,MAPS.length);
  {const P=[[['hall','classroom','classroom','restroom','x','classroom','art','hall'],['hall','classroom','storage','classroom','x','classroom','lab','hall']],
    [['hall','classroom','lab','classroom','x','art','classroom','hall'],['hall','music','restroom','classroom','x','lab','classroom','hall']]];
   furnishWing(SW,r=>P[r.fi][r.s>0?0:1][r.i],r=>r.fi===1&&r.i===6&&r.s<0?{type:'classroom',noCloset:true}:null)}
+ const SA=annex({xw:0,xe:56,zN0:14,gap:10,dN:12,dS:12,halls:[0,7],UF,HT,mat:W,rw:7,lc:0xfff4dc,floor:SM.floor,stair:M.conc,conn:[17.5,38.5],types:['classroom','art','classroom','music','library','classroom','lab','storage','restroom','classroom']});
  const kr=SW.rooms.find(r=>r.fi===1&&r.i===6&&r.s<0),kd=kr.ret,kp=[(kd[0]+kd[2])/2-.4,kr.y+.8,(kd[1]+kd[3])/2];
  // ---- east block: lobby with offices either side, library and lounge above, then the gym ----
  for(const y of[0,UF]){const h=y?HT:UF-.3;wallZ(56,-14,14,[[0,3.6],[12.8,1.6],[-12.8,1.6]],y,h,W);wallX(6,56,64,[[60,1.4]],y,h,W);wallX(-6,56,64,[[60,1.4]],y,h,W)}
@@ -2177,12 +2194,12 @@ beginMap(-200,200,MAPS.length);
  // lights
  const L1=pLight(0xfff0d0,5,22,28,3.4,0),L2=pLight(0xfff0d0,4.5,20,28,UF+3.2,0),L3=pLight(0xe8f0ff,6,22,72,6.5,0),L4=pLight(0xffd8a0,3.5,12,60,3,0);
  for(const x of[68,72,76])for(const z of[-8,0,8])glow(x-.5,TOP-.05,z-.3,x+.5,TOP-.03,z+.3,0xe8f0ff);
- const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-13.84,0),makeSeal(60,1.6,13.84,Math.PI),makeSeal(.16,UF+1.5,0,Math.PI/2),makeSeal(79.84,4,-8,-Math.PI/2)];
+ const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-13.84,0),makeSeal(60,1.6,13.84,Math.PI),makeSeal(.16,UF+1.5,SA.zc,Math.PI/2),makeSeal(79.84,4,-8,-Math.PI/2)];
  SW.rooms.forEach((r,k)=>{if(k%4===1)addChest(r.x0+RW(r)/2+.9,r.y,RZ(r,1.2),k===9?'shotgun':k===25?'rifle':undefined)});
  for(const c of[[58,0,-1],[62.5,0,12.8],[60.5,UF,-2.5],[61,UF,12.6],[65.2,UF,8],[70,0,-12],[74,.9,-6],[3.5,0,12.6],[52.5,UF,-12.6]])addChest(...c);
  const ln=[...SW.links,...hsl,[55.1,0,12.8,56.9,0,12.8],[55.1,0,-12.8,56.9,0,-12.8],[55.1,UF,12.8,56.9,UF,12.8],[55.1,UF,-12.8,56.9,UF,-12.8],
   [60,0,5.1,60,0,6.9],[60,0,-5.1,60,0,-6.9],[60,UF,5.1,60,UF,6.9],[60,UF,-5.1,60,UF,-6.9],[63.1,UF,0,65.3,UF,0],[63.1,0,0,64.9,0,0],[67.4,0,-5.9,67.4,UF,-13.4],[67.4,UF,-13.4,65.3,UF,-13.4]];
- const nav=genNav([{x0:0,z0:-14,x1:80,z1:14,y:0},{x0:0,z0:-14,x1:66.4,z1:14,y:UF}],ln,lock,1.2);
+ ln.push(...SA.links);const nav=genNav([{x0:0,z0:-14,x1:80,z1:14,y:0},{x0:0,z0:-14,x1:66.4,z1:14,y:UF},...SA.levels],ln,lock,1.2);
  endMap({name:'the School',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(2.2,0,0),keyPos:MP(...kp),exitZone:[-200+80.4,200-1.4,-200+82.5,200+1.4],
   spawns:{},env:{fog:0x14181e,dens:.05,sky:0x8a96a8,gnd:0x3a3428,hi:1.25},
   txt:{key:'Find the master key in a classroom upstairs',unlock:'The gym doors unlock',seals:'Break the seals',open:'The gym doors unlock. Get out through the gym!',exit:'Escape through the gym doors'}});}
@@ -2342,7 +2359,7 @@ Object.assign(FURN,{
 });
 beginMap(-200,-200,MAPS.length);
 {const UF=4.2,HT=3.8,TOP=UF+HT,W=PM.hull,ZW=13;
- const SW=wing({xw:0,xe:60,zc:0,dN:11,dS:11,halls:[0,9],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xd8f0e8});
+ const SW=wing({xw:0,xe:60,zc:0,dN:11,dS:11,halls:[0,9],outN:[[15,1.6],[45,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xd8f0e8});
  slab(-.2,-ZW-.2,100.2,ZW+.2,0,PM.plate,.3,{noLos:true});box(-.2,TOP,-ZW-.2,100.2,TOP+.3,ZW+.2,M.ceil,{noLos:true});
  box(0,.16,-ZW,80,.17,ZW,PM.water,{solid:false,ts:6});
  const HST=[],hsl=[];for(const xc of[3,57]){stairs(xc-1.3,3,xc+1.3,9.3,'+z',0,UF,M.steel);stairs(xc-1.3,-9.3,xc+1.3,-3,'-z',0,UF,M.steel);HST.push([xc-1.4,2.8,xc+1.4,9.3],[xc-1.4,-9.3,xc+1.4,-2.8]);
@@ -2386,12 +2403,13 @@ beginMap(-200,-200,MAPS.length);
  closet('+z',86,-ZW+.15,87.6,-11.6+.15);
  // lights: dim green over the cabins, warm in the saloon, red emergency in the engine room
  const L1=pLight(0x9ae0c8,4.5,22,30,3.2,0),L2=pLight(0xb0e8d0,4,20,30,UF+3,0),L3=pLight(0xffc890,5,22,70,UF+2.6,0),L4=pLight(0xff3018,5,20,90,6,0);
- const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-ZW+.16,0),makeSeal(70,1.6,ZW-.16,Math.PI)];
+ const SA=annex({xw:0,xe:60,zN0:ZW,gap:10,dN:11,dS:11,halls:[0,9],UF,HT,mat:W,rw:6,lc:0xd8f0e8,floor:PM.plate,stair:M.steel,conn:[15,45],types:['cabin','storage','cabin','galley','cabin','restroom','cabin','storage']});box(0,.16,SA.zS,60,.17,SA.zN,PM.water,{solid:false,ts:6});
+ const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-ZW+.16,0),makeSeal(70,1.6,ZW-.16,Math.PI),makeSeal(.16,1.5,SA.zc,Math.PI/2)];
  SW.rooms.forEach((r,k)=>{if(k%4===1)addChest(r.x0+RW(r)/2+.9,r.y,RZ(r,1.2),k===9?'shotgun':k===25?'rifle':undefined)});
  for(const c of[[62,0,-2.6],[78,0,-1],[61,UF,4],[78.5,UF,2],[89,0,0],[98.8,UF,12],[3,0,12.2],[57,UF,-12.2],[70,0,11.5]])addChest(...c);
  const ln=[...SW.links,...hsl,[59.1,0,11.8,60.9,0,11.8],[59.1,0,-11.8,60.9,0,-11.8],[59.1,UF,11.8,60.9,UF,11.8],[59.1,UF,-11.8,60.9,UF,-11.8],
   [59.1,0,0,60.9,0,0],[59.1,UF,0,60.9,UF,0],[63.2,0,0,71.2,UF,0],[79.1,0,0,80.9,0,0],[98.6,0,-4,98.6,UF,-11.2],[98.6,0,4,98.6,UF,11.2]];
- const nav=genNav([{x0:0,z0:-ZW,x1:100,z1:ZW,y:0},{x0:0,z0:-ZW,x1:80,z1:ZW,y:UF},{x0:80,z0:-ZW,x1:100,z1:-10.6,y:UF},{x0:80,z0:10.6,x1:100,z1:ZW,y:UF}],ln,lock,1.2);
+ ln.push(...SA.links);const nav=genNav([...SA.levels,{x0:0,z0:-ZW,x1:100,z1:ZW,y:0},{x0:0,z0:-ZW,x1:80,z1:ZW,y:UF},{x0:80,z0:-ZW,x1:100,z1:-10.6,y:UF},{x0:80,z0:10.6,x1:100,z1:ZW,y:UF}],ln,lock,1.2);
  endMap({name:'the Sunken Ship',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(3,0,0),keyPos:MP(...kp),exitZone:[-200+100.4,-200-1.4,-200+102.5,-200+1.4],
   spawns:{},env:{fog:0x0a2224,dens:.055,sky:0x6a9a98,gnd:0x1a2a22,hi:1.2},
   txt:{key:"Find the captain's key in the captain's cabin upstairs",unlock:'The engine room door unlocks',seals:'Break the seals',open:'The watertight door groans open. Get to the escape hatch!',exit:'Escape through the hatch in the engine room'}});}
@@ -2419,7 +2437,7 @@ Object.assign(FURN,{
 });
 beginMap(400,0,MAPS.length);
 {const UF=4.2,HT=3.8,TOP=UF+HT,W=LM.log,ZW=13;
- const SW=wing({xw:0,xe:48,zc:0,dN:11,dS:11,halls:[0,7],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xffd8a0});
+ const SW=wing({xw:0,xe:48,zc:0,dN:11,dS:11,halls:[0,7],outN:[[15,1.6],[33,1.6]],floors:[{y:0,h:UF-.3},{y:UF,h:HT}],mat:W,rw:6,lc:0xffd8a0});
  slab(-.2,-ZW-.2,84.2,ZW+.2,0,LM.floor,.3,{noLos:true});box(-.2,TOP,-ZW-.2,72.2,TOP+.3,ZW+.2,M.ceil,{noLos:true});box(72,UF-.3,-ZW-.2,84.2,UF,ZW+.2,M.ceil,{noLos:true});
  const HST=[],hsl=[];for(const xc of[3,45]){stairs(xc-1.3,3,xc+1.3,9.3,'+z',0,UF,M.wood);stairs(xc-1.3,-9.3,xc+1.3,-3,'-z',0,UF,M.wood);HST.push([xc-1.4,2.8,xc+1.4,9.3],[xc-1.4,-9.3,xc+1.4,-2.8]);
   for(const s of[1,-1]){const z0=s>0?2.8:-9.3,z1=s>0?9.3:-2.8;railZ(xc-1.45,z0,z1,UF,M.wood);railZ(xc+1.45,z0,z1,UF,M.wood);railX(s>0?2.75:-2.75,xc-1.4,xc+1.4,UF,M.wood)}
@@ -2456,12 +2474,13 @@ beginMap(400,0,MAPS.length);
  drift(80,-3,0,.8);lwin(78,1,-ZW+.17,'x',1,1.1);
  // lights: warm lamps in the wing, the fire in the hall, cold blue in the ski room
  const L1=pLight(0xffc888,4.5,22,24,3.2,0),L2=pLight(0xffc080,4,20,24,UF+3,0),L3=pLight(0xff8a3a,6,22,68,2,0),L4=pLight(0xa0c0ff,3.5,14,78,3,-6);
- const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-ZW+.16,0),makeSeal(60,1.6,ZW-.16,Math.PI)];
+ const SA=annex({xw:0,xe:48,zN0:ZW,gap:10,dN:11,dS:11,halls:[0,7],UF,HT,mat:W,rw:6,lc:0xffd8a0,floor:LM.floor,stair:M.wood,conn:[15,33],types:['guest','storage','guest','restroom','guest','office','guest']});
+ const ss=[makeSeal(.16,1.5,0,Math.PI/2),makeSeal(30,1.6,-ZW+.16,0),makeSeal(60,1.6,ZW-.16,Math.PI),makeSeal(.16,1.5,SA.zc,Math.PI/2)];
  SW.rooms.forEach((r,k)=>{if(k%4===1)addChest(r.x0+RW(r)/2+.9,r.y,RZ(r,1.2),k===9?'shotgun':k===21?'rifle':undefined)});
  for(const c of[[50,0,-6],[68,0,-11],[49,UF,-11],[49.5,UF,10],[60,0,11.5],[80,0,10],[82,0,-11],[3,0,12.2],[45,UF,-12.2]])addChest(...c);
  const ln=[...SW.links,...hsl,[47.1,0,11.8,48.9,0,11.8],[47.1,0,-11.8,48.9,0,-11.8],[47.1,UF,11.8,48.9,UF,11.8],[47.1,UF,-11.8,48.9,UF,-11.8],[47.1,0,0,48.9,0,0],[47.1,UF,0,48.9,UF,0],
   [71.1,0,8,72.9,0,8],[71.1,0,-8,72.9,0,-8],[51.4,0,-5,51.4,UF,-12.4],[51.4,UF,-12.4,49.6,UF,-12.4]];
- const nav=genNav([{x0:0,z0:-ZW,x1:84,z1:ZW,y:0},{x0:0,z0:-ZW,x1:50.4,z1:ZW,y:UF}],ln,lock,1.2);
+ ln.push(...SA.links);const nav=genNav([{x0:0,z0:-ZW,x1:84,z1:ZW,y:0},{x0:0,z0:-ZW,x1:50.4,z1:ZW,y:UF},...SA.levels],ln,lock,1.2);
  endMap({name:'the Mountain Lodge',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(3,0,0),keyPos:MP(...kp),exitZone:[400+84.4,-9.6,400+86.6,-6.4],
   spawns:{},env:{fog:0x1a1e26,dens:.045,sky:0xa8b8d0,gnd:0x3a2a1a,hi:1.25},
   txt:{key:"Find the owner's key in the study upstairs",unlock:'The ski room is unlocked',seals:'Break the seals',open:'The ski room door unlocks. Get out through the back!',exit:'Escape through the ski room door'}});}
@@ -2474,15 +2493,16 @@ const TW={
  poster:tex((g,w,h)=>{g.fillStyle='#d8d0b0';g.fillRect(0,0,w,h);g.fillStyle='#8a2020';g.fillRect(0,0,w,h*.25);g.fillStyle='#f0e8d0';g.font='bold 30px serif';g.textAlign='center';g.fillText('MIND THE GAP',w/2,h*.16);g.fillStyle='#202020';g.font='22px serif';
   ['Last train','departs at','midnight.','It never','arrived.'].forEach((t,i)=>g.fillText(t,w/2,h*.38+i*30));g.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<6;i++)g.fillRect(rnd(0,w),rnd(0,h),rnd(10,60),rnd(2,6));grime(g,w,h,900,.15)},256,384),
  name:tex((g,w,h)=>{g.fillStyle='#1e3a5a';g.fillRect(0,0,w,h);g.fillStyle='#e8e8e0';g.fillRect(8,8,w-16,h-16);g.fillStyle='#1e3a5a';g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('HOLLOW STREET',w/2,h/2+3);grime(g,w,h,900,.12)},768,128),
+ line2:tex((g,w,h)=>{g.fillStyle='#5a1e1e';g.fillRect(0,0,w,h);g.fillStyle='#e8e8e0';g.fillRect(8,8,w-16,h-16);g.fillStyle='#5a1e1e';g.font='bold 60px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('LINE 2  ·  CLOSED',w/2,h/2+3);grime(g,w,h,1400,.16)},768,128),
  sleeper:tex((g,w,h)=>{g.fillStyle='#3a3430';g.fillRect(0,0,w,h);for(let i=0;i<400;i++){g.fillStyle=`hsl(30,8%,${rnd(15,40)}%)`;g.fillRect(rnd(0,w),rnd(0,h),rnd(3,8),rnd(3,8))}for(let y=0;y<h;y+=48){g.fillStyle='#4a3a2a';g.fillRect(0,y,w,20)}}),
 };
-const WM={tile:L(TW.tile),poster:L(TW.poster),name:L(TW.name),bed:L(TW.sleeper),edge:lam(0xd0b020),car:lam(0x8a9298),carD:lam(0x3a4048),seat:lam(0x2a4a7a),rail:lam(0x6a6460),cage:lam(0x2a2a2a)};
+const WM={tile:L(TW.tile),poster:L(TW.poster),name:L(TW.name),line2:L(TW.line2),bed:L(TW.sleeper),edge:lam(0xd0b020),car:lam(0x8a9298),carD:lam(0x3a4048),seat:lam(0x2a4a7a),rail:lam(0x6a6460),cage:lam(0x2a2a2a)};
 function subLamp(x,y,z){dbox(x-.15,y-.2,z-.15,x+.15,y,z+.15,WM.cage);glow(x-.1,y-.18,z-.1,x+.1,y-.05,z+.1,0xffe0a0)}
 beginMap(-400,0,MAPS.length);
 {const PY=1,CY=6,CH=4,TH4=4.5,ZW=10;
- slab(-24.2,-ZW-.2,124.2,ZW+.2,0,WM.bed,.3,{noLos:true,ts:3});
+ slab(-24.2,-ZW-.2,124.2,ZW+.2,0,WM.bed,.3,{noLos:true,ts:3});slab(-13.5,-40.2,90.7,-ZW-.2,0,M.conc,.3,{noLos:true,ts:3});slab(95.8,ZW+.2,106.2,43,0,M.conc,.3,{noLos:true,ts:3});slab(10,37,100.2,53.2,0,WM.bed,.3,{noLos:true,ts:3});
  // ---- the station hall: island platform between two track pits, concourse above ----
- wallX(ZW,0,64,[],0,CY+CH,WM.tile);wallX(-ZW,0,64,[],0,CY+CH,WM.tile);wallZ(0,-ZW,ZW,[[-7.3,5.2],[7.3,5.2]],0,CY+CH,WM.tile);wallZ(64,-ZW,ZW,[[-7.3,5.2],[7.3,5.2]],0,CY+CH,WM.tile);
+ wallX(ZW,0,64,[],0,CY,WM.tile);wallX(ZW,0,64,[[36.2,1.8]],CY,CH,WM.tile);wallX(-ZW,0,64,[],0,CY,WM.tile);wallX(-ZW,0,64,[[34.5,1.8]],CY,CH,WM.tile);wallZ(0,-ZW,ZW,[[-7.3,5.2],[7.3,5.2]],0,CY+CH,WM.tile);wallZ(64,-ZW,ZW,[[-7.3,5.2],[7.3,5.2]],0,CY+CH,WM.tile);
  box(0,0,-4.5,64,PY,4.5,M.conc,{ts:2});dbox(0,PY+.002,-4.5,64,PY+.012,-4.1,WM.edge);dbox(0,PY+.002,4.1,64,PY+.012,4.5,WM.edge);
  for(const z of[-7.3,7.3])for(const dz of[-.75,.75])dbox(-24,.02,z+dz-.05,124,.16,z+dz+.05,WM.rail);
  for(const[x0,x1,zs,f]of[[58.5,61.5,4.5,'-z'],[2.5,5.5,4.5,'-z'],[58.5,61.5,-6.5,'+z'],[2.5,5.5,-6.5,'+z']])stairs(x0,zs,x1,zs+2,f,0,PY,M.conc);
@@ -2490,7 +2510,7 @@ beginMap(-400,0,MAPS.length);
  for(const x of[18,42,52]){col(x-1,PY,-.3,x+1,PY+.45,.3);dbox(x-1,PY+.4,-.3,x+1,PY+.45,.3,M.wood);dbox(x-.9,PY,-.25,x-.8,PY+.4,.25,M.metal);dbox(x+.8,PY,-.25,x+.9,PY+.4,.25,M.metal)}
  for(const x of[20,44])for(const z of[ZW-.16,-ZW+.16])cgeo(new THREE.PlaneGeometry(4.5,.75),x,3.6,z,WM.name,0,z>0?Math.PI:0,0);
  for(const x of[10,26,38,56])for(const z of[ZW-.17,-ZW+.17])cgeo(new THREE.PlaneGeometry(1,1.5),x,2.4,z,WM.poster,0,z>0?Math.PI:0,0);
- for(let x=4;x<62;x+=8)glow(x-.8,CY-.33,-.12,x+.8,CY-.31,.12,0xe8f4ff);
+ for(const x of[3,18,22,40,48,56,61])glow(x-.8,CY-.33,-.12,x+.8,CY-.31,.12,0xe8f4ff);
  // the train parked on the north track: walk in through its open doors
  {const x0=12,x1=32,z0=4.6,z1=7.8;box(x0,.3,z0,x1,PY,z1,WM.carD,{ts:1});for(const x of[14,18,26,30])for(const z of[z0+.3,z1-.3])dcyl(x,.35,z,.3,.3,.15,M.metal,10,Math.PI/2);
   wallX(z0,x0,x1,[[15,2],[20,2],[25,2],[29.5,2]],PY,2.7,WM.car);wallX(z1,x0,x1,[],PY,2.7,WM.car);wallZ(x0,z0,z1,[],PY,2.7,WM.car);wallZ(x1,z0,z1,[],PY,2.7,WM.car);box(x0-.1,PY+2.7,z0-.15,x1+.1,PY+2.9,z1+.15,WM.car,{ts:1});
@@ -2510,9 +2530,9 @@ beginMap(-400,0,MAPS.length);
  // benches, vending machines, a shuttered street entrance
  for(const[x,z]of[[20,-8],[20,8],[38,-8],[38,8]]){col(x-1,CY,z-.3,x+1,CY+.45,z+.3);dbox(x-1,CY+.4,z-.3,x+1,CY+.45,z+.3,M.wood)}vending('-z',24,9.1,25.2,9.85,CY);vending('+z',30,-9.85,31.2,-9.1,CY);
  stairs(.15,-3,4,3,'-x',CY,CY+2.4,M.conc);box(.15,CY+2.4,-3,1.5,CY+CH,3,M.metal,{ts:1});for(let k=0;k<10;k++)dbox(1.49,CY+2.4+k*.16,-3,1.52,CY+2.46+k*.16,3,M.steel);
- for(let x=6;x<62;x+=8)glow(x-.8,CY+CH-.04,-.15,x+.8,CY+CH-.02,.15,0xe8f0ff);
+ for(const x of[3,18,22,40,48,56,61])glow(x-.8,CY+CH-.04,-.15,x+.8,CY+CH-.02,.15,0xe8f0ff);
  // ---- tunnels: two tracks east and west, a service gallery between them, a derailed car ----
- for(const[a,b]of[[-24,0],[64,110]]){wallX(ZW,a,b,[],0,TH4,M.conc);wallX(-ZW,a,b,[],0,TH4,M.conc);box(a,TH4,-ZW,b,TH4+.3,ZW,M.ceil,{noLos:true})}
+ for(const[a,b,dn,ds]of[[-24,0,[],[[-12,1.8]]],[64,110,[[97.25,1.8]],[[89.25,1.8]]]]){wallX(ZW,a,b,dn,0,TH4,M.conc);wallX(-ZW,a,b,ds,0,TH4,M.conc);box(a,TH4,-ZW,b,TH4+.3,ZW,M.ceil,{noLos:true})}
  wallZ(-24,-ZW,ZW,[],0,TH4,M.conc);wallX(4.6,-24,0,[[-4,1.6]],0,TH4,M.block);wallX(-4.6,-24,0,[[-4,1.6]],0,TH4,M.block);
  wallX(4.6,64,104,[[72,1.6],[88,1.6],[100,1.6]],0,TH4,M.block);wallX(-4.6,64,104,[[72,1.6],[88,1.6],[100,1.6]],0,TH4,M.block);wallZ(104,-4.6,4.6,[],0,TH4,M.block);
  for(const[a,b]of[[-24,0],[64,110]])for(let x=a+3;x<b;x+=7)for(const z of[-9.7,9.7])subLamp(x,3.6,z);
@@ -2520,6 +2540,60 @@ beginMap(-400,0,MAPS.length);
  cgeo(new THREE.BoxGeometry(12,2.8,3),-14,1.9,7.2,WM.car,0,.08,.16);col(-20,0,5.4,-8,2.8,9.2);cgeo(new THREE.BoxGeometry(10,2.8,3),80,1.6,7.3,WM.car,.14,0,-.05);col(75,0,5.2,85,2.6,9.4);
  for(const[x,z]of[[68,0],[80,-2],[95,2]])crate(x-.6,z-.6,x+.6,z+.6,1);for(const x of[76,92]){col(x-.8,0,-3.2,x+.8,1.6,-1.6);dcyl(x,.8,-2.4,.7,.7,1.6,M.metal,12)}pipe(64.2,103.8,3.4,4.3,.12);pipe(64.2,103.8,3.4,-4.3,.12);
  closet('+z',84,-4.45,85.6,-3);closet('-z',-16,3,-14.4,4.45);closet('+z',96,-9.85,97.6,-8.4);
+
+ // ---- north wing: a transfer passage from the ticket hall down to the old Line 2 platform, its tunnel, and a service corridor back to the east tunnel ----
+ {const C3=CY+3,L2H=7,cg=(x0,z0,x1,z1,y)=>box(x0,y,z0,x1,y+.3,z1,M.ceil,{noLos:true});
+  box(35,CY-.3,10,37.5,CY,20,M.conc);wallZ(35,10,20,[],CY,3,WM.tile);wallZ(37.5,10,20,[],CY,3,WM.tile);cg(35,10,37.5,20,C3);
+  for(const z of[12.5,17.5])glow(35.8,C3-.04,z-.6,36.7,C3-.02,z+.6,0xe8f0ff);
+  // transfer hall
+  box(30,CY-.3,20,46,CY,28,M.conc);wallX(20,30,35,[],CY,3,WM.tile);wallX(20,37.5,46,[],CY,3,WM.tile);wallZ(30,20,28,[],CY,3,WM.tile);wallZ(46,20,28,[],CY,3,WM.tile);
+  wallX(28,30,35.9,[],CY,3,WM.tile);wallX(28,39.1,46,[],CY,3,WM.tile);cg(30,20,46,28,C3);
+  cgeo(new THREE.PlaneGeometry(4.5,.75),33,CY+2.2,20.17,WM.line2,0,0,0);cgeo(new THREE.PlaneGeometry(1,1.5),43,CY+1.5,20.17,WM.poster,0,0,0);
+  for(const z of[21.5,26.5]){col(31,CY,z-.3,33,CY+.45,z+.3);dbox(31,CY+.4,z-.3,33,CY+.45,z+.3,M.wood)}vending('-x',45.2,21,45.95,22.2,CY);table(40.5,21,42.5,22,.9,CY,M.metal);
+  closet('-z',42,26.5,43.6,27.95,CY);for(const x of[34,42])glow(x-.8,C3-.04,23.6,x+.8,C3-.02,24.4,0xe8f0ff);
+  // the long stair down to Line 2
+  stairs(35.9,28,39.1,37,'-z',PY,CY,M.conc);wallZ(35.9,28,37,[],0,C3,WM.tile);wallZ(39.1,28,37,[],0,C3,WM.tile);cg(35.9,28,39.1,37,C3);wallX(37,35.9,39.1,[],L2H,C3-L2H,WM.tile);
+  glow(36.7,C3-.04,32,38.3,C3-.02,33,0xd8e8ff);
+  // Line 2: a side platform, one track, a dead train
+  box(10,0,37,80,PY,43,M.conc,{ts:2});dbox(10,PY+.002,42.6,80,PY+.012,43,WM.edge);
+  wallX(37,10,35.9,[],0,L2H,WM.tile);wallX(37,39.1,80,[],0,L2H,WM.tile);wallX(53,10,100,[],0,L2H,WM.tile);wallZ(10,37,53,[],0,L2H,WM.tile);wallZ(80,37,43,[],0,L2H,WM.tile);wallZ(80,43,53,[],TH4,L2H-TH4,WM.tile);cg(10,37,80,53,L2H);
+  stairs(14,43,17,45,'-z',0,PY,M.conc);stairs(72,43,75,45,'-z',0,PY,M.conc);
+  for(const dz of[-.75,.75])dbox(10,.02,48+dz-.05,100,.16,48+dz+.05,WM.rail);for(let x=10.2;x<100;x+=.8)dbox(x,.005,46.8,x+.25,.06,49.2,M.wood);
+  {const x0=22,x1=36,z0=46.4,z1=49.6;col(x0,0,z0,x1,PY+2.8,z1);dbox(x0,.3,z0,x1,PY+2.7,z1,WM.car);dbox(x0-.1,PY+2.7,z0-.15,x1+.1,PY+2.9,z1+.15,WM.car);for(let x=x0+.5;x<x1-.5;x+=1.6)glow(x,PY+1.3,z0-.02,x+1,PY+2.1,z0-.01,0x101418)}
+  for(const x of[24,48])cgeo(new THREE.PlaneGeometry(4.5,.75),x,3.6,37.17,WM.line2,0,0,0);for(const x of[16,30,56,68])cgeo(new THREE.PlaneGeometry(1,1.5),x,PY+1.5,37.17,WM.poster,0,0,0);
+  for(const x of[20,44,60]){col(x-1,PY,38.2,x+1,PY+.45,38.8);dbox(x-1,PY+.4,38.2,x+1,PY+.45,38.8,M.wood)}crate(64,38,65.2,39.2,.9,PY);crate(52,40.5,53.2,41.7,.8,PY);
+  closet('+z',60,37.05,61.6,38.5,PY);for(const x of[18,30,44,58,72])glow(x-.8,L2H-.04,39.6,x+.8,L2H-.02,40.4,0xd8e8ff);
+  for(let k=0;k<11;k++){const x=13+k*6.5;col(x-.3,PY,42-.3,x+.3,L2H,42+.3);dbox(x-.3,PY,42-.3,x+.3,L2H,42+.3,WM.tile)}
+  // Line 2 tunnel east, then the service corridor south to the main east tunnel
+  wallX(43,80,100,[[97.25,1.8]],0,TH4,M.conc);wallZ(100,43,53,[],0,TH4,M.conc);cg(80,43,100,53,TH4);for(const x of[83,90])subLamp(x,3.6,52.7);
+  crate(86,44,87.2,45.2,1);crate(92,50.6,93.4,52,1.1);
+  wallZ(96,10,43,[],0,3,M.block);wallZ(98.5,10,22,[],0,3,M.block);wallZ(98.5,30,43,[],0,3,M.block);wallZ(98.5,22,30,[[26,1.6]],0,3,M.block);cg(96,10,98.5,43,3);
+  for(const z of[16,36])subLamp(97.25,2.9,z);pipe(96.2,98.3,2.6,20,.1);
+  // signal room
+  wallX(22,98.5,106,[],0,3,M.block);wallX(30,98.5,106,[],0,3,M.block);wallZ(106,22,30,[],0,3,M.block);cg(98.5,22,106,30,3);
+  cabinetBody('-x',105.1,23.5,105.85,27.5,1.9,0,M.metal,3);table(100,28,103,29.2,.9,0,M.metal);glow(100.3,.92,28.3,102.7,.94,28.9,0x30ff50);closet('+z',99.8,22.05,101.4,23.5);
+ }
+ // ---- south wing: a service gallery under the station with pump and generator rooms, and a stairwell up to the ticket hall ----
+ {const cg=(x0,z0,x1,z1,y)=>box(x0,y,z0,x1,y+.3,z1,M.ceil,{noLos:true});
+  wallZ(-13.25,-28.5,-10,[],0,3,M.block);wallZ(-10.75,-26,-10,[],0,3,M.block);cg(-13.25,-26,-10.75,-10,3);
+  wallX(-26,-10.75,33.25,[],0,3,M.block);wallX(-26,35.75,64,[],0,3,M.block);wallX(-26,64,74,[[69,1.6]],0,3,M.block);wallX(-26,74,88,[],0,3,M.block);
+  wallX(-28.5,-13.25,90.5,[[17,1.6],[47,1.6]],0,3,M.block);wallZ(90.5,-28.5,-10,[],0,3,M.block);wallZ(88,-26,-10,[],0,3,M.block);cg(-13.25,-28.5,90.5,-26,3);cg(88,-26,90.5,-10,3);
+  for(let x=-8;x<88;x+=11)subLamp(x,2.9,-27.25);pipe(-13,90.3,2.6,-26.2,.12);pipe(-13,90.3,2.25,-26.2,.08);for(const z of[-20,-14])subLamp(-12,2.9,z);subLamp(89.25,2.9,-18);
+  // stairwell up to the ticket hall
+  stairs(33.25,-24.5,35.75,-15,'+z',0,CY,M.conc);box(33.25,CY-.3,-15,35.75,CY,-10,M.conc);wallZ(33.25,-26,-10,[],0,CY+3,WM.tile);wallZ(35.75,-26,-10,[],0,CY+3,WM.tile);
+  wallX(-26,33.25,35.75,[],3,CY,WM.tile);cg(33.25,-26,35.75,-10,CY+3);glow(34,CY+2.96,-13,35,CY+2.98,-12,0xe8f0ff);glow(34,5.5,-21,35,5.52,-20,0xe8f0ff);
+  // pump room
+  wallX(-40,10,24,[],0,4,M.block);wallZ(10,-40,-28.5,[],0,4,M.block);wallZ(24,-40,-28.5,[],0,4,M.block);cg(10,-40,24,-28.5,4);wallX(-28.5,10,24,[],3,1,M.block);
+  for(const x of[14,20]){col(x-1.1,0,-37.5,x+1.1,2.4,-35.3);dcyl(x,1.2,-36.4,1.1,1.1,2.4,M.metal,14);dcyl(x,2.8,-36.4,.15,.15,.8,M.steel,8)}pipe(10.2,23.8,3.2,-39.6,.18);
+  table(19.5,-31.2,22.5,-30.2,.9,0,M.metal);crate(11,-31,12.2,-29.8,1);closet('+x',10.05,-34.2,11.5,-32.6);glow(16.5,3.94,-34.5,17.5,3.96,-33.5,0xffd090);
+  // generator room
+  wallX(-40,40,54,[],0,4,M.block);wallZ(40,-40,-28.5,[],0,4,M.block);wallZ(54,-40,-28.5,[],0,4,M.block);cg(40,-40,54,-28.5,4);wallX(-28.5,40,54,[],3,1,M.block);
+  col(43,0,-38.5,51,1.8,-35.5);dbox(43,0,-38.5,51,1.8,-35.5,M.metal);for(let x=43.5;x<51;x+=1.2)dbox(x,.4,-35.52,x+.6,1.4,-35.48,M.steel);dcyl(49.5,2.4,-37,.3,.3,1.2,M.steel,10);
+  cabinetBody('-x',53.1,-34,53.85,-30,1.9,0,M.metal,3);crate(41,-30.5,42.2,-29.3,1);table(44,-31,46.5,-30,.9,0,M.metal);closet('-z',50,-30.1,51.6,-28.65);glow(46.5,3.94,-33,47.5,3.96,-32,0xff4020);
+  // storeroom
+  wallZ(64,-26,-16,[],0,3,M.block);wallZ(74,-26,-16,[],0,3,M.block);wallX(-16,64,74,[],0,3,M.block);cg(64,-26,74,-16,3);
+  for(const[x,z,h]of[[65,-17.6,1],[66.3,-17.6,1.2],[72.8,-24.5,.9],[72.8,-21,1]])crate(x-.6,z-.6,x+.6,z+.6,h);table(66,-22,68,-21,.85);closet('-z',69.6,-17.5,71.2,-16.05);subLamp(69,2.9,-21);
+ }
  // ---- the floodgate (locked) and the maintenance room with the way out ----
  const lock=box(109.9,0,-ZW,110.1,TH4,ZW,M.gate,{ts:1});
  wallX(ZW,110,124,[],0,TH4,M.conc);wallX(-ZW,110,124,[],0,TH4,M.conc);wallZ(124,-ZW,ZW,[[0,1.8]],0,TH4,M.conc);box(110,TH4,-ZW,124,TH4+.3,ZW,M.ceil,{noLos:true});
@@ -2528,13 +2602,15 @@ beginMap(-400,0,MAPS.length);
  for(const z of[-6,6]){col(114,0,z-1.5,118,2.2,z+1.5);dbox(114,0,z-1.5,118,2.2,z+1.5,M.metal);dcyl(116,2.6,z,.4,.4,.8,M.steel,10)}cabinetBody('-x',123,-9,123.85,-5,1.9,0,M.metal,3);table(112,-9.5,114,-8.5,.9,0,M.metal);
  // lights: flickery white platform, concourse, red emergency in the east tunnels, the maintenance room
  const L1=pLight(0xd8e8ff,5,26,32,4.5,0),L2=pLight(0xe0f0ff,4.5,22,32,CY+3.2,0),L3=pLight(0xff2a18,4,22,88,3.6,0),L4=pLight(0xffd090,3.5,14,117,3.6,0);
- const ss=[makeSeal(.16,2,-7.3,Math.PI/2),makeSeal(30,CY+1.6,-ZW+.16,0),makeSeal(-23.84,1.5,0,Math.PI/2)];
- for(const c of[[22,PY,6.4],[40,PY,-2.4],[60,PY,2.4],[8,0,-9],[50,CY,8.8],[52,CY,-9.2],[62,CY,-7],[36,CY,8.6],[2,CY,-8.6],[-18,0,-7.3,'shotgun'],[-10,0,0],[70,0,0],[96,0,0,'rifle'],[100,0,7.3],[90,0,-7.3]])addChest(...c);
+ const ss=[makeSeal(.16,2,-7.3,Math.PI/2),makeSeal(54,PY+1.8,52.84,Math.PI),makeSeal(47,1.5,-39.84,0)];
+ for(const c of[[22,PY,6.4],[40,PY,-2.4],[60,PY,2.4],[8,0,-9],[50,CY,8.8],[52,CY,-9.2],[62,CY,-7],[36,CY,8.6],[2,CY,-8.6],[-18,0,-7.3,'shotgun'],[-10,0,0],[70,0,0],[96,0,0,'rifle'],[100,0,7.3],[90,0,-7.3],[44,CY,24],[60,PY,40.5],[88,0,48],[102,0,25],[17,0,-34],[46,0,-33],[69,0,-19],[-12,0,-20],[60,0,-27.25],[30,CY,-8.6],[-20,0,0]])addChest(...c);
  const kp=[(kd[0]+kd[2])/2-.4,CY+.8,(kd[1]+kd[3])/2];
  const ln=[[60,PY,4.1,60,0,6.9],[4,PY,4.1,4,0,6.9],[60,PY,-4.1,60,0,-6.9],[4,PY,-4.1,4,0,-6.9],[5.4,PY,0,14.1,CY,0],[27.4,PY,0,36.1,CY,0],
   [72,0,3.7,72,0,5.5],[72,0,-3.7,72,0,-5.5],[88,0,3.7,88,0,5.5],[88,0,-3.7,88,0,-5.5],[100,0,3.7,100,0,5.5],[100,0,-3.7,100,0,-5.5],[-4,0,3.7,-4,0,5.5],[-4,0,-3.7,-4,0,-5.5],
-  [46.9,CY,7,45.1,CY,7],[46.9,CY,-7,45.1,CY,-7],[50,CY,3.1,50,CY,4.9],[60,CY,3.1,60,CY,4.9],[50,CY,-3.1,50,CY,-4.9],[60,CY,-3.1,60,CY,-4.9]];
- const nav=genNav([{x0:-24,z0:-ZW,x1:124,z1:ZW,y:0},{x0:0,z0:-ZW,x1:64,z1:ZW,y:PY},{x0:0,z0:-ZW,x1:64,z1:ZW,y:CY}],ln,lock,1.2);
+  [46.9,CY,7,45.1,CY,7],[46.9,CY,-7,45.1,CY,-7],[50,CY,3.1,50,CY,4.9],[60,CY,3.1,60,CY,4.9],[50,CY,-3.1,50,CY,-4.9],[60,CY,-3.1,60,CY,-4.9],
+  [36.2,CY,9.1,36.2,CY,10.9],[34.5,CY,-9.1,34.5,CY,-10.9],[34.5,0,-25.2,34.5,CY,-14.4],[37.5,CY,27.4,37.5,PY,37.6],[15.5,PY,42.4,15.5,0,45.6],[73.5,PY,42.4,73.5,0,45.6],
+  [97.25,0,42.1,97.25,0,43.9],[97.25,0,9.1,97.25,0,10.9],[97.6,0,26,99.4,0,26],[-12,0,-9.1,-12,0,-10.9],[89.25,0,-9.1,89.25,0,-10.9],[17,0,-27.6,17,0,-29.4],[47,0,-27.6,47,0,-29.4],[69,0,-26.9,69,0,-25.1]];
+ const nav=genNav([{x0:-24,z0:-ZW,x1:124,z1:ZW,y:0},{x0:0,z0:-ZW,x1:64,z1:ZW,y:PY},{x0:0,z0:-ZW,x1:64,z1:ZW,y:CY},{x0:-13.5,z0:-40,x1:90.5,z1:-ZW,y:0},{x0:96,z0:ZW,x1:106,z1:43,y:0},{x0:10,z0:37,x1:100,z1:53,y:0},{x0:10,z0:37,x1:80,z1:43,y:PY},{x0:30,z0:ZW,x1:46,z1:28,y:CY},{x0:33,z0:-15,x1:36,z1:-ZW,y:CY}],ln,lock,1.2);
  endMap({name:'the Subway',lights:[L1,L2,L3,L4],range:nav.range,lockSet:nav.lockSet,lock,exit,seals:ss,spawn:MP(40,PY,0),keyPos:MP(...kp),exitZone:[-400+124.4,-1.4,-400+126.5,1.4],
   spawns:{},env:{fog:0x101418,dens:.05,sky:0x8a96a0,gnd:0x2a2622,hi:1.15},
   txt:{key:"Find the station master's key in the ticket hall",unlock:'The floodgate rises',seals:'Break the seals',open:'The floodgate is up. Run down the east tunnel!',exit:'Escape through the maintenance room'}});}
@@ -2671,23 +2747,35 @@ function loadKit(){inv.owned=[];inv.mag={};inv.res={};inv.reloading=0;inv.cool=0
 
 // ---------- random key spots: any table, desk, counter, shelf or bed top you can reach before the lock opens, well away from the start ----------
 
+// the key must sit on a clear top, with nothing drawn through it or over it, and be in plain sight from where you stand
+const KREJ=window.__krej={c:0,s:0,v:0},_kr=new THREE.Raycaster(),_kd=new V(0,-1,0),_ko=new V();
+function keyClear(M,P,top,S){if(!M._kb){M._kb=[];for(const o of M.objs){if(!(o.isMesh||o.isGroup))continue;o.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(o);if(!B.isEmpty())M._kb.push([o,B])}}
+ const eye=new V(S.x,S.y+1.5,S.z),R=new THREE.Box3(new V(Math.min(eye.x,P.x)-.3,top-.1,Math.min(eye.z,P.z)-.3),new V(Math.max(eye.x,P.x)+.3,top+1.6,Math.max(eye.z,P.z)+.3)),objs=M._kb.filter(e=>e[1].intersectsBox(R)).map(e=>e[0]);
+ const hit=(o,d,far)=>{_kr.set(o,d);_kr.far=far;_kr.near=0;const h=_kr.intersectObjects(objs,true);for(const x of h){const mt=x.object.material;if(mt&&mt.blending===THREE.AdditiveBlending)continue;if(x.object===key||x.object.parent===key)continue;return x}return null};
+ let sf=-1e9,lo=1e9;for(const[dx,dz]of[[0,0],[.15,0],[-.15,0],[0,.11],[0,-.11]]){_ko.set(P.x+dx,top+1.4,P.z+dz);const h=hit(_ko,_kd,1.6);if(!h){KREJ.c++;return false}sf=Math.max(sf,h.point.y);lo=Math.min(lo,h.point.y)}
+ if(sf>top+.09||sf-lo>.04){KREJ.c++;return false}const y=sf+.05;
+ for(const d of[new V(1,0,0),new V(-1,0,0),new V(0,0,1),new V(0,0,-1)]){_ko.set(P.x,y+.02,P.z);if(hit(_ko,d,.22)){KREJ.s++;return false}}
+ const to=new V(P.x,y,P.z).sub(eye),L=to.length();const h=hit(eye,to.normalize(),L);if(h&&h.distance<L-.12){KREJ.v++;return false}P.y=y;return true}
 function keySpots(M){if(M.keySpots)return M.keySpots;const N=NODES,A=ADJ,[r0,r1]=M.range,out=[];
  const sp=M.spawn;let s0=-1,sd=1e9;for(let i=r0;i<r1;i++){const n=N[i];if(Math.abs(n.y-sp.y)>.7)continue;const dd=Math.hypot(n.x-sp.x,n.z-sp.z);if(dd<sd){sd=dd;s0=i}}
  const dist=new Float64Array(r1-r0).fill(1e9);if(s0>=0){dist[s0-r0]=0;const Q=[[0,s0]];while(Q.length){let bi=0;for(let k=1;k<Q.length;k++)if(Q[k][0]<Q[bi][0])bi=k;const[dd,u]=Q.splice(bi,1)[0];if(dd>dist[u-r0])continue;for(const v of A[u]){if(v<r0||v>=r1||M.locked(u,v))continue;const nd=dd+N[u].distanceTo(N[v]);if(nd<dist[v-r0]){dist[v-r0]=nd;Q.push([nd,v])}}}}
  const lk=M.lock&&M.lock.userData.s,ex=M.exit&&M.exit.userData.s,near=(a,b,r)=>b&&a.x>b.min.x-r&&a.x<b.max.x+r&&a.z>b.min.z-r&&a.z<b.max.z+r;
+ const BK=new Map();for(let i=r0;i<r1;i++){if(dist[i-r0]>=1e9)continue;const k=Math.floor(N[i].x/8)+','+Math.floor(N[i].z/8);let B=BK.get(k);if(!B)BK.set(k,B=[]);B.push(i)}
  for(const b of M.solids){if(b.st||b.noLos)continue;const w=b.max.x-b.min.x,d=b.max.z-b.min.z,top=b.max.y;if(w<.35||d<.35||w*d>40||w>20||d>20)continue;
-  let best=null;for(let i=r0;i<r1;i++){const n=N[i];if(dist[i-r0]>=1e9)continue;const h=top-n.y;if(h<.5||h>1.3)continue;if(n.x>b.min.x-8&&n.x<b.max.x+8&&n.z>b.min.z-8&&n.z<b.max.z+8){}else continue;
+  let best=null;const cand=[];for(let gx=Math.floor((b.min.x-2.5)/8);gx<=Math.floor((b.max.x+2.5)/8);gx++)for(let gz=Math.floor((b.min.z-2.5)/8);gz<=Math.floor((b.max.z+2.5)/8);gz++){const B=BK.get(gx+','+gz);if(B)for(const i of B)cand.push(i)}
+  for(const i of cand){const n=N[i];const h=top-n.y;if(h<.5||h>1.3)continue;if(n.x>b.min.x-2.5&&n.x<b.max.x+2.5&&n.z>b.min.z-2.5&&n.z<b.max.z+2.5){}else continue;
    const sx=Math.min(b.max.x+.45,Math.max(b.min.x-.45,n.x)),sz=Math.min(b.max.z+.45,Math.max(b.min.z-.45,n.z));if(sx>b.min.x-.44&&sx<b.max.x+.44&&sz>b.min.z-.44&&sz<b.max.z+.44)continue;
    const dd=dist[i-r0]+Math.hypot(sx-n.x,sz-n.z);if(best&&dd>=best.d)continue;const S=new V(sx,n.y,sz);if(Math.abs(groundAt(sx,sz,n.y+.45)-n.y)>.15||bodyHit(sx,sz,n.y,.27)||(Math.hypot(sx-n.x,sz-n.z)>.3&&walkBlocked(n,S,n.y,.27)))continue;
    const px=Math.min(b.max.x-.18,Math.max(b.min.x+.18,sx)),pz=Math.min(b.max.z-.18,Math.max(b.min.z+.18,sz));best={d:dd,p:new V(px,top+.06,pz),n:S}}
   if(!best)continue;const P=best.p;if(near(P,lk,1.5)||near(P,ex,1.5))continue;
   if(M.solids.some(o=>o!==b&&P.x>o.min.x-.12&&P.x<o.max.x+.12&&P.z>o.min.z-.12&&P.z<o.max.z+.12&&o.min.y<top+.45&&o.max.y>top+.01))continue;
   if(blocked(new V(best.n.x,best.n.y+1.1,best.n.z),new V(P.x,P.y+.08,P.z)))continue;
-  out.push({p:P,d:best.d})}
+  out.push({p:P,d:best.d,top,n:best.n})}
  const mx=Math.max(1,...out.map(o=>o.d));let far=out.filter(o=>o.d>=mx*.45);if(far.length<6)far=out.filter(o=>o.d>=mx*.25);if(far.length<3)far=out;
- M.keySpots=far.map(o=>o.p);if(!M.keySpots.length)M.keySpots=[M.keyPos.clone()];
+ M.keySpots=far.map(o=>o.p);M._ksm=far;M._ok=[];if(!M.keySpots.length)M.keySpots=[M.keyPos.clone()];
  const m=/the ([a-z' ]*?key(?:card)?)\b/i.exec(M.txt.key);M.txt.key=`Find the ${m?m[1]:'key'}. It's hidden somewhere new every game.`;return M.keySpots}
-function placeKey(i){const L=keySpots(CUR);keyIdx=Math.max(0,Math.min(L.length-1,i));key.position.copy(L[keyIdx])}
+function spotOK(M,j){const m=M._ksm&&M._ksm[j];if(!m)return true;if(M._ok[j]===undefined)M._ok[j]=keyClear(M,m.p,m.top,m.n);return M._ok[j]}
+function placeKey(i){const L=keySpots(CUR);i=Math.max(0,Math.min(L.length-1,i));keyIdx=i;for(let k=0;k<L.length;k++){const j=(i+k)%L.length;if(spotOK(CUR,j)){keyIdx=j;break}}key.position.copy(L[keyIdx])}
 function resetHouse(){stage=0;closets.forEach(c=>c.want=0);seals.forEach(s=>{s.done=true;s.p=1;s.m.visible=false});key.visible=true;setSolid(CUR.lock,true);setSolid(CUR.exit,true);if(NET.mode!=='client')placeKey((Math.random()*keySpots(CUR).length)|0);
  DIR.token=null;clearTraps();resetDoors();monsters.forEach(m=>{resetMonster(m);rebuildMonster(m);m.ht=0;m.hk=0;m.peek=null});pickRoster();DIR.cool=8;DIR.sense=7;chests.forEach(c=>{c.open=false;c.lid.rotation.x=0;c.lid.position.set(0,.25,0)})}
 function enterHouse(){const others=[...NET.remotes.values()].some(R=>R.target);if(NET.mode!=='client'&&!others){const i=pickMap();lastPlayed=[i,...lastPlayed.filter(x=>x!==i)].slice(0,2);setMap(i);resetHouse();myVote=-1;votes.clear();drawVotes()}loadKit();runTime=0;state='play';face.visible=false;$('flash').style.opacity=0;mmEnd=0;spawn(monsterMode?SPAWNS[monsterKind]:CUR.spawn);if(monsterMode){torchOn=false;torch.visible=false;radarT=3;setTimeout(()=>monsterMode&&say(`You are ${(KINDS[monsterKind]||{name:'a monster'}).name}. Hunt them down. ${xr?'Right trigger':'Click'} to attack. The radar shows roughly where they are.`,4,'#ff5a4a'),4200)}tone(110,1.5,'sawtooth',.1,.6);say(`${CUR.name} · ${objective()}`,4)}
@@ -3071,5 +3159,5 @@ $('quick').onclick=netQuick;$('host').onclick=netHost;$('join').onclick=()=>netJ
 camera.add(torch);torch.position.set(-.18,-.12,0);
 fillSpawns(MAPS[0]);monsters.forEach(resetMonster);spawn();
 if(location.hash==="#debug"){window.__b=()=>batt.toFixed(1);window.__placeKey=placeKey;window.__throw=throwBottle;window.__trap=placeTrap;window.__traps=()=>TRAPS;window.__HL=()=>HOLE_LINKS.length;window.__mm=v=>{monsterKind=v||"";monsterMode=!!v};window.__radar=radarC;window.__ward=()=>ward;window.__goDown=goDown;window.__revived=revived;window.__WARD=WARD;window.__useOutfit=useOutfit}
-if(location.hash==="#debug")window.dbg={DOORS,MAPS,NET,applyPose,castRay,updateRemotes,shoulders,takeShot,get myArms(){return myArms},gibs,setMap,castVote,get CUR(){return CUR},walkBlocked,bodyHit,closets,toggleCloset,closetAt,brighten:()=>{hemi.intensity=6;scene.fog.density=.01},NODES,ADJ,blocked,pushOut,solids,key,enterHouse,buy,SHOP,route,gibs,get coins(){return coins},UY,NET,targets,snapshot,clientData,monsters,DIR,inv,chests,fire,openChest,hands,step,world,camera,rig,vel,seals,spawn,setXR:v=>xr=v,get head(){return head},get stage(){return stage},get state(){return state},toast:()=>$('toast').textContent,hear,setYaw:v=>yaw=v,caught,grabKey,damageMonster,get scare(){return scare},setGun:v=>{gunHeld=v;showGun()}};
+if(location.hash==="#debug")window.dbg={DOORS,MAPS,NET,applyPose,castRay,updateRemotes,shoulders,takeShot,get myArms(){return myArms},gibs,setMap,castVote,get CUR(){return CUR},walkBlocked,bodyHit,closets,toggleCloset,closetAt,brighten:()=>{hemi.intensity=6;scene.fog.density=.01},NODES,ADJ,blocked,pushOut,solids,key,enterHouse,buy,SHOP,route,gibs,get coins(){return coins},UY,NET,targets,snapshot,clientData,monsters,DIR,inv,chests,fire,openChest,hands,step,world,camera,rig,vel,seals,spawn,setXR:v=>xr=v,get head(){return head},get stage(){return stage},get state(){return state},toast:()=>$('toast').textContent,hear,setYaw:v=>yaw=v,setPitch:v=>pitch=v,caught,grabKey,damageMonster,get scare(){return scare},setGun:v=>{gunHeld=v;showGun()}};
 </script></body></html>
