@@ -384,7 +384,7 @@ const msgP=panel(1024,192,1.2,.225);msgP.m.position.set(0,.12,-1.4);msgP.m.visib
 let msgTimer=0;
 function say(text,secs=3,color='#e8dfcf'){$('toast').textContent=text;$('toast').style.color=color;const{g,c,t}=msgP;g.clearRect(0,0,c.width,c.height);g.fillStyle='#000c';g.fillRect(0,0,c.width,c.height);
  g.fillStyle=color;g.font='56px "IM Fell English",serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,c.width/2,c.height/2);t.needsUpdate=true;msgP.m.visible=xr;msgTimer=secs}
-const objective=()=>state==='lobby'?`Lobby · ${coins} coins · walk through the red door`:stage===0?CUR.txt.key:stage===1?`${CUR.txt.seals} ${seals.filter(s=>s.done).length}/${seals.length}`:CUR.txt.exit;
+const objective=()=>state==='lobby'?(NET.code?`Game code ${NET.code} · `:'')+`Lobby · ${coins} coins · walk through the red door`:stage===0?CUR.txt.key:stage===1?`${CUR.txt.seals} ${seals.filter(s=>s.done).length}/${seals.length}`:CUR.txt.exit;
 function drawHud(){const G=GUNS[inv.cur],ammo=inv.owned.length?`${G.name} ${inv.mag[inv.cur]}/${inv.res[inv.cur]}${inv.reloading>0?' reloading':''}`:'';
  $('hud').textContent=objective()+`\nHealth ${'♥'.repeat(Math.max(0,inv.hp))}\n`+ammo+(torchOn?'':'\n(torch off)');const{g,t}=wristP;g.fillStyle='#0d0b0a';g.fillRect(0,0,256,160);g.fillStyle=stage===2?'#c0242c':'#e8a04a';g.fillRect(0,0,256,6);
  g.fillStyle='#e8dfcf';g.font='26px "IM Fell English",serif';const words=objective().split(' ');let line='',y=48;for(const w of words){if(g.measureText(line+w).width>230){g.fillText(line,12,y);line='';y+=32}line+=w+' '}g.fillText(line,12,y);g.fillStyle='#c0242c';g.fillText('♥'.repeat(Math.max(0,inv.hp)),12,y+34);g.fillStyle='#e8dfcf';if(inv.owned.length)g.fillText(`${inv.mag[inv.cur]}/${inv.res[inv.cur]}`,150,y+34);t.needsUpdate=true}
@@ -1785,8 +1785,8 @@ function tryJoin(peer,id){return new Promise((res,rej)=>{const c=peer.connect(id
  c.on('data',d=>{if(!done){if(d.t==='welcome'){done=true;peer.off('error',onErr);res(c)}else if(d.t==='full')fail(new Error('full'));return}clientData(d)});c.on('close',()=>{if(done&&NET.mode==='client'){NET.mode=null;netMsg('The host left the game');netSt('Disconnected')}})})}
 function becomeClient(peer,c){NET.mode='client';NET.peer=peer;NET.host=c;NET.id=peer.id;voiceListen(peer)}
 async function netHost(){try{netSt('Connecting…');await loadPeer();const code=Array.from({length:4},()=>'ACDEFGHJKMNPQRTWXY'[Math.random()*18|0]).join('');
- const p=await makePeer('ashgrove-'+code);becomeHost(p,`Hosting private game · code ${code} · share it with friends`)}catch(e){netSt('Could not host: '+(e.type||e.message))}}
-async function netJoin(code){code=(code||'').trim().toUpperCase();if(code.length!==4)return netSt('Enter the 4-letter code');
+ const p=await makePeer('ashgrove-'+code);NET.code=code;becomeHost(p,`Hosting private game · code ${code} · share it with friends`)}catch(e){netSt('Could not host: '+(e.type||e.message))}}
+async function netJoin(code){code=(code||'').trim().toUpperCase();if(code.length!==4)return netSt('Enter the 4-letter code');NET.code=code;
  try{netSt('Joining…');await loadPeer();const p=await makePeer();const c=await tryJoin(p,'ashgrove-'+code);becomeClient(p,c);netSt(`Joined game ${code}`)}catch(e){netSt('Could not join: '+(e.message==='full'?'that game is full':'no game with that code'))}}
 async function netQuick(){try{netSt('Looking for a public game…');await loadPeer();const p=await makePeer();
  for(let n=1;n<=6;n++){try{const c=await tryJoin(p,PUB+n);becomeClient(p,c);return netSt(`Joined public game ${n}`)}catch(e){}}
