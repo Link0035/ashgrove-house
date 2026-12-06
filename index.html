@@ -375,7 +375,7 @@ const hands=[0,1].map(i=>{const grip=renderer.xr.getControllerGrip(i);rig.add(gr
  grip.addEventListener('disconnected',()=>{h.src=null;h.stuck=false});return h});
 
 function equip(h){if(h.side==='left'){h.grip.add(wrist);if(xr){h.grip.add(torch);torch.position.set(0,.02,-.05);torch.rotation.set(-.3,0,0)}}
- if(h.side==='right'&&xr){h.grip.add(gunMesh);gunMesh.position.set(0,0,-.02);gunMesh.rotation.set(0,0,0)}}
+ if(h.side==='right'&&xr){h.grip.add(gunMesh);gunMesh.position.set(0,.01,-.07);gunMesh.rotation.set(0,0,0)}}
 // ---------- HUD ----------
 function panel(w,h,pw,ph){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false}));m.renderOrder=10;return{c,g:c.getContext('2d'),t,m}}
@@ -852,7 +852,12 @@ function castRay(o,d,maxD=40){let best=null,bt=maxD,kind=null,hitPart=-1;
   if(Math.hypot(ox+d.x*tt,oz+d.z*tt)>.25)continue;const y=o.y+d.y*tt;if(y<Rm.head.y-.9||y>Rm.head.y+.15)continue;best=Rm;bt=tt;kind='pvp'}
  if(best&&!blocked(o,tmp.copy(o).addScaledVector(d,bt)))return{t:bt,hit:best,kind,part:kind==='mon'?hitPart:-1};
  let lo=0,hi=bt;if(!blocked(o,tmp.copy(o).addScaledVector(d,hi)))return{t:hi,hit:null};for(let k=0;k<9;k++){const mid=(lo+hi)/2;if(blocked(o,tmp.copy(o).addScaledVector(d,mid)))hi=mid;else lo=mid}return{t:lo,hit:null}}
-function aimFrom(){const part=gunParts[inv.cur];part.localToWorld(mo.copy(part.userData.tip));if(xr)part.getWorldQuaternion(sq);else{camera.getWorldPosition(mo);camera.getWorldQuaternion(sq)}}
+function aimFrom(){const part=gunParts[inv.cur];part.localToWorld(mo.copy(part.userData.tip));if(xr){part.getWorldQuaternion(sq);aimAssist()}else{camera.getWorldPosition(mo);camera.getWorldQuaternion(sq)}}
+// in VR the gun gently locks onto a monster within about 10 degrees of where it points, so you can shoot from the hip with a bent arm
+const _af=new V(),_at=new V(),_aq=new THREE.Quaternion();
+function aimAssist(){_af.set(0,0,-1).applyQuaternion(sq);let best=null,bd=Math.cos(10*Math.PI/180);
+ for(const m of monsters){if(m.dead||m.off||!m.g.visible)continue;const tp=new V(m.pos.x,m.pos.y+m.cfg.hit[1]*.62,m.pos.z),d=tp.distanceTo(mo);if(d>30||d<.3)continue;_at.subVectors(tp,mo).normalize();const c=_at.dot(_af);if(c>bd&&!blocked(mo,tp)){bd=c;best=_at.clone()}}
+ if(best){_aq.setFromUnitVectors(_af,best);sq.premultiply(_aq)}}
 function fire(){const G=GUNS[inv.cur];if(inv.cool>0||inv.reloading>0||!gunOut())return;
  if(inv.mag[inv.cur]<=0){dryFire();startReload();return}
  inv.mag[inv.cur]--;inv.cool=G.rate;kick=1;aimFrom();const part=gunParts[inv.cur];part.localToWorld(muzzle.position.copy(part.userData.tip));muzzle.intensity=30;
@@ -913,20 +918,21 @@ function ricochet(p){if(!ac)return;const dest=at(p);if(Math.random()<.35){const 
  const s=nsrc(ac.currentTime,.08),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=rnd(1500,3500);s.connect(f);env(f,.35,.001,.07,ac.currentTime).connect(dest)}
 
 function switchGun(){if(inv.owned.length<2)return;inv.cur=inv.owned[(inv.owned.indexOf(inv.cur)+1)%inv.owned.length];inv.reloading=0;showGun();tone(500,.06,'square',.05);say(GUNS[inv.cur].name,1.2,'#e8a04a')}
-function giveGun(k){if(!inv.owned.includes(k)){inv.owned.push(k);inv.mag[k]=GUNS[k].mag;inv.res[k]=GUNS[k].mag*2}else inv.res[k]+=GUNS[k].mag*2;inv.cur=k;showGun()}
+function giveGun(k){if(!inv.owned.includes(k)){inv.owned.push(k);inv.mag[k]=GUNS[k].mag;inv.res[k]=GUNS[k].mag*5}else inv.res[k]+=GUNS[k].mag*3;inv.cur=k;showGun()}
 let lastHurt=0;function hurtPlayer(m){if(state!=='play')return;const nw=performance.now();if(nw-lastHurt<1800)return;lastHurt=nw;inv.hp--;hiss(.5,.5,1500,'highpass');tone(160,.5,'sawtooth',.2,.5);hands.forEach(h=>buzz(h,1,250));$('flash').style.opacity=.5;setTimeout(()=>$('flash').style.opacity=0,350);
  tmp.set(head.x-m.pos.x,0,head.z-m.pos.z).normalize();hands.forEach(h=>h.stuck=false);hist.length=0;wasTouching=false;vel.addScaledVector(tmp,4);vel.y+=2;
  if(inv.hp<=0)caught(m);else say(`${m.cfg.name[4].toUpperCase()+m.cfg.name.slice(5)} hurt you · ${inv.hp} left`,2,'#ff5a4a')}
 // Loot chests: low ones hold ammo and bandages, high ones (climb!) hold the better guns.
-const chestM=lam(0x4a2e18),lockM=new THREE.MeshBasicMaterial({color:0xc9a04a});
+const chestM=lam(0x4a2e18),lockM=new THREE.MeshBasicMaterial({color:0xc9a04a}),ammoM=lam(0x3a4a26,0x060802),ammoS=new THREE.MeshBasicMaterial({color:0xd8c060});
 const CHESTS=[[-10.2,0,9.2,'shotgun'],[4.5,UY+.9,-7.2,'rifle'],[-7,UY,10.8],[1.8,UY,-9.7],[-11.6,.85,-7.4],[-2.6,.62,-9.2],[13.9,.08,-11.2],[7,.95,-11.5],[14.55,1,7],[1.5,0,-11],[-13.5,0,-1.2],[-6,.8,10],[-38.2,1,10.6,'shotgun'],[-38.2,1.1,-7.5],[-23.7,.62,-23],[-35,.62,-23],[-13.4,1,-33],[13.7,1.2,-23.2,'rifle'],[12.4,.85,-35.2],[-20.4,1.2,2.7]];
 const chests=CHESTS.map(([x,y,z,gun])=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.22,.28),chestM);b.position.y=.11;g.add(b);
  const lid=new THREE.Mesh(new THREE.BoxGeometry(.42,.06,.3),chestM);lid.position.y=.25;g.add(lid);const lk=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,.02),lockM);lk.position.set(0,.16,.15);g.add(lk);
  g.position.set(x,y,z);g.rotation.y=rnd(-.4,.4);scene.add(g);return{g,lid,gun,open:false,pos:new V(x,y+.15,z)}});
 function openChest(c,local=true){c.open=true;c.lid.rotation.x=-1.2;c.lid.position.set(0,.33,-.12);tone(300,.3,'sawtooth',.06,.6,at(c.pos));if(!local)return;noise(c.pos,.5);if(NET.mode==='client')toHost({t:'chest',i:chests.indexOf(c)});
+ if(c.gun==='ammo'){let t=0;for(const k of inv.owned){const n=GUNS[k].mag*2;inv.res[k]+=n;t+=n}say(`Ammo box · ${t} rounds`,2,'#e8a04a');return}
  addCoins(15,'chest');if(c.gun){giveGun(c.gun);setTimeout(()=>say(`Found a ${GUNS[c.gun].name}!`,2.5,'#e8a04a'),900);return}
- const r=Math.random();if(r<.35&&inv.hp<3){inv.hp++;say('Bandages · +1 health',2,'#e8a04a')}
- else{const k=inv.owned[Math.random()*inv.owned.length|0];const n=Math.max(2,GUNS[k].mag);inv.res[k]+=n;say(`${n} ${GUNS[k].name.toLowerCase()} rounds`,2,'#e8a04a')}}
+ const r=Math.random();if(r<.3&&inv.hp<3){inv.hp++;say('Bandages · +1 health',2,'#e8a04a')}
+ else{const k=inv.owned[Math.random()*inv.owned.length|0];const n=Math.max(4,GUNS[k].mag*2);inv.res[k]+=n;say(`${n} ${GUNS[k].name.toLowerCase()} rounds`,2,'#e8a04a')}}
 
 // ---------- the gatehouse lobby: meet, talk, buy gear ----------
 const LOBBY=new V(46,0,0),FOYER=new V(0,0,10.3);
@@ -959,8 +965,8 @@ const _gv=new V();const LOBBY_SOL=solids.splice(LOBBY_S0),HOUSE_SOL=solids.slice
 const MAPS=[];let CUR=null,curMap=0;
 const keyOf=(u,v)=>u<v?u*100000+v:v*100000+u;
 function makeSeal(x,y,z,ry,map=T.seal,size=.7){const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));m.position.set(x+OFS.x,y,z+OFS.z);m.rotation.y=ry;scene.add(m);return{m,p:0,done:false}}
-function addChest(x,y,z,gun){x+=OFS.x;z+=OFS.z;const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.22,.28),chestM);b.position.y=.11;g.add(b);
- const lid=new THREE.Mesh(new THREE.BoxGeometry(.42,.06,.3),chestM);lid.position.y=.25;g.add(lid);const lk=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,.02),lockM);lk.position.set(0,.16,.15);g.add(lk);
+function addChest(x,y,z,gun){x+=OFS.x;z+=OFS.z;const g=new THREE.Group(),cm=gun==='ammo'?ammoM:chestM;const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.22,.28),cm);b.position.y=.11;g.add(b);if(gun==='ammo'){const st=new THREE.Mesh(new THREE.BoxGeometry(.3,.04,.005),ammoS);st.position.set(0,.12,.143);g.add(st)}
+ const lid=new THREE.Mesh(new THREE.BoxGeometry(.42,.06,.3),cm);lid.position.y=.25;g.add(lid);const lk=new THREE.Mesh(new THREE.BoxGeometry(.05,.06,.02),lockM);lk.position.set(0,.16,.15);g.add(lk);
  g.position.set(x,y,z);g.rotation.y=rnd(-.4,.4);scene.add(g);chests.push({g,lid,gun,open:false,pos:new V(x,y+.15,z)})}
 function pLight(c,i,d,x,y,z){const l=new THREE.PointLight(c,i,d,1.3);l.position.set(x+OFS.x,y,z+OFS.z);scene.add(l);return l}
 const OFFS={polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4};
@@ -985,11 +991,14 @@ function genNav(levels,links,lock,step=1.8){const r0=NODES.length,ls=lock?lock.u
 function defineMap(o){o.idx=MAPS.length;MAPS.push(o);o.locked=o.locked||((u,v)=>o.lockSet&&o.lockSet.has(keyOf(u,v)));return o}
 let BUILD_ST=null;
 function beginMap(ox,oz,idx){OFS={x:ox,z:oz};BUILDMAP=idx;BUILD_ST={c:scene.children.length,s:solids.length}}
-function endMap(m){flushDeco();m.objs=scene.children.slice(BUILD_ST.c);m.solids=solids.splice(BUILD_ST.s);OFS={x:0,z:0};BUILDMAP=0;return defineMap(m)}
+// a dozen ammo boxes spread over the walkable floor of every map
+function ammoBoxes(m,n=12){const[r0,r1]=m.range,cnt=r1-r0,put=[];for(let k=0;put.length<n&&k<600;k++){const N=NODES[r0+((k*7919+MAPS.length*104729)%cnt)];if(put.every(q=>q.distanceTo(N)>8)&&N.distanceTo(m.spawn)>4){put.push(N);addChest(N.x-OFS.x,N.y,N.z-OFS.z,'ammo')}}}
+function endMap(m){if(m.range)ammoBoxes(m);flushDeco();m.objs=scene.children.slice(BUILD_ST.c);m.solids=solids.splice(BUILD_ST.s);OFS={x:0,z:0};BUILDMAP=0;return defineMap(m)}
 const MP=(x,y,z)=>new V(x+OFS.x,y,z+OFS.z);
 defineMap({name:'Ashgrove House',solids:HOUSE_SOL,objs:scene.children.slice(HOUSE_C0,HOUSE_C1),lights:candles,range:[0,78],lock:studyDoor,exit:frontDoor,locked:(u,v)=>u===15||v===15,
  seals,spawn:FOYER,keyPos:new V(13.4,.91,-33.9),exitZone:[-15,12.4,15,30],spawns:SPAWNS,env:{fog:0x0c0e15,dens:.034,sky:0x8090b8,gnd:0x4a3828,hi:1.3},
  txt:{key:'Find the study key',unlock:'The study door is unlocked',seals:'Break the seals',open:'The front door creaks open. They know.',exit:'Escape through the front door'}});
+{const c0=scene.children.length;ammoBoxes(MAPS[0],8);MAPS[0].objs.push(...scene.children.slice(c0))}
 // ---------- extra materials for the new maps ----------
 const T2={
  conc:tex((g,w,h)=>{g.fillStyle='#4a4a48';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){const v=60+Math.random()*30|0;g.fillStyle=`rgba(${v},${v},${v-4},.35)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.strokeStyle='#00000040';g.lineWidth=2;g.strokeRect(0,0,w,h);grime(g,w,h,1800,.12)}),
@@ -1713,7 +1722,7 @@ function caught(m){state='caught';endScare();const own=m&&startScare(m);face.vis
 function win(){state='won';if(!best||runTime<best){best=runTime;try{localStorage.setItem('ashgroveBest',best)}catch(e){}}tone(392,.6,'sine',.15);setTimeout(()=>tone(523,1,'sine',.12),400);kit.owned=[...inv.owned];saveP();addCoins(100,'escaped');setTimeout(()=>toLobby(`You escaped in ${fmt(runTime)} · best ${fmt(best)}`,'#e8a04a'),1200);if(NET.mode){const d={t:'say',text:`${NET.name} escaped ${CUR.name}!`};NET.mode==='host'?bcast(d):toHost(d)}}
 
 // ---------- physics ----------
-function step(dt){
+let standH=0;function step(dt){
  toWorld(camera.position,head);off.set(0,0,0);let n=0;
  if(xr)for(const h of hands){h.cool-=dt;h.grab=!!h.src?.gamepad?.buttons[1]?.pressed;if(!h.src||(h.side==='right'&&gunHeld)){h.stuck=false;if(h.src)toWorld(h.grip.position,h.world);continue}
   h.prev.copy(h.world);toWorld(h.grip.position,h.world);h.speed=h.speed*.8+.2*h.world.distanceTo(h.prev)/dt;
@@ -1726,7 +1735,10 @@ function step(dt){
  else{if(wasTouching){vel.multiplyScalar(highJump?1.6:1.25);MAXV=highJump?9.5:6.5;if(vel.length()>MAXV)vel.setLength(MAXV);wasTouching=false;hist.length=0}
   vel.y-=9.8*dt;vel.multiplyScalar(1-.04*dt);if(!xr)desktopMove(dt);rig.position.addScaledVector(vel,dt)}
  const wasGround=grounded,fall=vel.y;grounded=false;wallTouch=false;toWorld(camera.position,head);
- body(head,.18);tmp.copy(head);tmp.y-=.65;body(tmp,.25);
+ // how far below your eyes the floor sits follows your real standing height, so hanging arms reach it whatever your size (seated too)
+ if(xr){const H=camera.position.y;if(H>.4&&H<2.4)standH=Math.max(H,standH-.012*dt);standH=Math.max(standH,.9)}
+ const drop=xr?Math.min(.88,Math.max(.45,standH*.48)):.9;
+ body(head,.18);tmp.copy(head);tmp.y-=drop-.25;body(tmp,.25);
  if(grounded&&!wasGround&&fall<-3.5){hiss(.15,.25,500);noise(head,Math.min(1.5,-fall/4))}
  if(grounded&&!n&&xr){const k=Math.exp(-6*dt);vel.x*=k;vel.z*=k}
  toWorld(camera.position,head)}
@@ -1914,7 +1926,7 @@ renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),1/30),t=clock.
 // ---------- start ----------
 function hideMenu(){$('ui').style.display='none';$('hud').style.display='block'}
 $('desk').onclick=()=>{audioOn();xr=false;camera.add(gunMesh);gunMesh.position.set(.14,-.13,-.26);camera.add(torch);torch.position.set(-.18,-.12,0);torch.rotation.set(0,0,0);rig.rotation.set(0,0,0);camera.position.set(0,1.6,0);yaw=-Math.PI/2;pitch=0;hideMenu();reset();renderer.domElement.requestPointerLock?.()?.catch?.(()=>{})};
-$('vr').onclick=async()=>{audioOn();try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
+$('vr').onclick=async()=>{audioOn();standH=0;try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
  await renderer.xr.setSession(s);xr=true;rig.rotation.set(0,0,0);rig.rotateY(-Math.PI/2);hideMenu();
  hands.forEach(h=>h.src&&equip(h));reset();showGun();
  s.addEventListener('end',()=>{xr=false;state='menu';$('ui').style.display='grid';$('hud').style.display='none';camera.position.set(0,1.6,0);camera.rotation.set(0,0,0)})}
