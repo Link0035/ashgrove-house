@@ -104,9 +104,12 @@ function box(x0,y0,z0,x1,y1,z1,mat,o={}){x0+=OFS.x;x1+=OFS.x;z0+=OFS.z;z1+=OFS.z
  if(o.solid!==false){m.userData.s={min:new V(x0,y0,z0),max:new V(x1,y1,z1),noLos:o.noLos};solids.push(m.userData.s)}return m}
 const H=4.2,TH=.15,DH=2.6;
 function mbox(x0,y0,z0,x1,y1,z1,mat,o={}){if(!BUILDMAP)return box(x0,y0,z0,x1,y1,z1,mat,o);col(x0,y0,z0,x1,y1,z1);deco(boxGeo(x0+OFS.x,y0,z0+OFS.z,x1+OFS.x,y1,z1+OFS.z,o.ts||2,o.tsy||o.ts||2),mat)}
-const DOORWAYS=[];
-function wallX(z,x0,x1,doors=[],y=0,h=H,wm=M.wall){const T=y+h;let x=x0;for(const[c,w]of doors){if(w<=1.9)DOORWAYS.push({mi:BUILDMAP||0,ax:'x',x:c+OFS.x,z:z+OFS.z,y,w});if(c-w/2>x)mbox(x,y,z-TH,c-w/2,T,z+TH,wm,{tsy:h});mbox(c-w/2,y+DH,z-TH,c+w/2,T,z+TH,wm,{tsy:h});x=c+w/2}if(x<x1)mbox(x,y,z-TH,x1,T,z+TH,wm,{tsy:h})}
-function wallZ(x,z0,z1,doors=[],y=0,h=H,wm=M.wall){const T=y+h;let z=z0;for(const[c,w]of doors){if(w<=1.9)DOORWAYS.push({mi:BUILDMAP||0,ax:'z',x:x+OFS.x,z:c+OFS.z,y,w});if(c-w/2>z)mbox(x-TH,y,z,x+TH,T,c-w/2,wm,{tsy:h});mbox(x-TH,y+DH,c-w/2,x+TH,T,c+w/2,wm,{tsy:h});z=c+w/2}if(z<z1)mbox(x-TH,y,z,x+TH,T,z1,wm,{tsy:h})}
+const DOORWAYS=[],HOLE_LINKS=[],rubbleM=lam(0x5a5650,0x040404);
+// a ragged hole smashed through a wall: lower than a door, rubble on the floor, no door hung in it
+function holeFx(ax,a,c,w,y){const P=(u,v,yy0,yy1,du,dv)=>ax==='x'?dbox(u-du,yy0,v-dv,u+du,yy1,v+dv,rubbleM):dbox(v-dv,yy0,u-du,v+dv,yy1,u+du,rubbleM);
+ for(let k=0;k<5;k++){const s_=k%2?1:-1;P(c+s_*(w/2+.02),a,y+.2+k*.35,y+.45+k*.35,.06,TH+.02)}for(const s_ of[-1,1])for(let k=0;k<4;k++)P(c+rnd(-w/2-.3,w/2+.3),a+s_*rnd(.3,.7),y,y+rnd(.06,.16),rnd(.06,.14),rnd(.06,.14));P(c,a,y+1.82,y+1.95,w/2,TH+.02)}
+function wallX(z,x0,x1,doors=[],y=0,h=H,wm=M.wall){const T=y+h;let x=x0;for(const[c,w,hole]of doors){if(hole){if(c-w/2>x)mbox(x,y,z-TH,c-w/2,T,z+TH,wm,{tsy:h});mbox(c-w/2,y+1.9,z-TH,c+w/2,T,z+TH,wm,{tsy:h});holeFx('x',z,c,w,y);HOLE_LINKS.push([c,y,z-.9,c,y,z+.9]);x=c+w/2;continue}if(w<=1.9)DOORWAYS.push({mi:BUILDMAP||0,ax:'x',x:c+OFS.x,z:z+OFS.z,y,w});if(c-w/2>x)mbox(x,y,z-TH,c-w/2,T,z+TH,wm,{tsy:h});mbox(c-w/2,y+DH,z-TH,c+w/2,T,z+TH,wm,{tsy:h});x=c+w/2}if(x<x1)mbox(x,y,z-TH,x1,T,z+TH,wm,{tsy:h})}
+function wallZ(x,z0,z1,doors=[],y=0,h=H,wm=M.wall){const T=y+h;let z=z0;for(const[c,w,hole]of doors){if(hole){if(c-w/2>z)mbox(x-TH,y,z,x+TH,T,c-w/2,wm,{tsy:h});mbox(x-TH,y+1.9,c-w/2,x+TH,T,c+w/2,wm,{tsy:h});holeFx('z',x,c,w,y);HOLE_LINKS.push([x-.9,y,c,x+.9,y,c]);z=c+w/2;continue}if(w<=1.9)DOORWAYS.push({mi:BUILDMAP||0,ax:'z',x:x+OFS.x,z:c+OFS.z,y,w});if(c-w/2>z)mbox(x-TH,y,z,x+TH,T,c-w/2,wm,{tsy:h});mbox(x-TH,y+DH,c-w/2,x+TH,T,c+w/2,wm,{tsy:h});z=c+w/2}if(z<z1)mbox(x-TH,y,z,x+TH,T,z1,wm,{tsy:h})}
 // ---------- furniture: detailed meshes merged per material (few draw calls), simple colliders ----------
 const DECO=new Map(),_fm=new THREE.Matrix4(),_fc=new THREE.Color();
 Object.assign(M,{metal:lam(0x2c2b2a),brass:lam(0x8a6a2a,0x1a1204),stone:lam(0x6a665e),ivory:lam(0xb8b0a0),plant:lam(0x1f3a1c),soil:lam(0x1a120a),
@@ -1214,7 +1217,7 @@ function stairs(x0,z0,x1,z1,dir,a,b,mat=M.wood){const n=Math.max(2,Math.round((b
 function railX(z,x0,x1,y,mat=M.metal){col(x0,y,z-.04,x1,y+1.05,z+.04);dbox(x0,y+1,z-.04,x1,y+1.06,z+.04,mat);dbox(x0,y+.5,z-.02,x1,y+.54,z+.02,mat);for(let x=x0;x<=x1+.01;x+=1.2)dbox(x-.03,y,z-.03,x+.03,y+1,z+.03,mat)}
 function railZ(x,z0,z1,y,mat=M.metal){col(x-.04,y,z0,x+.04,y+1.05,z1);dbox(x-.04,y+1,z0,x+.04,y+1.06,z1,mat);dbox(x-.02,y+.5,z0,x+.02,y+.54,z1,mat);for(let z=z0;z<=z1+.01;z+=1.2)dbox(x-.03,y,z-.03,x+.03,y+1,z+.03,mat)}
 // nav graph: a walkable grid on each floor, plus hand-placed links for stairs and ladders
-let NAV_AREA=0;function genNav(levels,links,lock,step=1.8){const r0=NODES.length,ls=lock?lock.userData.s:null,li=ls?solids.indexOf(ls):-1;if(li>=0)solids.splice(li,1);
+let NAV_AREA=0;function genNav(levels,links,lock,step=1.8){if(HOLE_LINKS.length){for(const L of HOLE_LINKS.splice(0)){const A=new V(L[0]+OFS.x,L[1],L[2]+OFS.z),B=new V(L[3]+OFS.x,L[4],L[5]+OFS.z);if(!bodyHit(A.x,A.z,A.y,.3)&&!bodyHit(B.x,B.z,B.y,.3)&&!walkBlocked(A,B,A.y,.28))links=[...links,L]}}const r0=NODES.length,ls=lock?lock.userData.s:null,li=ls?solids.indexOf(ls):-1;if(li>=0)solids.splice(li,1);
  const lockSet=new Set(),add=(a,b)=>{ADJ[a].push(b);ADJ[b].push(a);if(ls){const A=NODES[a],B=NODES[b];for(let t=0;t<=1;t+=.05){const x=A.x+(B.x-A.x)*t,z=A.z+(B.z-A.z)*t,y=A.y+(B.y-A.y)*t+1;if(x>ls.min.x-.4&&x<ls.max.x+.4&&z>ls.min.z-.4&&z<ls.max.z+.4&&y>ls.min.y&&y<ls.max.y+.5){lockSet.add(keyOf(a,b));break}}}};
  const lv=[];for(const L of levels){const G=new Map();for(let ia=0;L.x0+step/2+ia*step<L.x1;ia++)for(let ib=0;L.z0+step/2+ib*step<L.z1;ib++){const x=L.x0+step/2+ia*step,z=L.z0+step/2+ib*step,X=x+OFS.x,Z=z+OFS.z,g=groundAt(X,Z,L.y+.5);if(g<L.y-.1||bodyHit(X,Z,g,.33))continue;
    const i=NODES.length;NODES.push(new V(X,g,Z));ADJ.push([]);G.set(ia+','+ib,i);NAV_AREA+=step*step}
@@ -1285,7 +1288,7 @@ function wing(o){const rooms=[],links=[],n=Math.max(1,Math.round((o.xe-o.xw)/o.r
  // a main corridor, a service corridor along each outer wall, cross corridors joining them, and doors between some rooms: lots of loops to run around
  for(const[fi,F]of o.floors.entries()){const{y,h}=F,dd=[],bd=[];for(let i=0;i<n;i++){const xc=o.xw+rw*(i+.5);if(HL.has(i))dd.push([xc,rw-.8]);else if(cross.has(i)){dd.push([xc,rw-.8]);bd.push([xc,rw-.8])}else{dd.push([xc,1.6]);if(i%2===0)bd.push([xc+rw/2-1.1,1.2])}}
   wallX(zn,o.xw,o.xe,dd,y,h,o.mat);wallX(zs,o.xw,o.xe,dd,y,h,o.mat);wallX(bN,o.xw,o.xe,bd,y,h,o.mat);wallX(bS,o.xw,o.xe,bd,y,h,o.mat);wallX(zN,o.xw,o.xe,(fi===0&&o.outN)||[],y,h,o.mat);wallX(zS,o.xw,o.xe,(fi===0&&o.outS)||[],y,h,o.mat);wallZ(o.xw,zS,zN,[],y,h,o.mat);
-  for(let i=1;i<n;i++){const x=o.xw+rw*i,rr=i%2===1&&!open(i)&&!open(i-1);wallZ(x,zn,bN,rr?[[zn+2,1.2]]:[],y,h,o.mat);wallZ(x,bS,zs,rr?[[zs-2,1.2]]:[],y,h,o.mat);if(rr)links.push([x-.9,y,zn+2,x+.9,y,zn+2],[x-.9,y,zs-2,x+.9,y,zs-2])}
+  for(let i=1;i<n;i++){const x=o.xw+rw*i,rr=i%2===1&&!open(i)&&!open(i-1);const hl=!rr&&!open(i)&&!open(i-1)&&(bN-zn)>5,hn=hl&&(i+fi)%4===2,hs=hl&&(i+fi)%4===0;wallZ(x,zn,bN,rr?[[zn+2,1.2]]:hn?[[(zn+bN)/2+.5,1.2,1]]:[],y,h,o.mat);wallZ(x,bS,zs,rr?[[zs-2,1.2]]:hs?[[(zs+bS)/2-.5,1.2,1]]:[],y,h,o.mat);if(rr)links.push([x-.9,y,zn+2,x+.9,y,zn+2],[x-.9,y,zs-2,x+.9,y,zs-2])}
   const g=y+h-.03,lc=o.lc||0xe8f4ff;for(let i=0;i<n;i++){const x0=o.xw+rw*i,x1=x0+rw,xc=(x0+x1)/2;glow(xc-.6,g,o.zc-.15,xc+.6,g+.02,o.zc+.15,lc);glow(xc-.5,g,bN+sv/2-.15,xc+.5,g+.02,bN+sv/2+.15,lc);glow(xc-.5,g,bS-sv/2-.15,xc+.5,g+.02,bS-sv/2+.15,lc);
    if(HL.has(i)){for(const dx of[-2.1,2.1])links.push([xc+dx,y,o.zc+1.1,xc+dx,y,zn+.9],[xc+dx,y,o.zc-1.1,xc+dx,y,zs-.9]);continue}
    if(cross.has(i)){links.push([xc,y,o.zc+1.2,xc,y,bN+sv/2],[xc,y,o.zc-1.2,xc,y,bS-sv/2]);continue}
@@ -1499,7 +1502,7 @@ beginMap(-200,0,MAPS.length);
  slab(-.2,-14.2,36.2,14.2,0,M.lino,.3,{noLos:true});box(-.2,UF+HT,-14.2,36.2,UF+HT+.3,14.2,M.ceil,{noLos:true});
  const holes=[[.9,3.8,2.7,10],[33.3,-10,35.1,-3.8]];slabH(0,-14,36,14,UF,holes,M.lino);
  for(const y of[0,UF]){const h=y?HT:UF-.3;wallX(14,0,36,[],y,h,W);wallX(-14,0,36,[],y,h,W);wallZ(0,-14,14,[[0,2.4]],y,h,W);wallZ(36,-14,14,y?[]:[[0,2.4]],y,h,W);
-  const dn=[];for(let x=3;x<36;x+=6)dn.push([x,1.4]);wallX(2,0,36,dn,y,h,W);wallX(-2,0,36,dn,y,h,W);for(let x=6;x<36;x+=6){wallZ(x,2,14,x===12?[[7,1.2]]:x===24?[[6.2,1.2]]:[],y,h,W);wallZ(x,-14,-2,[],y,h,W)}
+  const dn=[];for(let x=3;x<36;x+=6)dn.push([x,1.4]);wallX(2,0,36,dn,y,h,W);wallX(-2,0,36,dn,y,h,W);for(let x=6;x<36;x+=6){wallZ(x,2,14,x===12?[[7,1.2]]:x===24?[[6.2,1.2]]:(x===18&&!y)||(x===30&&y)?[[9.5,1.2,1]]:[],y,h,W);wallZ(x,-14,-2,(x===12&&!y)||(x===24&&!y)||(x===18&&y)?[[-7.5,1.2,1]]:[],y,h,W)}
   for(let x=3;x<36;x+=6){glow(x-.6,y+h-.03,-.15,x+.6,y+h-.01,.15,0xe8f4ff);glow(x-.5,y+h-.03,7.5,x+.5,y+h-.01,8.5,0xdde8f0);glow(x-.5,y+h-.03,-8.5,x+.5,y+h-.01,-7.5,0xdde8f0)}}
  stairs(1,4,2.6,10,'+z',0,UF,M.steel);stairs(33.4,-10,35,-4,'-z',0,UF,M.steel);railX(3.75,.9,2.7,UF);railZ(2.75,3.8,10,UF);railZ(.85,3.8,10,UF);railX(-3.75,33.3,35.1,UF);railZ(33.25,-10,-3.8,UF);railZ(35.15,-10,-3.8,UF);
  slab(36,-3,40,3,0,M.conc,.3,{noLos:true});wallX(-3,36.15,40,[],0,3,M.corr);wallX(3,36.15,40,[],0,3,M.corr);wallZ(40,-3,3,[],0,3,M.corr);box(36,3,-3,40,3.2,3,M.metal);
@@ -1596,7 +1599,7 @@ beginMap(0,200,MAPS.length);
  const DN=[[5,1.4],[15,1.4],[23,1.4],[29,1.4]],DS0=[[9,1.4],[16,1.6],[23,1.4],[29,1.4]],DS1=[[9,1.4],[16,1.4],[23,1.4],[30,1.4]];
  for(const y of[0,UF]){const h=y?HT:UF-.3;wallX(15,0,32,[],y,h,W);wallX(-15,0,32,[],y,h,W);wallZ(0,-15,15,[[0,2.4]],y,h,W);
   wallX(2,0,32,DN,y,h,W);wallX(-2,0,32,y?DS1:DS0,y,h,W);wallZ(10,2,15,y?[]:[[9,1.2]],y,h,W);wallZ(20,2,15,y?[]:[[7,1.2]],y,h,W);if(y)wallZ(26,2,15,[],y,h,W);
-  wallZ(12,-15,-2,[],y,h,W);wallZ(20,-15,-2,[],y,h,W);wallZ(26,-15,-2,[],y,h,W);wallZ(32,2,15,y?[]:[[8,1.6]],y,h,W);wallZ(32,-15,-2,[],y,h,W);
+  wallZ(12,-15,-2,y?[[-8,1.2,1]]:[],y,h,W);wallZ(20,-15,-2,y?[]:[[-7,1.2,1]],y,h,W);wallZ(26,-15,-2,y?[[-9,1.2,1]]:[],y,h,W);wallZ(32,2,15,y?[]:[[8,1.6]],y,h,W);wallZ(32,-15,-2,[],y,h,W);
   const g=y+h-.03;for(let x=3;x<32;x+=5.5)glow(x-.6,g,-.15,x+.6,g+.02,.15,0xe8f4ff);for(const x of[5,15,26])for(const z of[8.5,-8.5])glow(x-.5,g,z-.6,x+.5,g+.02,z+.6,0xdde8f0)}
  box(31.85,3.2,-2,32.15,UF-.3,2,W);box(31.95,UF,-2,32.05,UF+2.4,2,M.glass);box(31.85,UF+2.4,-2,32.15,TOP,2,W);box(31.8,UF-.3,-2.05,32.2,UF,2.05,M.steel);
  // lobby (x 32-40), full height, airlock out to the east
@@ -2345,6 +2348,6 @@ $('quick').onclick=netQuick;$('host').onclick=netHost;$('join').onclick=()=>netJ
  $('vr').disabled=!ok;$('vr').textContent=ok?'Enter VR':'VR not available';if(!ok)$('vrnote').textContent='Open this page in the Meta Quest Browser to play in VR.'})();
 camera.add(torch);torch.position.set(-.18,-.12,0);
 fillSpawns(MAPS[0]);monsters.forEach(resetMonster);spawn();
-if(location.hash==="#debug"){window.__b=()=>batt.toFixed(1);window.__throw=throwBottle;window.__trap=placeTrap;window.__traps=()=>TRAPS;window.__mm=v=>{monsterKind=v||"";monsterMode=!!v};window.__radar=radarC;window.__ward=()=>ward;window.__goDown=goDown;window.__revived=revived;window.__WARD=WARD;window.__useOutfit=useOutfit}
+if(location.hash==="#debug"){window.__b=()=>batt.toFixed(1);window.__throw=throwBottle;window.__trap=placeTrap;window.__traps=()=>TRAPS;window.__HL=()=>HOLE_LINKS.length;window.__mm=v=>{monsterKind=v||"";monsterMode=!!v};window.__radar=radarC;window.__ward=()=>ward;window.__goDown=goDown;window.__revived=revived;window.__WARD=WARD;window.__useOutfit=useOutfit}
 if(location.hash==="#debug")window.dbg={DOORS,MAPS,NET,applyPose,castRay,updateRemotes,shoulders,takeShot,get myArms(){return myArms},gibs,setMap,castVote,get CUR(){return CUR},walkBlocked,bodyHit,closets,toggleCloset,closetAt,brighten:()=>{hemi.intensity=6;scene.fog.density=.01},NODES,ADJ,blocked,pushOut,solids,key,enterHouse,buy,SHOP,route,gibs,get coins(){return coins},UY,NET,targets,snapshot,clientData,monsters,DIR,inv,chests,fire,openChest,hands,step,world,camera,rig,vel,seals,spawn,setXR:v=>xr=v,get head(){return head},get stage(){return stage},get state(){return state},toast:()=>$('toast').textContent,hear,setYaw:v=>yaw=v,caught,grabKey,damageMonster,get scare(){return scare},setGun:v=>{gunHeld=v;showGun()}};
 </script></body></html>
