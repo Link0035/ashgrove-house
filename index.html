@@ -1126,6 +1126,20 @@ function updGore(dt){for(let i=0;i<BN;i++){const b=bp[i];if(b.life<=0)continue;b
 function rebuildMonster(m){scene.remove(m.g);m.g.traverse(o=>{if(o.isLight)o.intensity=0});m.g=buildMon(m.cfg);m.parts=m.g.userData.parts.map(p=>({...p}));m.lost=0;m.bleed=0;m.stumpObj=null;m.dying=0;scene.add(m.g);if(m.pool){scene.remove(m.pool);m.pool=null}}
 const poolGeo=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),poolMat=new THREE.MeshLambertMaterial({color:0x3a0000,emissive:0x0c0000,polygonOffset:true,polygonOffsetFactor:-3});
 // dead monsters come back after a while, at a spot well away from every player and out of their sight
+// who to go after when several people are playing: whoever it can see, then whoever is lit up or noisy, then the nearest by walking distance.
+// it sticks with its current prey unless someone is clearly a better choice, and two monsters prefer not to chase the same person.
+const _pe=new V();
+function pickPrey(m,TG,cfg,dt){if(TG.length===1){m.tgId=TG[0].id;return TG[0]}
+ const cur=TG.find(c=>c.id===m.tgId);if(cur&&(m.tgT=(m.tgT||0)-dt)>0)return cur;m.tgT=.6;
+ _pe.set(m.pos.x,m.pos.y+cfg.eyeH,m.pos.z);let best=null,bs=-1e9;
+ for(const c of TG){const d=c.head.distanceTo(m.pos);let s=-d;const hc=closetAt(c.head),hid=hc&&hc.open<.35&&m.knows!==hc;
+  if(hid)s-=25;else if(d<cfg.range&&!blocked(_pe,c.head))s+=14;
+  if(Math.abs(c.head.y-.9-m.pos.y)>2.5)s-=6;
+  if(c.torch)s+=3;if(c.moving)s+=2;if(c.loud>0)s+=c.loud*6;
+  if(c.id===m.tgId)s+=m.state==='chase'?10:5;
+  for(const o of monsters)if(o!==m&&!o.off&&!o.dead&&o.state==='chase'&&o.tgId===c.id)s-=4;
+  if(s>bs){bs=s;best=c}}
+ if(best.id!==m.tgId&&m.state==='chase'){m.path=[]}m.tgId=best.id;return best}
 function respawnPoint(){if(!CUR)return null;const TG=targets(),[r0,r1]=CUR.range,c=[];if(!TG.length)return null;
  for(let k=0;k<160;k++){const N=NODES[r0+(Math.random()*(r1-r0)|0)];let ok=true;for(const t of TG){const d=N.distanceTo(t.head);if(d<18||(d<40&&!blocked(_gv.set(N.x,N.y+1.6,N.z),t.head))){ok=false;break}}if(ok)c.push(N);if(c.length>=6)break}
  if(!c.length)return null;let best=c[0],bd=1e9;for(const N of c){const d=Math.min(...TG.map(t=>N.distanceTo(t.head)));if(d<bd){bd=d;best=N}}return best.clone()}
@@ -1152,7 +1166,7 @@ function monUpdate(m,dt,t){const cfg=m.cfg;
    m.g.visible=true;m.state='search';m.search=4;m.aware=1;m.timer=1.2;m.ht=99;m.path=[];superSay()}else{m.g.visible=false;return 99}}
  if(m.dead){if((m.dead-=dt)<=0&&cfg.revive){const p=m.pos.clone();resetMonster(m);rebuildMonster(m);m.pos.copy(p);if(ctlFor(m)&&ctlFor(m)!=='me')m.relocT=2.5;m.state='search';m.search=3;m.aware=1;m.timer=1;if(p.distanceTo(head)<16)say('Something heavy is getting back up',2.5,'#e8a04a');return 99}if(m.dead<=0){const p=respawnPoint();if(p){resetMonster(m);rebuildMonster(m);m.pos.copy(p);m.off=false;m.g.visible=true;m.timer=rnd(1,3);{const c_=ctlFor(m);if(c_==='me'){spawn(p);say('You are back. Keep hunting.',2,'#ff5a4a')}else if(c_)m.relocT=2.5}if(state==='play')say('Somewhere in the dark, something new is moving',2.5,'#e8a04a')}else m.dead=3}return 99}
  if(m.down>0){m.down-=dt;m.g.position.copy(m.pos);m.g.visible=ctlFor(m)!=='me';m.g.rotation.y=m.yaw;cfg.anim(m,t,0);if(m.down<=0){m.down=0;m.state='search';m.search=4;m.aware=1.2;m.timer=.5;m.ht=99;if(m.pos.distanceTo(head)<20)say(`${m.cfg.name[4].toUpperCase()+m.cfg.name.slice(5)} gets back up`,2.5,'#ff5a4a');tone(45,1,'sawtooth',.2,.5,at(m.pos))}return 99}
- const TG=targets();if(!TG.length){m.g.position.copy(m.pos);return 99}let tg=TG[0],bd=1e9;for(const c of TG){const d=c.head.distanceTo(m.pos);if(d<bd){bd=d;tg=c}}const H=tg.head,Lw=tg.low;
+ const TG=targets();if(!TG.length){m.g.position.copy(m.pos);return 99}const tg=pickPrey(m,TG,cfg,dt),H=tg.head,Lw=tg.low;
  eyes.set(m.pos.x,m.pos.y+cfg.eyeH,m.pos.z);toP.subVectors(H,eyes);const dist=toP.length(),flat=Math.hypot(H.x-m.pos.x,H.z-m.pos.z);
  const hunting=DIR.token===m,hc=closetAt(H),hiddenIn=hc&&hc.open<.35?hc:null,hidden=!!hiddenIn&&m.knows!==hiddenIn;
  let see=0;
@@ -1188,7 +1202,7 @@ function monUpdate(m,dt,t){const cfg=m.cfg;
  else{// nobody waits around: every monster roams, drifting toward roughly where the players are, and sweeps the rooms it reaches
   const base=sP>0?sP:sI*.75;sp=rage?base*1.2:base;if(!m.path.length&&m.timer<=0){let to=null;if(Math.random()<(rage?.8:.6)){const err=Math.max(4,Math.min(14,flat*.35)),c=[];for(let i=CUR.range[0];i<CUR.range[1];i+=2){const N=NODES[i];if(Math.abs(N.y-(H.y-.9))<2.5&&Math.hypot(N.x-H.x,N.z-H.z)<err&&N.distanceTo(m.pos)>3)c.push(i)}if(c.length)to=NODES[c[Math.random()*c.length|0]]}
    route(m,to||(()=>{let N;for(let k=0;k<8;k++){N=NODES[CUR.range[0]+(Math.random()*(CUR.range[1]-CUR.range[0])|0)];if(!N.dead)break}return N})());m.timer=rnd(.4,1.5)}}
- if(m.frozen||m.stun>0){sp=0;m.stun-=dt}
+ sp*=monSpeedMul();if(m.frozen||m.stun>0){sp=0;m.stun-=dt}
  if(m.timer>0&&m.state!=='lurk'){m.timer-=dt;sp=0;m.yaw+=Math.sin(t*1.3)*dt*1.2;if(m.timer<=0&&m.state==='investigate'){m.state=m.aware>.6?'search':'patrol';m.search=2;if(m.state==='patrol')release(m)}}
  if(!goal&&m.path.length){goal=m.path[0];if(Math.hypot(goal.x-m.pos.x,goal.z-m.pos.z)<.3){m.path.shift();m.best=1e9;m.prog=0;m.sn=0;goal=m.path[0]||null;if(!goal&&m.state!=='chase')m.timer=rnd(1.5,4)}}
  m.moving=false;const ox=m.pos.x,oz=m.pos.z;
@@ -1213,7 +1227,7 @@ function bodyHit(x,z,y,r,cb){for(const b of solids){if(b.noLos||b.max.y<=y+.45||
 function monCollide(m,r=.3){for(let it=0;it<2;it++)bodyHit(m.pos.x,m.pos.z,m.pos.y,r,(b,dx,dz,d)=>{if(d>1e-4){m.pos.x+=dx/d*(r-d);m.pos.z+=dz/d*(r-d)}else{const f=[m.pos.x-b.min.x,b.max.x-m.pos.x,m.pos.z-b.min.z,b.max.z-m.pos.z];let k=0;for(let j=1;j<4;j++)if(f[j]<f[k])k=j;if(k===0)m.pos.x=b.min.x-r;else if(k===1)m.pos.x=b.max.x+r;else if(k===2)m.pos.z=b.min.z-r;else m.pos.z=b.max.z+r}})}
 function walkBlocked(a,b,y,r=.28){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz),n=Math.ceil(L/.3);for(let i=1;i<=n;i++){const t=i/n;if(bodyHit(a.x+dx*t,a.z+dz*t,y,r))return t*L>L-.6&&i===n?false:true}return false}
 // a different set of monsters every run, more on bigger levels (about one per 800 m² of floor, 2 to 12; distinct kinds first, then doubles); the Super Visitor always comes once the key is taken
-function pickRoster(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const pool=[...sh(monsters.filter(m=>!m.cfg.after&&m.sk===m.kind)),...sh(monsters.filter(m=>!m.cfg.after&&m.sk!==m.kind&&!m.cfg.hunter))],n=Math.max(2,Math.min(12,Math.round((CUR.area||1400)/800)+(Math.random()*3|0)-1)),shuf=pool,inRun=new Set(shuf.slice(0,n));
+function pickRoster(){const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};const pool=[...sh(monsters.filter(m=>!m.cfg.after&&m.sk===m.kind)),...sh(monsters.filter(m=>!m.cfg.after&&m.sk!==m.kind&&!m.cfg.hunter))],n=Math.max(2,Math.min(12,Math.round((CUR.area||1400)/800)+(Math.random()*3|0)-1)),shuf=pool,inRun=new Set(shuf.slice(0,n));if(NIGHT.on){const hs=sh(monsters.filter(m=>m.cfg.hunter&&!m.cfg.after&&m.sk===m.kind));for(const h of hs.slice(0,2))inRun.add(h)}
  for(const m of monsters){const a=m.cfg.after?monsters.find(k=>k.kind===m.cfg.after):null;m.out=a?false:!inRun.has(m);if(m.out){m.off=true;m.g.visible=false;release(m)}}}
 function superSay(){tone(40,2.5,'sawtooth',.2,.5);hiss(2,.3,300,'lowpass');say('Something worse has come for the key. The Super Visitor is hunting you.',3.5,'#ff5a4a')}
 function fillSpawns(C){const[r0,r1]=C.range,used=Object.values(C.spawns);let ki=0;
@@ -2782,7 +2796,7 @@ function keySpots(M){if(M.keySpots)return M.keySpots;const N=NODES,A=ADJ,[r0,r1]
  const m=/the ([a-z' ]*?key(?:card)?)\b/i.exec(M.txt.key);M.txt.key=`Find the ${m?m[1]:'key'}. It's hidden somewhere new every game.`;return M.keySpots}
 function spotOK(M,j){const m=M._ksm&&M._ksm[j];if(!m)return true;if(M._ok[j]===undefined)M._ok[j]=keyClear(M,m.p,m.top,m.n);return M._ok[j]}
 function placeKey(i){const L=keySpots(CUR);i=Math.max(0,Math.min(L.length-1,i));keyIdx=i;for(let k=0;k<L.length;k++){const j=(i+k)%L.length;if(spotOK(CUR,j)){keyIdx=j;break}}key.position.copy(L[keyIdx])}
-function resetHouse(){stage=0;closets.forEach(c=>c.want=0);seals.forEach(s=>{s.done=true;s.p=1;s.m.visible=false});key.visible=true;setSolid(CUR.lock,true);setSolid(CUR.exit,true);if(NET.mode!=='client')placeKey((Math.random()*keySpots(CUR).length)|0);
+function resetHouse(){setTimeout(featReset,0);stage=0;closets.forEach(c=>c.want=0);seals.forEach(s=>{s.done=true;s.p=1;s.m.visible=false});key.visible=true;setSolid(CUR.lock,true);setSolid(CUR.exit,true);if(NET.mode!=='client')placeKey((Math.random()*keySpots(CUR).length)|0);
  DIR.token=null;clearTraps();resetDoors();monsters.forEach(m=>{resetMonster(m);rebuildMonster(m);m.ht=0;m.hk=0;m.peek=null});pickRoster();DIR.cool=8;DIR.sense=7;chests.forEach(c=>{c.open=false;c.lid.rotation.x=0;c.lid.position.set(0,.25,0)})}
 function enterHouse(){const others=[...NET.remotes.values()].some(R=>R.target);if(NET.mode!=='client'&&!others){const i=pickMap();lastPlayed=[i,...lastPlayed.filter(x=>x!==i)].slice(0,2);setMap(i);resetHouse();myVote=-1;votes.clear();drawVotes()}loadKit();runTime=0;state='play';face.visible=false;$('flash').style.opacity=0;mmEnd=0;spawn(monsterMode?SPAWNS[monsterKind]:CUR.spawn);if(monsterMode){torchOn=false;torch.visible=false;radarT=3;setTimeout(()=>monsterMode&&say(`You are ${(KINDS[monsterKind]||{name:'a monster'}).name}. Hunt them down. ${xr?'Right trigger':'Click'} to attack. The radar shows roughly where they are.`,4,'#ff5a4a'),4200)}tone(110,1.5,'sawtooth',.1,.6);say(`${CUR.name} · ${objective()}`,4)}
 function toLobby(msg,color){state='lobby';if(CUR)hemi.intensity=CUR.env.hi;$('flash').style.background='';face.visible=false;$('flash').style.opacity=0;inv.hp=3;healArms();if(!inv.owned.length){giveGun('revolver')}spawn(LOBBY);drawBoard();say(msg,4,color)}
@@ -2911,7 +2925,7 @@ function myPose(){camera.getWorldQuaternion(camQ);const hl=[],hr=[];
  for(const h of hands){if(xr&&h.src){(h.side==='left'?hl:hr).push(...h.world.toArray())}}
  if(!hl.length){hq.set(-.22,-.45,-.25).applyQuaternion(camQ).add(head);hl.push(...hq.toArray())}if(!hr.length){hq.set(.22,-.45,-.25).applyQuaternion(camQ).add(head);hr.push(...hq.toArray())}
  const r=a=>a.map(v=>Math.round(v*1000)/1000);
- return{h:r(head.toArray()),q:r(camQ.toArray()),l:r(hl),r:r(hr),tc:torchOn,g:gunOut()?inv.cur:'',hp:inv.hp,n:NET.name,st:monsterMode&&state==='play'?'monster':state,mk:monsterMode?monsterKind:'',o:ward.on,mv:vel.length()>1.2||hands.some(h=>h.speed>1.5),ar:myArms}}
+ return{h:r(head.toArray()),q:r(camQ.toArray()),l:r(hl),r:r(hr),tc:torchOn,g:gunOut()?inv.cur:'',hp:inv.hp,n:NET.name,st:monsterMode&&state==='play'?'monster':state,mk:monsterMode?monsterKind:'',o:ward.on,mv:vel.length()>1.2||hands.some(h=>h.speed>1.5),ar:myArms,vl:+VOX.level.toFixed(2),tcc:torchCol()}}
 // remote dolls
 const dollSkin=lam(0xd8cdb8,0x141210),dollDress=lam(0x3a1a20),beamMat=new THREE.MeshBasicMaterial({color:0xfff0d0,transparent:true,opacity:.06,depthWrite:false,blending:THREE.AdditiveBlending});
 // doll arms: a sleeve from the shoulder to each hand; a shot to one tears it off with plenty of blood
@@ -2928,10 +2942,10 @@ function remoteFor(id){let R=NET.remotes.get(id);if(R)return R;const g=new THREE
  const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),dollSkin);g.add(hd);for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.CircleGeometry(.025,10),new THREE.MeshBasicMaterial({color:0}));e.position.set(s*.045,.02,-.125);e.rotation.y=Math.PI;hd.add(e)}
  const body=new THREE.Mesh(new THREE.ConeGeometry(.17,.55,10),dollDress);scene.add(body);const hl=new THREE.Mesh(mittGeo,dollSkin),hr=new THREE.Mesh(mittGeo,dollSkin);scene.add(hl,hr);
  const arms=[0,1].map(()=>{const a=new THREE.Mesh(armGeo,dollSleeve);scene.add(a);return a});
- const beam=new THREE.Mesh(beamGeo,beamMat);hd.add(beam);const gun=new THREE.Mesh(new THREE.BoxGeometry(.035,.04,.3),lam(0x2a2a2e));hr.add(gun);gun.position.z=-.15;scene.add(g);
+ const beam=new THREE.Mesh(beamGeo,beamMat.clone());hd.add(beam);const gun=new THREE.Mesh(new THREE.BoxGeometry(.035,.04,.3),lam(0x2a2a2e));hr.add(gun);gun.position.z=-.15;scene.add(g);
  R={id,g,hd,body,hl,hr,arms,lost:0,bleed:[0,0],beam,gun,head:new V(0,-50,0),low:new V(),th:new V(),tq:new THREE.Quaternion(),tl:new V(),tr:new V(),torch:false,moving:false,alive:false,name:''};NET.remotes.set(id,R);return R}
 function dropRemote(id){const R=NET.remotes.get(id);if(!R)return;scene.remove(R.g,R.body,R.hl,R.hr,...R.arms);NET.remotes.delete(id)}
-function applyPose(id,p){const R=remoteFor(id);if(R.head.y<-40)R.head.fromArray(p.h);R.th.fromArray(p.h);R.tq.fromArray(p.q);R.tl.fromArray(p.l);R.tr.fromArray(p.r);R.torch=p.tc;R.gunK=p.g;{const ar=p.ar|0;for(let i=0;i<2;i++)if(ar>>i&1&&!(R.lost>>i&1)&&R.alive)tearArm(R,i);R.lost=ar}R.st=p.st;R.alive=((p.st==='play'||p.st==='lobby')&&p.hp>0)||p.st==='downed';R.target=p.st==='play'&&p.hp>0;if((p.o||'')!==(R.outfit||'')){R.outfit=p.o||'';if(R.hat)R.hd.remove(R.hat);R.hat=R.outfit?outfitMesh(R.outfit):null;if(R.hat){R.hat.rotation.y=Math.PI;R.hd.add(R.hat)}}R.moving=p.mv;R.name=p.n;R.pose=p}
+function applyPose(id,p){const R=remoteFor(id);if(R.head.y<-40)R.head.fromArray(p.h);R.th.fromArray(p.h);R.tq.fromArray(p.q);R.tl.fromArray(p.l);R.tr.fromArray(p.r);R.torch=p.tc;R.gunK=p.g;R.loud=p.vl||0;if(p.tcc&&R.beam.material.color.getHex()!==p.tcc)R.beam.material.color.setHex(p.tcc);{const ar=p.ar|0;for(let i=0;i<2;i++)if(ar>>i&1&&!(R.lost>>i&1)&&R.alive)tearArm(R,i);R.lost=ar}R.st=p.st;R.alive=((p.st==='play'||p.st==='lobby')&&p.hp>0)||p.st==='downed';R.target=p.st==='play'&&p.hp>0;if((p.o||'')!==(R.outfit||'')){R.outfit=p.o||'';if(R.hat)R.hd.remove(R.hat);R.hat=R.outfit?outfitMesh(R.outfit):null;if(R.hat){R.hat.rotation.y=Math.PI;R.hd.add(R.hat)}}R.moving=p.mv;R.name=p.n;R.pose=p}
 function updateRemotes(dt){const k=Math.min(1,dt*12);for(const R of NET.remotes.values()){R.head.lerp(R.th,k);R.g.position.copy(R.head);R.g.quaternion.slerp(R.tq,k);R.low.copy(R.head);R.low.y-=.65;
  R.body.position.set(R.head.x,R.head.y-.5,R.head.z);R.body.rotation.set(0,0,0);
  if(R.st==='downed'){const gy=groundAt(R.head.x,R.head.z,R.head.y);R.g.position.set(R.head.x,gy+.14,R.head.z);R.body.position.set(R.head.x+.35,gy+.17,R.head.z);R.body.rotation.z=Math.PI/2;if(Math.random()<.15)spawnBlood(R.g.position,tmp.set(0,.3,0),1,.8)}R.hl.position.lerp(R.tl,k);R.hr.position.lerp(R.tr,k);R.beam.visible=R.torch;R.gun.visible=!!R.gunK;R.g.visible=R.body.visible=R.alive;
@@ -2939,8 +2953,8 @@ function updateRemotes(dt){const k=Math.min(1,dt*12);for(const R of NET.remotes.
   if(a.visible){a.position.copy(sh[i]);a.lookAt(hand.position);a.scale.set(1,1,Math.max(.05,sh[i].distanceTo(hand.position)))}
   if(gone&&R.alive&&R.bleed[i]>0){R.bleed[i]-=dt;if(Math.random()<.6)spawnBlood(sh[i],tmp.set(0,-.2,0),2,1.4)}}}}
 // everyone the monsters can go after
-function targets(){const out=[{id:'me',head,low,torch:torchOn,moving:vel.length()>1.2||hands.some(h=>h.speed>1.5)}];if(state!=='play'||inv.hp<=0||monsterMode)out.length=0;
- for(const R of NET.remotes.values())if(R.target)out.push({id:R.id,head:R.head,low:R.low,torch:R.torch,moving:R.moving});return out}
+function targets(){const out=[{id:'me',head,low,torch:torchOn,loud:VOX.level,moving:vel.length()>1.2||hands.some(h=>h.speed>1.5)}];if(state!=='play'||inv.hp<=0||monsterMode)out.length=0;
+ for(const R of NET.remotes.values())if(R.target)out.push({id:R.id,head:R.head,low:R.low,torch:R.torch,moving:R.moving,loud:R.loud||0});return out}
 // host side
 function hostData(id,d){if(d.t==='pose')applyPose(id,d.p);
  else if(d.t==='noise')hear(new V(...d.p),d.l);
@@ -2952,22 +2966,24 @@ function hostData(id,d){if(d.t==='pose')applyPose(id,d.p);
  else if(d.t==='chest'){const c=chests[d.i];if(c&&!c.open)openChest(c,false)}
  else if(d.t==='pvp'){if(d.to===NET.id)takeShot(d);else{const c=NET.conns.get(d.to);c&&send(c,{...d,from:id})}}
  else if(d.t==='rev'){if(d.to===NET.id)revived();else{const c=NET.conns.get(d.to);c&&send(c,{...d,from:id})}}
+ else if(d.t==='drag'){if(d.to===NET.id)dragged(d);else{const c=NET.conns.get(d.to);c&&send(c,{...d,from:id})}}
  else if(d.t==='trap')addTrap(new V(...d.p));
  else if(d.t==='door'){const D=DOORS[d.i];if(D)setDoor(D,d.s)}
  else if(d.t==='claw'){const m=monsters.find(x=>ctlFor(x)===id);if(m)doClaw(m)}
  else if(d.t==='say'){netMsg(d.text);bcast(d,id)}}
 function snapshot(){const players={};players[NET.id]=myPose();for(const R of NET.remotes.values())if(R.pose)players[R.id]=R.pose;
  return{t:'snap',players,mons:monsters.map(m=>[+m.pos.x.toFixed(2),+m.pos.y.toFixed(2),+m.pos.z.toFixed(2),+m.yaw.toFixed(2),m.state,m.dead>0?1:0,m.frozen?1:0,m.climbing?1:0,m.lost||0,m.off?1:0,m.down>0?1:0]),
-  g:{stage,key:key.visible,ki:keyIdx,seals:seals.map(s=>[+s.p.toFixed(2),s.done?1:0]),chests:chests.map(c=>c.open?1:0),closets:closets.map(c=>c.want),map:curMap,tally:tally(),doors:(CUR.doors||[]).map(d=>d.st),traps:TRAPS.map(T=>T.p.toArray().map(v=>+v.toFixed(2)))}}}
+  g:{stage,key:key.visible,ki:keyIdx,out:OUT.t>0?1:0,nm:NIGHT.on?1:0,seals:seals.map(s=>[+s.p.toFixed(2),s.done?1:0]),chests:chests.map(c=>c.open?1:0),closets:closets.map(c=>c.want),map:curMap,tally:tally(),doors:(CUR.doors||[]).map(d=>d.st),traps:TRAPS.map(T=>T.p.toArray().map(v=>+v.toFixed(2)))}}}
 // client side
 function clientData(d){if(d.t==='snap'){for(const id in d.players){if(id===NET.id)continue;applyPose(id,d.players[id])}
   for(const id of [...NET.remotes.keys()])if(!(id in d.players))dropRemote(id);
   d.mons.forEach((a,i)=>{const m=monsters[i];m.net=a});const g=d.g;if(g.map!==undefined&&g.map!==curMap){setMap(g.map);if(state==='play')spawn(CUR.spawn)}if(g.tally){netTally=g.tally;drawVotes()}if(g.traps)syncTraps(g.traps);if(g.doors&&CUR.doors)g.doors.forEach((st,i)=>{const D=CUR.doors[i];if(D&&D.st!==st){if(st===0&&D.st===2){}else setDoor(D,st)}});
-  if(g.ki!==undefined&&g.ki>=0&&g.ki!==keyIdx&&CUR)placeKey(g.ki);if(!g.key&&key.visible)grabKey(false);g.seals.forEach(([p,done],i)=>{const s=seals[i];s.p=Math.max(s.p,p);if(done&&!s.done)breakSeal(i,false)});
+  if(g.ki!==undefined&&g.ki>=0&&g.ki!==keyIdx&&CUR)placeKey(g.ki);if(g.out&&!OUT.was)outageStart();else if(!g.out&&OUT.was)outageEnd();if(g.out)OUT.t=1;if(g.nm!==undefined&&!!g.nm!==NIGHT.on){NIGHT.on=!!g.nm;drawNM()}if(!g.key&&key.visible)grabKey(false);g.seals.forEach(([p,done],i)=>{const s=seals[i];s.p=Math.max(s.p,p);if(done&&!s.done)breakSeal(i,false)});
   g.chests.forEach((o,i)=>{if(o&&!chests[i].open)openChest(chests[i],false)});g.closets&&g.closets.forEach((w,i)=>{if(closets[i])closets[i].want=w})}
  else if(d.t==='hit'){const m=monsters[d.m];if(m)hurtPlayer(m)}
  else if(d.t==='pvp')takeShot(d);
  else if(d.t==='rev')revived();
+ else if(d.t==='drag')dragged(d);
  else if(d.t==='snd'){if(d.k==='trap')trapSnapFx(new V(...d.p))}
  else if(d.t==='say')netMsg(d.text)}
 function monRemote(m,dt,t){const a=m.net;if(!a)return 99;const k=Math.min(1,dt*8);const was=m.pos.clone();m.pos.lerp(tmp.set(a[0],a[1],a[2]),k);
@@ -3039,7 +3055,7 @@ function world(dt,t){
  if(torchOn&&state==='play'&&!monsterMode){const b0=batt|0;batt=Math.max(0,batt-dt*.55);if((batt|0)!==b0&&b0%10===0)drawHud();if(batt<=0){torchOn=false;torch.visible=false;say('Your torch died. Find batteries: boxes with a glowing green stripe.',3,'#ff5a4a');tone(200,.3,'square',.06,.5)}else if(batt<20&&b0!==(batt|0)&&(batt|0)%5===0)say('Torch battery low',1.5,'#e8a04a')}
  if(torchOn)torch.intensity=(batt<20?(Math.random()<.08?1.5:14+batt):40)*(Math.random()<.004?.08:1);
  updThrown(dt);updDoors(dt);radarTick(dt);if(NET.mode!=='client')updTraps(dt);if(state==='play'&&!monsterMode)reviveTick(dt);if(state==='downed')downTick(dt);if(state==='play'&&monsterMode)monsterTick(dt)
- listen()}
+ featTick(dt,t);listen()}
 
 
 // ---------- bottles to throw, bear traps to set ----------
@@ -3100,7 +3116,7 @@ function useOutfit(w){if(w.cool>0)return;w.cool=1;if(!ward.owned.includes(w.id))
 // best escape time on every map
 let bestMap={};try{bestMap=JSON.parse(localStorage.getItem('ashgroveBestMaps')||'{}')||{}}catch(e){}
 const recSign=signTex(['Best times'],1024,512,64),recM=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:recSign.t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));recM.position.set(51.83,2.85,0);recM.rotation.y=-Math.PI/2;scene.add(recM);
-function drawRecords(){const ls=['Best escape times'];for(const m of MAPS)ls.push(`${m.name}: ${bestMap[m.idx]?fmt(bestMap[m.idx]):'—'}`);const{t}=recSign,c=t.image,g=c.getContext('2d');g.fillStyle='#1a120c';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#8a6a3a';g.lineWidth=8;g.strokeRect(4,4,c.width-8,c.height-8);g.fillStyle='#e8dfcf';g.textAlign='center';
+function drawRecords(){const ls=['Best escape times'];for(const m of MAPS)ls.push(`${m.name}: ${bestMap[m.idx]?fmt(bestMap[m.idx]):'—'}`);ls.push(`Lost pages found: ${window.__notesN||0} of 36`);const{t}=recSign,c=t.image,g=c.getContext('2d');g.fillStyle='#1a120c';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#8a6a3a';g.lineWidth=8;g.strokeRect(4,4,c.width-8,c.height-8);g.fillStyle='#e8dfcf';g.textAlign='center';
  const two=ls.length>8,rows=two?Math.ceil((ls.length-1)/2):ls.length-1,sp=Math.min(66,(c.height-110)/rows);ls.forEach((l,i)=>{if(!i){g.font=`60px "IM Fell English",serif`;g.fillText(l,c.width/2,66);return}const k=i-1,col=two?(k<rows?0:1):-1,r=two?k%rows:k;g.font=`${two?Math.min(40,sp*.8):50}px "IM Fell English",serif`;g.fillText(l,col<0?c.width/2:c.width*(col?.75:.25),118+r*sp)});t.needsUpdate=true}
 queueMicrotask(drawRecords);
 
@@ -3165,5 +3181,135 @@ $('quick').onclick=netQuick;$('host').onclick=netHost;$('join').onclick=()=>netJ
 camera.add(torch);torch.position.set(-.18,-.12,0);
 fillSpawns(MAPS[0]);monsters.forEach(resetMonster);spawn();
 if(location.hash==="#debug"){window.__b=()=>batt.toFixed(1);window.__placeKey=placeKey;window.__throw=throwBottle;window.__trap=placeTrap;window.__traps=()=>TRAPS;window.__HL=()=>HOLE_LINKS.length;window.__mm=v=>{monsterKind=v||"";monsterMode=!!v};window.__radar=radarC;window.__ward=()=>ward;window.__goDown=goDown;window.__revived=revived;window.__WARD=WARD;window.__useOutfit=useOutfit}
-if(location.hash==="#debug")window.dbg={Raycaster:THREE.Raycaster,DOORS,MAPS,NET,applyPose,castRay,updateRemotes,shoulders,takeShot,get myArms(){return myArms},gibs,setMap,castVote,get CUR(){return CUR},walkBlocked,bodyHit,closets,toggleCloset,closetAt,brighten:()=>{hemi.intensity=6;scene.fog.density=.01},NODES,ADJ,blocked,pushOut,solids,key,enterHouse,buy,SHOP,route,gibs,get coins(){return coins},UY,NET,targets,snapshot,clientData,monsters,DIR,inv,chests,fire,openChest,hands,step,world,camera,rig,vel,seals,spawn,setXR:v=>xr=v,get head(){return head},get stage(){return stage},get state(){return state},toast:()=>$('toast').textContent,hear,setYaw:v=>yaw=v,setPitch:v=>pitch=v,caught,grabKey,damageMonster,get scare(){return scare},setGun:v=>{gunHeld=v;showGun()}};
+// ================= extra scares and extras: power cuts, holding your breath, fake-outs, voices the monsters hear, dragging friends, lost pages, nightmare mode, torch colours =================
+var OUT={t:0,next:120,was:false},NIGHT={on:false},VOX={an:null,buf:null,level:0,noiseT:0,told:false},BR={air:8,hold:false,told:0,noiseT:0,gasp:0},FAKE={t:60,face:null,faceT:0},DRAG={t:0,id:null};
+const monSpeedMul=()=>(OUT.t>0?1.25:1)*(NIGHT.on&&state==='play'?1.1:1);
+// ---- power cuts: every few minutes the lights die for 25 seconds and the monsters get faster ----
+const _glowOrig=new Map();
+function powerLights(on){if(!CUR)return;for(const l of CUR.lights||[])l.visible=on;for(const[c,m]of GLOWM){if(!_glowOrig.has(m))_glowOrig.set(m,m.color.getHex());m.color.setHex(on?_glowOrig.get(m):new THREE.Color(_glowOrig.get(m)).multiplyScalar(.06).getHex())}}
+function outageStart(){OUT.t=25;OUT.was=true;powerLights(false);tone(120,1.6,'sawtooth',.25,.25);tone(60,2.2,'sine',.3,.5);hiss(1.2,.3,300,'lowpass');say('The power just went out. They move faster in the dark.',3.5,'#ff8a5a')}
+function outageEnd(){OUT.t=0;OUT.was=false;powerLights(true);tone(60,.8,'square',.08,1.8);hiss(.6,.1,2000,'bandpass');say('The power is back',2,'#bcd8ff')}
+// ---- notes: three lost pages on every map, collected for good ----
+const LORE=[
+ ['Ashgrove House','E.A., 1891','I built the gatehouse so I would never lose anything again. Every place I was afraid in, I can visit through its red door. My wife says the door hums at night. It does.'],
+ ['Ashgrove House','E.A., 1892','Something answered the door before I opened it. It wore my coat. It thanked me for the house and asked if it could keep a few rooms.'],
+ ['Ashgrove House','Maid\'s note','Mr Ashgrove is not himself. He counts the rooms every morning and there is always one more than yesterday. I am leaving at dawn if the front door lets me.'],
+ ['the Warehouse','Shipping slip','Crate 44 returned to sender. Recipient: The Keeper, Ashgrove. Contents: one night shift, one forklift driver. Do not open. Do not listen to it.'],
+ ['the Warehouse','Night shift log','Lights in aisle 9 keep going out. Something walks the racks above us. Supervisor says it is pigeons. Pigeons do not knock back.'],
+ ['the Warehouse','Torn page','The Keeper does not take places. It takes the fear in them, and the fear brings the place along. That is why everything here feels like 3 a.m.'],
+ ['the Hospital','Patient chart','Bed 12 asks for her doctor every night. We have no doctor by that name. Last night he came. Moved bed 12 to the west wing. There is no west wing.'],
+ ['the Hospital','Nurse\'s note','The alarm panels are not alarms. They are eyes. Silence them and it cannot see which hallway you took.'],
+ ['the Hospital','E.A., 1894','I found the hospital through the door today. I swore I had never been inside one. Then I remembered the night my daughter was born. It remembered first.'],
+ ['the Science Lab','Lab report 7','Specimen responds to light and to being written about. Recommend no further notes. Note: this is a note.'],
+ ['the Science Lab','Keycard sleeve','Dr. Vane tried to measure the Keeper. The instruments read the size of a house in every direction. Then they read the size of a person. Then they read her.'],
+ ['the Science Lab','Whiteboard photo','ROOMS ARE NOT EMPTY WHEN YOU LEAVE THEM. Underlined three times. Someone has added: they are waiting for you to come back.'],
+ ['the Cave System','Miner\'s tag','We dug for silver and found carvings of a red door. Foreman says ignore them. The carvings are newer every morning.'],
+ ['the Cave System','Scratched rock','If you hear your name down here, do not answer. It only knows the name. It is learning the voice.'],
+ ['the Cave System','E.A., 1897','I went deeper than the miners. At the bottom was the gatehouse, the same fireplace, the same chair. I had walked in a circle for six days.'],
+ ['the Backrooms','Sticky note','The carpet is wet but nothing is spilled. The hum is louder near the manila room. I think it is breathing.'],
+ ['the Backrooms','Printer page','You have been here before. You have been here before. You have been here before. You have been here before. You are still here.'],
+ ['the Backrooms','Torn page','This is the room the Keeper keeps for itself. No fear of its own, so it borrows everyone else\'s. Yellow is the colour of borrowed light.'],
+ ['the School','Detention slip','Name: E. Ashgrove. Reason: Drew a door on the classroom wall. Teacher\'s note: Door was still there in the morning. Room 4 is closed until further notice.'],
+ ['the School','Hall pass','The bell rings at midnight. Everyone who hears it has to find their seat before it stops. I never found mine.'],
+ ['the School','Yearbook page','Class of 1952. Everyone in the photo is looking at the camera except one boy at the back, who is looking at you.'],
+ ['the Carnival','Ticket stub','ADMIT ONE. Valid forever. The man in the booth would not take it back. He said all the rides go to the same place.'],
+ ['the Carnival','Clown\'s notebook','They laugh because they think the makeup is the face. Let them. The Keeper gave me this smile and I cannot take it off.'],
+ ['the Carnival','E.A., 1903','I won my daughter a bear at the ring toss. When we came home, the bear was in the gatehouse already, sitting in my chair.'],
+ ['the Sunken Ship','Captain\'s log','We did not hit ice. We hit a door standing in the middle of the sea. It was open. The water went through it, then the ship.'],
+ ['the Sunken Ship','Message in a bottle','Whoever finds this: the corridors are dry until you run. Walk. The sea is listening for footsteps.'],
+ ['the Sunken Ship','Torn page','Every map is a room. Every room has a lock. Every lock is a promise the Keeper made to someone who was afraid. It always keeps its promises.'],
+ ['the Mountain Lodge','Guest book','Lovely stay! The staff were quiet. Very quiet. We never saw them, only the fires being lit. Will not be checking out.'],
+ ['the Mountain Lodge','Ski pass','Lift closes at dusk. If you are still on the mountain after dark, do not ride down. Something else rides up.'],
+ ['the Mountain Lodge','E.A., 1911','I am old now. The gatehouse is younger every year. I think I gave it more than rooms. I gave it the years I spent afraid.'],
+ ['the Subway','Timetable','Last train: midnight. Next train: never. Passengers for Ashgrove please wait on Line 2. Line 2 is closed.'],
+ ['the Subway','Graffiti','DON\'T STAND ON THE YELLOW LINE. IT\'S NOT PAINT.'],
+ ['the Subway','Station master\'s note','I lock the floodgate every night. Every morning it is open and there are wet footprints going in, never out.'],
+ ['the Toy Factory','Order form','Qty 1,000 dolls. Eyes: glass. Smile: permanent. Deliver to the gatehouse. Customer will collect the workers separately.'],
+ ['the Toy Factory','Foreman\'s memo','The dolls are moving between shifts. Count them at close. If the number goes up, leave by the loading bay and do not look back.'],
+ ['the Toy Factory','E.A., last page','If you are reading every page, you have been here too long. Thank you. I needed someone to finish the last room for me. Go through the red door. Take your friends. Do not come back for me.']];
+let notesGot=[];try{notesGot=JSON.parse(localStorage.getItem('ashgroveNotes')||'[]')}catch(e){}window.__notesN=notesGot.length;setTimeout(drawRecords,0);
+window.__notesN=notesGot.length;const saveNotes=()=>{window.__notesN=notesGot.length;try{localStorage.setItem('ashgroveNotes',JSON.stringify(notesGot))}catch(e){}};
+const paperT=tex((g,w,h)=>{g.fillStyle='#e8dfc4';g.fillRect(0,0,w,h);g.strokeStyle='rgba(60,50,40,.55)';g.lineWidth=2;for(let y=34;y<h-10;y+=18){g.beginPath();g.moveTo(14,y);g.lineTo(w-14-Math.random()*40,y);g.stroke()}g.fillStyle='rgba(120,30,20,.5)';g.fillRect(w-40,10,24,24);grime(g,w,h,500,.1)},128,170);
+const noteMat=new THREE.MeshBasicMaterial({map:paperT,color:0xfff4d8}),noteGlow=new THREE.MeshBasicMaterial({color:0xffe8a0,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending});
+const NOTES=[];let notesMap=-1;
+function clearNotes(){for(const n of NOTES)scene.remove(n.g);NOTES.length=0}
+function placeNotes(){clearNotes();notesMap=curMap;if(!CUR||!CUR.range)return;const L=keySpots(CUR);if(!L.length)return;const used=[];
+ for(let k=0;k<3;k++){const id=curMap*3+k;if(notesGot.includes(id))continue;let pick=-1;for(let a=0;a<L.length;a++){const j=(Math.floor(L.length*(k+.5)/3)+a*7+curMap)%L.length;if(j===keyIdx||used.some(u=>L[u].distanceTo(L[j])<5))continue;if(!spotOK(CUR,j))continue;pick=j;break}
+  if(pick<0)continue;used.push(pick);const P=L[pick],g=new THREE.Group();const pl=new THREE.Mesh(new THREE.PlaneGeometry(.2,.27),noteMat);pl.rotation.x=-Math.PI/2;pl.rotation.z=rnd(-.6,.6);g.add(pl);
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.5),noteGlow);gl.rotation.x=-Math.PI/2;gl.position.y=.002;g.add(gl);g.position.set(P.x+.12,P.y-.044,P.z-.05);scene.add(g);NOTES.push({id,g,pos:g.position})}}
+const notePanel=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=640;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(.64,.4),new THREE.MeshBasicMaterial({map:t,transparent:true,depthTest:false}));m.renderOrder=999;m.position.set(0,-.02,-.6);m.visible=false;camera.add(m);return{c,t,m,time:0}})();
+function wrap(g,text,w){const out=[];let line='';for(const word of text.split(' ')){const tryL=line?line+' '+word:word;if(g.measureText(tryL).width>w&&line){out.push(line);line=word}else line=tryL}if(line)out.push(line);return out}
+function showNote(n,secs=10){const[map,who,text]=LORE[n];const{c,t,m}=notePanel,g=c.getContext('2d');g.fillStyle='#e8dfc4';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#6a4a2a';g.lineWidth=10;g.strokeRect(5,5,c.width-10,c.height-10);
+ g.fillStyle='#5a1a14';g.font='bold 44px Georgia,serif';g.fillText(`${who}`,50,80);g.fillStyle='#6a5a48';g.font='28px Georgia,serif';g.fillText(`Found in ${map} · page ${notesGot.length} of 36`,50,122);
+ g.fillStyle='#2a2018';g.font='38px Georgia,serif';wrap(g,text,c.width-100).forEach((l,i)=>g.fillText(l,50,190+i*52));t.needsUpdate=true;m.visible=true;notePanel.time=secs}
+function takeNote(n){const i=NOTES.indexOf(n);if(i<0)return;NOTES.splice(i,1);scene.remove(n.g);if(!notesGot.includes(n.id)){notesGot.push(n.id);saveNotes()}
+ hiss(.4,.15,2500,'bandpass');tone(330,.5,'sine',.06,.8);showNote(n.id);addCoins(15,'found a lost page');drawRecords();
+ if(notesGot.length===36)setTimeout(()=>{say('Every page found. The Keeper\'s lantern is yours: a new torch colour in the lobby.',6,'#e8c04a');tone(392,1,'sine',.12);setTimeout(()=>tone(523,1.4,'sine',.1),300);drawTorchShop()},10500)}
+function noteTick(dt){if(notePanel.time>0&&(notePanel.time-=dt)<=0)notePanel.m.visible=false;if(state!=='play'||monsterMode){if(NOTES.length&&state==='lobby')clearNotes();return}
+ if(notesMap!==curMap||(!NOTES.length&&notesMap===-1))placeNotes();for(const n of NOTES){n.g.children[1].material.opacity=.12+Math.sin(performance.now()/300)*.06;for(const h of hands)if(h.src&&h.world.distanceTo(n.pos)<.3){takeNote(n);return}}}
+addEventListener('keydown',e=>{if(e.code!=='KeyE'||state!=='play')return;const fw=new V(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));let best=null,bd=1.9;
+ for(const n of NOTES){const d=n.pos.distanceTo(head);if(d<bd&&fw.dot(n.pos.clone().sub(head).normalize())>.6){bd=d;best=n}}if(best)takeNote(best)});
+// ---- hold your breath: when something searches near your closet, cover your mouth (VR) or hold Space (desktop) ----
+function breathTick(dt){const c=state==='play'&&!monsterMode?closetAt(head):null,inC=c&&c.open<.35;if(!inC){BR.air=Math.min(8,BR.air+dt*2);BR.hold=false;return}
+ const mouth=tmp.set(0,-.08,-.06).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())).add(head);let hold=!xr&&!!keys.Space;for(const h of hands)if(h.src&&h.world.distanceTo(mouth)<.2)hold=true;
+ let near=99,seek=false;for(const m of monsters){if(m.dead||m.off)continue;const d=m.pos.distanceTo(head);if(d<near)near=d;if(d<6&&m.state!=='patrol')seek=true}
+ if(near<6&&seek&&(BR.told-=dt)<=0){BR.told=6;say(xr?'Something is close. Cover your mouth with a hand to hold your breath!':'Something is close. Hold SPACE to hold your breath!',2.5,'#ffb0a0')}
+ if(hold&&BR.air>0){BR.air-=dt;if(!BR.hold)hiss(.3,.08,600,'lowpass');if(BR.air<2.5&&(BR.noiseT-=dt)<=0){BR.noiseT=.5;tone(70,.2,'sine',.15,.8);say(`Can't hold it much longer…`,.6,'#ff8a7a')}}
+ else{BR.air=Math.min(8,BR.air+dt*(hold?0:1.2));if(BR.hold&&BR.air<=0){hiss(.8,.45,900,'bandpass');tone(180,.4,'sawtooth',.12,1.2);noise(head,2.2);say('You gasp for air!',1.5,'#ff5a4a');BR.air=1.5}
+  else if(near<4.5&&seek&&(BR.noiseT-=dt)<=0){BR.noiseT=.9;hiss(.35,.06,700,'lowpass');noise(head,.9)}}
+ BR.hold=hold&&BR.air>0}
+// ---- fake-outs: things that are not really there ----
+function fakeFace(){if(!FAKE.face){const g=new THREE.Group(),sk=lam(0xd8d0c0,0x1a1610),dk=new THREE.MeshBasicMaterial({color:0});const h=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),sk);h.scale.set(.85,1.15,.85);g.add(h);
+  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),dk);e.position.set(s*.06,.04,.135);e.scale.z=.4;g.add(e)}const mo=new THREE.Mesh(new THREE.SphereGeometry(.05,10,6),dk);mo.scale.set(.8,1.6,.4);mo.position.set(0,-.09,.13);g.add(mo);scene.add(g);FAKE.face=g}
+ const fw=new V(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));fw.y=0;fw.normalize();const[r0,r1]=CUR.range;
+ for(let k=0;k<40;k++){const N=NODES[r0+(Math.random()*(r1-r0)|0)];if(N.dead)continue;const d=Math.hypot(N.x-head.x,N.z-head.z);if(d<7||d>15||Math.abs(N.y-(head.y-.9))>1)continue;const dir=new V(N.x-head.x,0,N.z-head.z).normalize();if(dir.dot(fw)<.8)continue;
+  const p=new V(N.x,N.y+1.55,N.z);if(blocked(head,p))continue;FAKE.face.position.copy(p);FAKE.face.lookAt(head);FAKE.face.visible=true;FAKE.faceT=.35;tone(1400,.25,'sawtooth',.05,.3,at(p));return true}return false}
+function fakeSteps(){const s=Math.random()<.5?-1:1,fw=new V(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())),rt=new V(-fw.z,0,fw.x).normalize();
+ for(let k=0;k<9;k++)setTimeout(()=>{const p=head.clone().addScaledVector(rt,s*(-7+k*1.75)).addScaledVector(fw,-3.5);tone(65+Math.random()*20,.09,'triangle',.4,.5,at(p));hiss(.07,.12,700,'lowpass',at(p))},k*180)}
+function fakeSlam(){let best=null,bd=16;for(const D of CUR.doors||[]){if(D.st!==1)continue;const d=D.c.distanceTo(head);if(d>4&&d<bd){bd=d;best=D}}if(!best)return false;if(NET.mode!=='client')setDoor(best,0);tone(55,.4,'square',.4,.6,at(best.c));hiss(.3,.5,500,'lowpass',at(best.c));return true}
+function fakeWhisper(){const s=Math.random()<.5?-1:1,p=head.clone().add(new V(s*.6,0,0).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())));for(let k=0;k<4;k++)setTimeout(()=>hiss(.25,.05,3200+Math.random()*800,'bandpass',at(p)),k*230)}
+function fakeTick(dt){if(FAKE.faceT>0&&(FAKE.faceT-=dt)<=0)FAKE.face.visible=false;if(state!=='play'||monsterMode||!CUR||!CUR.range)return;if((FAKE.t-=dt)>0)return;
+ let near=99;for(const m of monsters)if(!m.dead&&!m.off)near=Math.min(near,m.pos.distanceTo(head));if(near<12){FAKE.t=8;return}FAKE.t=rnd(40,85);
+ const r=Math.random();if(r<.3){if(!fakeFace())fakeSteps()}else if(r<.55)fakeSteps();else if(r<.8){if(!fakeSlam())fakeWhisper()}else fakeWhisper()}
+// ---- your voice: monsters hear people who talk loudly ----
+function voxTick(dt){VOX.level=0;if(!VOICE.on||!VOICE.mic||!VOICE.stream||!ac||state!=='play'||monsterMode)return;
+ if(!VOX.an){const src=ac.createMediaStreamSource(VOICE.stream);VOX.an=ac.createAnalyser();VOX.an.fftSize=512;VOX.buf=new Float32Array(512);src.connect(VOX.an)}
+ VOX.an.getFloatTimeDomainData(VOX.buf);let s=0;for(const v of VOX.buf)s+=v*v;const rms=Math.sqrt(s/VOX.buf.length);VOX.level=Math.max(0,Math.min(1.5,(rms-.035)*12));
+ if(VOX.level>.15&&(VOX.noiseT-=dt)<=0){VOX.noiseT=.5;noise(head,.5+VOX.level*1.6);if(!VOX.told){VOX.told=true;say('Careful: the monsters can hear you talking',3,'#ffb0a0')}}}
+// ---- dragging a friend who is down: hold grip near them (VR) or hold F (desktop) ----
+function dragged(d){if(state!=='downed')return;const p=new V(...d.p);rig.position.x+=p.x-head.x;rig.position.z+=p.z-head.z;const g=groundAt(p.x,p.z,head.y+.5);if(g>-50)rig.position.y+=g+.9-head.y;head.x=p.x;head.z=p.z}
+function dragTick(dt){if(state!=='play'||monsterMode||!NET.mode){DRAG.id=null;return}let near=null;for(const R of NET.remotes.values())if(R.st==='downed'&&Math.hypot(R.head.x-head.x,R.head.z-head.z)<2.2&&Math.abs(R.head.y-head.y)<2.2){near=R;break}
+ if(!near){DRAG.id=null;return}const want=xr?hands.some(h=>h.grab):!!keys.KeyF;if(!want){if(DRAG.id!==near.id&&(DRAG.t-=dt)<=0){DRAG.t=5;say(xr?'Hold grip to drag them somewhere safe':'Hold F to drag them somewhere safe',2,'#bcd8a0')}DRAG.id=null;return}
+ DRAG.id=near.id;if((DRAG.t-=dt)<=0){DRAG.t=.1;const fw=new V(0,0,-1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));fw.y=0;fw.normalize();const p=head.clone().addScaledVector(fw,-.9);toPeer(near.id,{t:'drag',p:p.toArray().map(v=>+v.toFixed(2))})}}
+// ---- nightmare mode: unlocked once you have escaped any map ----
+const nmSign=signTex(['Nightmare mode','escape any map to unlock'],768,256,62),nmPl=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.35),new THREE.MeshBasicMaterial({map:nmSign.t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));nmPl.position.set(51.83,1.62,3.75);nmPl.rotation.y=-Math.PI/2;scene.add(nmPl);
+const nmBtn=new THREE.Mesh(new THREE.CylinderGeometry(.08,.09,.06,16).rotateZ(Math.PI/2),new THREE.MeshBasicMaterial({color:0x5a0a5a}));nmBtn.position.set(51.82,1.15,3.75);scene.add(nmBtn);const nmPos=new V(51.75,1.15,3.75);let nmCool=0;
+const nmUnlocked=()=>Object.keys(bestMap||{}).some(k=>bestMap[k]);
+function drawNM(){nmSign.draw(['Nightmare mode',!nmUnlocked()?'escape any map to unlock':NIGHT.on?'ON · two hunters, fewer batteries':'off · touch the button']);nmBtn.material.color.setHex(NIGHT.on?0xd020d0:0x5a0a5a)}drawNM();
+function toggleNM(){if(nmCool>0)return;nmCool=1;if(NET.mode==='client')return say('Only the host can switch nightmare mode',2);if(!nmUnlocked()){tone(200,.2,'square',.06);return say('Escape any map first to unlock nightmare mode',2.5,'#ff8a7a')}
+ NIGHT.on=!NIGHT.on;drawNM();tone(NIGHT.on?80:300,.6,'sawtooth',.15,.6);say(NIGHT.on?'Nightmare mode: two hunters, faster monsters, fewer batteries. Good luck.':'Nightmare mode off',3,NIGHT.on?'#ff5aff':'#e8dfcf')}
+addEventListener('keydown',e=>{if(e.code==='KeyJ'&&state==='lobby')toggleNM()});
+// ---- torch colours, bought at the little table by the fireplace ----
+const TORCHC=[{id:'warm',name:'Warm',c:0xfff0d0,price:0},{id:'ice',name:'Ice blue',c:0xa8d8ff,price:40},{id:'blood',name:'Blood red',c:0xff5a4a,price:60},{id:'toxic',name:'Toxic green',c:0x8aff7a,price:60},{id:'violet',name:'Violet',c:0xc89aff,price:80},{id:'lantern',name:"Keeper's lantern",c:0xffb040,price:0,secret:true}];
+if(!ward.torch)ward.torch='warm';if(!ward.towned)ward.towned=['warm'];
+const torchCol=()=>(TORCHC.find(t=>t.id===ward.torch)||TORCHC[0]).c;
+{const tb=new THREE.Mesh(new THREE.BoxGeometry(2.1,.06,.55),M.wood);tb.position.set(49.05,.86,5.5);scene.add(tb);for(const x of[48.1,50])for(const z of[5.3,5.7]){const lg=new THREE.Mesh(new THREE.BoxGeometry(.05,.86,.05),M.wood);lg.position.set(x,.43,z);scene.add(lg)}}
+const TSH=TORCHC.map((o,i)=>{const x=48.2+i*.34,pos=new V(x,1.0,5.45),b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:o.c}));b.position.set(x,.97,5.45);scene.add(b);const st=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.08,8),M.metal);st.position.set(x,.92,5.45);scene.add(st);return{...o,pos,b,cool:0}});
+const tsSign=signTex(['Torch colours','touch a bulb'],768,256,62),tsPl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.47),new THREE.MeshBasicMaterial({map:tsSign.t,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4}));tsPl.position.set(49.05,1.75,5.83);tsPl.rotation.y=Math.PI;scene.add(tsPl);
+function drawTorchShop(){const got=notesGot.length>=36;if(got&&!ward.towned.includes('lantern')){ward.towned.push('lantern');saveW()}for(const t of TSH)t.b.visible=!t.secret||got;const cur=TORCHC.find(t=>t.id===ward.torch)||TORCHC[0];tsSign.draw(['Torch colours',`using: ${cur.name}`]);torch.color.setHex(cur.c)}drawTorchShop();
+function useTorchC(t){if(t.cool>0||!t.b.visible)return;t.cool=1;if(!ward.towned.includes(t.id)){if(coins<t.price){tone(200,.2,'square',.06);return say(`${t.name} torch: ${t.price} coins (you need ${t.price-coins} more)`,2.5,'#ff5a4a')}coins-=t.price;ward.towned.push(t.id);saveP();drawBoard();tone(1500,.1,'sine',.1)}
+ ward.torch=t.id;saveW();drawTorchShop();say(`Torch colour: ${t.name}`,2,'#e8c04a')}
+addEventListener('keydown',e=>{if(e.code!=='KeyE'||state!=='lobby')return;let best=null,bd=1.6;for(const t of TSH){const d=t.pos.distanceTo(head);if(d<bd&&t.b.visible){bd=d;best=t}}if(best){best.cool=0;useTorchC(best)}});
+// ---- the per-frame bit ----
+function featReset(){OUT.t=0;OUT.next=rnd(100,160);if(OUT.was)outageEnd();BR.air=8;FAKE.t=rnd(35,60);notesMap=-1;
+ if(NIGHT.on&&NET.mode!=='client'){let k=0;for(const c of chests)if(c.gun==='batt'&&c.pos.distanceTo(CUR.spawn)<400&&(k++%2===0)){c.open=true;c.g.visible=false}}}
+function featTick(dt,t){
+ if(state==='lobby'){if((nmCool-=dt)<=0)for(const h of hands)if(h.src&&h.world.distanceTo(nmPos)<.25){toggleNM();buzz(h,.6,60);break}for(const tc of TSH){tc.cool-=dt;for(const h of hands)if(h.src&&h.world.distanceTo(tc.pos)<.2)useTorchC(tc)}if(OUT.was)outageEnd()}
+ else nmCool-=dt;
+ if(state==='play'&&NET.mode!=='client'){if(OUT.t>0){if((OUT.t-=dt)<=0)outageEnd()}else if((OUT.next-=dt)<=0){OUT.next=rnd(130,220)*(NIGHT.on?.7:1);outageStart()}}
+ if(OUT.t>0&&flashT<=0&&CUR)hemi.intensity=CUR.env.hi*.22;
+ if(NIGHT.on&&state==='play'&&torchOn&&!monsterMode)batt=Math.max(0,batt-dt*.35);
+ noteTick(dt);breathTick(dt);fakeTick(dt);voxTick(dt);dragTick(dt)}
+
+if(location.hash==="#debug")window.dbg={featTick,OUT,NIGHT,BR,NOTES,LORE,placeNotes,takeNote,outageStart,toggleNM,fakeFace,fakeSteps,Raycaster:THREE.Raycaster,DOORS,MAPS,NET,applyPose,castRay,updateRemotes,shoulders,takeShot,get myArms(){return myArms},gibs,setMap,castVote,get CUR(){return CUR},walkBlocked,bodyHit,closets,toggleCloset,closetAt,brighten:()=>{hemi.intensity=6;scene.fog.density=.01},NODES,ADJ,blocked,pushOut,solids,key,enterHouse,buy,SHOP,route,gibs,get coins(){return coins},UY,NET,targets,snapshot,clientData,monsters,DIR,inv,chests,fire,openChest,hands,step,world,camera,rig,vel,seals,spawn,setXR:v=>xr=v,get head(){return head},get stage(){return stage},get state(){return state},toast:()=>$('toast').textContent,hear,setYaw:v=>yaw=v,setPitch:v=>pitch=v,caught,grabKey,damageMonster,get scare(){return scare},setGun:v=>{gunHeld=v;showGun()}};
 </script></body></html>

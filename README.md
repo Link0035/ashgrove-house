@@ -34,6 +34,18 @@ Monsters never stand still waiting: when they lose track of you they sweep the a
 
 - In the lobby, touch the red **Be a monster** button (VR) or press **K** (desktop) to cycle through every monster. Next run you are that monster: right trigger (VR) or click attacks, and a radar in the corner pings roughly where the survivors are every few seconds.
 
+## Scares and extras
+
+- **Power cuts:** every few minutes the lights die for 25 seconds and the monsters move faster.
+- **Hold your breath:** hiding in a closet while something searches nearby? Cover your mouth with a hand (VR) or hold Space (desktop). Breathe too loudly and it hears you; hold it too long and you gasp.
+- **Fake-outs:** doors slam on their own, footsteps run past, whispers, and a face that is gone when you look again.
+- **Voice chat:** monsters can hear players who talk loudly.
+- **Drag a friend:** when a partner is down, hold grip near them (VR) or hold F (desktop) to drag them somewhere safe before reviving.
+- **Lost pages:** three pages hidden on every map, 36 in all. Touch one (VR) or press E (desktop) to read it. Find them all for a secret ending and the Keeper's lantern torch colour.
+- **Nightmare mode:** unlocked after escaping any map. Touch the purple button by the Be a monster button (or press J). Two hunters, faster monsters, more power cuts, half the batteries.
+- **Torch colours:** buy them at the small table by the fireplace.
+- **Smarter monsters in co-op:** each monster picks who to chase by who it can see, who is nearest, and who is lit up or noisy, and two monsters try not to chase the same person.
+
 ## Doors
 
 - Walk into a door or touch it to open it; grip it (VR) or press E (desktop) to shut it again. Monsters open doors; the Butcher smashes them.
