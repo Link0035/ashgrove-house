@@ -1,0 +1,21 @@
+{
+  "grass": {"char": "."},
+  "tallgrass": {"char": ","},
+  "flowers": {"char": "*"},
+  "path": {"char": ":", "blend": ["path", "bridge"]},
+  "sand": {"char": "s", "blend": ["sand", "water", "bridge"]},
+  "water": {"char": "~", "solid": true, "blend": ["water", "bridge"], "animated": true},
+  "bridge": {"char": "="},
+  "tree": {"char": "T", "solid": true, "base": "grass"},
+  "fence": {"char": "F", "solid": true, "base": "grass"},
+  "forest": {"char": "f", "base": "grass"},
+  "hill": {"char": "n"},
+  "mountain": {"char": "^", "solid": true, "base": "grass"},
+  "cavefloor": {"char": "_"},
+  "cavewall": {"char": "#", "solid": true, "blend": ["cavewall"]},
+  "crystal": {"char": "x", "solid": true, "base": "cavefloor"},
+  "planks": {"char": "-"},
+  "rug": {"char": "r", "blend": ["rug"]},
+  "wall": {"char": "W", "solid": true, "blend": ["wall"]},
+  "void": {"char": " ", "solid": true}
+}

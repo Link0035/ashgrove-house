@@ -1,0 +1,26 @@
+{
+  "id": "osric_house",
+  "name": "Osric's House",
+  "music": "town",
+  "light": [{"ambient": "#9888a0"}],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "W---rrr---W",
+    "W---rrr---W",
+    "W---rrr---W",
+    "W----r----W",
+    "WWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "hearth", "at": [5, 2]},
+    {"type": "shelf", "at": [1, 2]},
+    {"type": "bed", "at": [9, 2]},
+    {"type": "table", "at": [1, 5]},
+    {"type": "chest", "at": [9, 7], "item": "lamp_oil", "count": 2, "flag": "chest_osric"}
+  ],
+  "spots": [{"at": [1, 2], "size": [2, 1], "dialogue": "signs#shelf"}],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "wickhollow", "at": [20, 8], "facing": "down"}}]
+}

@@ -1,0 +1,65 @@
+{
+  "ember_cut": {
+    "name": "Ember Cut",
+    "mp": 3,
+    "target": "enemy",
+    "school": "blade",
+    "fx": "fire",
+    "effects": [{"type": "damage", "power": 17, "stat": "str", "element": "fire"}],
+    "desc": "A burning sword stroke."
+  },
+  "fire": {
+    "name": "Fire",
+    "mp": 4,
+    "target": "enemy",
+    "school": "black",
+    "fx": "fire",
+    "effects": [{"type": "damage", "power": 20, "stat": "mag", "element": "fire"}],
+    "desc": "Fire damage to one enemy."
+  },
+  "frost": {
+    "name": "Frost",
+    "mp": 4,
+    "target": "enemy",
+    "school": "black",
+    "fx": "ice",
+    "effects": [{"type": "damage", "power": 20, "stat": "mag", "element": "ice"}],
+    "desc": "Ice damage to one enemy."
+  },
+  "radiance": {
+    "name": "Radiance",
+    "mp": 8,
+    "target": "enemies",
+    "school": "black",
+    "fx": "light",
+    "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "light"}],
+    "desc": "Light damage to all enemies."
+  },
+  "mend": {
+    "name": "Mend",
+    "mp": 4,
+    "target": "ally",
+    "school": "white",
+    "fx": "heal",
+    "effects": [{"type": "heal", "power": 22, "stat": "mag"}],
+    "desc": "Restores HP to one ally."
+  },
+  "mend_all": {
+    "name": "Mend All",
+    "mp": 9,
+    "target": "allies",
+    "school": "white",
+    "fx": "heal",
+    "effects": [{"type": "heal", "power": 14, "stat": "mag"}],
+    "desc": "Restores HP to the whole party."
+  },
+  "oathguard": {
+    "name": "Oathguard",
+    "mp": 3,
+    "target": "self",
+    "school": "oath",
+    "fx": "guard",
+    "effects": [{"type": "status", "status": "cover"}],
+    "desc": "Take every single-target hit until your next turn."
+  }
+}

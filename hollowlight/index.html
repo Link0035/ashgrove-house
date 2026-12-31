@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hollowlight</title>
+<meta name="claude:search" content="Hollowlight, a 16-bit style JRPG that runs in the browser. Explore a dusk-lit town, talk to its warden, cross a tile-based world map with random encounters and search a cave with a party of four: fighter, red mage, paladin and sage. Pixel art in the spirit of SNES role-playing games, with keyboard, gamepad and touch controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;background:#23163a;color:#f8ecd8;font:17px/1.4 "Pixelify Sans",ui-monospace,monospace;display:grid;place-items:center;overflow:hidden;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{display:grid;justify-items:center;gap:10px;width:100%}
+#frame{position:relative;width:min(100vw,calc((100dvh - 44px)*256/224),1024px);aspect-ratio:256/224;background:#101020;box-shadow:0 0 0 4px #100a20,0 0 0 7px #d8a048}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#title{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:clamp(8px,2.5vmin,20px);text-align:center;
+ background:radial-gradient(circle at 50% 38%,#f8b84c 0 9%,#d86838 22%,#7c2c58 44%,#2a1748 72%)}
+h1{margin:0;font-size:clamp(38px,11vmin,84px);line-height:1;font-weight:700;color:#fff6dc;text-shadow:0 .06em 0 #5a1c3c}
+#title #heroes{width:min(56%,380px);height:auto}
+.go{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.go button{min-height:44px;padding:6px 22px;font:inherit;font-size:19px;color:#23163a;background:#fff6dc;border:0;box-shadow:0 4px 0 #5a1c3c;cursor:pointer}
+.go button:active{transform:translateY(3px);box-shadow:0 1px 0 #5a1c3c}
+.go button:focus-visible{outline:3px solid #58c8f0;outline-offset:3px}
+#error{margin:0;padding:12px;max-width:90%;max-height:40%;overflow:auto;background:#fff6dc;color:#80182c;white-space:pre-wrap;text-align:left;font-size:15px}
+#keys{margin:0;font-size:15px;text-align:center;color:#c8b4d8}
+#pad{display:none;width:100%;max-width:560px;padding:6px 18px 12px;justify-content:space-between;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad b{display:grid;place-items:center;background:#46305f;color:#f8ecd8;font-size:20px}
+#pad b.on{background:#d8a048;color:#23163a}
+.dir{display:grid;grid-template:repeat(3,54px)/repeat(3,54px)}
+.dir b:nth-child(1){grid-area:1/2}.dir b:nth-child(2){grid-area:2/1}.dir b:nth-child(3){grid-area:2/3}.dir b:nth-child(4){grid-area:3/2}
+.act{display:grid;grid-template-columns:72px 72px;gap:12px}
+.act b{height:72px;border-radius:50%}.act b:last-child{grid-column:1/3;height:44px;border-radius:22px;font-size:17px}
+@media(pointer:coarse){#keys{display:none}#pad{display:flex}#frame{width:min(100vw,calc((100dvh - 200px)*256/224))}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:560px){
+ #frame{width:min(calc(100vw - 340px),calc((100dvh - 12px)*256/224))}
+ #pad{position:fixed;inset:auto 0 0;max-width:none;pointer-events:none}#pad>div{pointer-events:auto}.act{grid-template-columns:62px 62px;gap:8px}.act b{height:62px}}
+</style>
+</head>
+<body>
+<main>
+  <div id="frame">
+    <canvas id="screen" aria-label="Hollowlight game screen"></canvas>
+    <div id="title">
+      <h1>Hollowlight</h1>
+      <canvas id="heroes" width="96" height="24" aria-hidden="true"></canvas>
+      <div class="go"><button id="continue" hidden>Continue</button><button id="new" disabled>Loading</button></div>
+      <p id="error" role="alert" hidden></p>
+    </div>
+  </div>
+  <p id="keys">Arrows move, Z confirms, X cancels or runs, C opens the menu</p>
+  <div id="pad">
+    <div class="dir"><b data-btn="up">▲</b><b data-btn="left">◀</b><b data-btn="right">▶</b><b data-btn="down">▼</b></div>
+    <div class="act"><b data-btn="b">B</b><b data-btn="a">A</b><b data-btn="menu">Menu</b></div>
+  </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

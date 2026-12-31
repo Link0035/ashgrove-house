@@ -1,0 +1,18 @@
+{
+  "herb": {"name": "Herb", "target": "ally", "fx": "heal", "effects": [{"type": "heal", "amount": 40}], "desc": "Restores 40 HP."},
+  "lamp_oil": {
+    "name": "Lamp Oil",
+    "target": "ally",
+    "fx": "light",
+    "effects": [{"type": "restore_mp", "amount": 15}],
+    "desc": "Restores 15 MP."
+  },
+  "spark_dust": {
+    "name": "Spark Dust",
+    "target": "fallen",
+    "fx": "light",
+    "effects": [{"type": "revive", "ratio": 0.4}],
+    "desc": "Revives a fallen ally."
+  },
+  "ember_shard": {"name": "Ember Shard", "key": true, "desc": "Still warm. A piece of the old flame."}
+}

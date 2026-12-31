@@ -1,0 +1,14 @@
+{
+  "id": "signs",
+  "start": [{"goto": "gate"}],
+  "nodes": {
+    "gate": {"text": ["WICKHOLLOW. Please do not feed the lamp."]},
+    "locked": {"text": ["Locked. Someone inside is holding their breath."]},
+    "well": {"text": ["The water is cold and clear. Everyone drinks, and feels rested."], "heal": true, "sfx": "heal"},
+    "lamp": {"branch": [{"if": {"lamp_lit": true}, "goto": "lamp_on"}, {"goto": "lamp_off"}]},
+    "lamp_off": {"text": ["The Great Lamp. The glass is cold, and leans very slightly to the north."]},
+    "lamp_on": {"text": ["The Great Lamp burns low and steady. The dark keeps its distance."]},
+    "shelf": {"text": ["\"On Wicks\", \"More On Wicks\", and a romance novel with the cover torn off."]},
+    "rockfall": {"text": ["A rockfall blocks the way down. Cold air leaks between the stones."]}
+  }
+}

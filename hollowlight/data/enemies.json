@@ -1,0 +1,104 @@
+{
+  "gloop": {
+    "name": "Gloop",
+    "art": "gloop",
+    "stats": {"hp": 40, "str": 13, "mag": 7, "def": 4, "res": 4, "spd": 5},
+    "exp": 7,
+    "gold": 6,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Attack",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Slime Spit",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 14, "stat": "str", "element": "ice"}]
+      }
+    ]
+  },
+  "duskbat": {
+    "name": "Duskbat",
+    "art": "bat",
+    "stats": {"hp": 32, "str": 14, "mag": 8, "def": 3, "res": 5, "spd": 13},
+    "exp": 8,
+    "gold": 7,
+    "weak": ["light"],
+    "resist": [],
+    "actions": [
+      {
+        "name": "Attack",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Screech",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 6, "stat": "str", "element": "none"}]
+      }
+    ],
+    "float": true
+  },
+  "thornling": {
+    "name": "Thornling",
+    "art": "thorn",
+    "stats": {"hp": 54, "str": 15, "mag": 9, "def": 6, "res": 4, "spd": 7},
+    "exp": 11,
+    "gold": 10,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Attack",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Bramble Lash",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}]
+      }
+    ]
+  },
+  "cinder_wisp": {
+    "name": "Cinder Wisp",
+    "art": "wisp",
+    "stats": {"hp": 46, "str": 11, "mag": 15, "def": 4, "res": 9, "spd": 10},
+    "exp": 15,
+    "gold": 14,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Cinder",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "fire"}]
+      },
+      {
+        "name": "Flare Up",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "fire"}]
+      }
+    ],
+    "float": true
+  }
+}

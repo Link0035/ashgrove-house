@@ -1,0 +1,39 @@
+{
+  "id": "cinder_cave",
+  "name": "Cinder Cave",
+  "music": "cave",
+  "light": [{"ambient": "#4c4c6c"}],
+  "lantern": 66,
+  "rows": [
+    "####################",
+    "####################",
+    "##____####______####",
+    "##_x___##________###",
+    "##_____##__##____###",
+    "###___###__###__####",
+    "####__##__####__####",
+    "####______###__#####",
+    "#####_####x#___#####",
+    "###____#####__######",
+    "##______####__######",
+    "##_x__________######",
+    "###___###____x######",
+    "#########___########",
+    "##########_#########",
+    "##########_#########"
+  ],
+  "props": [
+    {"type": "chest", "at": [14, 2], "item": "ember_shard", "count": 1, "flag": "chest_ember"},
+    {"type": "chest", "at": [3, 2], "item": "herb", "count": 2, "flag": "chest_herbs"}
+  ],
+  "spots": [{"at": [9, 4], "dialogue": "signs#rockfall"}],
+  "triggers": [{"kind": "cave", "at": [10, 15], "to": {"map": "world", "at": [40, 13], "facing": "down"}}],
+  "encounters": [
+    {
+      "tiles": ["cavefloor"],
+      "rate": 0.06,
+      "backdrop": "cave",
+      "groups": [["duskbat", "duskbat"], ["cinder_wisp"], ["cinder_wisp", "duskbat"]]
+    }
+  ]
+}

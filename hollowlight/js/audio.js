@@ -1,0 +1,107 @@
+// Web Audio chiptune: every sound is synthesised, there are no audio files.
+let ac, master, musicBus, noiseBuf, song = null, timer = 0;
+export const audio = { muted: false };
+
+/** Must first be called from a click or key press (browser rule). */
+export function unlockAudio() {
+  if (ac) { ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ac = new AC(); master = ac.createGain(); master.gain.value = audio.muted ? 0 : .5; master.connect(ac.destination);
+  // short feedback echo, the signature SNES colour
+  const echo = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(), lp = ac.createBiquadFilter();
+  echo.delayTime.value = .19; fb.gain.value = .32; wet.gain.value = .28; lp.type = 'lowpass'; lp.frequency.value = 2400;
+  musicBus = ac.createGain(); musicBus.gain.value = .5; musicBus.connect(master); musicBus.connect(echo);
+  echo.connect(lp); lp.connect(fb); fb.connect(echo); lp.connect(wet); wet.connect(master);
+  noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (song) startSong(song);
+}
+export function setMuted(m) { audio.muted = m; if (master) master.gain.value = m ? 0 : .5; }
+export function pauseAudio(p) { if (ac) p ? ac.suspend() : ac.resume(); }
+
+function tone(t, f0, len, { type = 'square', vol = .2, f1 = f0, bus = master, attack = .004 } = {}) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t + len + .02);
+}
+function noise(t, len, { vol = .2, f0 = 4000, f1 = f0, bus = master, type = 'lowpass' } = {}) {
+  const s = ac.createBufferSource(), g = ac.createGain(), q = ac.createBiquadFilter();
+  s.buffer = noiseBuf; q.type = type; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(f1, t + len);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  s.connect(q); q.connect(g); g.connect(bus); s.start(t, Math.random() * .5, len + .02);
+}
+const arp = (t, notes, gap, o) => notes.forEach((n, i) => tone(t + i * gap, hz(n), gap * 2.2, o));
+const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
+/** 'c4', 'f#3', 'bb2' -> frequency */
+function hz(n) { const m = /^([a-g])([#b]?)(\d)$/.exec(n); return 440 * 2 ** ((NOTE[m[1]] + (m[2] === '#') - (m[2] === 'b') + (m[3] - 4) * 12 - 9) / 12); }
+
+const SFX = {
+  cursor: t => tone(t, 1100, .05, { vol: .1 }),
+  confirm: t => { tone(t, 880, .06, { vol: .12 }); tone(t + .05, 1320, .1, { vol: .12 }); },
+  cancel: t => tone(t, 520, .12, { f1: 260, vol: .13 }),
+  deny: t => { tone(t, 150, .09, { vol: .16 }); tone(t + .1, 130, .12, { vol: .16 }); },
+  blip: t => tone(t, 620, .025, { vol: .045 }),
+  bump: t => tone(t, 110, .07, { type: 'triangle', f1: 70, vol: .3 }),
+  door: t => { noise(t, .1, { f0: 900, f1: 200, vol: .3 }); tone(t + .08, 160, .16, { type: 'triangle', f1: 90, vol: .3 }); },
+  stairs: t => [0, .1, .2, .3].forEach((d, i) => noise(t + d, .06, { f0: 900 - i * 150, vol: .22 - i * .04 })),
+  chest: t => { noise(t, .08, { f0: 1500, vol: .16 }); arp(t + .1, ['g4', 'c5', 'e5', 'g5', 'c6'], .07, { vol: .12 }); },
+  encounter: t => { for (let i = 0; i < 6; i++) tone(t + i * .06, 300 + i * 130, .09, { type: 'sawtooth', f1: 200 + i * 60, vol: .13 }); noise(t, .45, { f0: 500, f1: 6000, vol: .15 }); },
+  slash: t => { noise(t, .13, { f0: 7000, f1: 900, vol: .3, type: 'bandpass' }); tone(t + .05, 200, .1, { f1: 70, vol: .16 }); },
+  hurt: t => { noise(t, .12, { f0: 1800, f1: 200, vol: .3 }); tone(t, 180, .14, { f1: 60, vol: .18 }); },
+  fire: t => { noise(t, .5, { f0: 300, f1: 3200, vol: .3 }); tone(t, 90, .45, { type: 'sawtooth', f1: 240, vol: .1 }); },
+  ice: t => arp(t, ['e6', 'b6', 'g6', 'e7', 'd7'], .05, { type: 'triangle', vol: .2 }),
+  light: t => { arp(t, ['c5', 'g5', 'c6', 'e6', 'g6', 'c7'], .05, { vol: .1 }); noise(t, .4, { f0: 3000, f1: 9000, vol: .06, type: 'highpass' }); },
+  heal: t => arp(t, ['e5', 'g#5', 'b5', 'e6'], .08, { type: 'triangle', vol: .24 }),
+  guard: t => { tone(t, 330, .2, { type: 'triangle', vol: .25 }); tone(t + .03, 660, .25, { vol: .07 }); },
+  fall: t => tone(t, 500, .4, { type: 'sawtooth', f1: 50, vol: .14 }),
+  save: t => arp(t, ['c5', 'e5', 'g5', 'b5', 'c6'], .09, { type: 'triangle', vol: .22 }),
+  victory: t => [['g4', 0, .1], ['c5', .12, .1], ['e5', .24, .1], ['g5', .36, .28], ['e5', .66, .1], ['g5', .8, .7]].forEach(([n, d, l]) => { tone(t + d, hz(n), l + .06, { vol: .15 }); tone(t + d, hz(n) / 2, l + .06, { type: 'triangle', vol: .22 }); }),
+};
+export const sfxNames = () => Object.keys(SFX);
+export function sfx(name) { if (ac && ac.state === 'running') SFX[name]?.(ac.currentTime + .005); }
+
+// ---- music: one string per voice, "note:sixteenths", "-" is a rest ----
+const SONGS = {
+  town: { bpm: 92, voices: [
+    ['triangle', .26, 'e5:6 d5:2 b4:4 g4:4 a4:6 b4:2 c5:4 e5:4 d5:6 c5:2 b4:4 g4:4 a4:12 -:4 e5:6 f#5:2 g5:4 e5:4 d5:6 e5:2 b4:8 c5:6 b4:2 a4:4 f#4:4 g4:12 -:4'],
+    ['square', .05, 'g3:2 b3:2 d4:2 b3:2 g3:2 b3:2 d4:2 b3:2 a3:2 c4:2 e4:2 c4:2 a3:2 c4:2 e4:2 c4:2 g3:2 b3:2 d4:2 b3:2 e3:2 g3:2 b3:2 g3:2 f#3:2 a3:2 d4:2 a3:2 f#3:2 a3:2 d4:2 a3:2 e3:2 g3:2 b3:2 g3:2 e3:2 g3:2 b3:2 g3:2 g3:2 b3:2 d4:2 b3:2 g3:2 b3:2 d4:2 b3:2 a3:2 c4:2 e4:2 c4:2 d3:2 f#3:2 a3:2 f#3:2 g3:2 b3:2 d4:2 b3:2 g3:8'],
+    ['triangle', .3, 'g2:8 g2:8 a2:8 a2:8 g2:8 e2:8 d2:8 d2:8 e2:8 e2:8 g2:8 g2:8 a2:8 d2:8 g2:8 g2:8']] },
+  world: { bpm: 126, drums: 'k.h.s.h.k.k.s.hh', voices: [
+    ['square', .1, 'a4:6 e5:2 d5:4 c5:4 b4:6 g4:2 b4:8 c5:6 a4:2 c5:4 e5:4 d5:12 e5:4 f5:6 e5:2 d5:4 c5:4 e5:6 d5:2 c5:4 b4:4 a4:6 b4:2 g#4:8 a4:16'],
+    ['sawtooth', .035, 'a3:4 c4:4 e4:4 c4:4 g3:4 b3:4 d4:4 b3:4 f3:4 a3:4 c4:4 a3:4 g3:4 b3:4 d4:4 b3:4 f3:4 a3:4 c4:4 a3:4 c4:4 e4:4 g4:4 e4:4 e3:4 g#3:4 b3:4 g#3:4 a3:4 c4:4 e4:8'],
+    ['triangle', .32, 'a2:4 a2:2 a2:2 a2:4 e2:4 g2:4 g2:2 g2:2 g2:4 d2:4 f2:4 f2:2 f2:2 f2:4 c3:4 g2:4 g2:2 g2:2 g2:4 b2:4 f2:4 f2:2 f2:2 f2:4 f2:4 c3:4 c3:2 c3:2 c3:4 g2:4 e2:4 e2:2 e2:2 e2:4 e2:4 a2:4 a2:2 a2:2 a2:8']] },
+  cave: { bpm: 72, voices: [
+    ['triangle', .2, 'd4:8 -:4 f4:4 e4:8 -:8 c#4:8 -:4 e4:4 d4:12 -:4 bb3:8 -:4 d4:4 a3:8 -:8 g3:8 a3:8 d3:16'],
+    ['triangle', .3, 'd2:16 c2:16 a2:16 d2:16 bb2:16 a2:16 g2:8 a2:8 d2:16'],
+    ['square', .03, '-:6 a5:2 -:14 f5:2 -:20 d5:2 -:14 a4:4']] },
+  battle: { bpm: 158, drums: 'k.hks.h.k.hks.sh', voices: [
+    ['square', .1, 'e5:3 e5:3 d5:2 e5:4 g5:4 f#5:3 e5:3 d5:2 b4:8 c5:3 c5:3 b4:2 c5:4 e5:4 d5:6 c5:2 b4:8 e5:3 e5:3 d5:2 e5:4 g5:4 a5:3 g5:3 f#5:2 d5:8 c5:4 d5:4 e5:4 f#5:4 b4:4 d#5:4 f#5:8'],
+    ['sawtooth', .04, 'e4:2 g4:2 b4:2 g4:2 e4:2 g4:2 b4:2 g4:2 d4:2 f#4:2 b4:2 f#4:2 d4:2 f#4:2 b4:2 f#4:2 c4:2 e4:2 g4:2 e4:2 c4:2 e4:2 g4:2 e4:2 b3:2 d4:2 g4:2 d4:2 b3:2 d4:2 g4:2 d4:2'],
+    ['triangle', .34, 'e2:2 e2:2 e3:2 e2:2 e2:2 e2:2 e3:2 e2:2 b2:2 b2:2 b3:2 b2:2 b2:2 b2:2 b3:2 b2:2 c2:2 c2:2 c3:2 c2:2 c2:2 c2:2 c3:2 c2:2 g2:2 g2:2 g3:2 g2:2 g2:2 g2:2 b2:2 b2:2']] },
+};
+export const songNames = () => Object.keys(SONGS);
+const DRUM = {
+  k: t => tone(t, 130, .13, { type: 'triangle', f1: 40, vol: .7, bus: musicBus }),
+  s: t => noise(t, .12, { f0: 5000, f1: 1200, vol: .22, bus: musicBus }),
+  h: t => noise(t, .035, { f0: 8000, vol: .07, type: 'highpass', bus: musicBus }),
+};
+/** Switch the looping track. Playing the current track again does nothing. */
+export function music(name) { if (name === song) return; song = name; clearInterval(timer); if (ac && name) startSong(name); }
+function startSong(name) {
+  clearInterval(timer);
+  const s = SONGS[name], six = 60 / s.bpm / 4, start = ac.currentTime + .08;
+  const heads = s.voices.map(([type, vol, str]) => ({ type, vol, i: 0, t: start, notes: str.split(' ').map(n => { const [p, l] = n.split(':'); return [p, +l * six]; }) }));
+  let step = 0;
+  const schedule = () => {
+    const until = ac.currentTime + .25;
+    for (const h of heads) while (h.t < until) {
+      const [p, l] = h.notes[h.i++ % h.notes.length];
+      if (p !== '-' && h.t >= ac.currentTime) tone(h.t, hz(p), l * .95, { type: h.type, vol: h.vol, bus: musicBus, attack: .012 });
+      h.t += l;
+    }
+    if (s.drums) while (start + step * six < until) { const t = start + step * six; if (t >= ac.currentTime) DRUM[s.drums[step % s.drums.length]]?.(t); step++; }
+  };
+  schedule(); timer = setInterval(schedule, 60);
+}

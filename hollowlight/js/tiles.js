@@ -1,0 +1,221 @@
+// Procedural tile and scenery art. data/tiles.json says how tiles behave,
+// this file says how they look. Results are painted once and cached.
+import { TILE } from './engine.js';
+
+const R = {                                                    // colour ramps, dark to light
+  grass: ['#2f7840', '#48984a', '#5cb050', '#80c860'], leaf: ['#123828', '#1c5838', '#2f8040', '#58a848', '#98d060'],
+  dirt: ['#a07848', '#c8a068', '#d8b880', '#e8d0a0'], water: ['#2050a0', '#3070c8', '#4890e0', '#90d0f8'], sand: ['#c8a870', '#e0c890', '#f0e0b0'],
+  wood: ['#402818', '#684020', '#986030', '#c89050', '#e8c080'], stone: ['#303040', '#505064', '#78788c', '#a0a0b0', '#d0d0d8'],
+  roof: ['#581828', '#902838', '#c04848', '#e87860'], blue: ['#203058', '#305088', '#4878b8', '#80b0e0'], plaster: ['#a89078', '#d0b898', '#f0e0c0'],
+  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
+};
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47;
+const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+const rand = seed => () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 1 | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
+
+/** Tiny drawing kit bound to one canvas. */
+function kit(w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  const k = {
+    cv, c,
+    px(x, y, col, pw = 1, ph = 1) { c.fillStyle = col; c.fillRect(x, y, pw, ph); },
+    /** Per-pixel painter: fn(x, y) returns a colour or null. */
+    each(fn, x0 = 0, y0 = 0, x1 = w, y1 = h) { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const col = fn(x, y); if (col) k.px(x, y, col); } },
+    /** Shaded, dithered ellipse with optional outline. */
+    ball(cx, cy, rx, ry, ramp, { rim, tex = 0, light = 0 } = {}) {
+      k.each((x, y) => {
+        const u = (x + .5 - cx) / rx, v = (y + .5 - cy) / ry, r = u * u + v * v;
+        if (r >= 1) return null;
+        if (rim && r > 1 - 2.4 / Math.min(rx, ry)) return rim;
+        const l = (-.45 * u - .62 * v + .64 * Math.sqrt(1 - r)) * .5 + .42 + light + tex * Math.sin(x * 1.7 + y * .9) * Math.cos(y * 1.5 - x * .5);
+        return ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor((l + dith(x, y) * .16) * ramp.length)))];
+      }, Math.max(0, Math.floor(cx - rx)), Math.max(0, Math.floor(cy - ry)), Math.min(w, Math.ceil(cx + rx)), Math.min(h, Math.ceil(cy + ry)));
+    },
+  };
+  return k;
+}
+
+// ---- terrain painters: (kit, variant 0-3, animation frame) fill 16x16 ----
+const grass = (k, v) => {
+  const r = rand(v * 977 + 5); k.px(0, 0, R.grass[2], 16, 16);
+  for (let i = 0; i < 5; i++) { const x = r() * 14 | 0, y = 1 + r() * 13 | 0; k.px(x, y, R.grass[1]); k.px(x + 1, y + 1, R.grass[1]); k.px(x + 2, y, R.grass[1]); if (i < 3) k.px(x + 1, y - 1, R.grass[3]); }
+};
+const speck = (ramp, base) => (k, v) => { const r = rand(v * 331 + 9); k.px(0, 0, ramp[base], 16, 16); for (let i = 0; i < 7; i++) k.px(r() * 15 | 0, r() * 15 | 0, ramp[r() < .5 ? base - 1 : base + 1], 1 + r() * 2 | 0, 1); };
+const water = (k, v, f) => { const r = rand(v * 57 + 3); k.px(0, 0, R.water[1], 16, 16); for (let i = 0; i < 4; i++) { const x = ((r() * 16 | 0) + f * 3) % 13, y = i * 4 + 1 + (r() * 2 | 0); k.px(x, y, R.water[i % 2 ? 2 : 3], 4, 1); k.px(x + 3, y + 1, R.water[0], 3, 1); } };
+const planks = k => { for (let y = 0; y < 16; y += 4) { k.px(0, y, R.wood[3], 16, 4); k.px(0, y + 3, R.wood[2], 16, 1); k.px(y % 8 ? 4 : 12, y, R.wood[2], 1, 4); } };
+const caveFloor = (k, v) => { const r = rand(v * 91 + 7); k.px(0, 0, R.cave[2], 16, 16); for (let i = 0; i < 6; i++) { const x = r() * 13 | 0, y = r() * 14 | 0; k.px(x, y, R.cave[3], 3, 1); k.px(x, y + 1, R.cave[1], 3, 1); } };
+
+/**
+ * Terrain that blends into what is under it. `mask` bits N1 E2 S4 W8 NE16 SE32 SW64 NW128
+ * mark neighbours of the same kind; edges without one are cut back and rimmed.
+ */
+function blend(under, over, rim, inset = 2) {
+  return (k, v, f, mask) => {
+    under(k, v, f);
+    const top = kit(16, 16); over(top, v, f);
+    const src = top.c.getImageData(0, 0, 16, 16).data;
+    const inside = (x, y) => {
+      const N = mask & 1, E = mask & 2, S = mask & 4, Wt = mask & 8, wob = (n) => (n * 7 % 5 > 2 ? 1 : 0);
+      const n = y, s = 15 - y, w = x, e = 15 - x;
+      if (!N && n < inset + wob(x) || !S && s < inset + wob(x + 3) || !Wt && w < inset + wob(y) || !E && e < inset + wob(y + 2)) return false;
+      const round = (a, b) => (6 + inset - a) ** 2 + (6 + inset - b) ** 2 > 40 && a < 6 + inset && b < 6 + inset;
+      if (!N && !Wt && round(n, w) || !N && !E && round(n, e) || !S && !Wt && round(s, w) || !S && !E && round(s, e)) return false;
+      const nick = (bit, a, b) => !(mask & bit) && a + b < inset + 2;
+      if (N && E && nick(16, n, e) || S && E && nick(32, s, e) || S && Wt && nick(64, s, w) || N && Wt && nick(128, n, w)) return false;
+      return true;
+    };
+    k.each((x, y) => {
+      if (!inside(x, y)) return null;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        const a = x + dx, b = y + dy;
+        if (a >= 0 && b >= 0 && a < 16 && b < 16 && !inside(a, b)) return dy === -1 && rim[1] ? rim[1] : rim[0];
+      }
+      const i = (y * 16 + x) * 4; return `rgb(${src[i]},${src[i + 1]},${src[i + 2]})`;
+    });
+  };
+}
+
+function treeArt(k) {                                          // 24x32
+  k.px(9, 23, R.wood[0], 7, 9); k.px(10, 23, R.wood[2], 4, 8); k.px(10, 23, R.wood[3], 1, 8);
+  k.ball(12, 29, 10, 3, [R.grass[0]]); k.px(9, 24, R.wood[0], 7, 7); k.px(10, 24, R.wood[2], 4, 7); k.px(11, 24, R.wood[3], 1, 7);
+  k.ball(6, 18, 6.5, 6.5, R.leaf, { rim: R.leaf[0], tex: .14 }); k.ball(18, 18, 6.5, 6.5, R.leaf, { rim: R.leaf[0], tex: .14, light: -.1 });
+  k.ball(12, 12, 10.5, 11.5, R.leaf, { rim: R.leaf[0], tex: .16 }); k.ball(12, 19, 8, 6, R.leaf, { tex: .16, light: -.12 });
+}
+const FLAT = {
+  grass, planks,
+  tallgrass: (k, v) => { grass(k, v); for (const [x, y] of [[2, 4], [9, 3], [5, 10], [11, 10]]) for (let i = 0; i < 4; i++) { k.px(x + i, y + (i % 2), R.grass[i % 2 ? 3 : 0], 1, 4); } },
+  flowers: (k, v) => { grass(k, v); [[3, 3, '#f06878'], [11, 5, '#f8e070'], [5, 11, '#f8f8f8'], [12, 12, '#b888f0']].forEach(([x, y, col], i) => { if ((i + v) % 4 === 3) return; k.px(x, y + 2, R.grass[0], 1, 2); k.px(x - 1, y, col, 3, 1); k.px(x, y - 1, col, 1, 3); k.px(x, y, '#c87820'); }); },
+  path: blend(grass, speck(R.dirt, 2), [R.dirt[0], R.dirt[1]]),
+  sand: blend(grass, speck(R.sand, 1), [R.sand[0]], 1),
+  water: blend(grass, water, ['#e8f8f8', R.water[0]]),
+  bridge: k => { k.px(0, 0, R.water[0], 16, 16); planks(k); k.px(0, 0, R.wood[0], 16, 1); k.px(0, 1, R.wood[4], 16, 2); k.px(0, 3, R.wood[0], 16, 1); k.px(0, 13, R.wood[0], 16, 1); k.px(0, 14, R.wood[4], 16, 1); k.px(0, 15, R.wood[0], 16, 1); },
+  hill: (k, v) => { grass(k, v); k.ball(8, 12, 8, 9, R.grass, { light: .05 }); k.px(0, 13, R.grass[0], 16, 1); },
+  cavefloor: caveFloor, void: k => k.px(0, 0, '#080810', 16, 16),
+  cavewall: (k, v, f, mask) => {
+    if (mask & 4) { k.px(0, 0, R.cave[0], 16, 16); if (!(mask & 1)) k.px(0, 0, R.cave[3], 16, 2); if (!(mask & 2)) k.px(14, 0, R.cave[3], 2, 16); if (!(mask & 8)) k.px(0, 0, R.cave[3], 2, 16); return; }
+    const r = rand(v * 41 + 1); k.px(0, 0, R.cave[1], 16, 16); k.px(0, 0, R.cave[4], 16, 2);
+    for (let i = 0; i < 4; i++) k.ball(2 + i * 4 + r() * 2, 8 + (i % 2) * 3, 3.6, 6.5, R.cave.slice(1), { rim: R.cave[0], light: -.05 });
+    k.px(0, 14, R.cave[0], 16, 2);
+  },
+  wall: (k, v, f, mask) => {
+    if (mask & 4) { k.px(0, 0, R.wood[0], 16, 16); k.px(2, 2, R.wood[1], 12, 12); return; }
+    k.px(0, 0, R.plaster[2], 16, 16); k.px(0, 0, R.wood[0], 16, 1); k.px(0, 1, R.wood[2], 16, 2); k.px(0, 3, R.plaster[1], 16, 2); k.px(0, 11, R.wood[2], 16, 4); k.px(0, 11, R.wood[3], 16, 1); k.px(0, 15, R.wood[0], 16, 1);
+  },
+  rug: blend(planks, k => { k.px(0, 0, R.roof[2], 16, 16); for (let i = 0; i < 16; i += 8) { k.px(i + 3, 3, '#f0c860', 2, 2); k.px(i + 3, 11, '#f0c860', 2, 2); } }, ['#f0c860'], 1),
+};
+// Tiles that also stand up and overlap the row above: [width, height, painter]
+const TALL = {
+  tree: [24, 32, treeArt],
+  forest: [20, 22, k => { k.ball(10, 19, 9, 3, [R.grass[0]]); k.ball(5, 14, 5, 6, R.leaf, { rim: R.leaf[0], tex: .15 }); k.ball(15, 14, 5, 6, R.leaf, { rim: R.leaf[0], tex: .15, light: -.08 }); k.ball(10, 9, 6.5, 8, R.leaf, { rim: R.leaf[0], tex: .15 }); }],
+  mountain: [20, 28, (k, v) => {
+    const px = 9 + v % 3, top = v % 2 * 3;
+    k.each((x, y) => {
+      const h = y - top, half = h * .42 + Math.sin(y * 1.3 + v) * .8; if (h < 0 || Math.abs(x - px) > half + .6) return null;
+      if (Math.abs(x - px) > half - .6) return R.rock[0];
+      const lit = x < px + Math.sin(y * .9) * 1.6, snow = h < 7 + Math.sin(x * 2) * 1.5;
+      return snow ? (lit ? '#f8f8f8' : '#a8b0d0') : R.rock[Math.max(0, Math.min(4, Math.floor((lit ? 3.4 : 1.5) + dith(x, y) * 1.5 + Math.sin(x + y * .8) * .5)))];
+    });
+  }],
+  fence: [16, 18, k => { for (const y of [6, 11]) { k.px(0, y, R.wood[3], 16, 2); k.px(0, y + 2, R.wood[0], 16, 1); } for (const x of [2, 11]) { k.px(x - 1, 2, R.wood[0], 5, 15); k.px(x, 3, R.wood[3], 3, 13); k.px(x, 3, R.wood[4], 1, 13); } }],
+  crystal: [16, 24, k => { for (const [x, w, y, h] of [[8, 4, 3, 19], [4, 3, 10, 12], [12, 3, 8, 14]]) k.each((a, b) => { const t = b - y; if (t < 0 || t > h) return null; const hw = Math.min(w, t * .9); const d = a - x; return Math.abs(d) > hw ? null : Math.abs(d) > hw - 1 ? '#203070' : d < 0 ? '#a0f0f8' : '#48a0e0'; }); }],
+};
+
+const cache = new Map();
+const memo = (key, make) => { let v = cache.get(key); if (!v) cache.set(key, v = make()); return v; };
+export const tileNames = () => new Set([...Object.keys(FLAT), ...Object.keys(TALL)]);
+
+/** Flat layer of a tile. `base` is the ground drawn under standing tiles. */
+export function drawGround(c, def, mask, tx, ty, sx, sy, frame) {
+  const name = FLAT[def.art] ? def.art : def.base || 'grass', v = hash(tx, ty) & 3;
+  if (!def.blend) mask = 0;
+  const f = def.animated ? (frame >> 4) & 3 : 0;
+  c.drawImage(memo(`${name}|${v}|${mask}|${f}`, () => { const k = kit(16, 16); FLAT[name](k, v, f, mask); return k.cv; }), sx, sy);
+}
+export const isTall = def => !!TALL[def.art];
+export function drawTall(c, def, tx, ty, sx, sy) {
+  const [w, h, fn] = TALL[def.art], v = hash(tx, ty) & 3;
+  c.drawImage(memo(`${def.art}^${v}`, () => { const k = kit(w, h); fn(k, v); return k.cv; }), sx + (TILE - w >> 1), sy + TILE - h);
+}
+
+// ---- props: larger scenery placed by map JSON. w/h in pixels, solid in tiles ----
+const shadow = (k, w, h) => { k.c.fillStyle = 'rgba(10,20,40,.28)'; k.c.fillRect(2, h - 3, w - 2, 3); };
+export const PROPS = {
+  house: { w: 80, h: 80, solid: [5, 3], paint: (k, o) => {
+    const roof = R[o.roof || 'roof']; shadow(k, 80, 80);
+    k.px(5, 44, R.wood[0], 70, 34); k.px(6, 44, R.plaster[2], 68, 33); k.px(6, 44, R.plaster[0], 68, 5); k.px(6, 49, R.plaster[1], 68, 2);
+    for (let y = 70; y < 77; y += 3) for (let x = 6 + y % 2 * 3; x < 74; x += 7) { k.px(x, y, R.stone[2], 6, 2); k.px(x, y, R.stone[3], 5, 1); }
+    for (const x of [6, 28, 48, 71]) { k.px(x, 46, R.wood[1], 3, 31); k.px(x, 46, R.wood[3], 1, 31); }
+    k.px(31, 53, R.wood[0], 18, 24); k.px(33, 55, R.wood[2], 14, 22); for (const x of [36, 40, 44]) k.px(x, 55, R.wood[1], 1, 22); k.px(33, 55, R.wood[3], 14, 1); k.px(44, 66, '#f8d860', 2, 2);
+    for (const x of [12, 55]) { k.px(x, 54, R.wood[0], 13, 13); k.px(x + 1, 55, '#f8d060', 11, 11); k.px(x + 1, 55, '#f8f0a8', 5, 5); k.px(x + 6, 55, R.wood[1], 1, 11); k.px(x + 1, 60, R.wood[1], 11, 1); k.px(x - 1, 67, R.wood[3], 15, 2); }
+    k.each((x, y) => {                                         // hipped tile roof
+      if (y < 8 || y > 47) return null; const s = Math.max(0, (24 - y) * .55), l = s, r = 79 - s; if (x < l || x > r) return null;
+      if (y > 45 || x < l + 1 || x > r - 1 || y < 9) return roof[0];
+      const row = Math.floor((y - 8) / 5), c = (x + row * 4) % 8, e = (y - 8) % 5; if (e === 4) return roof[0];
+      return roof[c === 0 ? 0 : e === 0 ? 3 : c > 5 ? 1 : 2];
+    });
+    k.px(9, 8, roof[3], 62, 2); k.px(57, 0, R.stone[0], 11, 17); k.px(58, 1, R.stone[2], 9, 15); k.px(58, 1, R.stone[3], 4, 15); k.px(56, 0, R.stone[4], 13, 3);
+  } },
+  greatlamp: { w: 48, h: 96, solid: [3, 2], lit: { r: 150, y: 24, color: 'warm' }, paint: (k, o, st) => {
+    k.ball(24, 87, 23, 9, R.stone, { rim: R.stone[0] }); k.ball(24, 82, 17, 7, R.stone, { rim: R.stone[0], light: .1 });
+    k.each((x, y) => { if (y < 34 || y > 82) return null; const hw = 4 + (y - 34) * .06, d = x + .5 - 24; if (Math.abs(d) > hw) return null; if (Math.abs(d) > hw - 1) return R.stone[0]; if (y % 12 < 2) return '#c8a048'; return R.stone[Math.max(1, Math.min(4, Math.floor(3.3 - d * .45 + dith(x, y))))]; });
+    k.px(12, 31, '#604818', 24, 4); k.px(13, 31, '#d8b058', 22, 2); k.px(14, 9, '#201828', 20, 22); k.px(15, 10, '#384060', 18, 20); k.px(16, 11, '#586890', 5, 17);
+    if (st === 'lit') { k.px(15, 10, '#f8c040', 18, 20); k.ball(24, 21, 9, 10, ['#f8d060', '#f8e890', '#ffffff'], { light: .1 }); } k.px(23, 10, '#604818', 2, 20); k.px(14, 9, '#a07830', 2, 22); k.px(32, 9, '#604818', 2, 22);
+    k.each((x, y) => { const d = Math.abs(x + .5 - 24); return y < 9 && d < 2 + y * 1.4 ? (d > .8 + y * 1.4 ? '#402808' : x < 24 ? '#d8b058' : '#906828') : null; }); k.px(23, 0, '#f8e090', 2, 3);
+  } },
+  lamp: { w: 16, h: 36, solid: [1, 1], light: { r: 44, y: 8, color: 'warm' }, paint: k => { k.px(6, 14, '#201828', 4, 20); k.px(7, 14, '#686880', 2, 20); k.px(4, 32, '#201828', 8, 4); k.px(5, 32, '#686880', 6, 2); k.px(3, 3, '#201828', 10, 12); k.px(4, 4, '#f8c848', 8, 10); k.px(6, 6, '#f8f8d8', 4, 6); k.px(5, 1, '#201828', 6, 2); } },
+  well: { w: 32, h: 38, solid: [2, 1], paint: k => { shadow(k, 32, 38); k.ball(16, 28, 15, 9, R.stone, { rim: R.stone[0], tex: .1 }); k.ball(16, 24, 11, 5, ['#102040', '#204880']); k.px(3, 8, R.wood[0], 4, 18); k.px(25, 8, R.wood[0], 4, 18); k.px(4, 8, R.wood[3], 2, 18); k.px(26, 8, R.wood[3], 2, 18); for (let i = 0; i < 9; i++) k.px(0 + (8 - i) * .7 | 0, i + 1, i === 0 || i === 8 ? R.roof[0] : R.roof[i % 3 ? 2 : 1], 32 - ((8 - i) * .7 | 0) * 2, 1); } },
+  sign: { w: 16, h: 18, solid: [1, 1], paint: k => { k.px(6, 10, R.wood[0], 4, 8); k.px(7, 10, R.wood[2], 2, 7); k.px(0, 1, R.wood[0], 16, 11); k.px(1, 2, R.wood[3], 14, 9); k.px(1, 2, R.wood[4], 14, 1); k.px(3, 5, R.wood[1], 9, 1); k.px(3, 8, R.wood[1], 7, 1); } },
+  chest: { w: 16, h: 16, solid: [1, 1], states: ['closed', 'open'], paint: (k, o, st) => { k.px(1, 3, '#201010', 14, 13); k.px(2, 9, R.wood[2], 12, 6); k.px(2, 9, R.wood[3], 12, 1); if (st === 'open') { k.px(2, 4, '#100808', 12, 5); k.px(1, 1, '#201010', 14, 4); k.px(2, 2, R.wood[2], 12, 2); } else { k.px(2, 4, R.wood[3], 12, 4); k.px(2, 4, R.wood[4], 12, 1); k.px(2, 8, '#201010', 12, 1); k.px(6, 6, '#f8d860', 4, 5); k.px(7, 8, '#604010', 2, 2); } for (const x of [3, 12]) k.px(x, 4, '#d8a840', 1, 11); } },
+  bed: { w: 16, h: 32, solid: [1, 2], paint: k => { k.px(0, 2, R.wood[0], 16, 30); k.px(1, 3, R.wood[3], 14, 4); k.px(1, 7, '#f0f0f8', 14, 24); k.px(3, 8, '#f8f8f8', 10, 6); k.px(3, 13, '#b8b8d0', 10, 1); k.px(1, 16, R.blue[2], 14, 14); k.px(1, 16, R.blue[3], 14, 2); k.px(1, 29, R.blue[0], 14, 2); } },
+  table: { w: 32, h: 24, solid: [2, 1], paint: k => { k.px(2, 14, R.wood[0], 4, 10); k.px(26, 14, R.wood[0], 4, 10); k.px(0, 2, R.wood[0], 32, 15); k.px(1, 3, R.wood[3], 30, 10); k.px(1, 3, R.wood[4], 30, 1); k.px(1, 13, R.wood[2], 30, 3); k.px(7, 5, '#f0f0f8', 7, 5); k.px(8, 6, '#c89050', 5, 3); k.px(21, 2, '#a03838', 4, 6); k.px(21, 2, '#e87860', 2, 4); } },
+  shelf: { w: 32, h: 30, solid: [2, 1], paint: k => { k.px(0, 0, R.wood[0], 32, 30); k.px(1, 1, R.wood[2], 30, 28); for (const y of [4, 16]) { k.px(2, y, '#281810', 28, 10); const cs = ['#c04848', '#4878b8', '#e0b048', '#48985a', '#8858a8']; for (let i = 0; i < 13; i++) if (i % 5 !== 4 || y > 9) k.px(3 + i * 2, y + 2 + i * 3 % 3, cs[(i * 3 + y) % 5], 2, 8 - i * 3 % 3); k.px(1, y + 10, R.wood[3], 30, 2); } } },
+  hearth: { w: 32, h: 34, solid: [2, 1], light: { r: 52, y: 24, color: 'fire' }, paint: k => { k.px(0, 2, R.stone[0], 32, 32); for (let y = 3; y < 33; y += 5) for (let x = 1 - y % 2 * 3; x < 31; x += 7) k.px(Math.max(1, x), y, R.stone[2 + (x + y) % 2], 6, 4); k.px(0, 0, R.stone[4], 32, 4); k.px(7, 13, '#180c10', 18, 21); k.ball(16, 28, 7, 8, ['#b82818', '#e86020', '#f8a030', '#f8e080'], { light: .15 }); k.px(9, 31, R.wood[1], 14, 3); } },
+  town: { w: 32, h: 30, solid: [0, 0], paint: k => { for (const [x, y, r] of [[1, 4, R.roof], [16, 2, R.blue], [8, 13, R.roof]]) { k.px(x + 1, y + 7, R.wood[0], 13, 9); k.px(x + 2, y + 7, R.plaster[2], 11, 8); k.px(x + 4, y + 10, '#f8c848', 2, 3); k.px(x + 8, y + 10, R.wood[1], 3, 5); for (let i = 0; i < 8; i++) k.px(x + Math.max(0, 5 - i), y + i, i === 7 ? r[0] : r[i % 3 ? 2 : 3], 15 - Math.max(0, 5 - i) * 2, 1); } } },
+  cavemouth: { w: 16, h: 22, solid: [0, 0], paint: k => { k.ball(8, 13, 8, 12, R.rock, { rim: R.rock[0], tex: .12 }); k.ball(8, 17, 5, 7, ['#080810']); k.px(4, 20, '#080810', 8, 2); } },
+  light: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(2, 0, '#c0d0f8', 12, 6); k.px(3, 6, '#90a8e0', 10, 5); k.px(4, 11, '#6078b8', 8, 5); }, light: { r: 34, y: 8, color: 'cool' } },
+};
+export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
+
+// ---- lighting: a multiply layer with soft, dithered pools of light ----
+const LIGHT = { warm: [255, 214, 140], fire: [255, 170, 90], cool: [150, 180, 255], lantern: [255, 226, 170] };
+const glow = (r, color) => memo(`glow|${r}|${color}`, () => {
+  const k = kit(r * 2, r * 2), im = k.c.createImageData(r * 2, r * 2), col = LIGHT[color];
+  for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) {
+    const d = Math.hypot(x - r + .5, (y - r + .5) * 1.12) / r, a = Math.max(0, Math.min(1, Math.ceil((1.05 - d) * 7 + dith(x, y)) / 6)), i = (y * r * 2 + x) * 4;
+    im.data.set([...col, d < 1 ? a * 255 : 0], i);
+  }
+  k.c.putImageData(im, 0, 0); return k.cv;
+});
+let lightCv;
+export function drawLights(c, ambient, lights, w, h) {
+  lightCv ||= kit(w, h); const l = lightCv.c;
+  l.globalCompositeOperation = 'source-over'; l.fillStyle = ambient; l.fillRect(0, 0, w, h); l.globalCompositeOperation = 'lighter';
+  for (const { x, y, r, color } of lights) if (x > -r && y > -r && x < w + r && y < h + r) l.drawImage(glow(r, color), Math.round(x - r), Math.round(y - r));
+  c.globalCompositeOperation = 'multiply'; c.drawImage(lightCv.cv, 0, 0); c.globalCompositeOperation = 'source-over';
+}
+
+// ---- battle backdrops ----
+export const backdrop = name => memo('bg|' + name, () => {
+  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'] }[name];
+  const gr = name === 'cave' ? R.cave : R.grass, hz = 78, r = rand(12);
+  const band = (ramp, t, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length + dith(x, y))))];
+  k.each((x, y) => y < hz ? band(sky, y / hz, x, y) : null);
+  if (name === 'field') {
+    for (const [cx, cy, s] of [[40, 22, 1], [150, 14, .8], [215, 34, 1.1]]) for (const [dx, dy, rr] of [[-14, 3, 8], [0, 0, 12], [14, 4, 9]]) k.ball(cx + dx * s, cy + dy, rr * s * 1.3, rr * s * .7, ['#b8d8f0', '#e0f0f8', '#f8f8f8', '#f8f8f8']);
+    k.each((x, y) => { const h = 52 + Math.abs((x * .9 + 20) % 64 - 32) * .7 + Math.sin(x * .4) * 1.5; return y > h && y < hz ? (y < h + 5 ? '#e8f0f8' : ((x * .9 + 20) % 64 < 32) ? '#7088b0' : '#506898') : null; });
+    k.each((x, y) => { const h = 70 + Math.sin(x * .05) * 4 + Math.sin(x * .13) * 2; return y > h && y < hz + 6 ? (y < h + 2 ? '#58a848' : '#2f7840') : null; });
+  } else if (name === 'forest') {
+    for (let i = 0; i < 12; i++) { const x = i * 23 + r() * 8; k.px(x | 0, 0, '#102820', 9, hz + 4); k.px((x | 0) + 2, 0, '#1c3c2c', 3, hz + 4); }
+    for (let i = 0; i < 8; i++) { const x = i * 36 + r() * 12 | 0; k.px(x, 0, R.wood[0], 15, hz + 8); k.px(x + 2, 0, R.wood[1], 9, hz + 7); k.px(x + 3, 0, R.wood[2], 3, hz + 7); }
+    for (let i = 0; i < 16; i++) k.ball(i * 18, 4 + i * 7 % 9, 17, 15, R.leaf.slice(0, 4), { tex: .18, light: -.08 });
+    for (let i = 0; i < 14; i++) k.ball(i * 20, hz + 1, 13, 8, R.leaf.slice(0, 4), { tex: .16 });
+  } else {
+    for (let i = 0; i < 17; i++) { const h = 24 + r() * 34; k.each((x, y) => Math.abs(x - i * 16) < (h - y) * .2 ? (x < i * 16 ? R.cave[2] : R.cave[1]) : null, 0, 0, 256, 60); }
+    for (let i = 0; i < 12; i++) k.ball(i * 24, hz - 2, 17, 10 + r() * 12, R.cave.slice(0, 4), { tex: .08, light: -.12 });
+    for (const x of [30, 120, 214]) k.each((a, b) => { const t = b - 48, d = a - x, hw = Math.min(4, t * .5); return t < 0 || Math.abs(d) > hw ? null : d < 0 ? '#a0f0f8' : '#4090d8'; }, x - 5, 48, x + 5, hz + 2);
+  }
+  k.each((x, y) => { if (y < hz + 3) return null; const t = (y - hz) / 82, s = Math.sin(x * .08 / (t + .3) + y * .7) * Math.sin(y * 9 / (y - hz + 8)); return band(gr, .32 + t * .4 + s * .14, x, y); }, 0, hz);
+  return k.cv;
+});

@@ -1,0 +1,120 @@
+{
+  "id": "osric",
+  "start": [
+    {"if": {"lamp_lit": true}, "goto": "after"},
+    {"if": {"item:ember_shard": true}, "goto": "shard"},
+    {"if": {"osric_deal": "promise"}, "goto": "wait_promise"},
+    {"if": {"osric_deal": "paid"}, "goto": "wait_paid"},
+    {"goto": "hello"}
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": [
+        "Wren. You came back. And you brought company.",
+        "The Great Lamp has been dark for three nights. Past the tree line, the dark is starting to move."
+      ],
+      "goto": "ask"
+    },
+    "ask": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["There is still an ember in Cinder Cave, north-east over the bridge. Will you fetch it?"],
+      "choices": [
+        {"text": "We'll bring it home.", "goto": "promise"},
+        {"text": "What put the lamp out?", "goto": "why"},
+        {"text": "What does it pay?", "goto": "pay"},
+        {"text": "You taught me to light it.", "goto": "taught", "if": {"heard_why": true}}
+      ]
+    },
+    "why": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": [
+        "Not wind, and not rain. Your master went up to trim the wick, and the flame leaned away from him.",
+        "Then it was gone. So was he."
+      ],
+      "set": {"heard_why": true},
+      "goto": "ask"
+    },
+    "taught": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": [
+        "I taught you to climb the ladder. The flame was always his business.",
+        "But I kept his flask. He would want you to have it."
+      ],
+      "give": {"item": "lamp_oil", "count": 1},
+      "set": {"osric_deal": "promise", "osric_flask": true},
+      "goto": "directions"
+    },
+    "promise": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["Then you are better than this town deserves. Take these. The bats up there bite."],
+      "give": {"item": "herb", "count": 3},
+      "set": {"osric_deal": "promise"},
+      "goto": "directions"
+    },
+    "pay": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["Hm. Forty gold. It was meant for the lamp's new glass, so do make it count."],
+      "give": {"gold": 40},
+      "set": {"osric_deal": "paid"},
+      "goto": "directions"
+    },
+    "directions": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["Follow the road east and cross the river. Stay on the road if you are hurt: they do not like the open stone."]
+    },
+    "wait_promise": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["Cinder Cave, north-east over the bridge. I will keep watch until you are back."]
+    },
+    "wait_paid": {"speaker": "Osric", "portrait": "osric", "text": ["You have your forty gold. The cave is still north-east, last I checked."]},
+    "shard": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["That glow. You found it.", "Stand back, all of you."],
+      "take": {"item": "ember_shard", "count": 1},
+      "set": {"lamp_lit": true},
+      "sfx": "light",
+      "goto": "lit"
+    },
+    "lit": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["Look at that. Three nights, and I had already started forgetting what colour the houses were."],
+      "goto": "lit_by_deal"
+    },
+    "lit_by_deal": {"branch": [{"if": {"osric_deal": "paid"}, "goto": "lit_paid"}, {"goto": "lit_promise"}]},
+    "lit_paid": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": [
+        "Worth every coin. Your master would have haggled harder.",
+        "He is still out there, Wren. So is whatever the flame was afraid of."
+      ],
+      "set": {"chapter1_done": true}
+    },
+    "lit_promise": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": [
+        "You kept your word. Take this, from the whole town.",
+        "He is still out there, Wren. So is whatever the flame was afraid of."
+      ],
+      "give": {"item": "spark_dust", "count": 2},
+      "set": {"chapter1_done": true}
+    },
+    "after": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["Rest while the light holds. When you are ready, we should talk about where your master went."]
+    }
+  }
+}

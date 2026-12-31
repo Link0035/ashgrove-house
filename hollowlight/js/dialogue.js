@@ -1,0 +1,77 @@
+// DIALOGUE state: plays a node graph from data/dialogues, or a plain list of lines.
+import { ctx, W, H, machine, stats } from './engine.js';
+import { input } from './input.js';
+import { sfx } from './audio.js';
+import { db, dialogueRef } from './data.js';
+import { game, check, addItem } from './party.js';
+import { drawPortrait } from './sprites.js';
+import { win, text, wrap, textWidth, List, COL } from './ui.js';
+
+const BOX = { x: 6, y: H - 66, w: W - 12, h: 60 }, LINES = 3;
+let d, node, pages, page, shown, list;
+
+function goTo(id) {
+  node = id && d.nodes[id];
+  while (node?.branch) node = d.nodes[node.branch.find(b => check(b.if))?.goto];     // silent routing node
+  if (!node) { machine.pop(); return; }
+  open(node);
+}
+/** Apply a node's effects and lay out its text. */
+function open(n) {
+  if (n.set) Object.assign(game.flags, n.set);
+  if (n.heal) game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; });
+  const notes = [];
+  if (n.take) addItem(n.take.item, -n.take.count);
+  if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${db.items[n.give.item].name} x${n.give.count}.`); }
+  if (n.give?.gold) { game.gold += n.give.gold; notes.push(`Received ${n.give.gold} gold.`); }
+  const width = BOX.w - 24 - (n.portrait ? 42 : 0);
+  pages = n.text.flatMap(t => chunk(wrap(t, width)).map(lines => ({ lines, n })));
+  notes.forEach(t => pages.push({ lines: [t], n: {}, note: true }));
+  page = 0; shown = 0; list = null; if (n.sfx) sfx(n.sfx);
+}
+const chunk = lines => { const out = []; for (let i = 0; i < lines.length; i += LINES) out.push(lines.slice(i, i + LINES)); return out; };
+const length = () => pages[page].lines.join('').length;
+
+function choices() { return (node.choices || []).filter(c => check(c.if)); }
+
+export const dialogue = {
+  overlay: true,
+  /** params: { ref:"osric" | "signs#gate" } or { lines:[...] } */
+  enter(p) {
+    if (p.lines) { d = { nodes: {} }; node = { text: p.lines }; open(node); return; }
+    const r = dialogueRef(p.ref); d = r.dialogue;
+    goTo(r.node || d.start.find(s => check(s.if))?.goto);
+  },
+  update() {
+    if (list) {
+      const i = list.update();
+      if (i !== null && i >= 0) { const c = choices()[i]; if (c.set) Object.assign(game.flags, c.set); goTo(c.goto); }
+      return;
+    }
+    const done = shown >= length();
+    if (!done) {
+      shown += input.held('a') || input.held('b') ? 2 : .7;
+      if (stats.frame % 5 === 0) sfx('blip');
+      if (input.pressed('a') && shown > 4) shown = length();
+    } else if (page === pages.length - 1 && choices().length) {
+      list = new List(choices().map(c => ({ label: c.text }))); sfx('cursor');
+    } else if (input.pressed('a') || input.pressed('b')) {
+      if (++page < pages.length) { shown = 0; if (pages[page].note) sfx('chest'); } else goTo(node.goto);
+    }
+  },
+  draw(c = ctx) {
+    if (!pages?.[page]) return;
+    const { lines, n } = pages[page];
+    win(c, BOX.x, BOX.y, BOX.w, BOX.h);
+    let x = BOX.x + 10;
+    if (n.portrait) { drawPortrait(c, n.portrait, BOX.x + 7, BOX.y + 13); x += 42; }
+    if (n.speaker) { const w = textWidth(n.speaker) + 14; win(c, BOX.x + 4, BOX.y - 9, w, 18); text(c, n.speaker, BOX.x + 11, BOX.y - 4, COL.gold); }
+    let left = Math.floor(shown);
+    lines.forEach((l, i) => { text(c, l.slice(0, Math.max(0, left)), x, BOX.y + 14 + i * 14); left -= l.length; });
+    if (list) {
+      const w = Math.max(...list.items.map(i => textWidth(i.label))) + 32, h = list.items.length * 13 + 12;
+      win(c, W - w - 6, BOX.y - h - 2, w, h); list.draw(c, W - w + 1, BOX.y - h + 5, w, 13);
+    } else if (shown >= length() && (stats.frame >> 4) & 1) { c.fillStyle = '#f8f8f8'; for (let i = 0; i < 4; i++) c.fillRect(BOX.x + BOX.w - 16 + i, BOX.y + BOX.h - 10 + i, 7 - i * 2, 1); }
+  },
+  peek: () => ({ choices: list && list.items.map(i => i.label), cursor: list?.i }),
+};

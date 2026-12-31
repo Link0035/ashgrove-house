@@ -1,0 +1,10 @@
+{
+  "title": "Hollowlight",
+  "start": {"map": "wickhollow", "at": [13, 18], "facing": "up"},
+  "party": ["wren", "sable", "bram", "maeve"],
+  "gold": 60,
+  "items": {"herb": 3, "lamp_oil": 1},
+  "maps": ["wickhollow", "osric_house", "world", "cinder_cave"],
+  "dialogues": ["osric", "signs"],
+  "data": ["tiles", "sprites", "characters", "abilities", "items", "enemies"]
+}
