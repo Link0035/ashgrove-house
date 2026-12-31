@@ -4,6 +4,7 @@ import { input } from './input.js';
 import { sfx } from './audio.js';
 import { dialogueRef } from './data.js';
 import { game, check, addItem, itemDef } from './party.js';
+import { withDirections } from './story.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, textWidth, List, COL } from './ui.js';
 
@@ -25,7 +26,7 @@ function open(n) {
   if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${itemDef(n.give.item).name} x${n.give.count}.`); }
   if (n.give?.gold) { game.gold += n.give.gold; notes.push(`Received ${n.give.gold} gold.`); }
   const width = BOX.w - 24 - (n.portrait ? 42 : 0);
-  pages = n.text.flatMap(t => chunk(wrap(t, width)).map(lines => ({ lines, n })));
+  pages = n.text.flatMap(t => chunk(wrap(withDirections(t), width)).map(lines => ({ lines, n })));
   notes.forEach(t => pages.push({ lines: [t], n: {}, note: true }));
   page = 0; shown = 0; list = null; if (n.sfx) sfx(n.sfx);
 }

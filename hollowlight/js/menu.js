@@ -1,10 +1,12 @@
 // MENU state: party status, items, save, sound.
-import { ctx, W, H, machine } from './engine.js';
+import { ctx, W, H, machine, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, setMuted, audio } from './audio.js';
 import { db } from './data.js';
 import { game, charOf, expFor, saveGame, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, STATS, SLOTS } from './party.js';
 import { PASSIVES } from './mechanics.js';
+import { chapter, chapters, worldMap, knownPlaces, withDirections } from './story.js';
+import { worldPicture } from './flight.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, gauge, hand, List, COL } from './ui.js';
 
@@ -13,7 +15,7 @@ const SLOT_NAME = { weapon: 'Weapon', armor: 'Armor', accessory: 'Accessory' };
 const LABEL = { hp: 'Max HP', mp: 'Max MP', str: 'Strength', mag: 'Magic', def: 'Defence', res: 'Spirit', spd: 'Speed' };
 const items = () => Object.keys(game.items);
 const itemList = () => new List(items().map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !itemDef(id).effects })), { rows: 11 });
-const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
+const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Map' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
 const slotList = () => new List(SLOTS.map(s => ({ label: SLOT_NAME[s] })));
 /** What this hero could put in the chosen slot, with "Remove" first when something is worn. */
 function gearList(h) {
@@ -41,9 +43,11 @@ const views = {
     if (r === 0) { view = 'party'; pick = 0; }
     if (r === 1) { view = 'who'; pick = 0; }
     if (r === 2) { if (items().length) { view = 'items'; sub = itemList(); } else say('The bag is empty.'); }
-    if (r === 3) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
-    if (r === 4) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
+    if (r === 3) view = 'map';
+    if (r === 4) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
+    if (r === 5) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
   },
+  map() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); view = 'root'; } },
   party() { const r = pickHero(); if (r === -1) view = 'root'; else if (r !== null) { sfx('confirm'); view = 'hero'; } },
   hero() {
     if (input.pressed('b') || input.pressed('a')) { sfx('cancel'); view = 'party'; }
@@ -109,6 +113,20 @@ function drawEquip(c) {
   });
   wrap(id ? itemDef(id).desc : 'Nothing worn.', 232).forEach((l, i) => text(c, l, 12, 190 + i * 13));
 }
+/** World map with the places the party knows about, and the current chapter underneath. */
+function drawWorld(c) {
+  const m = worldMap(), x0 = 8, y0 = 8, k = 240 / m.w, blink = stats.frame >> 4 & 1;
+  win(c, 0, 0, W, 136); c.drawImage(worldPicture(m), x0, y0, 240, m.h * k);
+  const dot = ([x, y], col, r) => { const a = Math.round(x0 + x * k), b = Math.round(y0 + y * k); c.fillStyle = '#181828'; c.fillRect(a - r - 1, b - r - 1, r * 2 + 3, r * 2 + 3); c.fillStyle = col; c.fillRect(a - r, b - r, r * 2 + 1, r * 2 + 1); };
+  for (const p of knownPlaces()) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : '#f8f8f8', p.goal ? 2 : 1);
+  if (game.flags.has_airship) dot(game.airship || m.airship, '#f89858', 1);
+  if (game.where.map === m.id && blink) dot(game.where.at, '#60f0f8', 1);
+  win(c, 0, 136, W, H - 136); const ch = chapter(), n = chapters().indexOf(ch) + 1;
+  if (!ch) { text(c, 'The lamps are lit.', 12, 148); return; }
+  text(c, `Chapter ${n} of ${chapters().length}`, 12, 146, COL.dim); text(c, ch.title, 12, 159, COL.gold); wrap(withDirections(ch.goal), 232).forEach((l, i) => text(c, l, 12, 173 + i * 12));
+  text(c, 'You', 24, 208, COL.dim); c.fillStyle = '#60f0f8'; c.fillRect(13, 210, 5, 5); text(c, 'Next', 66, 208, COL.dim); c.fillStyle = '#f8d860'; c.fillRect(55, 210, 5, 5);
+  if (game.flags.has_airship) { text(c, 'Airship', 114, 208, COL.dim); c.fillStyle = '#f89858'; c.fillRect(103, 210, 5, 5); }
+}
 const drawNote = c => { win(c, 38, 98, 180, 26); text(c, note, W / 2, 107, undefined, 'center'); };
 export const menu = {
   enter() { root = rootList(); view = 'root'; pick = 0; noteT = 0; },
@@ -117,8 +135,9 @@ export const menu = {
     c.fillStyle = '#101020'; c.fillRect(0, 0, W, H);
     if (view === 'hero') { drawHero(c); return; }
     if (view === 'slots' || view === 'gear') { drawEquip(c); if (noteT) drawNote(c); return; }
+    if (view === 'map') { drawWorld(c); return; }
     drawParty(c, view === 'party' || view === 'use' || view === 'who');
-    win(c, 0, 0, 76, 80); root.draw(c, 6, 9, 64, 13, view === 'root');
+    win(c, 0, 0, 76, 93); root.draw(c, 6, 9, 64, 13, view === 'root');
     win(c, 0, H - 46, 76, 46); text(c, 'Gold', 8, H - 38, COL.dim); text(c, game.gold, 68, H - 38, undefined, 'right');
     const s = Math.floor(game.frames / 60); text(c, 'Time', 8, H - 24, COL.dim); text(c, `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`, 68, H - 24, undefined, 'right');
     if (view === 'items') { win(c, 76, 0, W - 76, H - 46); sub.draw(c, 84, 10, 158, 14); win(c, 76, H - 46, W - 76, 46); wrap(itemDef(items()[sub.i]).desc, 156).forEach((l, i) => text(c, l, 86, H - 36 + i * 12)); }

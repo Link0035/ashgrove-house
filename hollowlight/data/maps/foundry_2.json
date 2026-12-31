@@ -1,0 +1,51 @@
+{
+  "id": "foundry_2",
+  "name": "Foundry Heart",
+  "music": "cave",
+  "light": [{"if": {"golem_down": true}, "ambient": "#80747c"}, {"ambient": "#744848"}],
+  "lantern": 66,
+  "rows": [
+    "##################",
+    "######______######",
+    "######______######",
+    "######______######",
+    "#######____#######",
+    "########__########",
+    "########__########",
+    "##______________##",
+    "##__x________x__##",
+    "##______________##",
+    "####__########__##",
+    "####__########__##",
+    "##____########__##",
+    "##################"
+  ],
+  "props": [
+    {"type": "stairsup", "at": [14, 12]},
+    {"type": "furnace", "at": [7, 2], "if": {"golem_down": false}},
+    {"type": "chest", "at": [9, 1], "item": "heart_coil", "count": 1, "flag": "chest_coil"},
+    {"type": "chest", "at": [2, 12], "item": "storm_staff", "count": 1, "flag": "chest_storm"},
+    {"type": "spring", "at": [8, 8], "dialogue": "signs#spring"}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [14, 12], "to": {"map": "foundry_1", "at": [3, 3], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [8, 5],
+      "size": [2, 1],
+      "if": {"golem_down": false},
+      "before": "emberholt#before",
+      "after": "emberholt#after_fight",
+      "flag": "golem_down",
+      "battle": {"enemies": ["furnace_golem"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": ["cavefloor"],
+      "rate": 0.05,
+      "backdrop": "cave",
+      "groups": [["cinderback", "cinder_wisp"], ["rust_husk", "rust_husk"], ["cinder_wisp", "cinder_wisp", "cinder_wisp"]]
+    }
+  ]
+}

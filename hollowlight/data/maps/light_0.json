@@ -1,0 +1,37 @@
+{
+  "id": "light_0",
+  "name": "Below the Tide",
+  "music": "cave",
+  "light": [{"if": {"rose_down": true}, "ambient": "#7898b0"}, {"ambient": "#304860"}],
+  "lantern": 62,
+  "rows": [
+    "################",
+    "################",
+    "##___###########",
+    "##___####____###",
+    "###_####______##",
+    "###_###________#",
+    "###______x_____#",
+    "########_______#",
+    "########x_____##",
+    "################"
+  ],
+  "props": [
+    {"type": "stairsup", "at": [2, 2]},
+    {"type": "briar", "at": [10, 4], "if": {"rose_down": false}},
+    {"type": "chest", "at": [13, 4], "item": "tide_crown", "count": 1, "flag": "chest_tide"}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [2, 2], "to": {"map": "light_1", "at": [1, 4], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [7, 5],
+      "size": [1, 2],
+      "if": {"rose_down": false},
+      "before": "saltmere#rose",
+      "after": "saltmere#rose_after",
+      "flag": "rose_down",
+      "battle": {"enemies": ["tide_rose"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ]
+}

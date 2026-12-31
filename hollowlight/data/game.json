@@ -4,7 +4,27 @@
   "party": ["wren", "sable", "bram", "maeve"],
   "gold": 60,
   "items": {"herb": 3, "lamp_oil": 1, "warm_stone": 1},
-  "maps": ["wickhollow", "osric_house", "world", "cinder_cave", "cinder_depths"],
-  "dialogues": ["osric", "signs", "queen"],
-  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies"]
+  "maps": [
+    "wickhollow",
+    "osric_house",
+    "world",
+    "cinder_cave",
+    "cinder_depths",
+    "fernreach",
+    "fern_hollow",
+    "saltmere",
+    "light_0",
+    "light_1",
+    "light_2",
+    "light_3",
+    "emberholt",
+    "foundry_1",
+    "foundry_2",
+    "reed_isle",
+    "sealed_valley",
+    "glass_isle",
+    "lone_isle"
+  ],
+  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far"],
+  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story"]
 }

@@ -56,6 +56,10 @@ const SFX = {
   heal: t => arp(t, ['e5', 'g#5', 'b5', 'e6'], .08, { type: 'triangle', vol: .24 }),
   guard: t => { tone(t, 330, .2, { type: 'triangle', vol: .25 }); tone(t + .03, 660, .25, { vol: .07 }); },
   fall: t => tone(t, 500, .4, { type: 'sawtooth', f1: 50, vol: .14 }),
+  whistle: t => { tone(t, 1500, .12, { type: 'triangle', f1: 2300, vol: .22 }); tone(t + .16, 2300, .26, { type: 'triangle', f1: 1700, vol: .22 }); [.42, .52, .66].forEach(d => tone(t + d, 900, .07, { f1: 1300, vol: .07 })); },
+  dismount: t => { tone(t, 1300, .08, { f1: 800, vol: .08 }); noise(t + .08, .1, { f0: 700, vol: .2 }); },
+  takeoff: t => { noise(t, 1.1, { f0: 200, f1: 2400, vol: .22 }); tone(t, 60, 1.1, { type: 'sawtooth', f1: 180, vol: .1 }); arp(t + .2, ['d4', 'a4', 'd5', 'f#5', 'a5'], .1, { vol: .08 }); },
+  land: t => { noise(t, .9, { f0: 1800, f1: 160, vol: .2 }); tone(t, 170, .9, { type: 'sawtooth', f1: 55, vol: .1 }); },
   save: t => arp(t, ['c5', 'e5', 'g5', 'b5', 'c6'], .09, { type: 'triangle', vol: .22 }),
   victory: t => [['g4', 0, .1], ['c5', .12, .1], ['e5', .24, .1], ['g5', .36, .28], ['e5', .66, .1], ['g5', .8, .7]].forEach(([n, d, l]) => { tone(t + d, hz(n), l + .06, { vol: .15 }); tone(t + d, hz(n) / 2, l + .06, { type: 'triangle', vol: .22 }); }),
 };
@@ -63,7 +67,17 @@ export const sfxNames = () => Object.keys(SFX);
 export function sfx(name) { if (ac && ac.state === 'running') SFX[name]?.(ac.currentTime + .005); }
 
 // ---- music: one string per voice, "note:sixteenths", "-" is a rest ----
+/** One bar per chord: four notes played up and back down. */
+const roll = (...chords) => chords.map(s => { const [a, b, c, d] = s.split(' '); return [a, b, c, d, c, b, a, b].map(n => n + ':2').join(' '); }).join(' ');
 const SONGS = {
+  ride: { bpm: 138, drums: 'k.hhs.h.k.hhs.hh', voices: [
+    ['square', .1, 'g4:2 c5:2 e5:2 c5:2 g5:4 e5:4 f5:2 e5:2 d5:2 b4:2 d5:8 e5:2 c5:2 a4:2 c5:2 e5:4 a5:4 g5:2 f5:2 e5:2 d5:2 c5:8 a5:4 g5:2 e5:2 f5:4 a5:4 g5:4 e5:2 c5:2 d5:4 g4:4 a4:2 b4:2 c5:2 d5:2 e5:4 c5:4 d5:4 b4:4 c5:8'],
+    ['square', .035, roll('c4 e4 g4 c5', 'g3 b3 d4 g4', 'a3 c4 e4 a4', 'g3 b3 d4 g4', 'f3 a3 c4 f4', 'c4 e4 g4 c5', 'a3 c4 e4 a4', 'g3 b3 d4 g4')],
+    ['triangle', .32, 'c3:4 g2:4 c3:4 g2:4 g2:4 d2:4 g2:4 d2:4 a2:4 e2:4 a2:4 e2:4 g2:4 g2:4 c3:8 f2:4 f2:4 f2:4 f2:4 c3:4 c3:4 g2:4 g2:4 a2:4 a2:4 a2:4 e2:4 g2:4 g2:4 c3:8']] },
+  flight: { bpm: 116, drums: 'k...h.s.k.k.h.s.', voices: [
+    ['square', .1, 'd5:8 a5:6 g5:2 f#5:8 d5:4 e5:4 f#5:6 g5:2 a5:4 b5:4 a5:16 b5:8 a5:4 g5:4 f#5:8 d5:8 e5:6 f#5:2 g5:4 f#5:4 e5:16'],
+    ['triangle', .12, roll('d3 a3 d4 f#4', 'b2 f#3 b3 d4', 'g3 b3 d4 g4', 'd3 a3 d4 f#4', 'g3 b3 d4 g4', 'd3 a3 d4 f#4', 'e3 g3 b3 e4', 'a3 c#4 e4 a4')],
+    ['triangle', .3, 'd2:8 d2:8 b2:8 b2:8 g2:8 g2:8 d2:8 a2:8 g2:8 g2:8 d2:8 d2:8 e2:8 e2:8 a2:8 a2:8']] },
   town: { bpm: 92, voices: [
     ['triangle', .26, 'e5:6 d5:2 b4:4 g4:4 a4:6 b4:2 c5:4 e5:4 d5:6 c5:2 b4:4 g4:4 a4:12 -:4 e5:6 f#5:2 g5:4 e5:4 d5:6 e5:2 b4:8 c5:6 b4:2 a4:4 f#4:4 g4:12 -:4'],
     ['square', .05, 'g3:2 b3:2 d4:2 b3:2 g3:2 b3:2 d4:2 b3:2 a3:2 c4:2 e4:2 c4:2 a3:2 c4:2 e4:2 c4:2 g3:2 b3:2 d4:2 b3:2 e3:2 g3:2 b3:2 g3:2 f#3:2 a3:2 d4:2 a3:2 f#3:2 a3:2 d4:2 a3:2 e3:2 g3:2 b3:2 g3:2 e3:2 g3:2 b3:2 g3:2 g3:2 b3:2 d4:2 b3:2 g3:2 b3:2 d4:2 b3:2 a3:2 c4:2 e4:2 c4:2 d3:2 f#3:2 a3:2 f#3:2 g3:2 b3:2 d4:2 b3:2 g3:8'],

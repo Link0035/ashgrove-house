@@ -4,14 +4,14 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 // art modules only touch the DOM when they draw, so an empty stand-in is enough to import them
 globalThis.document = { getElementById: () => ({ getContext: () => ({}) }), createElement: () => ({ getContext: () => ({}) }) };
-const { db, loadData, validate, isSolid, covers } = await import('../js/data.js');
-const { tileNames, PROPS } = await import('../js/tiles.js');
+const { db, loadData, validate, isSolid, covers, tileAt } = await import('../js/data.js');
+const { tileNames, PROPS, BACKDROPS } = await import('../js/tiles.js');
 const { spriteMods } = await import('../js/sprites.js');
 const { monsterNames } = await import('../js/monsters.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
 const { songNames } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
-const bad = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: ['field', 'forest', 'cave'] });
+const bad = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: BACKDROPS });
 
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');
@@ -20,15 +20,38 @@ for (const n of db.game.data) {
   if (file.$schema) bad.push(...schemaErrors(JSON.parse(await readFile(`${root}data/${file.$schema}`, 'utf8')), file).map(e => `${n}.json${e}`));
 }
 
-// flood fill through the whole game from the starting tile
-const seen = new Set(), queue = [[db.game.start.map, ...db.game.start.at]];
-const next = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]];
-while (queue.length) {
-  const [id, x, y] = queue.pop(), m = db.maps[id], k = `${id},${x},${y}`;
-  if (seen.has(k) || isSolid(m, x, y, PROPS, c => !c) || m.npcs.some(n => !n.wander && n.at[0] === x && n.at[1] === y)) continue;
-  seen.add(k);
-  const t = m.triggers.find(r => covers(r, x, y));
-  if (t?.to) queue.push([t.to.map, ...t.to.at]); else next(x, y).forEach(p => queue.push([id, ...p]));
+// Flood fill through the whole game, once per way of travelling. Story scenery counts as open,
+// so whatever is out of reach here is kept apart by the land itself.
+const next = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]], world = Object.values(db.maps).find(m => m.overworld);
+function explore(ride) {
+  const seen = new Set(), queue = [[db.game.start.map, ...db.game.start.at]];
+  if (ride === 'airship') for (let y = 0; y < world.h; y++) for (let x = 0; x < world.w; x++) if (tileAt(world, x, y).land) queue.push([world.id, x, y]);
+  while (queue.length) {
+    const [id, x, y] = queue.pop(), m = db.maps[id], k = `${id},${x},${y}`;
+    if (seen.has(k) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && n.at[0] === x && n.at[1] === y)) continue;
+    seen.add(k);
+    const t = m.triggers.find(r => covers(r, x, y));
+    if (t?.to) queue.push([t.to.map, ...t.to.at]); else next(x, y).forEach(p => queue.push([id, ...p]));
+  }
+  return seen;
+}
+const TRAVEL = ['foot', 'bird', 'airship'], reach = Object.fromEntries(TRAVEL.map(t => [t, explore(t)])), seen = reach.airship;
+const canVisit = (place, how) => reach[how].has(`${world.id},${world.places.find(p => p.id === place)?.at}`);
+
+// The pacing promise: every chapter works with the travel it names, never needs more, and cannot be reached with less.
+const story = db.story.chapters;
+for (const c of story) for (const p of c.places) {
+  if (!canVisit(p, c.travel)) bad.push(`story.json: ${c.id} needs ${p}, which cannot be reached by ${c.travel}`);
+  const less = TRAVEL[TRAVEL.indexOf(c.travel) - 1];
+  if (less && canVisit(p, less)) bad.push(`story.json: ${p} (${c.id}) can already be reached by ${less}`);
+}
+const have = new Set(['foot']);
+for (const c of story) { if (!have.has(c.travel)) bad.push(`story.json: ${c.id} needs the ${c.travel} before any chapter grants it`); if (c.grants) have.add(c.grants); }
+const shipAt = story.findIndex(c => c.grants === 'airship') + 1, share = shipAt / story.length;
+if (share < .45 || share > .6) bad.push(`story.json: the airship comes after chapter ${shipAt} of ${story.length}, which is not about halfway`);
+for (const c of story) if (c.grants) {                          // the ride is handed over in one place only
+  const givers = Object.values(db.dialogues).flatMap(d => Object.values(d.nodes)).filter(n => n.set?.[c.done]);
+  if (givers.length !== 1) bad.push(`story.json: "${c.done}" is set by ${givers.length} dialogue nodes, expected 1`);
 }
 for (const [id, m] of Object.entries(db.maps)) {
   const near = o => { const [w, h] = o.size || PROPS[o.type]?.solid || [1, 1]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (next(o.at[0] + x, o.at[1] + y).some(([a, b]) => seen.has(`${id},${a},${b}`))) return true; return false; };
@@ -36,4 +59,4 @@ for (const [id, m] of Object.entries(db.maps)) {
   for (const o of [...m.npcs, ...m.spots, ...m.props.filter(p => p.item || p.dialogue)]) if (!near(o)) bad.push(`maps/${id}.json: ${o.id || o.type || o.dialogue} at ${o.at} cannot be reached`);
 }
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
-console.log(`Data OK: ${Object.keys(db.maps).length} maps, ${seen.size} reachable tiles, ${Object.keys(db.dialogues).length} dialogues.`);
+console.log(`Data OK: ${Object.keys(db.maps).length} maps, ${seen.size} reachable tiles, ${Object.keys(db.dialogues).length} dialogues.\nStory: airship after chapter ${shipAt} of ${story.length}. Reachable tiles on foot ${reach.foot.size}, by strider ${reach.bird.size}, by airship ${reach.airship.size}.`);

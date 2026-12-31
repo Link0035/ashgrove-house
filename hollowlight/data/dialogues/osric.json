@@ -20,7 +20,7 @@
     "ask": {
       "speaker": "Osric",
       "portrait": "osric",
-      "text": ["There is still an ember in Cinder Cave, north-east over the bridge. Will you fetch it?"],
+      "text": ["There is still an ember in Cinder Cave, {way:wickhollow:cinder_cave} of here, over the river bridge. Will you fetch it?"],
       "choices": [
         {"text": "We'll bring it home.", "goto": "promise"},
         {"text": "What put the lamp out?", "goto": "why"},
@@ -69,15 +69,15 @@
       "speaker": "Osric",
       "portrait": "osric",
       "text": [
-        "Follow the road east and cross the river, then north. The ember is on the lower floor, and something has grown around it."
+        "Follow the road {way:wickhollow:cinder_cave} and cross the river. The ember is on the lower floor, and something has grown around it."
       ]
     },
     "wait_promise": {
       "speaker": "Osric",
       "portrait": "osric",
-      "text": ["Cinder Cave, north-east over the bridge. I will keep watch until you are back."]
+      "text": ["Cinder Cave, {way:wickhollow:cinder_cave} over the bridge. I will keep watch until you are back."]
     },
-    "wait_paid": {"speaker": "Osric", "portrait": "osric", "text": ["You have your forty gold. The cave is still north-east, last I checked."]},
+    "wait_paid": {"speaker": "Osric", "portrait": "osric", "text": ["You have your forty gold. The cave is still {way:wickhollow:cinder_cave}, last I checked."]},
     "shard": {
       "speaker": "Osric",
       "portrait": "osric",
@@ -116,7 +116,10 @@
     "after": {
       "speaker": "Osric",
       "portrait": "osric",
-      "text": ["Rest while the light holds. When you are ready, we should talk about where your master went."]
+      "text": [
+        "Rest while the light holds. Your master asked me the way to Fernreach, the week before he vanished.",
+        "Follow the long road {way:wickhollow:fernreach}, under the mountains. They keep riding birds there. Ask for Juna."
+      ]
     }
   }
 }

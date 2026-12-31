@@ -1,0 +1,106 @@
+{
+  "id": "saltmere",
+  "start": [
+    {"if": {"pell_thanked": true}, "goto": "after"},
+    {"if": {"chapter3_done": true}, "goto": "lens"},
+    {"if": {"met_pell": true}, "goto": "waiting"},
+    {"goto": "hello"}
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": [
+        "You came over the river? Then the birds are back. Good. Something ought to be.",
+        "Our light went out eleven nights ago. A man in a long coat went up to see to it. He came down without his lantern and would not say why."
+      ],
+      "goto": "ask"
+    },
+    "ask": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": ["There is still a light up there. It just is not ours."],
+      "choices": [
+        {"text": "We will go up.", "goto": "go"},
+        {"text": "What did he say?", "goto": "said"},
+        {"text": "A light that is not yours?", "goto": "light"}
+      ]
+    },
+    "said": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": ["He said, \"It only wants to be looked at.\" Then he asked the way to Emberholt and left without his change."],
+      "set": {"heard_looked": true},
+      "goto": "ask"
+    },
+    "light": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": ["It moves. Lighthouses do not, as a rule. We lost two boats that steered by it."],
+      "goto": "ask"
+    },
+    "go": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": ["Three floors. The stove on the top landing still works, so warm up before you go in."],
+      "set": {"met_pell": true}
+    },
+    "waiting": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": ["The lighthouse is {way:saltmere:lighthouse}, along the shore. Do not look at the light for long."]
+    },
+    "lens": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": [
+        "Look out there. That is our light. You can tell, because it is staying where it is.",
+        "There was a spare lens up there. The mounts are melted, so it is no use to us. Keep it: your man in the coat was asking after one."
+      ],
+      "set": {"pell_thanked": true},
+      "give": {"item": "lamp_oil", "count": 3},
+      "goto": "onward"
+    },
+    "onward": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": [
+        "He wanted it for a woman named Ottoline, in Emberholt. Head {way:saltmere:emberholt}, over the last river, to the dry side of the mountains. She builds things that the sensible part of town does not discuss."
+      ]
+    },
+    "after": {
+      "speaker": "Pell",
+      "portrait": "pell",
+      "text": ["Emberholt is {way:saltmere:emberholt}, over the last river. Ask for Ottoline, or just follow the hammering."]
+    },
+    "before": {
+      "text": [
+        "The lamp room is dark, except for one small light, hanging in the air with nothing holding it.",
+        "It sways. It is very hard to look at anything else.",
+        "Behind it, something opens its mouth."
+      ]
+    },
+    "log": {
+      "text": [
+        "The keeper's log. \"It has learned to blink.\"",
+        "Lower down: \"Something sings under the west stair on the ground floor. I have bricked it up. The bricks do not feel like bricks.\""
+      ]
+    },
+    "stove": {"text": ["The little stove is still warm. Everyone holds their hands out and feels restored."], "heal": true, "sfx": "heal"},
+    "woman": {"text": ["\"My husband steered by the wrong light. He got home. He keeps asking if it is still out there.\""]},
+    "fisher": {"text": ["\"Nothing is biting. I choose to find that reassuring.\""]},
+    "sign": {"text": ["SALTMERE. Lighthouse {way:saltmere:lighthouse}, along the shore road."]},
+    "shut": {"text": ["The harbour office. A note says: back when it is light."]},
+    "after_fight": {
+      "text": ["The light goes out, and then, one by one, the real lamps catch.", "Out on the water, a bell answers."],
+      "set": {"chapter3_done": true}
+    },
+    "rose": {
+      "text": [
+        "A flower the size of a house, growing where no light has ever been. It has the Briar Queen's face.",
+        "It does not look pleased to hear about its sister."
+      ]
+    },
+    "rose_after": {"text": ["The petals close, one by one, and the singing stops."]}
+  }
+}

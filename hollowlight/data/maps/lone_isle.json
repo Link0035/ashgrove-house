@@ -1,0 +1,20 @@
+{
+  "id": "lone_isle",
+  "name": "Lone Isle",
+  "music": "cave",
+  "light": [{"ambient": "#b8b8c8"}],
+  "lantern": 60,
+  "rows": [
+    "TTTTTTTTTTTTT",
+    "TTTTTTTTTTTTT",
+    "TTT.......TTT",
+    "TT..*...*..TT",
+    "TT....,....TT",
+    "TT.,.......TT",
+    "TTT.......TTT",
+    "TTTTT...TTTTT",
+    "TTTTTT:TTTTTT"
+  ],
+  "props": [{"type": "chest", "at": [6, 3], "item": "star_robe", "count": 1, "flag": "chest_lone"}],
+  "triggers": [{"kind": "edge", "at": [6, 8], "to": {"map": "world", "at": [231, 225], "facing": "down"}}]
+}

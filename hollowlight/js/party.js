@@ -1,7 +1,7 @@
 // Everything a save file holds: party, inventory, gold, story flags, position.
 import { db } from './data.js';
 
-const KEY = 'hollowlight.save', VERSION = 1;
+const KEY = 'hollowlight.save', VERSION = 2;
 export const STATS = ['hp', 'mp', 'str', 'mag', 'def', 'res', 'spd'];
 export let game = null;
 
@@ -31,18 +31,23 @@ function makeHero(id) { const c = db.characters[id], h = { id, level: c.level, e
 
 export function newGame() {
   const g = db.game;
-  game = { flags: {}, gold: g.gold, items: { ...g.items }, party: g.party.map(makeHero), where: { map: g.start.map, at: [...g.start.at], facing: g.start.facing }, frames: 0 };
+  game = { flags: {}, gold: g.gold, items: { ...g.items }, party: g.party.map(makeHero), where: { map: g.start.map, at: [...g.start.at], facing: g.start.facing }, frames: 0,
+    ride: null,                                                  // null on foot, 'bird' or 'air'
+    home: null, airship: null };                                 // last town rested in; tile the ship is moored on
 }
 export function saveGame() {
   try { localStorage.setItem(KEY, JSON.stringify({ ...game, version: VERSION, party: game.party.map(({ stats, ...h }) => h) })); return true; } catch { return false; }
 }
-export function hasSave() { try { return JSON.parse(localStorage.getItem(KEY))?.version === VERSION; } catch { return false; } }
+export function hasSave() { try { return JSON.parse(localStorage.getItem(KEY))?.version <= VERSION; } catch { return false; } }
 export function loadGame() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s?.version !== VERSION || !db.maps[s.where.map]) return false;
+    if (!(s?.version <= VERSION) || !db.maps[s.where.map]) return false;
     s.party.forEach(h => { h.equipment ||= { ...db.characters[h.id].equipment }; computeStats(h); });   // saves from Phase 1 have no equipment
-    game = s; return true;
+    if (s.version === 1 && db.maps[s.where.map].overworld) {     // the world map was redrawn after version 1
+      const [x, y] = db.maps[s.where.map].places[0].at; s.where.at = [x, y + 1];
+    }
+    delete s.version; game = s; return true;
   } catch { return false; }
 }
 

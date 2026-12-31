@@ -1,0 +1,40 @@
+{
+  "id": "foundry_1",
+  "name": "Old Foundry",
+  "music": "cave",
+  "light": [{"ambient": "#685058"}],
+  "lantern": 66,
+  "rows": [
+    "##################",
+    "##################",
+    "##____####____####",
+    "##____####____####",
+    "###_#####______###",
+    "###_#####___x__###",
+    "###_________######",
+    "#####___#####__###",
+    "#####___#####__###",
+    "##_____________###",
+    "##__##___#########",
+    "#######___########",
+    "########_#########"
+  ],
+  "props": [
+    {"type": "stairsdown", "at": [3, 2]},
+    {"type": "chest", "at": [12, 2], "item": "husk_plate", "count": 1, "flag": "chest_f1"},
+    {"type": "chest", "at": [14, 7], "item": "lamp_oil", "count": 2, "flag": "chest_f1b"},
+    {"type": "chest", "at": [2, 10], "item": "spark_dust", "count": 1, "flag": "chest_f1c"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [8, 12], "to": {"map": "world", "at": [223, 59], "facing": "down"}},
+    {"kind": "stairs", "at": [3, 2], "to": {"map": "foundry_2", "at": [14, 11], "facing": "up"}}
+  ],
+  "encounters": [
+    {
+      "tiles": ["cavefloor"],
+      "rate": 0.05,
+      "backdrop": "cave",
+      "groups": [["rust_husk", "cinder_wisp"], ["cinderback"], ["rust_husk", "rust_husk"]]
+    }
+  ]
+}

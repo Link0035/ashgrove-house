@@ -5,13 +5,14 @@ import { unlockAudio, pauseAudio, songNames } from './audio.js';
 import { db, loadData, validate } from './data.js';
 import * as party from './party.js';
 import { buildSprites, spriteMods, drawActor } from './sprites.js';
-import { tileNames, PROPS } from './tiles.js';
+import { tileNames, PROPS, BACKDROPS } from './tiles.js';
 import { monsterNames } from './monsters.js';
 import { PASSIVES, COMMANDS } from './mechanics.js';
 import { overworld } from './overworld.js';
 import { dialogue } from './dialogue.js';
 import { battle } from './battle.js';
 import { menu } from './menu.js';
+import { flight } from './flight.js';
 
 const $ = id => document.getElementById(id);
 const read = async path => { const r = await fetch(`data/${path}`); if (!r.ok) throw new Error(`data/${path}: HTTP ${r.status}`); try { return await r.json(); } catch (e) { throw new Error(`data/${path}: ${e.message}`); } };
@@ -35,7 +36,7 @@ function paintTitle() {
 
 try {
   await loadData(read);
-  const problems = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: ['field', 'forest', 'cave'] });
+  const problems = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: BACKDROPS });
   if (problems.length) throw new Error(problems.join('\n'));
   buildSprites(db.sprites); paintTitle(); initInput($('pad'));
   $('new').onclick = () => begin(false); $('continue').onclick = () => begin(true);
@@ -46,4 +47,4 @@ try {
   $('error').hidden = false; $('error').textContent = location.protocol === 'file:' ? 'Open this folder through a web server, for example: npx serve' : e.message; console.error(e);
 }
 // Console access for debugging, and what the tests drive.
-window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle };
+window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight };

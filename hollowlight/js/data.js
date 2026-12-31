@@ -1,5 +1,5 @@
 // Loads every JSON file named in data/game.json and checks that they agree.
-export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, maps: {}, dialogues: {} };
+export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, maps: {}, dialogues: {} };
 
 /** read(path) returns parsed JSON. The page passes fetch, the tests pass the file system. */
 export async function loadData(read) {
@@ -29,12 +29,13 @@ export function dialogueRef(ref) { const [id, node] = ref.split('#'); return { d
 /**
  * Terrain and scenery only; the overworld adds actors on top. Trigger tiles are always walkable.
  * `when` tests the "if" of scenery that comes and goes with the story.
+ * `ride` is what the party travels on; tiles list the rides that may cross them in "pass".
  */
-export function isSolid(m, x, y, props, when = () => true) {
+export function isSolid(m, x, y, props, when = () => true, ride = null) {
   const t = tileAt(m, x, y);
   if (!t) return true;
   if (m.triggers.some(r => covers(r, x, y))) return false;
-  return !!t.solid || m.props.some(p => when(p.if) && covers(p, x, y, props[p.type].solid));
+  return (!!t.solid && !t.pass?.includes(ride)) || m.props.some(p => when(p.if) && covers(p, x, y, props[p.type].solid));
 }
 
 /** Returns a list of readable problems. Run by the page at start-up and by tests/check-data.mjs. */
@@ -80,11 +81,19 @@ export function validate(art) {
         for (const ref of [t.before, t.after]) if (ref) { const r = dialogueRef(ref); need(r.dialogue?.nodes[r.node], `${W}: unknown dialogue "${ref}"`); }
         continue;
       }
+      if (t.kind === 'talk') { const r = dialogueRef(t.dialogue); need(r.dialogue?.nodes[r.node], `${W}: unknown dialogue "${t.dialogue}"`); continue; }
       const to = db.maps[t.to.map]; need(to, `${W}: trigger at ${t.at} leads to unknown map "${t.to.map}"`); if (!to) continue;
       need(!isSolid(to, ...t.to.at, art.props), `${W}: trigger at ${t.at} lands inside a wall on ${t.to.map} ${t.to.at}`);
       need(!to.triggers.some(r => covers(r, ...t.to.at)), `${W}: trigger at ${t.at} lands on another trigger on ${t.to.map} ${t.to.at}`);
     }
     for (const z of m.encounters) { z.tiles.forEach(t => has('tiles', t, W)); z.groups.flat().forEach(e => has('enemies', e, W)); need(art.backdrops.includes(z.backdrop), `${W}: unknown backdrop "${z.backdrop}"`); }
+  }
+  const places = Object.values(db.maps).find(m => m.overworld)?.places || [];
+  const texts = [...db.story.chapters.map(c => c.goal), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
+  for (const s of texts) for (const [tag, a, b] of s.matchAll(/\{way:(\w*):(\w*)\}|\{/g)) need([a, b].every(id => places.some(p => p.id === id)), `Text "${s.slice(0, 40)}...": bad direction ${tag}`);
+  for (const c of db.story.chapters) {
+    c.places.forEach(p => need(places.some(q => q.id === p), `story.json ${c.id}: "${p}" is not a place on the world map`));
+    need(['foot', 'bird', 'airship'].includes(c.travel), `story.json ${c.id}: unknown travel "${c.travel}"`);
   }
   for (const [id, d] of Object.entries(db.dialogues)) {
     const W = `dialogues/${id}.json`, go = (n, from) => need(d.nodes[n], `${W}: ${from} goes to unknown node "${n}"`);

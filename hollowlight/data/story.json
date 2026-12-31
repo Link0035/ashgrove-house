@@ -1,0 +1,70 @@
+{
+  "chapters": [
+    {
+      "id": "dark_lamp",
+      "title": "The Dark Lamp",
+      "goal": "Bring the ember from Cinder Cave to Osric in Wickhollow.",
+      "done": "chapter1_done",
+      "places": ["wickhollow", "cinder_cave"],
+      "travel": "foot"
+    },
+    {
+      "id": "striders",
+      "title": "Striders of Fernreach",
+      "goal": "Ask about the lamplighter in Fernreach, {way:wickhollow:fernreach} of Wickhollow.",
+      "done": "has_strider",
+      "places": ["fernreach", "fern_hollow"],
+      "travel": "foot",
+      "grants": "bird"
+    },
+    {
+      "id": "drowned_light",
+      "title": "The Drowned Light",
+      "goal": "Ride across the wide river to Saltmere and relight its lighthouse.",
+      "done": "chapter3_done",
+      "places": ["saltmere", "lighthouse"],
+      "travel": "bird"
+    },
+    {
+      "id": "four_seats",
+      "title": "Four Seats",
+      "goal": "Cross the last river {way:saltmere:emberholt} to Emberholt and find what Ottoline needs.",
+      "done": "has_airship",
+      "places": ["emberholt", "foundry"],
+      "travel": "bird",
+      "grants": "airship"
+    },
+    {
+      "id": "conclave",
+      "title": "The Conclave's Question",
+      "goal": "Fly {way:emberholt:conclave} to the Conclave, where Sable has a hearing to attend.",
+      "done": "chapter5_done",
+      "places": ["conclave"],
+      "travel": "airship"
+    },
+    {
+      "id": "oathkeep",
+      "title": "The Empty Post",
+      "goal": "Fly {way:emberholt:oathkeep} to snowbound Oathkeep, where Bram left his name.",
+      "done": "chapter6_done",
+      "places": ["oathkeep"],
+      "travel": "airship"
+    },
+    {
+      "id": "library",
+      "title": "The Unwritten Library",
+      "goal": "Fly to the desert library that Maeve's book came from.",
+      "done": "chapter7_done",
+      "places": ["library"],
+      "travel": "airship"
+    },
+    {
+      "id": "spire",
+      "title": "Hollow Spire",
+      "goal": "Find Wren's master at the top of Hollow Spire.",
+      "done": "chapter8_done",
+      "places": ["spire"],
+      "travel": "airship"
+    }
+  ]
+}

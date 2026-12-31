@@ -1,0 +1,41 @@
+{
+  "id": "light_1",
+  "name": "Saltmere Light",
+  "music": "cave",
+  "light": [{"ambient": "#58587c"}],
+  "lantern": 66,
+  "rows": [
+    "WWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWW",
+    "W------------W",
+    "W-WWWWW-WWWW-W",
+    "W-$$-WW-WWWW-W",
+    "W-----W------W",
+    "WWWW--WWWW-WWW",
+    "WWWW--WWWW-WWW",
+    "W------------W",
+    "W------------W",
+    "W------------W",
+    "WWWWWW-WWWWWWW"
+  ],
+  "props": [
+    {"type": "stairsup", "at": [12, 2]},
+    {"type": "shelf", "at": [2, 8]},
+    {"type": "chest", "at": [1, 2], "item": "lamp_oil", "count": 2, "flag": "chest_l1"},
+    {"type": "chest", "at": [11, 8], "item": "herb", "count": 2, "flag": "chest_l1b"},
+    {"type": "stairsdown", "at": [4, 4]}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [6, 11], "to": {"map": "world", "at": [145, 46], "facing": "down"}},
+    {"kind": "stairs", "at": [12, 2], "to": {"map": "light_2", "at": [12, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [4, 4], "to": {"map": "light_0", "at": [3, 3], "facing": "down"}}
+  ],
+  "encounters": [
+    {
+      "tiles": ["planks"],
+      "rate": 0.05,
+      "backdrop": "tower",
+      "groups": [["galebat", "galebat"], ["saltgloop", "galebat"], ["blue_wisp"]]
+    }
+  ]
+}

@@ -5,12 +5,15 @@ import { sfx, music } from './audio.js';
 import { db, tileAt, covers, isSolid } from './data.js';
 import { game, check, addItem, itemDef } from './party.js';
 import { drawActor } from './sprites.js';
-import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights } from './tiles.js';
+import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask } from './tiles.js';
+import { drawBird, shipSide } from './vehicles.js';
+import { flight, landingSpot } from './flight.js';
 import { text, textWidth, win } from './ui.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
-const WALK = 2, RUN = 4;                                       // pixels per frame; both divide 16
+const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
+const TROT = 4, GALLOP = 8;
 
 let map, hero, npcs, trail, bumpWait = 0, banner = 0, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
@@ -28,20 +31,26 @@ function slide(a, speed) {
 }
 const found = (list, x, y, size) => list.find(r => check(r.if) && covers(r, x, y, size?.(r)));
 const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y);
-export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check) && !npcAt(x, y);
+export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check, game.ride) && !npcAt(x, y) && !shipAt(x, y);
+/** The tile the airship is moored on, or null. */
+const mooring = () => (map.airship && game.flags.has_airship ? game.airship || map.airship : null);
+const shipAt = (x, y) => { const s = mooring(); return !!s && s[0] === x && s[1] === y; };
+const playMusic = () => music(game.ride === 'air' ? 'flight' : game.ride === 'bird' ? 'ride' : map.music);
 
 /** Put the party on a map. */
 export function enterMap(id, at, facing) {
   map = db.maps[id];
+  if (!map.overworld) game.ride = null;                        // striders wait outside
+  if (map.rest) game.home = { map: id, at: [...at], facing };
   hero = makeActor(null, at, facing);
   trail = game.party.slice(1).map(() => makeActor(null, at, facing));
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
-  banner = 150; safeSteps = 4; remember(); music(map.music);
+  banner = 150; safeSteps = 4; remember(); playMusic();
 }
 function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: hero.facing }; }
 
 function moveHero() {
-  const speed = input.held('b') ? RUN : WALK;
+  const fast = input.held('b'), speed = game.ride === 'bird' ? (fast ? GALLOP : TROT) : fast ? RUN : WALK;
   if (slide(hero, speed) && arrive()) return;
   trail.forEach(t => slide(t, speed));
   if (hero.moving) return;
@@ -60,18 +69,23 @@ function moveHero() {
   step(hero, dir);
 }
 
+/** The world map sets its monsters by the closest known landmark. */
+const nearestPlace = () => map.places?.filter(p => !p.secret).reduce((a, b) => (Math.hypot(b.at[0] - hero.x, b.at[1] - hero.y) < Math.hypot(a.at[0] - hero.x, a.at[1] - hero.y) ? b : a)).id;
 /** Called once per finished step. Returns true if it started something. */
 function arrive() {
   remember();
   const t = found(map.triggers, hero.x, hero.y);
   if (t?.kind === 'battle') { pending = t; hero.phase = 0; if (t.before) machine.push(State.DIALOGUE, { ref: t.before }); else startBattle(t.battle); return true; }
+  const place = map.places?.find(p => p.at[0] === hero.x && p.at[1] === hero.y); if (place) game.flags[`seen_${place.id}`] = true;
+  if (t?.kind === 'talk') { hero.phase = 0; machine.push(State.DIALOGUE, { ref: t.dialogue }); return true; }
   if (t) {
     sfx(t.kind === 'door' ? 'door' : 'stairs');
     fade.start(() => enterMap(t.to.map, t.to.at, t.to.facing));
     return true;
   }
+  if (game.ride) return false;                                 // nothing can catch a strider
   if (safeSteps > 0) { safeSteps--; return false; }
-  const name = tileAt(map, hero.x, hero.y).name, zone = map.encounters.find(z => z.tiles.includes(name));
+  const name = tileAt(map, hero.x, hero.y).name, zone = map.encounters.find(z => z.tiles.includes(name) && (!z.near || z.near.includes(nearestPlace())));
   if (zone && Math.random() < zone.rate) {
     const group = zone.groups[Math.floor(Math.random() * zone.groups.length)];
     startBattle({ enemies: group, backdrop: zone.backdrop }); return true;
@@ -95,7 +109,27 @@ function interact() {
     machine.push(State.DIALOGUE, { lines: [`Found ${itemDef(chest.item).name}${chest.count > 1 ? ` x${chest.count}` : ''}.`] }); return;
   }
   const thing = found([...map.props, ...map.spots].filter(p => p.dialogue), x, y, p => p.size || PROPS[p.type]?.solid);
-  if (thing) machine.push(State.DIALOGUE, { ref: thing.dialogue });
+  if (thing) { machine.push(State.DIALOGUE, { ref: thing.dialogue }); return; }
+  if (shipAt(x, y)) { board(); return; }
+  if (map.overworld && game.flags.has_strider) whistle();
+}
+
+// ---- getting about ----
+/** Call the striders, or get down. Both need open ground. */
+function whistle() {
+  if (!tileAt(map, hero.x, hero.y).land) { sfx('deny'); return; }
+  game.ride = game.ride ? null : 'bird'; sfx(game.ride ? 'whistle' : 'dismount');
+  gather(); playMusic();
+}
+/** Bring the followers to the hero, so nobody is left standing in a river. */
+function gather() { trail.forEach(t => Object.assign(t, { x: hero.x, y: hero.y, px: hero.px, py: hero.py, moving: false })); }
+function board() { const at = mooring(); sfx('confirm'); fade.start(() => { game.ride = 'air'; flight.start(map, at); playMusic(); }); }
+function touchDown(at) {
+  fade.start(() => {
+    game.airship = at; game.ride = null; const [x, y] = landingSpot(map, ...at);
+    Object.assign(hero, { x, y, px: x * TILE, py: y * TILE, facing: y > at[1] ? 'up' : y < at[1] ? 'down' : x > at[0] ? 'left' : 'right', moving: false, phase: 0 });
+    gather(); safeSteps = 4; remember(); playMusic();
+  });
 }
 
 function wanderNpcs() {
@@ -110,8 +144,6 @@ function wanderNpcs() {
 }
 
 // ---- drawing ----
-const BIT = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8], [1, -1, 16], [1, 1, 32], [-1, 1, 64], [-1, -1, 128]];
-const maskAt = (def, x, y) => BIT.reduce((m, [dx, dy, b]) => { const t = tileAt(map, x + dx, y + dy); return m | (!t || def.blend.includes(t.name) ? b : 0); }, 0);
 const camAxis = (p, size, view) => (size <= view ? (size - view) >> 1 : Math.max(0, Math.min(size - view, p + 8 - (view >> 1))));
 export const camera = () => ({ x: camAxis(hero.px, map.w * TILE, W), y: camAxis(hero.py, map.h * TILE, H) });
 
@@ -122,7 +154,7 @@ function drawMap(c) {
   for (let y = y0; y <= y0 + 17; y++) for (let x = x0 - 1; x <= x0 + 17; x++) {
     const t = tileAt(map, x, y); if (!t) continue;
     const sx = x * TILE - cam.x, sy = y * TILE - cam.y;
-    if (y <= y0 + 14) drawGround(c, t, t.blend ? maskAt(t, x, y) : 0, x, y, sx, sy, stats.frame);
+    if (y <= y0 + 14) drawGround(c, t, t.blend ? tileMask(map, t, x, y) : 0, x, y, sx, sy, stats.frame);
     if (isTall(t)) sprites.push([y * TILE + 15, () => drawTall(c, t, x, y, sx, sy)]);
   }
   const lights = [];
@@ -135,7 +167,16 @@ function drawMap(c) {
     const l = state === 'lit' ? d.lit : d.light;
     if (l) lights.push({ x: sx + d.w / 2, y: sy + l.y, r: l.r, color: l.color });
   }
-  const actor = (a, id, nudge) => sprites.push([a.py + 15 + nudge, () => { c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(a.px - cam.x + 3, a.py - cam.y + 13, 10, 3); drawActor(c, id, a.facing, a.phase, a.px - cam.x, a.py - cam.y - 9); }]);
+  const ship = mooring();
+  if (ship) sprites.push([ship[1] * TILE + 14, () => c.drawImage(shipSide(), ship[0] * TILE - cam.x - 15, ship[1] * TILE - cam.y - 28)]);
+  const rider = (a, id, x, y) => {                              // a hero on a strider, wading if the tile is a river
+    const deep = tileAt(map, Math.round(a.px / TILE), Math.round(a.py / TILE))?.pass ? 6 : 0, sit = () => { c.save(); c.beginPath(); c.rect(x - 8, y - 40, 32, 35); c.clip(); drawActor(c, id, a.facing, 0, x + (a.facing === 'left' ? 3 : a.facing === 'right' ? -3 : 0), y - 21 + deep); c.restore(); };
+    if (a.facing === 'down') sit();
+    c.save(); c.beginPath(); c.rect(x - 12, y - 24, 40, 40); c.clip(); drawBird(c, a.facing, a.phase, x, y + deep); c.restore();
+    if (a.facing !== 'down') sit();
+    if (deep) { c.fillStyle = '#e8f8f8'; c.fillRect(x + 1 - (stats.frame >> 4 & 1), y + 14, 14 + (stats.frame >> 4 & 1) * 2, 1); }
+  };
+  const actor = (a, id, nudge) => sprites.push([a.py + 15 + nudge, () => { if (game.ride === 'bird') { rider(a, id, a.px - cam.x, a.py - cam.y); return; } c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(a.px - cam.x + 3, a.py - cam.y + 13, 10, 3); drawActor(c, id, a.facing, a.phase, a.px - cam.x, a.py - cam.y - 9); }]);
   npcs.forEach(n => actor(n, n.sprite, 0));
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
   actor(hero, db.characters[game.party[0].id].sprite, 0);
@@ -154,16 +195,18 @@ export const overworld = {
     if (pending) {                                             // before-talk -> battle -> after-talk
       if (result === undefined) { startBattle(pending.battle); return; }
       const t = pending; pending = null;
-      if (result === 'victory') { game.flags[t.flag] = true; music(map.music); if (t.after) machine.push(State.DIALOGUE, { ref: t.after }); return; }
+      if (result === 'victory') { game.flags[t.flag] = true; playMusic(); if (t.after) machine.push(State.DIALOGUE, { ref: t.after }); return; }
     }
     if (result === 'defeat') {                                 // no game over: wake in town, purse lighter
       game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; }); game.gold = Math.floor(game.gold / 2);
-      const s = db.game.start; enterMap(s.map, s.at, s.facing);
-      machine.push(State.DIALOGUE, { lines: ['You wake by the Great Lamp. Someone carried you home, and kept half your gold for the trouble.'] });
-    } else music(map.music);
+      const s = game.home || db.game.start, first = s.map === db.game.start.map; game.ride = null; game.airship = null;    // the ship is brought back too
+      enterMap(s.map, s.at, s.facing);
+      machine.push(State.DIALOGUE, { lines: [`You wake ${first ? 'by the Great Lamp' : `in ${map.name}`}. Someone carried you here, and kept half your gold for the trouble.`] });
+    } else playMusic();
   },
   update() {
     game.frames++; if (banner) banner--;
+    if (game.ride === 'air') { const at = flight.update(); if (at) touchDown(at); return; }
     wanderNpcs();
     if (!hero.moving) {
       if (input.pressed('a')) { interact(); return; }
@@ -172,6 +215,7 @@ export const overworld = {
     moveHero();
   },
   draw(c = ctx) {
+    if (game.ride === 'air') { flight.draw(c); return; }
     drawMap(c);
     if (banner > 0 && machine.current === State.OVERWORLD) {
       const w = textWidth(map.name) + 24, y = 10 - Math.max(0, 12 - Math.min(banner, 150 - banner)) * 3;
@@ -180,5 +224,5 @@ export const overworld = {
   },
   canEnter,
   /** Read-only view for tests and debugging. */
-  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing }),
+  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, mooring: mooring() }),
 };

@@ -87,5 +87,51 @@
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"spd": 3},
     "desc": "Turns come around sooner."
+  },
+  "gale_sabre": {"name": "Gale Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 11, "spd": 1}, "desc": "It hums in a crosswind."},
+  "storm_staff": {
+    "name": "Storm Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 9, "mp": 10},
+    "element": "light",
+    "desc": "Attacks strike with light."
+  },
+  "glass_rapier": {
+    "name": "Glass Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 9, "mag": 8},
+    "element": "ice",
+    "desc": "Attacks freeze. Do not drop it."
+  },
+  "sun_mace": {
+    "name": "Sun Mace",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 12, "mag": 3},
+    "element": "light",
+    "desc": "Attacks strike with light."
+  },
+  "star_robe": {
+    "name": "Star Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 9, "res": 10},
+    "desc": "The stars on it move, slowly."
+  },
+  "oath_shield": {
+    "name": "River Charm",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"def": 4, "res": 4},
+    "desc": "Smooth, green and always cold."
+  },
+  "tide_crown": {
+    "name": "Tide Crown",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"mag": 5, "res": 6, "mp": 12, "spd": 2},
+    "desc": "Salt never quite dries on it."
   }
 }

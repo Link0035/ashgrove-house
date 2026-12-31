@@ -1,0 +1,20 @@
+{
+  "id": "reed_isle",
+  "name": "Reed Isle",
+  "music": "cave",
+  "light": [{"ambient": "#70708c"}],
+  "lantern": 60,
+  "rows": [
+    "#############",
+    "#############",
+    "###_______###",
+    "##___x_x___##",
+    "##_________##",
+    "##_________##",
+    "###_______###",
+    "#####___#####",
+    "######_######"
+  ],
+  "props": [{"type": "chest", "at": [6, 2], "item": "oath_shield", "count": 1, "flag": "chest_reed"}],
+  "triggers": [{"kind": "cave", "at": [6, 8], "to": {"map": "world", "at": [96, 75], "facing": "down"}}]
+}

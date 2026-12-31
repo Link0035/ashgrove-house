@@ -1,0 +1,118 @@
+{
+  "id": "fernreach",
+  "start": [
+    {"if": {"has_strider": true}, "goto": "after"},
+    {"if": {"chapter1_done": false}, "goto": "early"},
+    {"if": {"biscuit_found": true}, "goto": "thanks"},
+    {"if": {"met_juna": true}, "goto": "waiting"},
+    {"goto": "hello"}
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": [
+        "A lamplighter? Tall, sad coat? He came through. Bought a week of feed, then waded into the wide river holding a lantern over his head.",
+        "He didn't even own a bird. I think about that a lot."
+      ],
+      "goto": "ask"
+    },
+    "ask": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": [
+        "I would lend you striders, but the lead bird bolted when the dark came in, and the rest will not go anywhere without him."
+      ],
+      "choices": [
+        {"text": "Where did he go?", "goto": "where"},
+        {"text": "What is he called?", "goto": "name"},
+        {"text": "Can we not just swim?", "goto": "swim"}
+      ]
+    },
+    "name": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["Biscuit. He picked it himself. I read him a list, and he bit me at Biscuit."],
+      "set": {"heard_biscuit": true},
+      "goto": "ask"
+    },
+    "swim": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["You could ask your friend in the coat how that went. If you find him."],
+      "goto": "ask"
+    },
+    "where": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["Fern Hollow, {way:fernreach:fern_hollow} of here. Go gently. He is brave, but he is brave about the wrong things."],
+      "set": {"met_juna": true}
+    },
+    "waiting": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["Fern Hollow is {way:fernreach:fern_hollow} of here. If something in there is singing, do not sing back."]
+    },
+    "thanks": {"branch": [{"if": {"heard_biscuit": true}, "goto": "thanks_name"}, {"goto": "thanks_plain"}]},
+    "thanks_name": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["Biscuit! You great feathered idiot. He came when you called him by name, did he not? He never does that."],
+      "goto": "whistle"
+    },
+    "thanks_plain": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["Biscuit! You great feathered idiot. I should have told you his name. It would have saved you the running."],
+      "goto": "whistle"
+    },
+    "whistle": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": [
+        "Take this whistle. Blow it on any open ground out there and they will come.",
+        "They cannot fly, and it is rude to mention it. But they will cross any river, and nothing alive is quick enough to pick a fight with one.",
+        "Rivers, mind. Not the sea."
+      ],
+      "give": {"item": "strider_whistle", "count": 1},
+      "set": {"has_strider": true, "biscuit_home": true},
+      "goto": "onward"
+    },
+    "onward": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": [
+        "Your lamplighter was headed for Saltmere, over the wide river, {way:fernreach:saltmere} of here. Look for the lighthouse. You will not see it lit."
+      ],
+      "goto": "howto"
+    },
+    "after": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": ["Press Z on open ground outside to ride, and Z again to get down. Saltmere is {way:fernreach:saltmere}, over the wide river."]
+    },
+    "hollow": {
+      "text": ["A strider stands frozen between the ferns. Things with pale wings are circling it, very patiently.", "They notice you."]
+    },
+    "found": {
+      "text": [
+        "The strider looks at the four of you, looks at the moths, and decides you are the better option.",
+        "It trots off toward Fernreach without waiting."
+      ]
+    },
+    "man": {"text": ["\"The birds know when it is getting dark. Lately they never sit down.\""]},
+    "girl": {"text": ["\"I am going to have a strider when I am eight. Juna said nine. We are negotiating.\""]},
+    "sign": {"text": ["FERNREACH. Striders for hire. Please count your fingers before and after."]},
+    "shut": {"text": ["The door is barred. A small voice says there is nobody home."]},
+    "inn": {"text": ["A bed, a hot meal and a door that locks. Everyone wakes up feeling better."], "heal": true, "sfx": "heal"},
+    "early": {
+      "speaker": "Juna",
+      "portrait": "juna",
+      "text": [
+        "Striders? Not today. Your own lamp is out, and they can smell it on you.",
+        "They will not leave with anyone who has a dark house behind them. See to that first."
+      ]
+    },
+    "howto": {"text": ["Out on open ground, press Z to call the striders, and Z again to get down. Hold X to gallop."]}
+  }
+}

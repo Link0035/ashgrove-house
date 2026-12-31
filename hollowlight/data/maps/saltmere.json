@@ -1,0 +1,51 @@
+{
+  "id": "saltmere",
+  "name": "Saltmere",
+  "music": "town",
+  "rest": true,
+  "light": [{"if": {"chapter3_done": true}, "ambient": "#d0c8c8"}, {"ambient": "#6070a0"}],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT..........TT..........TT",
+    "TT..*...,...............TT",
+    "TT......................TT",
+    "TT......................TT",
+    "TT....................,.TT",
+    "TT......................TT",
+    "TT.,.:...*..:......:....TT",
+    "::::::::::::::::::::::..TT",
+    "::::::::::::::::::::::..TT",
+    "............::..........TT",
+    "TT..........::.......*..TT",
+    "TTssssssssss::ssssssssss..",
+    "TTssssssssss==ssssssssss..",
+    "~~~~~~~~~~~~==~~~~~~~~~~~~",
+    "~~~~~~~~~~~~==~~~~~~~~~~~~",
+    "~~~~~~~~~~~~==~~~~~~~~~~~~",
+    "~~~~~~~~~~~~==~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  ],
+  "props": [
+    {"type": "house", "at": [3, 5]},
+    {"type": "house", "at": [17, 5], "roof": "blue"},
+    {"type": "house", "at": [10, 5]},
+    {"type": "lamp", "at": [9, 11]},
+    {"type": "lamp", "at": [16, 11]},
+    {"type": "lamp", "at": [11, 13]},
+    {"type": "sign", "at": [3, 11], "dialogue": "saltmere#sign"},
+    {"type": "boat", "at": [16, 16]},
+    {"type": "boat", "at": [6, 17]}
+  ],
+  "spots": [
+    {"at": [5, 7], "dialogue": "fernreach#inn"},
+    {"at": [12, 7], "dialogue": "saltmere#shut"},
+    {"at": [19, 7], "dialogue": "signs#locked"}
+  ],
+  "npcs": [
+    {"id": "pell", "sprite": "pell", "at": [14, 11], "facing": "left", "dialogue": "saltmere"},
+    {"id": "salt_woman", "sprite": "woman", "at": [20, 12], "facing": "left", "dialogue": "saltmere#woman", "wander": 2},
+    {"id": "salt_man", "sprite": "villager", "at": [13, 17], "facing": "down", "dialogue": "saltmere#fisher"}
+  ],
+  "triggers": [{"kind": "edge", "at": [0, 9], "size": [1, 2], "to": {"map": "world", "at": [130, 49], "facing": "down"}}]
+}

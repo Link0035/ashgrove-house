@@ -1,13 +1,15 @@
 // Procedural tile and scenery art. data/tiles.json says how tiles behave,
 // this file says how they look. Results are painted once and cached.
 import { TILE } from './engine.js';
+import { tileAt } from './data.js';
+import { birdCanvas, shipSide } from './vehicles.js';
 
 const R = {                                                    // colour ramps, dark to light
   grass: ['#2f7840', '#48984a', '#5cb050', '#80c860'], leaf: ['#123828', '#1c5838', '#2f8040', '#58a848', '#98d060'],
   dirt: ['#a07848', '#c8a068', '#d8b880', '#e8d0a0'], water: ['#2050a0', '#3070c8', '#4890e0', '#90d0f8'], sand: ['#c8a870', '#e0c890', '#f0e0b0'],
   wood: ['#402818', '#684020', '#986030', '#c89050', '#e8c080'], stone: ['#303040', '#505064', '#78788c', '#a0a0b0', '#d0d0d8'],
   roof: ['#581828', '#902838', '#c04848', '#e87860'], blue: ['#203058', '#305088', '#4878b8', '#80b0e0'], plaster: ['#a89078', '#d0b898', '#f0e0c0'],
-  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
+  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], snow: ['#8898c0', '#c0cce4', '#e4ecf8', '#ffffff'], abyss: ['#183880', '#2050a0', '#2c64b4'], dune: ['#b88850', '#dcb070', '#f0d098'], stream: ['#3878c8', '#4890e0', '#68b0f0', '#c0e8f8'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
 };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47;
@@ -15,7 +17,7 @@ const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 66826526
 const rand = seed => () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 1 | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
 
 /** Tiny drawing kit bound to one canvas. */
-function kit(w, h) {
+export function kit(w, h) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const c = cv.getContext('2d');
   const k = {
@@ -37,6 +39,9 @@ function kit(w, h) {
   return k;
 }
 
+// Ground that shows through at the rim of a blended tile when it lies next door, so beaches meet water and
+// snow meets rock without a line of grass between. The index is kept in the mask above its eight neighbour bits.
+const BESIDE = [null, { tile: 'sand', paint: (...a) => speck(R.sand, 1)(...a) }, { tile: 'snow', paint: (...a) => speck(R.snow, 2)(...a) }, { tile: 'desert', paint: (...a) => dunes(...a) }];
 // ---- terrain painters: (kit, variant 0-3, animation frame) fill 16x16 ----
 const grass = (k, v) => {
   const r = rand(v * 977 + 5); k.px(0, 0, R.grass[2], 16, 16);
@@ -44,6 +49,9 @@ const grass = (k, v) => {
 };
 const speck = (ramp, base) => (k, v) => { const r = rand(v * 331 + 9); k.px(0, 0, ramp[base], 16, 16); for (let i = 0; i < 7; i++) k.px(r() * 15 | 0, r() * 15 | 0, ramp[r() < .5 ? base - 1 : base + 1], 1 + r() * 2 | 0, 1); };
 const water = (k, v, f) => { const r = rand(v * 57 + 3); k.px(0, 0, R.water[1], 16, 16); for (let i = 0; i < 4; i++) { const x = ((r() * 16 | 0) + f * 3) % 13, y = i * 4 + 1 + (r() * 2 | 0); k.px(x, y, R.water[i % 2 ? 2 : 3], 4, 1); k.px(x + 3, y + 1, R.water[0], 3, 1); } };
+const stream = (k, v, f) => { const r = rand(v * 71 + 3); k.px(0, 0, R.stream[1], 16, 16); for (let i = 0; i < 5; i++) { const x = r() * 15 | 0, y = ((r() * 16 | 0) + f * 4) % 14; k.px(x, y, R.stream[i % 2 ? 2 : 3], 1, 3); k.px(x + 1, y + 1, R.stream[0], 1, 2); } };
+const dunes = (k, v) => { const r = rand(v * 131 + 11); k.px(0, 0, R.dune[1], 16, 16); for (let i = 0; i < 3; i++) { const x = r() * 6 | 0, y = 2 + i * 5 + (r() * 2 | 0); for (let j = 0; j < 9; j++) { const h = Math.round(Math.sin(j / 8 * Math.PI) * 1.6); k.px(x + j, y - h, R.dune[2]); k.px(x + j, y - h + 1, R.dune[0]); } } };
+const deepSea = (k, v, f) => { const r = rand(v * 37 + 5); k.px(0, 0, R.abyss[1], 16, 16); for (let i = 0; i < 3; i++) { const x = ((r() * 16 | 0) + f * 2) % 12, y = i * 5 + 2 + (r() * 2 | 0); k.px(x, y, R.abyss[2], 4, 1); k.px(x + 2, y + 1, R.abyss[0], 4, 1); } };
 const planks = k => { for (let y = 0; y < 16; y += 4) { k.px(0, y, R.wood[3], 16, 4); k.px(0, y + 3, R.wood[2], 16, 1); k.px(y % 8 ? 4 : 12, y, R.wood[2], 1, 4); } };
 const caveFloor = (k, v) => { const r = rand(v * 91 + 7); k.px(0, 0, R.cave[2], 16, 16); for (let i = 0; i < 6; i++) { const x = r() * 13 | 0, y = r() * 14 | 0; k.px(x, y, R.cave[3], 3, 1); k.px(x, y + 1, R.cave[1], 3, 1); } };
 
@@ -53,7 +61,7 @@ const caveFloor = (k, v) => { const r = rand(v * 91 + 7); k.px(0, 0, R.cave[2], 
  */
 function blend(under, over, rim, inset = 2) {
   return (k, v, f, mask) => {
-    under(k, v, f);
+    (BESIDE[mask >> 8]?.paint || under)(k, v, f);
     const top = kit(16, 16); over(top, v, f);
     const src = top.c.getImageData(0, 0, 16, 16).data;
     const inside = (x, y) => {
@@ -90,6 +98,13 @@ const FLAT = {
   path: blend(grass, speck(R.dirt, 2), [R.dirt[0], R.dirt[1]]),
   sand: blend(grass, speck(R.sand, 1), [R.sand[0]], 1),
   water: blend(grass, water, ['#e8f8f8', R.water[0]]),
+  deep: blend(water, deepSea, [R.abyss[2], R.abyss[2]]),
+  desert: blend(grass, dunes, [R.dune[0], R.dune[1]]),
+  rock: blend(grass, speck(R.rock, 2), [R.rock[1], R.rock[1]]),
+  swamp: (k, v) => { grass(k, v); k.ball(5, 6, 5, 3, ['#305848', '#3c6c50', '#588860']); k.ball(11, 12, 5, 3, ['#305848', '#3c6c50', '#588860']); for (const [x, y] of [[3, 1], [12, 5], [7, 9]]) { k.px(x, y, '#28583c', 1, 5); k.px(x + 2, y + 1, '#80a050', 1, 4); } },
+  falsewall: (...a) => FLAT.wall(...a),
+  river: blend(grass, stream, ['#e8f8f8', R.stream[0]]),
+  snow: blend(grass, speck(R.snow, 2), [R.snow[0], R.snow[1]]),
   bridge: k => { k.px(0, 0, R.water[0], 16, 16); planks(k); k.px(0, 0, R.wood[0], 16, 1); k.px(0, 1, R.wood[4], 16, 2); k.px(0, 3, R.wood[0], 16, 1); k.px(0, 13, R.wood[0], 16, 1); k.px(0, 14, R.wood[4], 16, 1); k.px(0, 15, R.wood[0], 16, 1); },
   hill: (k, v) => { grass(k, v); k.ball(8, 12, 8, 9, R.grass, { light: .05 }); k.px(0, 13, R.grass[0], 16, 1); },
   cavefloor: caveFloor, void: k => k.px(0, 0, '#080810', 16, 16),
@@ -105,19 +120,23 @@ const FLAT = {
   },
   rug: blend(planks, k => { k.px(0, 0, R.roof[2], 16, 16); for (let i = 0; i < 16; i += 8) { k.px(i + 3, 3, '#f0c860', 2, 2); k.px(i + 3, 11, '#f0c860', 2, 2); } }, ['#f0c860'], 1),
 };
+/** One mountain; `white` lowers the snow line. */
+function peak(k, v, white) {
+  const px = 9 + v % 3, top = v % 2 * 3;
+  k.each((x, y) => {
+    const h = y - top, half = h * .42 + Math.sin(y * 1.3 + v) * .8; if (h < 0 || Math.abs(x - px) > half + .6) return null;
+    if (Math.abs(x - px) > half - .6) return R.rock[0];
+    const lit = x < px + Math.sin(y * .9) * 1.6, snow = h < 7 + white + Math.sin(x * 2) * 1.5;
+    return snow ? (lit ? '#f8f8f8' : '#a8b0d0') : R.rock[Math.max(0, Math.min(4, Math.floor((lit ? 3.4 : 1.5) + dith(x, y) * 1.5 + Math.sin(x + y * .8) * .5)))];
+  });
+}
 // Tiles that also stand up and overlap the row above: [width, height, painter]
 const TALL = {
   tree: [24, 32, treeArt],
   forest: [20, 22, k => { k.ball(10, 19, 9, 3, [R.grass[0]]); k.ball(5, 14, 5, 6, R.leaf, { rim: R.leaf[0], tex: .15 }); k.ball(15, 14, 5, 6, R.leaf, { rim: R.leaf[0], tex: .15, light: -.08 }); k.ball(10, 9, 6.5, 8, R.leaf, { rim: R.leaf[0], tex: .15 }); }],
-  mountain: [20, 28, (k, v) => {
-    const px = 9 + v % 3, top = v % 2 * 3;
-    k.each((x, y) => {
-      const h = y - top, half = h * .42 + Math.sin(y * 1.3 + v) * .8; if (h < 0 || Math.abs(x - px) > half + .6) return null;
-      if (Math.abs(x - px) > half - .6) return R.rock[0];
-      const lit = x < px + Math.sin(y * .9) * 1.6, snow = h < 7 + Math.sin(x * 2) * 1.5;
-      return snow ? (lit ? '#f8f8f8' : '#a8b0d0') : R.rock[Math.max(0, Math.min(4, Math.floor((lit ? 3.4 : 1.5) + dith(x, y) * 1.5 + Math.sin(x + y * .8) * .5)))];
-    });
-  }],
+  pine: [18, 26, k => { k.ball(9, 23, 8, 3, [R.snow[1]]); k.px(8, 19, R.wood[0], 3, 6);
+    for (let i = 0; i < 3; i++) k.each((x, y) => { const t = y - (1 + i * 6); if (t < 0 || t > 9) return null; const hw = 1 + t * (.6 + i * .08), d = Math.abs(x + .5 - 9); return d > hw ? null : d > hw - 1 || t > 8 ? '#123038' : t < 4 && x < 10 || (x * 3 + y) % 7 === 0 ? '#e4ecf8' : ['#1c4c50', '#2c6c68', '#48908a'][x < 8 ? 2 : x < 12 ? 1 : 0]; }); }],
+  mountain: [20, 28, (k, v) => peak(k, v, 0)], snowpeak: [20, 28, (k, v) => peak(k, v, 13)],
   fence: [16, 18, k => { for (const y of [6, 11]) { k.px(0, y, R.wood[3], 16, 2); k.px(0, y + 2, R.wood[0], 16, 1); } for (const x of [2, 11]) { k.px(x - 1, 2, R.wood[0], 5, 15); k.px(x, 3, R.wood[3], 3, 13); k.px(x, 3, R.wood[4], 1, 13); } }],
   crystal: [16, 24, k => { for (const [x, w, y, h] of [[8, 4, 3, 19], [4, 3, 10, 12], [12, 3, 8, 14]]) k.each((a, b) => { const t = b - y; if (t < 0 || t > h) return null; const hw = Math.min(w, t * .9); const d = a - x; return Math.abs(d) > hw ? null : Math.abs(d) > hw - 1 ? '#203070' : d < 0 ? '#a0f0f8' : '#48a0e0'; }); }],
 };
@@ -129,7 +148,7 @@ export const tileNames = () => new Set([...Object.keys(FLAT), ...Object.keys(TAL
 /** Flat layer of a tile. `base` is the ground drawn under standing tiles. */
 export function drawGround(c, def, mask, tx, ty, sx, sy, frame) {
   const name = FLAT[def.art] ? def.art : def.base || 'grass', v = hash(tx, ty) & 3;
-  if (!def.blend) mask = 0;
+  if (!def.blend || !FLAT[name]) mask = 0;
   const f = def.animated ? (frame >> 4) & 3 : 0;
   c.drawImage(memo(`${name}|${v}|${mask}|${f}`, () => { const k = kit(16, 16); FLAT[name](k, v, f, mask); return k.cv; }), sx, sy);
 }
@@ -137,6 +156,23 @@ export const isTall = def => !!TALL[def.art];
 export function drawTall(c, def, tx, ty, sx, sy) {
   const [w, h, fn] = TALL[def.art], v = hash(tx, ty) & 3;
   c.drawImage(memo(`${def.art}^${v}`, () => { const k = kit(w, h); fn(k, v); return k.cv; }), sx + (TILE - w >> 1), sy + TILE - h);
+}
+
+// Neighbour bits for blending tiles: N1 E2 S4 W8 NE16 SE32 SW64 NW128. The map edge counts as more of the same.
+const BIT = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8], [1, -1, 16], [1, 1, 32], [-1, 1, 64], [-1, -1, 128]];
+export function tileMask(map, def, x, y) {
+  let mask = 0, beside = 0;
+  for (const [dx, dy, b] of BIT) {
+    const t = tileAt(map, x + dx, y + dy); if (!t || def.blend.includes(t.name)) { mask |= b; continue; }
+    if (b < 16) beside = Math.max(beside, BESIDE.findIndex(g => g?.tile === t.name));
+  }
+  return mask | Math.max(0, beside) << 8;
+}
+/** One 16x16 picture of a tile as RGBA bytes, standing tiles seen from above. Used by the airship view. */
+export function tilePixels(def, mask) {
+  const k = kit(16, 16); drawGround(k.c, def, mask, 0, 0, 0, 0, 0);
+  if (isTall(def)) { const [w, h, fn] = TALL[def.art], t = kit(w, h); fn(t, 0); k.c.drawImage(t.cv, 0, 0, w, h, 0, 0, 16, 16); }
+  return k.c.getImageData(0, 0, 16, 16).data;
 }
 
 // ---- props: larger scenery placed by map JSON. w/h in pixels, solid in tiles ----
@@ -174,6 +210,20 @@ export const PROPS = {
   hearth: { w: 32, h: 34, solid: [2, 1], light: { r: 52, y: 24, color: 'fire' }, paint: k => { k.px(0, 2, R.stone[0], 32, 32); for (let y = 3; y < 33; y += 5) for (let x = 1 - y % 2 * 3; x < 31; x += 7) k.px(Math.max(1, x), y, R.stone[2 + (x + y) % 2], 6, 4); k.px(0, 0, R.stone[4], 32, 4); k.px(7, 13, '#180c10', 18, 21); k.ball(16, 28, 7, 8, ['#b82818', '#e86020', '#f8a030', '#f8e080'], { light: .15 }); k.px(9, 31, R.wood[1], 14, 3); } },
   town: { w: 32, h: 30, solid: [0, 0], paint: k => { for (const [x, y, r] of [[1, 4, R.roof], [16, 2, R.blue], [8, 13, R.roof]]) { k.px(x + 1, y + 7, R.wood[0], 13, 9); k.px(x + 2, y + 7, R.plaster[2], 11, 8); k.px(x + 4, y + 10, '#f8c848', 2, 3); k.px(x + 8, y + 10, R.wood[1], 3, 5); for (let i = 0; i < 8; i++) k.px(x + Math.max(0, 5 - i), y + i, i === 7 ? r[0] : r[i % 3 ? 2 : 3], 15 - Math.max(0, 5 - i) * 2, 1); } } },
   cavemouth: { w: 16, h: 22, solid: [0, 0], paint: k => { k.ball(8, 13, 8, 12, R.rock, { rim: R.rock[0], tex: .12 }); k.ball(8, 17, 5, 7, ['#080810']); k.px(4, 20, '#080810', 8, 2); } },
+  grove: { w: 28, h: 26, solid: [0, 0], paint: k => { for (const [x, y] of [[7, 10], [20, 9], [14, 15]]) { k.px(x - 1, y + 5, R.wood[1], 3, 6); k.ball(x, y, 7, 8, ['#0c2c30', '#185048', '#2c7860', '#60a878'], { rim: '#0c2028', tex: .15 }); } k.ball(14, 23, 4, 3, ['#080810']); } },
+  lighthouse: { w: 18, h: 40, solid: [0, 0], paint: k => {
+    k.ball(9, 37, 9, 3, R.rock, { rim: R.rock[0] }); k.each((x, y) => { if (y < 12 || y > 37) return null; const hw = 3.5 + (y - 12) * .09, d = x + .5 - 9; if (Math.abs(d) > hw) return null; if (Math.abs(d) > hw - 1) return R.stone[0]; const red = (y - 12) % 10 > 5; return red ? R.roof[d < 0 ? 3 : 2] : d < 0 ? '#f8f8f8' : '#b8b8d0'; });
+    k.px(3, 11, R.stone[0], 12, 2); k.px(5, 5, '#201828', 8, 6); k.px(6, 6, '#586890', 6, 5); for (let i = 0; i < 5; i++) k.px(8 - i, i, R.roof[i === 4 ? 0 : 2], 2 + i * 2, 1); k.px(7, 32, '#201828', 4, 6); } },
+  keep: { w: 34, h: 38, solid: [0, 0], paint: (k, o) => {
+    const roof = o.roof === 'sand' ? ['#906830', ...R.sand] : R[o.roof || 'roof'], tower = (x, w, y) => { k.px(x, y, R.stone[0], w, 36 - y); k.px(x + 1, y + 1, R.stone[3], w - 2, 35 - y); k.px(x + 1, y + 1, R.stone[4], 2, 35 - y); k.px(x + w - 3, y + 1, R.stone[2], 2, 35 - y); const c = roof.length - 1; for (let i = 0; i < 9; i++) { const hw = i * w / 16 + .5; k.px(Math.round(x + w / 2 - hw), y - 8 + i, i === 8 ? roof[0] : roof[Math.min(c, i % 3 ? 1 : 2)], Math.round(hw * 2), 1); } };
+    tower(1, 9, 17); tower(24, 9, 17); tower(10, 14, 10); k.px(1, 27, R.stone[0], 32, 10); k.px(2, 28, R.stone[3], 30, 8); for (let x = 2; x < 32; x += 6) k.px(x, 25, R.stone[4], 3, 3);
+    k.px(13, 27, '#181020', 8, 10); k.px(15, 15, '#f8d060', 3, 5); k.px(4, 21, '#f8d060', 2, 3); k.px(28, 21, '#f8d060', 2, 3); } },
+  spire: { w: 22, h: 52, solid: [0, 0], paint: k => { k.each((x, y) => { const hw = 1 + y * .15 + Math.sin(y * .55) * .8, d = x + .5 - 11 - Math.sin(y * .12) * 1.5; if (Math.abs(d) > hw || y > 49) return null; if (Math.abs(d) > hw - 1) return '#100818'; return ['#281838', '#483060', '#705090', '#a888c8'][Math.max(0, Math.min(3, Math.floor(2 - d * .4 + dith(x, y))))]; }); for (const y of [16, 26, 37]) k.px(10, y, '#80f0f8', 2, 4); k.ball(11, 49, 11, 3, R.rock, { rim: R.rock[0] }); } },
+  boat: { w: 32, h: 34, solid: [2, 1], paint: k => { k.px(15, 1, R.wood[0], 3, 24); for (let i = 0; i < 18; i++) k.px(18, 3 + i, i % 5 === 4 ? '#c8c0a8' : '#f0ead8', 2 + i * .6 | 0, 1); for (let i = 0; i < 9; i++) k.px(1 + i * .8 | 0, 23 + i, i === 0 ? R.wood[4] : i === 8 ? R.wood[0] : R.wood[i % 3 ? 2 : 1], 30 - (i * .8 | 0) * 2, 1); k.px(3, 32, '#c0e8f8', 26, 1); } },
+  strider: { w: 28, h: 30, solid: [1, 1], paint: (k, o) => { const side = o.facing === 'left', cv = birdCanvas(side ? 'side' : 'down', 0); k.c.drawImage(cv, 0, 0); } },
+  airship: { w: 46, h: 44, solid: [3, 1], paint: k => k.c.drawImage(shipSide(), 0, 0) },
+  lure: { w: 32, h: 30, solid: [2, 1], light: { r: 58, y: 12, color: 'warm' }, paint: k => { k.ball(16, 12, 8, 8, ['#b87818', '#f8c840', '#f8f0a0', '#ffffff'], { light: .2 }); for (const [x, y] of [[3, 9], [28, 9], [16, 0], [6, 20], [26, 20]]) k.px(x, y, '#f8f0a0', 2, 2); } },
+  furnace: { w: 64, h: 56, solid: [4, 2], light: { r: 66, y: 34, color: 'fire' }, paint: k => { shadow(k, 64, 56); k.px(14, 0, R.stone[0], 10, 22); k.px(15, 1, R.stone[2], 8, 20); k.px(42, 4, R.stone[0], 9, 18); k.px(43, 5, R.stone[2], 7, 16); k.ball(32, 34, 31, 22, R.stone, { rim: R.stone[0], tex: .06, light: -.12 }); for (let x = 8; x < 58; x += 8) k.px(x, 22, '#d8a840', 2, 2); k.ball(32, 38, 15, 12, ['#100810'], { }); k.ball(32, 40, 11, 8, ['#a01810', '#e85018', '#f8a030', '#f8f0a0'], { light: .12, tex: .15 }); for (let x = 22; x < 44; x += 5) k.px(x, 28, R.stone[0], 2, 22); } },
   stairsdown: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(0, 0, R.cave[0], 16, 16); for (let i = 0; i < 4; i++) { k.px(1, 1 + i * 4, R.cave[4 - i], 14, 2); k.px(1, 3 + i * 4, R.cave[Math.max(0, 2 - i)], 14, 1); } } },
   stairsup: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(0, 0, R.cave[0], 16, 16); for (let i = 0; i < 4; i++) { k.px(1, 1 + i * 4, i ? R.cave[4] : '#a898b0', 14, 2); k.px(1, 3 + i * 4, R.cave[2], 14, 1); } }, light: { r: 30, y: 8, color: 'cool' } },
   spring: { w: 32, h: 20, solid: [2, 1], light: { r: 40, y: 10, color: 'fire' }, paint: k => { k.ball(16, 11, 16, 9, R.rock, { rim: R.rock[0], tex: .1 }); k.ball(16, 10, 12, 6, ['#a04818', '#e08030', '#f8c060', '#f8f0b0'], { light: .1 }); k.px(10, 8, '#fff8d8', 5, 1); k.px(18, 11, '#fff8d8', 4, 1); } },
@@ -185,7 +235,7 @@ export const PROPS = {
   } },
   light: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(2, 0, '#c0d0f8', 12, 6); k.px(3, 6, '#90a8e0', 10, 5); k.px(4, 11, '#6078b8', 8, 5); }, light: { r: 34, y: 8, color: 'cool' } },
 };
-export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
+export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${p.facing || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
 
 // ---- lighting: a multiply layer with soft, dithered pools of light ----
 const LIGHT = { warm: [255, 214, 140], fire: [255, 170, 90], cool: [150, 180, 255], lantern: [255, 226, 170] };
@@ -206,9 +256,10 @@ export function drawLights(c, ambient, lights, w, h) {
 }
 
 // ---- battle backdrops ----
+export const BACKDROPS = ['field', 'forest', 'cave', 'tower'];
 export const backdrop = name => memo('bg|' + name, () => {
-  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'] }[name];
-  const gr = name === 'cave' ? R.cave : R.grass, hz = 78, r = rand(12);
+  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'] }[name];
+  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : R.grass, hz = 78, r = rand(12);
   const band = (ramp, t, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length + dith(x, y))))];
   k.each((x, y) => y < hz ? band(sky, y / hz, x, y) : null);
   if (name === 'field') {
@@ -220,6 +271,10 @@ export const backdrop = name => memo('bg|' + name, () => {
     for (let i = 0; i < 8; i++) { const x = i * 36 + r() * 12 | 0; k.px(x, 0, R.wood[0], 15, hz + 8); k.px(x + 2, 0, R.wood[1], 9, hz + 7); k.px(x + 3, 0, R.wood[2], 3, hz + 7); }
     for (let i = 0; i < 16; i++) k.ball(i * 18, 4 + i * 7 % 9, 17, 15, R.leaf.slice(0, 4), { tex: .18, light: -.08 });
     for (let i = 0; i < 14; i++) k.ball(i * 20, hz + 1, 13, 8, R.leaf.slice(0, 4), { tex: .16 });
+  } else if (name === 'tower') {                                 // round lighthouse room: blocks, night windows, boards
+    for (let y = 0; y < hz; y += 9) for (let x = (y / 9 % 2) * -10; x < 256; x += 20) { k.px(x, y, '#201c28', 20, 1); k.px(x, y, '#201c28', 1, 9); k.px(x + 1, y + 1, '#686070', 18, 1); }
+    for (const x of [28, 112, 196]) { k.px(x, 18, '#181420', 32, 44); k.px(x + 3, 21, '#102048', 26, 38); k.px(x + 3, 44, '#183868', 26, 15); for (let i = 0; i < 5; i++) k.px(x + 5 + r() * 21 | 0, 23 + r() * 18 | 0, '#c0d8f8'); k.px(x + 15, 21, '#181420', 2, 38); k.px(x - 2, 62, '#787080', 36, 3); }
+    k.px(0, hz - 4, '#402818', 256, 7); k.px(0, hz - 4, '#986030', 256, 1);
   } else {
     for (let i = 0; i < 17; i++) { const h = 24 + r() * 34; k.each((x, y) => Math.abs(x - i * 16) < (h - y) * .2 ? (x < i * 16 ? R.cave[2] : R.cave[1]) : null, 0, 0, 256, 60); }
     for (let i = 0; i < 12; i++) k.ball(i * 24, hz - 2, 17, 10 + r() * 12, R.cave.slice(0, 4), { tex: .08, light: -.12 });

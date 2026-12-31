@@ -1,0 +1,96 @@
+{
+  "id": "emberholt",
+  "start": [
+    {"if": {"has_airship": true}, "goto": "after"},
+    {"if": {"item:great_lens": true, "item:heart_coil": true}, "goto": "build"},
+    {"if": {"item:heart_coil": true}, "goto": "need_lens"},
+    {"if": {"met_ottoline": true}, "goto": "waiting"},
+    {"goto": "hello"}
+  ],
+  "nodes": {
+    "hello": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["Do not lean on that, it is load-bearing. So. Four of you. He said there would be four."],
+      "goto": "ask"
+    },
+    "ask": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["Your lamplighter paid me for an airship. Paid in full, in advance, for four seats. He never said who they were for."],
+      "choices": [{"text": "He knew we would come?", "goto": "knew"}, {"text": "Is it finished?", "goto": "finished"}]
+    },
+    "knew": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": [
+        "He counted on his fingers. \"One who will blame herself. One who will argue. One who will stand in front. And one who already knows.\"",
+        "Then he laughed, and it was not a good laugh."
+      ],
+      "set": {"heard_seats": true},
+      "goto": "ask"
+    },
+    "finished": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": [
+        "She wants two things. A lens as big as a cartwheel, to see through the dark. And the heart coil from the Old Foundry, {way:emberholt:foundry} of here.",
+        "I would fetch it myself, but the furnace has started walking about."
+      ],
+      "set": {"met_ottoline": true}
+    },
+    "waiting": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["One great lens. One heart coil from the Old Foundry, up the {way:emberholt:foundry} road. Then we find out if I am a genius or a warning."]
+    },
+    "need_lens": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["That is the coil! Now I only need the lens. Saltmere had a spare, back over the river, if their light is seen to."]
+    },
+    "build": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["Both? Both! Stand over there. No, further. Further than that."],
+      "take": {"item": "heart_coil", "count": 1},
+      "sfx": "guard",
+      "goto": "built"
+    },
+    "built": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["And there she is. The Skylantern. She will cross any sea, and she can set down on any open ground."],
+      "take": {"item": "great_lens", "count": 1},
+      "set": {"has_airship": true},
+      "sfx": "victory",
+      "goto": "onward"
+    },
+    "onward": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": [
+        "He left a list. Four places across the sea, all gone dark. The Conclave. Oathkeep. The Unwritten Library. And a spire that is not on any map I own.",
+        "Go in whatever order you like. She is moored just outside town. Walk up and climb aboard."
+      ]
+    },
+    "after": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": ["She is moored wherever you last set her down. Do try to bring back most of her."]
+    },
+    "before": {
+      "text": [
+        "The furnace at the heart of the foundry turns its door toward you.",
+        "It has been waiting a long time for something to burn."
+      ]
+    },
+    "after_fight": {"text": ["The furnace settles, ticking as it cools. The coil in the chest behind it is still humming."]},
+    "hull": {
+      "text": ["The hull of an airship, on blocks. Somebody has carved four small notches by the rail, at four different heights."]
+    },
+    "man": {"text": ["\"We asked her to build a bridge. This is what we got.\""]},
+    "shut": {"text": ["A workshop, stacked to the ceiling. Something inside ticks, stops, and ticks again."]},
+    "sign": {"text": ["EMBERHOLT. Old Foundry, {way:emberholt:foundry} road. Closed. Really closed."]}
+  }
+}

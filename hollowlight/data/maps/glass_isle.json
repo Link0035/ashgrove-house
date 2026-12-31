@@ -1,0 +1,20 @@
+{
+  "id": "glass_isle",
+  "name": "Glass Isle",
+  "music": "cave",
+  "light": [{"ambient": "#70708c"}],
+  "lantern": 60,
+  "rows": [
+    "#############",
+    "#############",
+    "###_______###",
+    "##___x_x___##",
+    "##_________##",
+    "##_________##",
+    "###_______###",
+    "#####___#####",
+    "######_######"
+  ],
+  "props": [{"type": "chest", "at": [6, 2], "item": "glass_rapier", "count": 1, "flag": "chest_glass"}],
+  "triggers": [{"kind": "cave", "at": [6, 8], "to": {"map": "world", "at": [323, 20], "facing": "down"}}]
+}

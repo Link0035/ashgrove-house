@@ -49,6 +49,7 @@
   "npcs": [{"id": "osric", "sprite": "osric", "at": [13, 14], "facing": "down", "dialogue": "osric"}],
   "triggers": [
     {"kind": "door", "at": [20, 7], "to": {"map": "osric_house", "at": [5, 7], "facing": "up"}},
-    {"kind": "edge", "at": [12, 23], "size": [2, 1], "to": {"map": "world", "at": [20, 28], "facing": "down"}}
-  ]
+    {"kind": "edge", "at": [12, 23], "size": [2, 1], "to": {"map": "world", "at": [33, 169], "facing": "down"}}
+  ],
+  "rest": true
 }

@@ -130,18 +130,50 @@ const ART = {
     return c.render(['#581038 #a02058 #e05080 #f8a8b0', '#103020 #205838 #489048 #98c860', '#587848 #a0c078 #e0f0b0', '#805018 #f0d060', '#200818 #f83040']);
   },
 };
+// Bigger art for later bosses.
+Object.assign(ART, {
+  angler() {
+    const c = new Clay(128, 96);
+    c.ball(70, 52, 46, 34, 0, 0, { tex: .1 }); c.ball(84, 40, 30, 20, 0, 1, { tex: .08 }); c.poly([[108, 50], [127, 26], [122, 52], [127, 80]], 1, -2, .8, .2);
+    c.poly([[60, 22], [72, 4], [84, 16], [94, 8], [98, 26]], 1, -2, .8, .3); c.poly([[72, 74], [88, 94], [96, 72]], 1, 6, .7, .2);
+    c.ball(42, 62, 32, 20, 2, 9, { flat: true, bias: -.45 }); c.limb([[12, 66], [26, 83], [48, 87], [70, 76]], 5, 6, 0, 14, { tex: .1 }); c.limb([[14, 52], [30, 42], [52, 40], [72, 48]], 4, 5, 0, 14);
+    for (let i = 0; i < 6; i++) { const x = 17 + i * 9; c.poly([[x, 45 - Math.min(i, 4 - i / 2)], [x + 6, 45], [x + 3, 60 + i % 2 * 5]], 3, 20, .98, .6); c.poly([[x + 2, 80 - Math.abs(3 - i)], [x + 8, 81], [x + 5, 64 + i % 2 * 5]], 3, 20, .6, .98); }
+    c.ball(54, 30, 8, 8, 4, 16); c.eye(48, 26, 5, 8, 8); c.limb([[62, 22], [52, 6], [34, 3], [20, 12]], 1.8, 1, 0, 18); c.ball(18, 18, 8, 8, 6, 22, { bias: .25 });
+    for (const [x, y] of [[92, 56], [104, 48], [98, 66], [86, 70]]) c.ball(x, y, 2.4, 2.4, 6, 10, { flat: true, bias: .1 });
+    return c.render(['#0c1830 #183050 #285878 #4888a0 #88c0c8', '#201840 #403070 #7058a8 #a890d8', '#180818 #481028 #801838', '#a8a088 #e8e0c8 #ffffff', '#103040 #284858', '#080810 #f8f0a0', '#b87818 #f8c840 #f8f0a0 #ffffff']);
+  },
+  golem() {
+    const c = new Clay(128, 96), t = { tex: .06 };
+    for (const s of [-1, 1]) {
+      const X = x => 64 + s * x;
+      c.limb([[X(15), 70], [X(18), 88]], 9, 9, 0, 1, t); c.ball(X(20), 92, 14, 6, 0, 3); c.ball(X(36), 30, 14, 12, 0, 8, t); c.limb([[X(40), 36], [X(48), 54]], 8, 8, 1, 6); c.ball(X(50), 66, 13, 13, 0, 10, t);
+      for (const y of [60, 67, 74]) c.limb([[X(41), y], [X(58), y]], 1, 1, 3, 24, { flat: true, bias: -.4 });
+      c.limb([[X(16), 14], [X(20), 1]], 4.5, 4, 1, -2); c.ball(X(20), 2, 5, 2, 3, 2, { flat: true, bias: -.4 }); for (const y of [26, 34]) c.ball(X(36), y, 2, 2, 2, 24);
+    }
+    c.ball(64, 46, 30, 32, 0, 5, t); c.limb([[37, 32], [91, 32]], 2, 2, 2, 20); c.limb([[37, 74], [91, 74]], 2, 2, 2, 20); for (let i = 0; i < 7; i++) { c.ball(40 + i * 8, 32, 1.4, 1.4, 1, 26); c.ball(40 + i * 8, 74, 1.4, 1.4, 1, 26); }
+    c.ball(64, 55, 18, 15, 3, 14, { flat: true, bias: -.5 }); c.ball(64, 58, 14, 11, 4, 18, { bias: .12, tex: .2 }); for (let i = 0; i < 5; i++) c.limb([[52 + i * 6, 42], [52 + i * 6, 69]], 1.1, 1.1, 1, 24);
+    c.ball(64, 16, 14, 11, 0, 14, t); c.limb([[52, 9], [76, 9]], 2, 2, 2, 20); c.eye(54, 15, 5, 7, 4); c.eye(67, 15, 5, 7, 4);
+    return c.render(['#201820 #403840 #685c60 #988880 #c8b8a0', '#181418 #383038 #605058 #908080', '#604010 #b07828 #f0c860', '#100810 #282028', '#a01810 #e85018 #f8a030 #f8f0a0', '#a03008 #f8e070'], '#100c14');
+  },
+});
 export const monsterNames = () => Object.keys(ART);
 const cache = {};
-/** variant 'white' gives the hit-flash silhouette. */
-export function monsterCanvas(art, white = false) {
-  const base = cache[art] ||= ART[art]();
+/** def is an enemies.json entry: "tint" reorders the colour channels. White gives the hit-flash silhouette. */
+export function monsterCanvas({ art, tint = 'rgb' }, white = false) {
+  const base = cache[art + tint] ||= tinted(ART[art](), tint);
   if (!white) return base;
   return cache[art + '!'] ||= (() => { const cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height; const c = cv.getContext('2d'); c.drawImage(base, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); return cv; })();
 }
+function tinted(cv, tint) {
+  if (tint === 'rgb') return cv;
+  const c = cv.getContext('2d'), im = c.getImageData(0, 0, cv.width, cv.height), p = im.data, [r, g, b] = [...tint].map(k => 'rgb'.indexOf(k));
+  for (let i = 0; i < p.length; i += 4) { const px = [p[i], p[i + 1], p[i + 2]]; p[i] = px[r]; p[i + 1] = px[g]; p[i + 2] = px[b]; }
+  c.putImageData(im, 0, 0); return cv;
+}
 /** 16x16 thumbnail of the head and shoulders for the turn-order strip. */
-export function monsterIcon(art) {
-  return cache[art + '~'] ||= (() => {
-    const src = monsterCanvas(art), cv = document.createElement('canvas'); cv.width = cv.height = 16;
+export function monsterIcon(def) {
+  return cache[def.art + (def.tint || '') + '~'] ||= (() => {
+    const src = monsterCanvas(def), cv = document.createElement('canvas'); cv.width = cv.height = 16;
     const c = cv.getContext('2d'), side = Math.min(48, src.height * .75); c.imageSmoothingQuality = 'high';
     c.drawImage(src, (src.width - side) / 2, 0, side, side, 0, 0, 16, 16); return cv;
   })();

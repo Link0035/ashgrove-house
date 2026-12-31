@@ -36,7 +36,7 @@ function drawFx(c, { kind, list, t }) {
 
 function drawEnemy(c, e) {
   if (e.gone >= 20) return;
-  const cv = monsterCanvas(e.def.art, e.flash > 6 && e.flash % 4 < 2), w = cv.width, h = cv.height;
+  const cv = monsterCanvas(e.def, e.flash > 6 && e.flash % 4 < 2), w = cv.width, h = cv.height;
   const x = Math.round(e.x - w / 2 + e.dx), y = Math.round(e.y - h + e.oy + (e.def.float ? Math.sin(stats.frame / 18 + e.x) * 3 - 8 : 0));
   c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(e.x - w * .3 + e.dx, e.y - 4, w * .6, 4);
   if (!e.gone) { c.drawImage(cv, x, y); return; }
@@ -55,7 +55,7 @@ function drawStatuses(c, u, x, y) {
 }
 function drawIntent(c, e) {
   const who = { enemies: ' > All', self: '' }[e.act.target] ?? ` > ${e.aim?.name}`, label = e.act.name + who, w = textWidth(label) + 8;
-  const top = e.y - monsterCanvas(e.def.art).height - 12, x = Math.max(2, Math.min(178 - w, e.x - w / 2 | 0)), y = Math.max(STRIP + 3, top);
+  const top = e.y - monsterCanvas(e.def).height - 12, x = Math.max(2, Math.min(178 - w, e.x - w / 2 | 0)), y = Math.max(STRIP + 3, top);
   c.fillStyle = 'rgba(24,16,48,.82)'; c.fillRect(x, y, w, 11); text(c, label, x + 4, y + 2, '#d8b8f8');
 }
 
@@ -68,7 +68,7 @@ function drawOrder(c, B) {
     const x = 32 + i * 24 + (i ? 4 : 0), aimed = B.targets?.includes(u);
     c.fillStyle = i ? (aimed && blink(3) ? '#f8f8f8' : u.hero ? '#6090e0' : '#d05858') : COL.gold; c.fillRect(x, 1, 20, 18);
     c.fillStyle = u.hero ? '#283868' : '#582838'; c.fillRect(x + 1, 2, 18, 16);
-    if (u.hero) drawFace(c, u.sprite, x + 2, 3); else c.drawImage(monsterIcon(u.def.art), x + 2, 2);
+    if (u.hero) drawFace(c, u.sprite, x + 2, 3); else c.drawImage(monsterIcon(u.def), x + 2, 2);
     const tag = !u.hero && B.enemies.length > 1 && /[ABC]$/.test(u.name) && B.enemies.filter(e => e.def === u.def).length > 1 ? u.name.slice(-1) : '';
     if (tag) text(c, tag, x + 13, 10, COL.gold);
   });
