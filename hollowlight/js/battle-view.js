@@ -1,7 +1,7 @@
 // Draws a battle from the state object kept in battle.js. Changes nothing.
 import { W, H, stats } from './engine.js';
 import { charOf } from './party.js';
-import { drawFrame, drawFace } from './sprites.js';
+import { drawFrame, drawStance, drawFace } from './sprites.js';
 import { monsterCanvas, monsterIcon } from './monsters.js';
 import { forecast } from './battle-rules.js';
 import { win, text, textWidth, wrap, gauge, hand, COL } from './ui.js';
@@ -47,7 +47,8 @@ function drawHero(c, u, ending) {
   c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(x + 2, u.y + u.oy - 2, 12, 3);
   if (u.flash % 4 > 1) return;
   const weak = u.hp < u.stats.hp / 4 || u.status.guard;
-  drawFrame(c, u.sprite, u.hp <= 0 ? 'ko' : ending === 'victory' ? 'dn' + blink(4) : u.pose || (u.dx % 8 ? 'sd1' : weak ? 'ko' : 'sd0'), x, y);
+  if (ending === 'victory' && u.hp > 0) drawFrame(c, u.sprite, 'dn' + blink(4), x, y);
+  else drawStance(c, u.sprite, u.hp <= 0 ? 'ko' : u.pose || (weak && !u.dx ? 'kneel' : 'ready'), u.x + u.dx, u.y + u.oy);
 }
 /** Coloured dots for lasting effects. */
 function drawStatuses(c, u, x, y) {
@@ -107,7 +108,7 @@ export function drawBattle(c, B, { passive }) {
   }
   const described = B.menu?.list.items[B.menu.list.i]?.desc;   // a description banner needs that space
   if (!B.message && !B.fx && !B.ending && !described && !B.menu?.root && !B.targets && B.foresight) for (const e of B.enemies) if (e.hp > 0 && e.act) drawIntent(c, e);
-  if (B.targets && (B.targets.length === 1 || blink(3))) for (const t of B.targets) hand(c, t.x - (t.hero ? 20 : t.def.boss ? 56 : 34) + blink(4), t.y - (t.hero ? 16 : 32));
+  if (B.targets && (B.targets.length === 1 || blink(3))) for (const t of B.targets) hand(c, t.x - (t.hero ? 34 : t.def.boss ? 56 : 34) + blink(4), t.y - (t.hero ? 16 : 32));
   for (const p of B.pops) if (p.t >= 0) text(c, p.s, p.x, p.y - Math.min(12, p.t * 1.5) + Math.max(0, p.t - 8) * .1, p.color, 'center');
   if (B.active && !B.ending) drawOrder(c, B);
   drawPanel(c, B, passive);

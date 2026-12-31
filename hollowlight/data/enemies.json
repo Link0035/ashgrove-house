@@ -303,7 +303,7 @@
         "weight": 1
       }
     ],
-    "tint": "brg",
+    "colors": "salt",
     "drops": [{"item": "herb", "chance": 0.15}]
   },
   "galebat": {
@@ -330,7 +330,7 @@
         "weight": 1
       }
     ],
-    "tint": "gbr",
+    "colors": "gale",
     "float": true,
     "drops": [{"item": "herb", "chance": 0.12}]
   },
@@ -361,7 +361,7 @@
         "weight": 2
       }
     ],
-    "tint": "gbr",
+    "colors": "bog",
     "drops": [{"item": "herb", "chance": 0.2}]
   },
   "blue_wisp": {
@@ -388,7 +388,7 @@
         "weight": 1
       }
     ],
-    "tint": "bgr",
+    "colors": "blue",
     "float": true,
     "drops": [{"item": "lamp_oil", "chance": 0.2}]
   },
@@ -427,7 +427,7 @@
         "weight": 1
       }
     ],
-    "tint": "rbg",
+    "colors": "rust",
     "drops": [{"item": "spark_dust", "chance": 0.12}]
   },
   "cinderback": {
@@ -462,7 +462,7 @@
     ],
     "pattern": [0, 1, 2],
     "drops": [{"item": "lamp_oil", "chance": 0.3}],
-    "tint": "rbg"
+    "colors": "cinder"
   },
   "lantern_angler": {
     "name": "Lantern Angler",
@@ -626,7 +626,7 @@
   "tide_rose": {
     "name": "Tide Rose",
     "art": "queen",
-    "tint": "brg",
+    "colors": "tide",
     "boss": true,
     "immune": ["poison"],
     "stats": {"hp": 3400, "str": 56, "mag": 40, "def": 22, "res": 20, "spd": 14},

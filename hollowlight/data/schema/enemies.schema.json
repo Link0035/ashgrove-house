@@ -73,7 +73,7 @@
           },
           "minItems": 2
         },
-        "tint": {"enum": ["rbg", "grb", "gbr", "brg", "bgr"], "description": "Reorders red, green and blue to recolour the art"}
+        "colors": {"type": "string", "description": "Alternative palette of the art, from js/art/creatures.js"}
       },
       "additionalProperties": false
     }

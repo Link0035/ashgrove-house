@@ -4,9 +4,10 @@ import { initInput, pollInput, input } from './input.js';
 import { unlockAudio, pauseAudio, songNames } from './audio.js';
 import { db, loadData, validate } from './data.js';
 import * as party from './party.js';
-import { buildSprites, spriteMods, drawActor } from './sprites.js';
+import { buildSprites, spriteProblems, drawActor } from './sprites.js';
 import { tileNames, PROPS, BACKDROPS } from './tiles.js';
-import { monsterNames } from './monsters.js';
+import { monsterNames, monsterColors, creatureProblems } from './monsters.js';
+import { birdProblems } from './vehicles.js';
 import { PASSIVES, COMMANDS } from './mechanics.js';
 import { overworld } from './overworld.js';
 import { dialogue } from './dialogue.js';
@@ -36,7 +37,7 @@ function paintTitle() {
 
 try {
   await loadData(read);
-  const problems = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: BACKDROPS });
+  const problems = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
   if (problems.length) throw new Error(problems.join('\n'));
   buildSprites(db.sprites); paintTitle(); initInput($('pad'));
   $('new').onclick = () => begin(false); $('continue').onclick = () => begin(true);

@@ -1,341 +1,68 @@
-// Character sprites: 16x24 pixel templates drawn as text, recoloured and dressed
-// from data/sprites.json. No image files are used anywhere in the game.
-//
-// Template letters: o outline | h H j hair (mid, light, shade) | s S skin | e eye
-// c C d cloth (mid, light, shade) | b trim | p P legs | t boots
-// Letters added by the "mods" below: k K l cape | w v beard/white
+// Builds character sheets from the letter grids in js/art/people.js and the looks in data/sprites.json.
+import { HEADS, BODIES, LEGS, BATTLE, KNEEL, FALLEN, WEAPONS, WEAPON_COLOURS } from './art/people.js';
+import { Pixels, gridProblems } from './art/grid.js';
 
-const TEMPLATES = {
-  dn0: `
-................
-....oooooooo....
-...ohhHHHhhho...
-..ohhHHHHhhhho..
-..ohHHhhhhhhho..
-.ohhhhhhhhhhhjo.
-.ohhhhjhhjhhhjo.
-.ohhjsshjsshjjo.
-.ojjsssssssssjo.
-.ojsesssssesjjo.
-..osesssssesSo..
-..oSsssSsssSSo..
-...ooSssssSoo...
-..occobbbbocco..
-.occCcbCCbcccdo.
-.ocCoccCCccocdo.
-.osSoccCcccoSso.
-..ooobbbbbbooo..
-...occcddcccdo..
-...oppPooppPo...
-...oppPooppPo...
-...ottoo.otto...
-...ooo....ooo...
-................`,
-  dn1: `
-................
-................
-....oooooooo....
-...ohhHHHhhho...
-..ohhHHHHhhhho..
-..ohHHhhhhhhho..
-.ohhhhhhhhhhhjo.
-.ohhhhjhhjhhhjo.
-.ohhjsshjsshjjo.
-.ojjsssssssssjo.
-.ojsesssssesjjo.
-..osesssssesSo..
-..oSsssSsssSSo..
-...ooSssssSoo...
-..occobbbbocco..
-.occCcbCCbccco..
-.oCoccCCcccodo..
-.osoccCcccdosSo.
-..oobbbbbbbooo..
-...occcddcddo...
-...oppPoopppo...
-...oppPo.ottoo..
-...otto...oo....
-...ooo..........`,
-  up0: `
-................
-....oooooooo....
-...ohhHHHhhho...
-..ohhHHHHhhhho..
-..ohHHHhhhhhho..
-.ohhHhhhhhhhhjo.
-.ohhhhhhhhhhhjo.
-.ohhhhhhhhhhjjo.
-.ohhhhhhhhhhjjo.
-.ojhhhhhhhhhjjo.
-..ojhhjhhjhjjo..
-..oojjhjjhjjoo..
-...oojjjjjjoo...
-..occoojjoocco..
-.occCccccccccdo.
-.ocCoccCCccocdo.
-.osSoccccccoSso.
-..ooobbbbbbooo..
-...occcddcccdo..
-...oppPooppPo...
-...oppPooppPo...
-...ottoo.otto...
-...ooo....ooo...
-................`,
-  up1: `
-................
-................
-....oooooooo....
-...ohhHHHhhho...
-..ohhHHHHhhhho..
-..ohHHHhhhhhho..
-.ohhHhhhhhhhhjo.
-.ohhhhhhhhhhhjo.
-.ohhhhhhhhhhjjo.
-.ohhhhhhhhhhjjo.
-.ojhhhhhhhhhjjo.
-..ojhhjhhjhjjo..
-..oojjhjjhjjoo..
-...oojjjjjjoo...
-..occoojjoocco..
-.occCccccccccdo.
-.oCoccCCcccodo..
-.osoccccccdosSo.
-..oobbbbbbbooo..
-...occcddcddo...
-...oppPoopppo...
-...oppPo.ottoo..
-...otto...oo....
-...ooo..........`,
-  sd0: `
-................
-....ooooooo.....
-...ohhHHhhhoo...
-..ohHHHHhhhhho..
-..ohHHhhhhhhhjo.
-.ohhhhhhhhhhhjo.
-.ohhhhhhjhhhhjo.
-.ojhjsshjjhhhjo.
-..osssssjsshhjo.
-..osesssssSjjjo.
-..osesssssSjjo..
-..osssssSSSjo...
-...ooSssSSoo....
-....obbbbcdo....
-...occCccccdo...
-...occCCoccdo...
-...occcosSodo...
-...obbbooobbo...
-...occcdccddo...
-...oppppPPPo....
-....oppPPPo.....
-....otttto......
-....oooooo......
-................`,
-  sd1: `
-................
-................
-....ooooooo.....
-...ohhHHhhhoo...
-..ohHHHHhhhhho..
-..ohHHhhhhhhhjo.
-.ohhhhhhhhhhhjo.
-.ohhhhhhjhhhhjo.
-.ojhjsshjjhhhjo.
-..osssssjsshhjo.
-..osesssssSjjjo.
-..osesssssSjjo..
-..osssssSSSjo...
-...ooSssSSoo....
-....obbbbcdo....
-...occCccccdo...
-..osScCCcoddo...
-..ooobbbbbosSo..
-...occcdccdoo...
-..oppppooPPPo...
-.oppPoo..oPPPo..
-.otto.....otto..
-.oooo.....oooo..
-................`,
-  atk: `
-................
-................
-....ooooooo.....
-...ohhHHhhhoo...
-..ohHHHHhhhhho..
-..ohHHhhhhhhhjo.
-.ohhhhhhhhhhhjo.
-.ohhhhhhjhhhhjo.
-.ojhjsshjjhhhjo.
-..osssssjsshhjo.
-..osesssssSjjjo.
-..osesssssSjjo..
-..osssssSSSjo...
-oo.ooSssSSoo....
-osoooobbbbcdo...
-osSCcccCcccdo...
-.oooCccCccddo...
-....obbbbbbbo...
-...occccdcddo...
-..oppppPoPPPPo..
-.oppppo...oPPPo.
-.ottoo.....otto.
-.oooo......oooo.
-................`,
-  ko: `
-................
-................
-................
-................
-................
-................
-................
-....ooooooo.....
-...ohhHHhhhoo...
-..ohHHHHhhhhho..
-..ohHHhhhhhhhjo.
-.ohhhhhhhhhhhjo.
-.ohhhhhhjhhhhjo.
-.ojhjsshjjhhhjo.
-..osssssjsshhjo.
-..oSssssssSjjjo.
-..osooosssSjjo..
-..osssssSSSjo...
-...ooSssSSoooo..
-..occcbbbccccdo.
-..osScCCccccddo.
-.oppppPooPPPPPo.
-.otttoppppPPtto.
-.oooooooooooooo.`,
-};
-
-/** Frame order inside a sheet. Side frames face left; flip them for right. */
-export const FRAMES = Object.keys(TEMPLATES);
-
-const parse = t => {
-  const g = t.trim().split('\n').map(r => r.padEnd(16, '.').split(''));
-  while (g.length < 24) g.push(Array(16).fill('.'));
-  return g;
-};
-const topRow = g => g.findIndex(r => r.includes('o'));
-const view = n => n.slice(0, 2);                       // dn, up, sd, at(k), ko
-const lift = n => (/[01]$/.test(n) ? +n[2] : 1);       // step frames sit 1px lower
-
-/** Costume pieces. Each edits a letter grid in place: (grid, frameName). */
-const MODS = {
-  long(g, n) {
-    if (n === 'ko') return;
-    const k = view(n) === 'sd' || n === 'atk' ? (n === 'sd0' ? 0 : 1) : lift(n);
-    if (view(n) === 'up') {
-      for (let y = 12 + k; y < 19 + k; y++) {
-        for (let x = 4; x < 12; x++) g[y][x] = y < 18 + k ? 'jhhhHhhj'[x - 4] : 'o';
-        g[y][3] = g[y][12] = 'o';
-      }
-    } else if (view(n) === 'dn') {
-      for (let y = 10 + k; y < 17 + k; y++) {
-        [[0, 'o'], [1, 'h'], [2, 'j'], [13, 'h'], [14, 'j'], [15, 'o']].forEach(([x, c]) => { g[y][x] = c; });
-      }
-      [1, 2, 13, 14].forEach(x => { g[17 + k][x] = 'o'; });
-    } else {
-      for (let y = 10 + k; y < 18 + k; y++) for (let i = 0; i < 4; i++) g[y][11 + i] = 'hhjo'[i];
-      [11, 12, 13].forEach(x => { g[18 + k][x] = 'o'; });
-    }
-  },
-  robe(g, n) {
-    if (n === 'atk' || n === 'ko') return;
-    const [a, b] = view(n) === 'sd' ? [3, 12] : [2, 13];
-    for (let y = 18 + lift(n); y < 21; y++) {
-      for (let x = a; x <= b; x++) g[y][x] = (x + y) % 4 ? 'c' : 'd';
-      g[y][a + 1] = 'C'; g[y][b - 1] = 'd'; g[y][a] = g[y][b] = 'o';
-    }
-    for (let x = a + 1; x < b; x++) { g[21][x] = 'b'; g[22][x] = x === 6 || x === 9 ? 't' : 'o'; }
-    g[21][a] = g[21][b] = 'o'; g[23].fill('.');
-  },
-  cape(g, n) {
-    if (n === 'atk' || n === 'ko') return;
-    const k = lift(n);
-    if (view(n) === 'up') {
-      for (let y = 13 + k; y < 21; y++) {
-        for (let x = 3; x < 13; x++) g[y][x] = 'kKkkkkKkkl'[x - 3];
-        g[y][2] = g[y][13] = 'o';
-      }
-      for (let x = 3; x < 13; x++) g[20 + k][x] = 'o';
-    } else if (view(n) === 'sd') {
-      for (let y = 13 + k; y < 21; y++) {
-        const w = 11 + Math.floor((y - 13) / 3);
-        for (let x = 11; x < w + 3; x++) g[y][x] = x < w + 1 ? 'k' : 'l';
-        if (w + 3 < 16) g[y][w + 3] = 'o';
-      }
-      for (let x = 11; x < 15; x++) g[21][x] = 'o';
-    } else {
-      for (let y = 14 + k; y < 21; y++) { g[y][y < 17 ? 1 : 2] = 'k'; g[y][y < 17 ? 14 : 13] = 'l'; }
-    }
-  },
-  hat(g) {
-    const top = topRow(g), swap = { h: 'c', H: 'C', j: 'd' };
-    for (let y = top; y < top + 6; y++) for (let x = 0; x < 16; x++) g[y][x] = swap[g[y][x]] || g[y][x];
-    for (let x = 1; x < 15; x++) if (g[top + 5][x] !== '.') g[top + 5][x] = 'b';
-  },
-  plume(g, n) {
-    const t = topRow(g), x = view(n) === 'dn' ? 11 : view(n) === 'up' ? 4 : 10;
-    [[0, 1, 'w'], [1, 1, 'w'], [1, 0, 'w'], [2, 0, 'v'], [0, 2, 'w'], [1, 2, 'v']].forEach(([dx, dy, c]) => { g[Math.max(0, t - 1 + dy)][x + dx] = c; });
-  },
-  beard(g, n) {
-    if (view(n) === 'up' || n === 'ko') return;
-    let eye = 0; g.forEach((r, y) => { if (r.includes('e')) eye = y; });
-    const [a, b] = view(n) === 'dn' ? [4, 11] : [2, 8];
-    for (let y = eye + 1; y < eye + 5; y++) for (let x = a; x <= b; x++) if ('sSbcCo'.includes(g[y][x])) g[y][x] = (x + y) % 3 ? 'w' : 'v';
-  },
-  spiky(g) {
-    const t = topRow(g);
-    [[3, 0], [6, 1], [9, 1], [12, 0]].forEach(([x, h]) => {
-      g[Math.max(0, t - h)][x] = 'o';
-      if (h) { g[t][x] = 'H'; g[t][x - 1] = 'o'; }
-    });
-    g[t + 1][2] = g[t + 2][1] = g[t + 3][1] = 'o';
-  },
-};
-
-const BASE = { o: '#201828', e: '#202040', w: '#f8f8f8', v: '#b8b8c8', s: '#f8d0a0', S: '#d89868', b: '#f0c840', t: '#704020' };
-
-function palette(look) {
-  const p = { ...BASE };
-  const put = (letters, list) => list && [...letters].forEach((l, i) => { p[l] = list[i]; });
-  put('jhH', look.hair); put('dcC', look.cloth); put('pP', look.legs || ['#5868a8', '#384070']);
-  put('kKl', look.cape || ['#c03838', '#e86858', '#801830']); put('sS', look.skin);
-  if (look.boots) p.t = look.boots;
-  if (look.trim) p.b = look.trim;
-  if (look.eye) p.e = look.eye;
-  return p;
+const OUTLINE = '#1c1230';
+/** Look -> one colour per palette letter. Each ramp runs from a cool shadow to a warm light. */
+export function palette(look) {
+  const p = { k: OUTLINE }, put = (letters, list) => [...letters].forEach((l, i) => { p[l] = list[i]; });
+  put('jhH', look.hair); put('dcC', look.cloth); put('qrR', look.cape || look.cloth); put('Ss', look.skin || ['#b86858', '#f8c898']);
+  p.b = look.trim || '#f0c048'; p.p = look.legs || '#5a6490'; p.t = look.boots || '#744038'; return p;
 }
 
-const sheets = {};
+const FACING = { dn: 'front', up: 'front', sd: 'side' }, PAD = [12, 10];     // battle cells leave room for weapons
+/** Walking frames in sheet order, 16x24 each. */
+const WALK = ['dn0', 'dn1', 'up0', 'up1', 'sd0', 'sd1'];
+const sheets = {}, stances = {};
 
-/** Build one 16x24-per-frame canvas for every entry of data/sprites.json. */
+function walkFrame(sheet, look, pal, name, x) {
+  const view = name.slice(0, 2), step = +name[2], drop = look.small ? 3 : 0, long = look.body === 'robe';
+  // the upper body dips one pixel on each stride, over legs that stay planted
+  const legs = LEGS[FACING[view]][step];
+  sheet.stamp(long ? legs.trim().split('\n').slice(-3) : legs, pal, x, long ? 21 : 18);
+  sheet.stamp(BODIES[look.body][view], pal, x, 10 + step + drop - (long && step ? 1 : 0));
+  sheet.stamp(HEADS[look.head][view], pal, x, step + drop);
+}
+function stance(look, pal, { head, y, body, weapon, front }) {
+  const p = new Pixels(56, 44), [ox, oy] = PAD;
+  if (weapon) p.stamp(WEAPONS[weapon[0]], WEAPON_COLOURS, ox + weapon[1], oy + weapon[2]);
+  p.stamp(body, pal, ox, oy + y);
+  if (head) p.stamp(HEADS[look.head].sd, pal, ox + head[0], oy + head[1]);
+  if (front) p.stamp(WEAPONS[front[0]], WEAPON_COLOURS, ox + front[1], oy + front[2]);
+  return p.done();
+}
+
 export function buildSprites(defs) {
   for (const [id, look] of Object.entries(defs)) {
-    const cv = document.createElement('canvas');
-    cv.width = 16 * FRAMES.length; cv.height = 24;
-    const c = cv.getContext('2d'), pal = palette(look);
-    FRAMES.forEach((name, i) => {
-      const g = parse(TEMPLATES[name]);
-      for (const m of look.mods || []) MODS[m](g, name);
-      g.forEach((row, y) => row.forEach((l, x) => {
-        if (l !== '.') { c.fillStyle = pal[l]; c.fillRect(i * 16 + x, y, 1, 1); }
-      }));
-    });
-    sheets[id] = cv;
+    const pal = palette(look), sheet = new Pixels(16 * WALK.length, 24);
+    WALK.forEach((name, i) => walkFrame(sheet, look, pal, name, i * 16)); sheets[id] = sheet.done();
+    if (look.battle) stances[id] = { ...Object.fromEntries(Object.entries(BATTLE[look.battle]).map(([k, s]) => [k, stance(look, pal, s)])), kneel: stance(look, pal, KNEEL), ko: stance(look, pal, FALLEN) };
   }
 }
-export const spriteMods = () => Object.keys(MODS);
-
-/** Draw one frame with its top-left corner at x,y. */
-export function drawFrame(c, id, frame, x, y, flip = false) {
-  const sx = FRAMES.indexOf(frame) * 16;
-  x = Math.round(x); y = Math.round(y);
-  if (!flip) { c.drawImage(sheets[id], sx, 0, 16, 24, x, y, 16, 24); return; }
-  c.save(); c.translate(x + 16, y); c.scale(-1, 1);
-  c.drawImage(sheets[id], sx, 0, 16, 24, 0, 0, 16, 24); c.restore();
+/** Everything wrong with the character art, for validate(). */
+export function spriteProblems(defs) {
+  const bad = [];
+  for (const [id, look] of Object.entries(defs)) {
+    if (!HEADS[look.head] || !BODIES[look.body]) { bad.push(`sprites.json: ${id} uses unknown head "${look.head}" or body "${look.body}"`); continue; }
+    if (look.battle && !BATTLE[look.battle]) bad.push(`sprites.json: ${id} uses unknown battle stance "${look.battle}"`);
+    const pal = palette(look);
+    for (const v of ['dn', 'up', 'sd']) bad.push(...gridProblems(`${look.head} head ${v}`, HEADS[look.head][v], pal, { width: 16, height: 15 }), ...gridProblems(`${look.body} body ${v}`, BODIES[look.body][v], pal, { width: 16, height: 14 }));
+    if (new Set(Object.values(pal)).size > 15) bad.push(`sprites.json: ${id} has more than 15 colours`);
+  }
+  for (const [n, list] of Object.entries(LEGS)) list.forEach((g, i) => bad.push(...gridProblems(`${n} legs ${i}`, g, palette(Object.values(defs)[0]), { width: 16, height: 6 })));
+  for (const [n, set] of Object.entries({ ...BATTLE, shared: { KNEEL, FALLEN } })) for (const [k, s] of Object.entries(set)) bad.push(...gridProblems(`${n} ${k}`, s.body, palette(Object.values(defs)[0]), { width: 32, height: 32 - s.y }));
+  for (const [n, g] of Object.entries(WEAPONS)) bad.push(...gridProblems(n, g, WEAPON_COLOURS));
+  return [...new Set(bad)];
 }
+
+/** Draw a walking frame with its top-left corner at x,y. */
+export function drawFrame(c, id, frame, x, y, flip = false) {
+  const sx = WALK.indexOf(frame) * 16; x = Math.round(x); y = Math.round(y);
+  if (!flip) { c.drawImage(sheets[id], sx, 0, 16, 24, x, y, 16, 24); return; }
+  c.save(); c.translate(x + 16, y); c.scale(-1, 1); c.drawImage(sheets[id], sx, 0, 16, 24, 0, 0, 16, 24); c.restore();
+}
+/** Battle stance: ready, atk, kneel or ko. x,y is where the feet stand. */
+export function drawStance(c, id, name, x, y) { c.drawImage(stances[id][name], Math.round(x) - 16 - PAD[0], Math.round(y) - 32 - PAD[1]); }
 
 /** Walking pose. facing: up/down/left/right; phase: 0..3 step counter. */
 export function drawActor(c, id, facing, phase, x, y) {
@@ -344,14 +71,10 @@ export function drawActor(c, id, facing, phase, x, y) {
   else if (facing === 'up') drawFrame(c, id, 'up' + step, x, y, phase === 3);
   else drawFrame(c, id, 'sd' + step, x, y, facing === 'right');
 }
-
-/** Head only, 16x13, for the turn-order strip. */
-export const drawFace = (c, id, x, y) => c.drawImage(sheets[id], 0, 0, 16, 13, x, y, 16, 13);
-
-/** 16x14 face crop drawn at double size inside a framed plate. */
+/** Head only, 16x12, for the turn-order strip. */
+export const drawFace = (c, id, x, y) => c.drawImage(sheets[id], 0, 0, 16, 12, x, y + 1, 16, 12);
+/** Head and shoulders at double size inside a framed plate. */
 export function drawPortrait(c, id, x, y) {
-  c.fillStyle = '#f8f8f8'; c.fillRect(x, y, 36, 34);
-  c.fillStyle = '#383870'; c.fillRect(x + 1, y + 1, 34, 32);
-  c.imageSmoothingEnabled = false;
-  c.drawImage(sheets[id], 0, 0, 16, 15, x + 2, y + 3, 32, 30);
+  c.fillStyle = '#f8f8f8'; c.fillRect(x, y, 36, 34); c.fillStyle = '#383870'; c.fillRect(x + 1, y + 1, 34, 32);
+  c.imageSmoothingEnabled = false; c.drawImage(sheets[id], 0, 0, 16, 16, x + 2, y + 1, 32, 32);
 }

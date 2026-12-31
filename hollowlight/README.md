@@ -1,6 +1,6 @@
 # Hollowlight
 
-A 16-bit style JRPG for the browser: HTML5 Canvas, Web Audio, plain JavaScript modules, no build step and no image or sound files. Built in phases: **Phase 1** is the engine, data format and first town; **Phase 2** is the battle system, equipment and first boss.
+A 16-bit style JRPG for the browser: HTML5 Canvas, Web Audio, plain JavaScript modules, no build step and no image or sound files. Built in phases: **Phase 1** is the engine, data format and first town; **Phase 2** is the battle system, equipment and first boss; **Phase 3** is the world map, riding birds, the airship and the pixel-art sprites.
 
 ## Run it
 
@@ -16,6 +16,8 @@ Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** open
 
 Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
+The story has eight chapters, listed under **Map** in the menu; the first four are built, and the places of the last four can be visited. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
+
 ## How it fits together
 
 | File | Job |
@@ -30,7 +32,11 @@ Talk to Osric in Wickhollow, leave by the south path, follow the road east over 
 | `js/mechanics.js` | Each hero's passive and special command |
 | `js/data.js` | Loads and checks all JSON |
 | `js/party.js` | Everything in a save file, levelling, story flags |
-| `js/tiles.js`, `sprites.js`, `monsters.js` | Procedural art |
+| `js/story.js` | Chapters, known places, directions in dialogue |
+| `js/flight.js` | The airship's Mode 7 view and landing |
+| `js/tiles.js` | Procedural terrain, props and backdrops |
+| `js/art/` | Letter grids for every character, creature and vehicle |
+| `js/sprites.js`, `monsters.js`, `vehicles.js` | Stamp those grids onto 1x canvases |
 | `js/audio.js` | Synthesised sound effects and music |
 | `js/input.js`, `ui.js` | Virtual pad; font, windows and lists |
 
@@ -51,6 +57,22 @@ States stack: `machine.push(State.DIALOGUE, {...})` opens one over the current s
 - **Equipment.** Three slots: `weapon`, `armor`, `accessory`. Pieces add stats and may set the attack `element`, `resist` elements or make the wearer `immune` to poison.
 - **Statuses.** `poison`, `guard` (half damage) and `cover`, counted in the target's own turns.
 - **Bosses.** Set `boss: true` and list `phases`. A phase lasts until HP falls to its `until` fraction and can change stats, weaknesses and actions. `pattern` loops through actions in order; without one they are picked by `weight`.
+
+## Sprites
+
+Every sprite is a letter grid: one letter is one pixel, coloured by an indexed palette of at most 15 colours. The start-up check rejects larger palettes, uneven rows and pure black.
+
+- **Characters** (`js/art/people.js`): 16x24 frames made of a head, a body and legs, plus battle stances. `data/sprites.json` picks the head, body and colours; give each colour set as shadow, middle, light, moving from cool to warm. Weapons are separate sprites with their own palette.
+- **Creatures and the airship** (`js/art/creatures.js`): 64 to 96 pixels wide for enemies. An entry may have several palettes, chosen by `colors` in `enemies.json`. The grids were laid out with `tools/draw-monsters.mjs`; edit letters by hand, or change the layout and run that script, which overwrites the file. A new enemy also needs its face position in `js/monsters.js`.
+
+## The world map
+
+`node tools/build-world.mjs` grows the 512x256 world from its `SEED`: moving plates raise ranges and open seas, coasts are warped, wind from the west leaves rain shadows, and rivers run downhill to the sea. It then sets out the towns, roads and landmarks and updates every map that leads to them. It refuses a world where the story cannot be finished with the travel it has granted. `--search 1 200` lists seeds that work.
+
+- A tile with `"pass": ["bird"]` can be crossed by striders; `"land": true` lets riders get off and the airship land.
+- `data/story.json` lists the chapters: `done` flag, target place and the travel each one `grants`. The data check proves the airship arrives near the middle of the story.
+- `{way:wickhollow:saltmere}` in dialogue becomes a real direction, so text stays right when the world changes.
+- World encounter zones use `near` to pick monsters by the closest landmark. A `talk` trigger starts a conversation when stepped on.
 
 ## Adding content
 
@@ -90,7 +112,7 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 
 Nodes may also use `take`, `give: {"gold": 40}`, `heal: true`, `sfx`, and `branch` (a silent list of `if`/`goto`). An `if` compares story flags; `"item:herb": true` asks about the bag.
 
-**Abilities, items, equipment, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`; new passives and commands also need their name in `characters.schema.json`. New monster art goes in `js/monsters.js`. New tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
+**Abilities, items, equipment, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`; new passives and commands also need their name in `characters.schema.json`. New tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
 
 ## Tests
 
@@ -98,3 +120,5 @@ Nodes may also use `take`, `give: {"gold": 40}`, `heal: true`, `sfx`, and `branc
 node tests/check-data.mjs                                   # schemas, references and reachability
 python3 -m http.server 8123 & node tests/play.cjs http://localhost:8123/    # plays the game (needs Playwright)
 ```
+
+`ONLY=airship` runs matching scenarios; `SHOTS=folder` saves screenshots.

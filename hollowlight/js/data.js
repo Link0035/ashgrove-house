@@ -46,14 +46,14 @@ export function validate(art) {
   const flagsOnly = (cond, where) => { for (const k of Object.keys(cond || {})) if (k.startsWith('item:')) bagHas(k.slice(5), where); };
   for (const [n, t] of Object.entries(db.tiles)) { need(art.tiles.has(n), `tiles.json: no painter for "${n}" in js/tiles.js`); need([...t.char].length === 1, `tiles.json: "${n}" needs a single character`); }
   need(Object.keys(db.tileByChar).length === Object.keys(db.tiles).length, 'tiles.json: two tiles share a character');
-  for (const [n, s] of Object.entries(db.sprites)) for (const m of s.mods || []) need(art.mods.includes(m), `sprites.json: ${n} uses unknown mod "${m}"`);
+  bad.push(...art.spriteProblems(db.sprites), ...art.creatureProblems(), ...art.birdProblems());
   for (const [n, c] of Object.entries(db.characters)) {
     has('sprites', c.sprite, `characters.json ${n}`); c.abilities.forEach(a => has('abilities', a.id, `characters.json ${n}`));
-    need(art.passives.includes(c.passive), `characters.json: ${n} uses unknown passive "${c.passive}"`);
+    need(db.sprites[c.sprite]?.battle, `characters.json: ${n} needs a sprite with battle stances`); need(art.passives.includes(c.passive), `characters.json: ${n} uses unknown passive "${c.passive}"`);
     need(art.commands.includes(c.command?.type), `characters.json: ${n} uses unknown command "${c.command?.type}"`);
     for (const [slot, id] of Object.entries(c.equipment)) if (id) need(db.equipment[id]?.slot === slot && db.equipment[id].for.includes(n), `characters.json: ${n} cannot wear "${id}" as ${slot}`);
   }
-  for (const [n, e] of Object.entries(db.enemies)) need(art.monsters.includes(e.art), `enemies.json: ${n} uses unknown art "${e.art}"`);
+  for (const [n, e] of Object.entries(db.enemies)) need(art.monsters.includes(e.art), `enemies.json: ${n} uses unknown art "${e.art}"`), need(!e.colors || art.monsterColors(e.art).includes(e.colors), `enemies.json: ${n} uses unknown colors "${e.colors}"`);
   for (const [n, e] of Object.entries(db.enemies)) {
     (e.drops || []).forEach(d => bagHas(d.item, `enemies.json ${n}`));
     for (const p of [e, ...(e.phases || [])]) need((p.pattern || []).every(i => p.actions[i]), `enemies.json: ${n} has a pattern pointing past its actions`);

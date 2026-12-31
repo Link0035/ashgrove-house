@@ -6,12 +6,13 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 globalThis.document = { getElementById: () => ({ getContext: () => ({}) }), createElement: () => ({ getContext: () => ({}) }) };
 const { db, loadData, validate, isSolid, covers, tileAt } = await import('../js/data.js');
 const { tileNames, PROPS, BACKDROPS } = await import('../js/tiles.js');
-const { spriteMods } = await import('../js/sprites.js');
-const { monsterNames } = await import('../js/monsters.js');
+const { spriteProblems } = await import('../js/sprites.js');
+const { monsterNames, monsterColors, creatureProblems } = await import('../js/monsters.js');
+const { birdProblems } = await import('../js/vehicles.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
 const { songNames } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
-const bad = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: BACKDROPS });
+const bad = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
 
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');

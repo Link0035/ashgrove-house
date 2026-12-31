@@ -23,7 +23,7 @@ const DEFEND = .6, ITEM = .8;                                  // turn lengths o
 
 function makeUnits(ids) {
   B.heroes = game.party.map((hero, i) => ({
-    hero, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, status: {}, x: 196 + (i % 2) * 14 + i * 3, y: 76 + i * 20, dx: 0, oy: 0,
+    hero, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, status: {}, x: i % 2 ? 230 : 198 + i, y: 78 + i * 22, dx: 0, oy: 0,
     get hp() { return hero.hp; }, set hp(v) { hero.hp = v; }, get mp() { return hero.mp; }, set mp(v) { hero.mp = v; },
   }));
   const seen = {}, spots = [[[84, 146]], [[50, 128], [120, 148]], [[36, 112], [140, 116], [88, 150]]][ids.length - 1];
