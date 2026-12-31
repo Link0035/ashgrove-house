@@ -19,6 +19,8 @@ export function nextUnit(units) {
 }
 export const endTurn = (u, delay = 1) => { u.ct = turnLength(u) * delay; };
 export const pushBack = (u, turns) => { u.ct += turnLength(u) * turns * (u.def?.boss ? .5 : 1); };
+/** Bring a unit's next turn closer. */
+export const pullForward = (u, turns) => { u.ct = Math.max(0, u.ct - turnLength(u) * turns); };
 
 /** The next `n` turns, starting with `active`, if its action takes `delay`. */
 export function forecast(units, active, delay, n) {

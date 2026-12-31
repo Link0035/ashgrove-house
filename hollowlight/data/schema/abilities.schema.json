@@ -11,11 +11,13 @@
       "properties": {
         "name": {"type": "string", "minLength": 1},
         "mp": {"type": "number", "minimum": 0},
-        "target": {"enum": ["enemy", "enemies", "ally", "allies", "self"]},
+        "target": {"enum": ["enemy", "enemies", "ally", "allies", "fallen", "self"]},
         "school": {"enum": ["blade", "black", "white"]},
         "delay": {"type": "number", "exclusiveMinimum": 0},
         "fx": {"enum": ["slash", "hurt", "fire", "ice", "light", "heal", "guard", "dust"]},
         "effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}, "minItems": 1},
+        "for": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Who can learn it in a magic shop"},
+        "price": {"type": "integer", "minimum": 2, "description": "Cost of the lesson in a magic shop"},
         "desc": {"type": "string", "minLength": 1}
       },
       "additionalProperties": false
@@ -74,7 +76,7 @@
         {
           "type": "object",
           "required": ["type", "amount"],
-          "properties": {"type": {"const": "delay"}, "amount": {"type": "number", "minimum": 0}},
+          "properties": {"type": {"enum": ["delay", "hasten"]}, "amount": {"type": "number", "minimum": 0}},
           "additionalProperties": false
         }
       ]

@@ -1,0 +1,28 @@
+{
+  "id": "salt_magic",
+  "name": "The Glass Net",
+  "music": "town",
+  "light": [{"ambient": "#7088b0"}],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "WkkkkkkkkkW",
+    "W---------W",
+    "W---rrr---W",
+    "W---rrr---W",
+    "WWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "orb", "at": [1, 2]},
+    {"type": "tomes", "at": [2, 2]},
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "orb", "at": [9, 2]},
+    {"type": "candles", "at": [1, 5]},
+    {"type": "candles", "at": [9, 5]},
+    {"type": "candles", "at": [7, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "salt_magic_keeper", "sprite": "glass_mage", "at": [5, 3], "facing": "down", "dialogue": "shops#salt_magic"}],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "saltmere", "at": [21, 8], "facing": "down"}}]
+}

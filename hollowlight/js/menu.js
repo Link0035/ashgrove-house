@@ -10,12 +10,17 @@ import { worldPicture } from './flight.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, gauge, hand, List, COL } from './ui.js';
 
-let root, view, sub, slot, gear, pick, note, noteT;
+let root, view, sub, slot, gear, pick, caster = 0, note, noteT;
 const SLOT_NAME = { weapon: 'Weapon', armor: 'Armor', accessory: 'Accessory' };
 const LABEL = { hp: 'Max HP', mp: 'Max MP', str: 'Strength', mag: 'Magic', def: 'Defence', res: 'Spirit', spd: 'Speed' };
+/** Healing, magic and revival also work outside battle. */
+const helps = it => ['heal', 'restore_mp', 'revive'].includes(it.effects?.[0].type) || it.effects?.[0].type === 'cure' && it.effects.some(e => e.type === 'heal');
+const effectOf = it => it.effects.find(e => e.type !== 'cure');
 const items = () => Object.keys(game.items);
-const itemList = () => new List(items().map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !itemDef(id).effects })), { rows: 11 });
-const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Map' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
+const itemList = () => new List(items().map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !helps(itemDef(id)) })), { rows: 11 });
+const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
+const spells = () => knownAbilities(game.party[caster]).map(id => db.abilities[id]), spell = () => spells()[sub.i];
+const spellList = () => new List(spells().map(a => ({ label: a.name, right: a.mp, disabled: !helps(a) || a.mp > game.party[caster].mp || game.party[caster].hp <= 0 })), { rows: 9 });
 const slotList = () => new List(SLOTS.map(s => ({ label: SLOT_NAME[s] })));
 /** What this hero could put in the chosen slot, with "Remove" first when something is worn. */
 function gearList(h) {
@@ -43,9 +48,10 @@ const views = {
     if (r === 0) { view = 'party'; pick = 0; }
     if (r === 1) { view = 'who'; pick = 0; }
     if (r === 2) { if (items().length) { view = 'items'; sub = itemList(); } else say('The bag is empty.'); }
-    if (r === 3) view = 'map';
-    if (r === 4) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
-    if (r === 5) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
+    if (r === 3) { view = 'mage'; pick = 0; }
+    if (r === 4) view = 'map';
+    if (r === 5) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
+    if (r === 6) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
   },
   map() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); view = 'root'; } },
   party() { const r = pickHero(); if (r === -1) view = 'root'; else if (r !== null) { sfx('confirm'); view = 'hero'; } },
@@ -65,10 +71,21 @@ const views = {
     if (r >= 0) { equip(game.party[pick], slot, gear[r]); sfx('guard'); }
     view = 'slots'; sub = slotList(); sub.i = SLOTS.indexOf(slot);
   },
+  mage() { const r = pickHero(); if (r === -1) view = 'root'; else if (r !== null) { sfx('confirm'); caster = r; view = 'spells'; sub = spellList(); } },
+  spells() {
+    const r = sub.update(); if (r === -1) { view = 'mage'; pick = caster; } else if (r !== null) { view = 'cast'; pick = caster; }
+  },
+  cast() {
+    const h = game.party[caster], a = spell(), all = a.target === 'allies', r = pickHero(); if (r === -1) { view = 'spells'; return; } if (r === null) return;
+    const got = (all ? game.party : [game.party[r]]).map(t => applySupport(effectOf(a), t, h.stats.mag)).filter(n => n != null);
+    if (!got.length) { sfx('deny'); say('It would have no effect.'); return; }
+    h.mp -= a.mp; sfx('heal'); say(all ? 'The party feels better.' : `${charOf(game.party[r]).name} recovered ${got[0]} HP.`);
+    const i = sub.i; sub = spellList(); sub.i = i; if (sub.items[i].disabled) view = 'spells';
+  },
   items() { const r = sub.update(); if (r === -1) view = 'root'; else if (r !== null) { view = 'use'; pick = 0; } },
   use() {
     const r = pickHero(); if (r === -1) { view = 'items'; return; } if (r === null) return;
-    const id = items()[sub.i], it = itemDef(id), n = applySupport(it.effects[0], game.party[r]);
+    const id = items()[sub.i], it = itemDef(id), n = applySupport(effectOf(it), game.party[r]);
     if (n == null) { sfx('deny'); say('It would have no effect.'); return; }
     sfx('heal'); addItem(id, -1); say(`${charOf(game.party[r]).name} recovered ${n} ${it.effects[0].type === 'restore_mp' ? 'MP' : 'HP'}.`);
     const i = sub.i; sub = itemList(); sub.i = Math.min(i, sub.items.length - 1);
@@ -92,7 +109,8 @@ function drawHero(c) {
   win(c, 0, 0, W, H); drawPortrait(c, ch.sprite, 12, 12);
   text(c, ch.name, 58, 12, COL.gold); text(c, ch.class, 58, 24); text(c, `Level ${h.level}   ${expFor(h.level) - h.exp} EXP to next`, 58, 36, COL.dim);
   STATS.slice(2).forEach((s, i) => { text(c, LABEL[s], 14, 52 + i * 12, COL.dim); text(c, h.stats[s], 90, 52 + i * 12, undefined, 'right'); });
-  knownAbilities(h).forEach((id, i) => { const a = db.abilities[id]; text(c, a.name, 120, 52 + i * 12); text(c, `${a.mp} MP`, 240, 52 + i * 12, COL.dim, 'right'); });
+  const known = knownAbilities(h), rows = known.length > 5 ? 4 : 5; known.slice(0, rows).forEach((id, i) => { const a = db.abilities[id]; text(c, a.name, 120, 52 + i * 12); text(c, `${a.mp} MP`, 240, 52 + i * 12, COL.dim, 'right'); });
+  if (known.length > rows) text(c, `and ${known.length - rows} more, under Magic`, 120, 100, COL.dim);
   const para = (title, s, y, col) => { if (title) { text(c, title, 14, y, COL.gold); y += 11; } wrap(s, 230).forEach((l, i) => text(c, l, 14, y + i * 11, col)); };
   para(m.name, m.desc, 116); para(ch.command.name, ch.command.desc, 153); para('', ch.story, 191, COL.dim);
 }
@@ -136,11 +154,12 @@ export const menu = {
     if (view === 'hero') { drawHero(c); return; }
     if (view === 'slots' || view === 'gear') { drawEquip(c); if (noteT) drawNote(c); return; }
     if (view === 'map') { drawWorld(c); return; }
-    drawParty(c, view === 'party' || view === 'use' || view === 'who');
-    win(c, 0, 0, 76, 93); root.draw(c, 6, 9, 64, 13, view === 'root');
+    drawParty(c, view === 'party' || view === 'use' || view === 'who' || view === 'mage' || view === 'cast');
+    win(c, 0, 0, 76, 106); root.draw(c, 6, 9, 64, 13, view === 'root');
     win(c, 0, H - 46, 76, 46); text(c, 'Gold', 8, H - 38, COL.dim); text(c, game.gold, 68, H - 38, undefined, 'right');
     const s = Math.floor(game.frames / 60); text(c, 'Time', 8, H - 24, COL.dim); text(c, `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`, 68, H - 24, undefined, 'right');
     if (view === 'items') { win(c, 76, 0, W - 76, H - 46); sub.draw(c, 84, 10, 158, 14); win(c, 76, H - 46, W - 76, 46); wrap(itemDef(items()[sub.i]).desc, 156).forEach((l, i) => text(c, l, 86, H - 36 + i * 12)); }
+    if (view === 'spells') { win(c, 76, 0, W - 76, H - 46); text(c, charOf(game.party[caster]).name, 88, 10, COL.gold); text(c, `${game.party[caster].mp} MP`, 238, 10, COL.dim, 'right'); sub.draw(c, 84, 28, 158, 15); win(c, 76, H - 46, W - 76, 46); wrap(spell().desc, 156).forEach((l, i) => text(c, l, 86, H - 36 + i * 12)); }
     if (noteT) drawNote(c);
   },
 };

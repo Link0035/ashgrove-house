@@ -90,7 +90,6 @@
     "woman": {"text": ["\"My husband steered by the wrong light. He got home. He keeps asking if it is still out there.\""]},
     "fisher": {"text": ["\"Nothing is biting. I choose to find that reassuring.\""]},
     "sign": {"text": ["SALTMERE. Lighthouse {way:saltmere:lighthouse}, along the shore road."]},
-    "shut": {"text": ["The harbour office. A note says: back when it is light."]},
     "after_fight": {
       "text": ["The light goes out, and then, one by one, the real lamps catch.", "Out on the water, a bell answers."],
       "set": {"chapter3_done": true}

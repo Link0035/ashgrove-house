@@ -1,18 +1,51 @@
 {
-  "herb": {"name": "Herb", "target": "ally", "fx": "heal", "effects": [{"type": "heal", "amount": 40}], "desc": "Restores 40 HP."},
+  "herb": {
+    "name": "Herb",
+    "target": "ally",
+    "fx": "heal",
+    "effects": [{"type": "heal", "amount": 40}],
+    "desc": "Restores 40 HP.",
+    "price": 8
+  },
+  "sunherb": {
+    "name": "Sunherb",
+    "target": "ally",
+    "fx": "heal",
+    "effects": [{"type": "heal", "amount": 120}],
+    "price": 45,
+    "desc": "Restores 120 HP."
+  },
   "lamp_oil": {
     "name": "Lamp Oil",
     "target": "ally",
     "fx": "light",
     "effects": [{"type": "restore_mp", "amount": 15}],
-    "desc": "Restores 15 MP."
+    "desc": "Restores 15 MP.",
+    "price": 40
+  },
+  "bright_oil": {
+    "name": "Bright Oil",
+    "target": "ally",
+    "fx": "light",
+    "effects": [{"type": "restore_mp", "amount": 45}],
+    "price": 140,
+    "desc": "Restores 45 MP."
   },
   "spark_dust": {
     "name": "Spark Dust",
     "target": "fallen",
     "fx": "light",
     "effects": [{"type": "revive", "ratio": 0.4}],
-    "desc": "Revives a fallen ally."
+    "desc": "Revives a fallen ally.",
+    "price": 80
+  },
+  "bitterleaf": {
+    "name": "Bitterleaf",
+    "target": "ally",
+    "fx": "heal",
+    "effects": [{"type": "cure"}],
+    "price": 10,
+    "desc": "Cures poison. Tastes like a lesson."
   },
   "ember_shard": {"name": "Ember Shard", "key": true, "desc": "Still warm. A piece of the old flame."},
   "strider_whistle": {"name": "Strider Whistle", "key": true, "desc": "Press Z on open ground outside to call them."},

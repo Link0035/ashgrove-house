@@ -1,0 +1,30 @@
+{
+  "id": "ember_gear",
+  "name": "Rivet and Sons",
+  "music": "town",
+  "light": [{"ambient": "#b09898"}],
+  "rows": [
+    "             ",
+    "WWWWWWWWWWWWW",
+    "W-----------W",
+    "W-----------W",
+    "WkkkkkkkkkkkW",
+    "W-----------W",
+    "W-----------W",
+    "W-----------W",
+    "WWWWWW-WWWWWW"
+  ],
+  "props": [
+    {"type": "hearth", "at": [1, 2]},
+    {"type": "rack", "at": [4, 2]},
+    {"type": "rack", "at": [8, 2]},
+    {"type": "armor", "at": [11, 2]},
+    {"type": "anvil", "at": [1, 5]},
+    {"type": "anvil", "at": [11, 5]},
+    {"type": "robe", "at": [11, 7]},
+    {"type": "barrel", "at": [1, 7]},
+    {"type": "scales", "at": [8, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "ember_gear_keeper", "sprite": "riveter", "at": [6, 3], "facing": "down", "dialogue": "shops#ember_gear"}],
+  "triggers": [{"kind": "door", "at": [6, 8], "to": {"map": "emberholt", "at": [16, 7], "facing": "down"}}]
+}

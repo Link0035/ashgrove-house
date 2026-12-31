@@ -24,10 +24,14 @@ export function equip(h, slot, id) {
   h.equipment[slot] = id; computeStats(h);
 }
 export const canWear = (h, slot) => Object.keys(game.items).filter(id => db.equipment[id]?.slot === slot && db.equipment[id].for.includes(h.id));
-export const knownAbilities = h => charOf(h).abilities.filter(a => a.level <= h.level).map(a => a.id);
+/** Abilities that came with levels, then those learned in magic shops. */
+export const knownAbilities = h => [...charOf(h).abilities.filter(a => a.level <= h.level).map(a => a.id), ...h.learned];
+export const learn = (h, id) => { if (!knownAbilities(h).includes(id)) h.learned.push(id); };
+/** A night at an inn. */
+export const restParty = () => game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; });
 export const charOf = h => db.characters[h.id];
 
-function makeHero(id) { const c = db.characters[id], h = { id, level: c.level, exp: 0, equipment: { ...c.equipment } }; computeStats(h); return h; }
+function makeHero(id) { const c = db.characters[id], h = { id, level: c.level, exp: 0, learned: [], equipment: { ...c.equipment } }; computeStats(h); return h; }
 
 export function newGame() {
   const g = db.game;
@@ -43,7 +47,7 @@ export function loadGame() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (!(s?.version <= VERSION) || !db.maps[s.where.map]) return false;
-    s.party.forEach(h => { h.equipment ||= { ...db.characters[h.id].equipment }; computeStats(h); });   // saves from Phase 1 have no equipment
+    s.party.forEach(h => { h.equipment ||= { ...db.characters[h.id].equipment }; h.learned = (h.learned || []).filter(id => db.abilities[id]); computeStats(h); });   // older saves lack these
     if (s.version === 1 && db.maps[s.where.map].overworld) {     // the world map was redrawn after version 1
       const [x, y] = db.maps[s.where.map].places[0].at; s.where.at = [x, y + 1];
     }
@@ -53,9 +57,10 @@ export function loadGame() {
 
 /**
  * Story conditions used by dialogue, props and lighting in the JSON files.
- * { "flag": value } must match; a flag never set counts as false; "item:herb" asks about the bag.
+ * { "flag": value } must match; a flag never set counts as false; "item:herb" asks about the bag,
+ * "gold:20" whether the party can pay that much.
  */
-export const check = cond => Object.entries(cond || {}).every(([k, v]) => (k.startsWith('item:') ? !!game.items[k.slice(5)] : game.flags[k] ?? false) === v);
+export const check = cond => Object.entries(cond || {}).every(([k, v]) => (k.startsWith('item:') ? !!game.items[k.slice(5)] : k.startsWith('gold:') ? game.gold >= +k.slice(5) : game.flags[k] ?? false) === v);
 
 export function addItem(id, n) { game.items[id] = (game.items[id] || 0) + n; if (game.items[id] <= 0) delete game.items[id]; }
 

@@ -1,0 +1,28 @@
+{
+  "id": "wick_gear",
+  "name": "Hob's Forge",
+  "music": "town",
+  "light": [{"ambient": "#a898a8"}],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "WkkkkkkkkkW",
+    "W---------W",
+    "W---------W",
+    "W---------W",
+    "WWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "hearth", "at": [1, 2]},
+    {"type": "rack", "at": [7, 2]},
+    {"type": "armor", "at": [4, 2]},
+    {"type": "anvil", "at": [1, 6]},
+    {"type": "barrel", "at": [9, 5]},
+    {"type": "robe", "at": [9, 7]},
+    {"type": "scales", "at": [7, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "wick_gear_keeper", "sprite": "smith", "at": [5, 3], "facing": "down", "dialogue": "shops#wick_gear"}],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "wickhollow", "at": [5, 8], "facing": "down"}}]
+}

@@ -33,7 +33,8 @@
         "element": {"enum": ["none", "fire", "ice", "light"], "description": "Element of the Attack command"},
         "resist": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
         "immune": {"type": "array", "items": {"enum": ["poison"]}},
-        "desc": {"type": "string", "minLength": 1}
+        "desc": {"type": "string", "minLength": 1},
+        "price": {"type": "integer", "minimum": 2, "description": "Shop price; sells for half. Without one it cannot be sold."}
       },
       "additionalProperties": false
     }

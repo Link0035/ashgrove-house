@@ -2,12 +2,14 @@
 // this file says how they look. Results are painted once and cached.
 import { TILE } from './engine.js';
 import { tileAt } from './data.js';
+import { scenery } from './art/scenery.js';
 import { birdCanvas, shipSide } from './vehicles.js';
 
 const R = {                                                    // colour ramps, dark to light
   grass: ['#2f7840', '#48984a', '#5cb050', '#80c860'], leaf: ['#123828', '#1c5838', '#2f8040', '#58a848', '#98d060'],
   dirt: ['#a07848', '#c8a068', '#d8b880', '#e8d0a0'], water: ['#2050a0', '#3070c8', '#4890e0', '#90d0f8'], sand: ['#c8a870', '#e0c890', '#f0e0b0'],
   wood: ['#402818', '#684020', '#986030', '#c89050', '#e8c080'], stone: ['#303040', '#505064', '#78788c', '#a0a0b0', '#d0d0d8'],
+  moss: ['#1c3848', '#2c5c50', '#4c8858', '#94bc68'], violet: ['#2c1c50', '#503078', '#8050a0', '#c08cc0'], ochre: ['#583040', '#985038', '#cc8840', '#f0c870'],
   roof: ['#581828', '#902838', '#c04848', '#e87860'], blue: ['#203058', '#305088', '#4878b8', '#80b0e0'], plaster: ['#a89078', '#d0b898', '#f0e0c0'],
   rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], snow: ['#8898c0', '#c0cce4', '#e4ecf8', '#ffffff'], abyss: ['#183880', '#2050a0', '#2c64b4'], dune: ['#b88850', '#dcb070', '#f0d098'], stream: ['#3878c8', '#4890e0', '#68b0f0', '#c0e8f8'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
 };
@@ -107,6 +109,7 @@ const FLAT = {
   snow: blend(grass, speck(R.snow, 2), [R.snow[0], R.snow[1]]),
   bridge: k => { k.px(0, 0, R.water[0], 16, 16); planks(k); k.px(0, 0, R.wood[0], 16, 1); k.px(0, 1, R.wood[4], 16, 2); k.px(0, 3, R.wood[0], 16, 1); k.px(0, 13, R.wood[0], 16, 1); k.px(0, 14, R.wood[4], 16, 1); k.px(0, 15, R.wood[0], 16, 1); },
   hill: (k, v) => { grass(k, v); k.ball(8, 12, 8, 9, R.grass, { light: .05 }); k.px(0, 13, R.grass[0], 16, 1); },
+  counter: k => k.c.drawImage(scenery('counter'), 0, 0),
   cavefloor: caveFloor, void: k => k.px(0, 0, '#080810', 16, 16),
   cavewall: (k, v, f, mask) => {
     if (mask & 4) { k.px(0, 0, R.cave[0], 16, 16); if (!(mask & 1)) k.px(0, 0, R.cave[3], 16, 2); if (!(mask & 2)) k.px(14, 0, R.cave[3], 2, 16); if (!(mask & 8)) k.px(0, 0, R.cave[3], 2, 16); return; }
@@ -191,6 +194,7 @@ export const PROPS = {
       const row = Math.floor((y - 8) / 5), c = (x + row * 4) % 8, e = (y - 8) % 5; if (e === 4) return roof[0];
       return roof[c === 0 ? 0 : e === 0 ? 3 : c > 5 ? 1 : 2];
     });
+    if (o.sign) { k.px(54, 53, R.plaster[2], 17, 16); k.c.drawImage(scenery('sign_' + o.sign), 54, 53); }
     k.px(9, 8, roof[3], 62, 2); k.px(57, 0, R.stone[0], 11, 17); k.px(58, 1, R.stone[2], 9, 15); k.px(58, 1, R.stone[3], 4, 15); k.px(56, 0, R.stone[4], 13, 3);
   } },
   greatlamp: { w: 48, h: 96, solid: [3, 2], lit: { r: 150, y: 24, color: 'warm' }, paint: (k, o, st) => {
@@ -208,6 +212,20 @@ export const PROPS = {
   table: { w: 32, h: 24, solid: [2, 1], paint: k => { k.px(2, 14, R.wood[0], 4, 10); k.px(26, 14, R.wood[0], 4, 10); k.px(0, 2, R.wood[0], 32, 15); k.px(1, 3, R.wood[3], 30, 10); k.px(1, 3, R.wood[4], 30, 1); k.px(1, 13, R.wood[2], 30, 3); k.px(7, 5, '#f0f0f8', 7, 5); k.px(8, 6, '#c89050', 5, 3); k.px(21, 2, '#a03838', 4, 6); k.px(21, 2, '#e87860', 2, 4); } },
   shelf: { w: 32, h: 30, solid: [2, 1], paint: k => { k.px(0, 0, R.wood[0], 32, 30); k.px(1, 1, R.wood[2], 30, 28); for (const y of [4, 16]) { k.px(2, y, '#281810', 28, 10); const cs = ['#c04848', '#4878b8', '#e0b048', '#48985a', '#8858a8']; for (let i = 0; i < 13; i++) if (i % 5 !== 4 || y > 9) k.px(3 + i * 2, y + 2 + i * 3 % 3, cs[(i * 3 + y) % 5], 2, 8 - i * 3 % 3); k.px(1, y + 10, R.wood[3], 30, 2); } } },
   hearth: { w: 32, h: 34, solid: [2, 1], light: { r: 52, y: 24, color: 'fire' }, paint: k => { k.px(0, 2, R.stone[0], 32, 32); for (let y = 3; y < 33; y += 5) for (let x = 1 - y % 2 * 3; x < 31; x += 7) k.px(Math.max(1, x), y, R.stone[2 + (x + y) % 2], 6, 4); k.px(0, 0, R.stone[4], 32, 4); k.px(7, 13, '#180c10', 18, 21); k.ball(16, 28, 7, 8, ['#b82818', '#e86020', '#f8a030', '#f8e080'], { light: .15 }); k.px(9, 31, R.wood[1], 14, 3); } },
+  // shop furniture, stamped from js/art/scenery.js
+  potions: { w: 32, h: 28, solid: [2, 1], paint: k => k.c.drawImage(scenery('potions'), 0, 0) },
+  tomes: { w: 32, h: 28, solid: [2, 1], paint: k => k.c.drawImage(scenery('tomes'), 0, 0) },
+  rack: { w: 32, h: 24, solid: [2, 1], paint: k => k.c.drawImage(scenery('rack'), 0, 0) },
+  armor: { w: 16, h: 22, solid: [1, 1], paint: k => k.c.drawImage(scenery('armor'), 0, 0) },
+  robe: { w: 16, h: 21, solid: [1, 1], paint: k => k.c.drawImage(scenery('robe'), 0, 0) },
+  anvil: { w: 16, h: 13, solid: [1, 1], paint: k => k.c.drawImage(scenery('anvil'), 0, 0) },
+  barrel: { w: 16, h: 17, solid: [1, 1], paint: k => k.c.drawImage(scenery('barrel'), 0, 0) },
+  crate: { w: 16, h: 15, solid: [1, 1], paint: k => k.c.drawImage(scenery('crate'), 0, 0) },
+  orb: { w: 16, h: 20, solid: [1, 1], paint: k => k.c.drawImage(scenery('orb'), 0, 0) },
+  cauldron: { w: 16, h: 16, solid: [1, 1], paint: k => k.c.drawImage(scenery('cauldron'), 0, 0) },
+  ledger: { w: 14, h: 7, solid: [1, 1], paint: k => k.c.drawImage(scenery('ledger'), 0, 0) },
+  scales: { w: 14, h: 10, solid: [1, 1], paint: k => k.c.drawImage(scenery('scales'), 0, 0) },
+  candles: { w: 9, h: 10, solid: [1, 1], light: { r: 40, y: 3, color: 'warm' }, paint: k => k.c.drawImage(scenery('candles'), 0, 0) },
   town: { w: 32, h: 30, solid: [0, 0], paint: k => { for (const [x, y, r] of [[1, 4, R.roof], [16, 2, R.blue], [8, 13, R.roof]]) { k.px(x + 1, y + 7, R.wood[0], 13, 9); k.px(x + 2, y + 7, R.plaster[2], 11, 8); k.px(x + 4, y + 10, '#f8c848', 2, 3); k.px(x + 8, y + 10, R.wood[1], 3, 5); for (let i = 0; i < 8; i++) k.px(x + Math.max(0, 5 - i), y + i, i === 7 ? r[0] : r[i % 3 ? 2 : 3], 15 - Math.max(0, 5 - i) * 2, 1); } } },
   cavemouth: { w: 16, h: 22, solid: [0, 0], paint: k => { k.ball(8, 13, 8, 12, R.rock, { rim: R.rock[0], tex: .12 }); k.ball(8, 17, 5, 7, ['#080810']); k.px(4, 20, '#080810', 8, 2); } },
   grove: { w: 28, h: 26, solid: [0, 0], paint: k => { for (const [x, y] of [[7, 10], [20, 9], [14, 15]]) { k.px(x - 1, y + 5, R.wood[1], 3, 6); k.ball(x, y, 7, 8, ['#0c2c30', '#185048', '#2c7860', '#60a878'], { rim: '#0c2028', tex: .15 }); } k.ball(14, 23, 4, 3, ['#080810']); } },
@@ -235,7 +253,7 @@ export const PROPS = {
   } },
   light: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(2, 0, '#c0d0f8', 12, 6); k.px(3, 6, '#90a8e0', 10, 5); k.px(4, 11, '#6078b8', 8, 5); }, light: { r: 34, y: 8, color: 'cool' } },
 };
-export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${p.facing || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
+export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${p.sign || ''}|${p.facing || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
 
 // ---- lighting: a multiply layer with soft, dithered pools of light ----
 const LIGHT = { warm: [255, 214, 140], fire: [255, 170, 90], cool: [150, 180, 255], lantern: [255, 226, 170] };

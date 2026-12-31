@@ -1,0 +1,17 @@
+{
+  "id": "ember_magic",
+  "name": "Slow Fire",
+  "music": "town",
+  "light": [{"ambient": "#8a6484"}],
+  "rows": ["          ", "WWWWWWWWWW", "W--------W", "W--------W", "WkkkkkkkkW", "W--------W", "W---rrr--W", "W---rrr--W", "WWWWW-WWWW"],
+  "props": [
+    {"type": "hearth", "at": [1, 2]},
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "candles", "at": [1, 5]},
+    {"type": "candles", "at": [8, 5]},
+    {"type": "cauldron", "at": [8, 7]},
+    {"type": "candles", "at": [7, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "ember_magic_keeper", "sprite": "fire_mage", "at": [5, 3], "facing": "down", "dialogue": "shops#ember_magic"}],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "emberholt", "at": [5, 17], "facing": "down"}}]
+}

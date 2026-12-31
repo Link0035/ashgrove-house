@@ -25,5 +25,6 @@
   "snowpeak": {"char": "!", "solid": true, "base": "rock", "blend": ["mountain", "snowpeak"]},
   "desert": {"char": "e", "blend": ["desert"], "land": true},
   "swamp": {"char": "m", "land": true},
-  "falsewall": {"char": "$", "blend": ["wall", "falsewall"]}
+  "falsewall": {"char": "$", "blend": ["wall", "falsewall"]},
+  "counter": {"char": "k", "solid": true, "counter": true}
 }

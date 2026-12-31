@@ -7,13 +7,13 @@
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TT..........TT..........TT",
-    "TT..*...,...............TT",
     "TT......................TT",
     "TT......................TT",
-    "TT....................,.TT",
     "TT......................TT",
-    "TT.,.:...*..:......:....TT",
+    "TT......................TT",
+    "TT......................TT",
+    "TT......................TT",
+    "TT..:.....:....:.....:..TT",
     "::::::::::::::::::::::..TT",
     "::::::::::::::::::::::..TT",
     "............::..........TT",
@@ -27,9 +27,10 @@
     "~~~~~~~~~~~~~~~~~~~~~~~~~~"
   ],
   "props": [
-    {"type": "house", "at": [3, 5]},
-    {"type": "house", "at": [17, 5], "roof": "blue"},
-    {"type": "house", "at": [10, 5]},
+    {"type": "house", "at": [2, 5], "roof": "blue", "sign": "inn"},
+    {"type": "house", "at": [8, 5], "roof": "moss", "sign": "item"},
+    {"type": "house", "at": [13, 5], "sign": "gear"},
+    {"type": "house", "at": [19, 5], "roof": "violet", "sign": "magic"},
     {"type": "lamp", "at": [9, 11]},
     {"type": "lamp", "at": [16, 11]},
     {"type": "lamp", "at": [11, 13]},
@@ -37,15 +38,17 @@
     {"type": "boat", "at": [16, 16]},
     {"type": "boat", "at": [6, 17]}
   ],
-  "spots": [
-    {"at": [5, 7], "dialogue": "fernreach#inn"},
-    {"at": [12, 7], "dialogue": "saltmere#shut"},
-    {"at": [19, 7], "dialogue": "signs#locked"}
-  ],
+  "spots": [],
   "npcs": [
     {"id": "pell", "sprite": "pell", "at": [14, 11], "facing": "left", "dialogue": "saltmere"},
     {"id": "salt_woman", "sprite": "woman", "at": [20, 12], "facing": "left", "dialogue": "saltmere#woman", "wander": 2},
     {"id": "salt_man", "sprite": "villager", "at": [13, 17], "facing": "down", "dialogue": "saltmere#fisher"}
   ],
-  "triggers": [{"kind": "edge", "at": [0, 9], "size": [1, 2], "to": {"map": "world", "at": [130, 49], "facing": "down"}}]
+  "triggers": [
+    {"kind": "door", "at": [21, 7], "to": {"map": "salt_magic", "at": [5, 7], "facing": "up"}},
+    {"kind": "door", "at": [15, 7], "to": {"map": "salt_gear", "at": [5, 6], "facing": "up"}},
+    {"kind": "door", "at": [10, 7], "to": {"map": "salt_item", "at": [6, 6], "facing": "up"}},
+    {"kind": "door", "at": [4, 7], "to": {"map": "salt_inn", "at": [9, 8], "facing": "up"}},
+    {"kind": "edge", "at": [0, 9], "size": [1, 2], "to": {"map": "world", "at": [130, 49], "facing": "down"}}
+  ]
 }

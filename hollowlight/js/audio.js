@@ -54,6 +54,8 @@ const SFX = {
   ice: t => arp(t, ['e6', 'b6', 'g6', 'e7', 'd7'], .05, { type: 'triangle', vol: .2 }),
   light: t => { arp(t, ['c5', 'g5', 'c6', 'e6', 'g6', 'c7'], .05, { vol: .1 }); noise(t, .4, { f0: 3000, f1: 9000, vol: .06, type: 'highpass' }); },
   heal: t => arp(t, ['e5', 'g#5', 'b5', 'e6'], .08, { type: 'triangle', vol: .24 }),
+  coin: t => { tone(t, 1320, .07, { vol: .11 }); tone(t + .06, 1976, .2, { vol: .11 }); noise(t, .04, { f0: 8000, vol: .06, type: 'highpass' }); },
+  rest: t => [['e5', 0, .3], ['c5', .3, .3], ['g4', .6, .3], ['c5', .9, .3], ['a4', 1.2, .3], ['b4', 1.5, .3], ['c5', 1.8, .8]].forEach(([n, d, l]) => { tone(t + d, hz(n), l + .15, { type: 'triangle', vol: .24 }); tone(t + d, hz(n) / 2, l + .15, { vol: .04 }); }),
   guard: t => { tone(t, 330, .2, { type: 'triangle', vol: .25 }); tone(t + .03, 660, .25, { vol: .07 }); },
   fall: t => tone(t, 500, .4, { type: 'sawtooth', f1: 50, vol: .14 }),
   whistle: t => { tone(t, 1500, .12, { type: 'triangle', f1: 2300, vol: .22 }); tone(t + .16, 2300, .26, { type: 'triangle', f1: 1700, vol: .22 }); [.42, .52, .66].forEach(d => tone(t + d, 900, .07, { f1: 1300, vol: .07 })); },

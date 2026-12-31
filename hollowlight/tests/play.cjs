@@ -66,7 +66,7 @@ const SCENARIOS = {
     await g.place('wickhollow', [13, 15], 'up'); await g.p.keyboard.down('ArrowUp'); await g.p.waitForTimeout(400); await g.p.keyboard.up('ArrowUp');
     assert.deepEqual([(await g.at()).x, (await g.at()).y], [13, 15], 'walked through an NPC');
     await g.place('wickhollow', [2, 9], 'left'); await g.p.keyboard.down('ArrowLeft'); await g.p.waitForTimeout(400); await g.p.keyboard.up('ArrowLeft'); assert.equal((await g.at()).x, 2, 'walked through a tree');
-    await g.place('wickhollow', [5, 8], 'up'); await g.tap('z'); await g.talk();
+    await g.place('wickhollow', [15, 19], 'up'); await g.tap('z'); await g.talk();
     await g.place('wickhollow', [18, 9]); await g.walk(20, 7); assert.equal((await g.at()).map, 'osric_house');
     await g.walk(9, 6); await g.tap('ArrowDown'); await g.tap('z'); await g.talk(); assert.equal(await g.p.evaluate(() => hollowlight.party.game.items.lamp_oil), 3);
     await g.tap('z'); assert.equal(await g.state(), 'OVERWORLD', 'chest opened twice');
@@ -106,7 +106,7 @@ const SCENARIOS = {
   async 'menu, save and continue'(g) {
     await g.start(); await g.idle(); await g.walk(10, 12); await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 10; });
     await g.tap('c'); assert.equal(await g.state(), 'MENU'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); await g.tap('z');
-    assert.equal(await g.p.evaluate(() => hollowlight.party.game.party[0].hp), 50, 'herb did not heal'); await g.tap('x'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('z'); await g.shot('map'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); assert.equal(await g.state(), 'OVERWORLD');
+    assert.equal(await g.p.evaluate(() => hollowlight.party.game.party[0].hp), 50, 'herb did not heal'); await g.tap('x'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.shot('map'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); assert.equal(await g.state(), 'OVERWORLD');
     await g.p.evaluate(() => { const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.party.forEach(h => delete h.equipment); localStorage[k] = JSON.stringify(s); });   // like a Phase 1 save
     await g.start('#continue'); await g.idle(); assert.deepEqual([(await g.at()).x, (await g.at()).y, await g.p.evaluate(() => hollowlight.party.game.party[0].hp)], [10, 12, 50]);
   },
@@ -126,6 +126,41 @@ const SCENARIOS = {
     const after = await hero(0); assert.equal(after.weapon, 'iron_sabre'); assert.equal(after.str, before.str + 3); assert.equal(await g.p.evaluate(() => hollowlight.party.game.items.short_sword), 1);
     await g.tap('ArrowUp'); await g.tap('z'); await g.tap('z'); assert.equal((await hero(0)).accessory, 'warm_stone');      // up wraps to the accessory slot
     await g.tap('ArrowUp'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); assert.equal((await hero(0)).accessory, null, 'Remove did not work');
+  },
+  async 'shops: buy, wear, sell, learn'(g) {
+    await g.start(); await g.idle(); const G = () => g.p.evaluate(() => { const { gold, items, party } = hollowlight.party.game; return { gold, items, party }; }), shop = () => g.p.evaluate(() => hollowlight.shop.peek());
+    const browse = async map => { const [x, y] = await g.p.evaluate(m => hollowlight.db.maps[m].npcs[0].at, map); await g.place(map, [x, y + 2], 'up'); await g.idle(); await g.tap('z'); for (let i = 0; i < 40 && await g.state() === 'DIALOGUE'; i++) await g.tap('z'); assert.equal(await g.state(), 'SHOP'); };
+    const point = async label => { for (let i = 0; i < 20; i++) { const s = await shop(); if (s.goods[s.cursor] === label) return; await g.tap('ArrowDown'); } assert.fail(`${label} is not for sale`); };
+    const leave = async () => { await g.tap('x'); await g.talk(); };
+    await g.walk(5, 7); assert.equal((await g.at()).map, 'wick_gear', 'the shop door leads elsewhere');
+    await browse('wick_gear'); assert((await shop()).off[(await shop()).goods.indexOf('Iron Sabre')], 'could buy with 60 gold'); await g.shot('shop_poor');
+    await g.p.evaluate(() => { hollowlight.party.game.gold = 1000; }); await leave(); await browse('wick_gear');
+    await point('Iron Sabre'); await g.shot('shop_gear'); await g.tap('z'); await g.tap('ArrowRight'); assert.equal((await shop()).n, 2); await g.tap('ArrowLeft'); await g.tap('z'); assert.equal((await shop()).step, 'wear'); await g.shot('shop_wear'); await g.tap('z');
+    let s = await G(); assert.equal(s.gold, 910); assert.equal(s.party[0].equipment.weapon, 'iron_sabre'); assert.equal(s.items.short_sword, 1); assert(!s.items.iron_sabre);
+    await g.tap('ArrowRight'); assert.equal((await shop()).mode, 'sell'); await point('Short Sword'); await g.shot('shop_sell'); await g.tap('z'); await g.tap('z'); s = await G(); assert.equal(s.gold, 920); assert(!s.items.short_sword); await leave();
+    await browse('wick_item'); await point('Herb'); await g.tap('z'); await g.tap('ArrowUp'); await g.tap('ArrowUp'); await g.shot('shop_count'); await g.tap('z'); s = await G(); assert.equal(s.gold, 896); assert.equal(s.items.herb, 6); await leave();
+    await browse('wick_magic'); await point('Wildfire'); await g.tap('z'); await g.shot('shop_magic'); await g.tap('ArrowDown'); assert.equal((await shop()).pick, 3, 'the list should skip heroes who cannot learn'); await g.tap('z'); s = await G(); assert.equal(s.gold, 806); assert.deepEqual(s.party[3].learned, ['wildfire']); await leave();
+    await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 5; }); await g.tap('c'); for (let i = 0; i < 3; i++) await g.tap('ArrowDown'); await g.tap('z'); for (let i = 0; i < 3; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.shot('magic_menu'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); await g.shot('magic_cast'); assert((await G()).party[0].hp > 5, 'Mend All did nothing'); await g.tap('x'); await g.tap('x'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.start('#continue'); await g.idle();
+    assert.deepEqual((await G()).party[3].learned, ['wildfire'], 'the spell was not saved');
+    await g.place('world', await g.spot('wickhollow')); await g.p.evaluate(() => hollowlight.machine.push('BATTLE', { enemies: ['gloop'], backdrop: 'field' })); await g.turnOf('Maeve'); await g.choose('Ability'); assert((await g.p.evaluate(() => hollowlight.battle.peek().menu)).includes('Wildfire'));
+  },
+  async 'new spells in battle'(g) {
+    await g.start(); await g.idle(); await g.place('world', await g.spot('wickhollow')); const peek = () => g.p.evaluate(() => hollowlight.battle.peek()), rest = () => g.p.waitForFunction(() => !hollowlight.battle.peek().menu && !hollowlight.battle.peek().targets);
+    await g.p.evaluate(() => { const { party, db, machine } = hollowlight; party.game.party.forEach(h => { while (h.level < 9) party.gainExp(h, 500); h.hp = h.stats.hp; h.mp = h.stats.mp; }); for (const [i, ids] of [[1, ['tailwind']], [2, ['rekindle', 'ward']], [3, ['lull', 'dawn']]]) ids.forEach(id => party.learn(party.game.party[i], id)); Object.assign(db.enemies.gloop.stats, { hp: 900, str: 1, mag: 1, spd: 4 }); machine.push('BATTLE', { enemies: ['gloop', 'gloop'], backdrop: 'field' }); });
+    await g.turnOf('Bram'); await g.choose('Ability'); let b = await peek(); assert(b.off[b.menu.indexOf('Rekindle')], 'Rekindle offered with nobody down'); await g.choose('Ward'); await g.choose('Bram'); await rest(); await g.p.waitForFunction(() => hollowlight.battle.peek().statuses[2].guard === 2);
+    await g.turnOf('Sable'); await g.choose('Ability'); await g.choose('Tailwind'); await g.choose('Sable'); await rest(); await g.turnOf('Maeve'); await g.choose('Ability'); await g.choose('Lull'); await g.tap('z'); await rest();
+    await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 0; }); await g.turnOf('Bram'); await g.choose('Ability'); await g.choose('Rekindle'); await g.choose('Wren'); await rest(); await g.p.waitForFunction(() => hollowlight.party.game.party[0].hp > 0);
+  },
+  async 'inns: pay, sleep, and no money'(g) {
+    await g.start(); await g.idle(); const tired = () => g.p.evaluate(() => hollowlight.party.game.party.forEach(h => { h.hp = 3; h.mp = 0; })), full = () => g.p.evaluate(() => hollowlight.party.game.party.every(h => h.hp === h.stats.hp && h.mp === h.stats.mp)), gold = v => g.p.evaluate(v => (v === undefined ? hollowlight.party.game.gold : hollowlight.party.game.gold = v), v);
+    await tired(); await g.place('wickhollow', [8, 15], 'up'); await g.tap('z'); await g.talk(); assert(!(await full()), 'the well should not restore MP');
+    await g.walk(20, 17); assert.equal((await g.at()).map, 'wick_inn'); await g.walk(3, 5); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Not tonight.'); assert.equal(await gold(), 60);
+    await g.tap('z'); const sleep = async pick => { for (let i = 0; i < 60; i++) { const c = await g.p.evaluate(() => hollowlight.dialogue.peek().choices); if (c) { await g.shot('inn'); while (await g.p.evaluate(() => { const d = hollowlight.dialogue.peek(); return d.choices[d.cursor]; }) !== pick) await g.tap('ArrowDown'); await g.tap('z'); break; } await g.tap('z'); } for (let i = 0; i < 100 && await g.state() === 'DIALOGUE'; i++) { await g.tap('z'); } assert.equal(await g.state(), 'OVERWORLD'); };
+    await sleep('Stay the night (10 gold)'); assert.equal(await gold(), 50); assert(await full(), 'not rested');
+    await gold(3); await tired(); await g.tap('z'); await sleep('We cannot pay.'); assert.equal(await gold(), 3); assert(await full());
+    await g.p.evaluate(() => { hollowlight.party.game.party.forEach(h => { h.hp = 1; }); hollowlight.db.enemies.rust_husk.stats.str = 900; hollowlight.machine.push('BATTLE', { enemies: ['rust_husk', 'rust_husk'], backdrop: 'field' }); }); await g.fight(); await g.talk(); assert.equal((await g.at()).map, 'wick_inn', 'should wake at the inn');
+    await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.where = { map: 'wickhollow', at: [20, 16], facing: 'down' }; s.party.forEach(p => delete p.learned); localStorage[k] = JSON.stringify(s); });      // saved where a house now stands
+    await g.start('#continue'); await g.idle(); const { x, y } = await g.at(); assert(await g.p.evaluate(([x, y]) => hollowlight.overworld.canEnter(x, y), [x, y]), 'loaded inside a wall');
   },
   async 'turn order, Finisher and Dualcast'(g) {
     await g.start(); await g.idle(); await g.place('world', await g.spot('wickhollow'));
@@ -152,19 +187,19 @@ const SCENARIOS = {
   async 'striders: earned after chapter 1, cross rivers, never fight'(g) {
     await g.start(); await g.idle(); const ride = async () => (await g.at()).ride, enter = (x, y) => g.p.evaluate(([x, y]) => hollowlight.overworld.canEnter(x, y), [x, y]);
     await g.place('world', await g.spot('fernreach')); await g.tap('z'); assert.equal(await ride(), null, 'whistled without a whistle');
-    await g.place('fernreach', [15, 13], 'up'); await g.tap('z'); await g.talk(); assert(!(await g.flags()).met_juna, 'chapter 1 was skipped');
+    await g.place('fernreach', [14, 12], 'right'); await g.tap('z'); await g.talk(); assert(!(await g.flags()).met_juna, 'chapter 1 was skipped');
     await g.p.evaluate(() => { hollowlight.party.game.flags.chapter1_done = true; hollowlight.db.enemies.mournmoth.stats.hp = hollowlight.db.enemies.thornling.stats.hp = 5; });
     await g.tap('z'); await g.talk('What is he called?', 'Where did he go?');
     await g.p.evaluate(() => { window.rnd = Math.random; Math.random = () => .5; });
     await g.place('fern_hollow', [6, 6], 'up'); await g.walk(6, 4); while (await g.state() === 'DIALOGUE') await g.tap('z'); await g.fight(); await g.talk(); assert((await g.flags()).biscuit_found);
-    await g.place('fernreach', [15, 13], 'up'); await g.tap('z'); await g.talk(); assert((await g.flags()).has_strider);
+    await g.place('fernreach', [14, 12], 'right'); await g.tap('z'); await g.talk(); assert((await g.flags()).has_strider);
     const [bank, wet, over] = await g.p.evaluate(() => { const { rows, places } = hollowlight.db.maps.world, [x, y] = places.find(p => p.id === 'reed_isle').at, land = '.,*s'; for (let j = y - 14; j < y + 14; j++) for (let i = x - 14; i < x + 14; i++) if (land.includes(rows[j][i]) && rows[j][i + 1] === 'w') { let k = i + 1; while (rows[j][k] === 'w') k++; if (land.includes(rows[j][k]) && land.includes(rows[j][k + 1])) return [[i, j], [i + 1, j], [k + 1, j]]; } });
     await g.place('world', bank, 'right');
     assert.equal(await enter(...wet), false, 'waded in on foot');
     await g.p.evaluate(() => { Math.random = () => 0; });                                      // every step on foot would now start a fight
     await g.tap('z'); assert.equal(await ride(), 'bird'); await g.walk(...wet); await g.shot('ride');
     await g.tap('z'); assert.equal(await ride(), 'bird', 'got down in the middle of a river');
-    await g.tap('c'); for (let i = 0; i < 4; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); await g.start('#continue'); await g.idle(); assert.equal(await ride(), 'bird', 'loading a save dropped the party in the river');
+    await g.tap('c'); for (let i = 0; i < 5; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); await g.start('#continue'); await g.idle(); assert.equal(await ride(), 'bird', 'loading a save dropped the party in the river');
     await g.p.evaluate(() => { Math.random = () => 0; }); await g.walk(...over); assert.equal(await g.state(), 'OVERWORLD', 'a battle started while riding');
     await g.tap('z'); assert.equal(await ride(), null); await g.p.evaluate(() => { Math.random = window.rnd || (() => .5); });
     await g.tap('z'); await g.place('saltmere', [2, 10]); assert.equal(await ride(), null, 'rode into town');

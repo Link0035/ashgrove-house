@@ -1,4 +1,4 @@
-// Entry point: load data, register the four states, start the loop.
+// Entry point: load data, register the states, start the loop.
 import { State, machine, startLoop, stats, fade } from './engine.js';
 import { initInput, pollInput, input } from './input.js';
 import { unlockAudio, pauseAudio, songNames } from './audio.js';
@@ -7,12 +7,14 @@ import * as party from './party.js';
 import { buildSprites, spriteProblems, drawActor } from './sprites.js';
 import { tileNames, PROPS, BACKDROPS } from './tiles.js';
 import { monsterNames, monsterColors, creatureProblems } from './monsters.js';
+import { sceneryProblems } from './art/scenery.js';
 import { birdProblems } from './vehicles.js';
 import { PASSIVES, COMMANDS } from './mechanics.js';
 import { overworld } from './overworld.js';
 import { dialogue } from './dialogue.js';
 import { battle } from './battle.js';
 import { menu } from './menu.js';
+import { shopState } from './shop.js';
 import { flight } from './flight.js';
 
 const $ = id => document.getElementById(id);
@@ -22,6 +24,7 @@ machine.register(State.OVERWORLD, overworld);
 machine.register(State.DIALOGUE, dialogue);
 machine.register(State.BATTLE, battle);
 machine.register(State.MENU, menu);
+machine.register(State.SHOP, shopState);
 
 function begin(useSave) {
   unlockAudio();
@@ -37,7 +40,7 @@ function paintTitle() {
 
 try {
   await loadData(read);
-  const problems = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
+  const problems = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
   if (problems.length) throw new Error(problems.join('\n'));
   buildSprites(db.sprites); paintTitle(); initInput($('pad'));
   $('new').onclick = () => begin(false); $('continue').onclick = () => begin(true);
@@ -48,4 +51,4 @@ try {
   $('error').hidden = false; $('error').textContent = location.protocol === 'file:' ? 'Open this folder through a web server, for example: npx serve' : e.message; console.error(e);
 }
 // Console access for debugging, and what the tests drive.
-window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight };
+window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, shop: shopState };

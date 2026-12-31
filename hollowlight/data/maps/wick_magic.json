@@ -1,0 +1,17 @@
+{
+  "id": "wick_magic",
+  "name": "The Back Room",
+  "music": "town",
+  "light": [{"ambient": "#6860a0"}],
+  "rows": ["         ", "WWWWWWWWW", "W-------W", "W-------W", "WkkkkkkkW", "W-------W", "W--rrr--W", "W--rrr--W", "WWWW-WWWW"],
+  "props": [
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "tomes", "at": [6, 2]},
+    {"type": "orb", "at": [1, 5]},
+    {"type": "candles", "at": [7, 5]},
+    {"type": "cauldron", "at": [7, 7]},
+    {"type": "candles", "at": [6, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "wick_magic_keeper", "sprite": "hedge_mage", "at": [4, 3], "facing": "down", "dialogue": "shops#wick_magic"}],
+  "triggers": [{"kind": "door", "at": [4, 8], "to": {"map": "wickhollow", "at": [5, 17], "facing": "down"}}]
+}

@@ -1,9 +1,9 @@
 // DIALOGUE state: plays a node graph from data/dialogues, or a plain list of lines.
-import { ctx, W, H, machine, stats } from './engine.js';
+import { ctx, W, H, State, machine, fade, stats } from './engine.js';
 import { input } from './input.js';
-import { sfx } from './audio.js';
+import { sfx, music } from './audio.js';
 import { dialogueRef } from './data.js';
-import { game, check, addItem, itemDef } from './party.js';
+import { game, check, addItem, itemDef, restParty } from './party.js';
 import { withDirections } from './story.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, textWidth, List, COL } from './ui.js';
@@ -20,7 +20,8 @@ function goTo(id) {
 /** Apply a node's effects and lay out its text. */
 function open(n) {
   if (n.set) Object.assign(game.flags, n.set);
-  if (n.heal) game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; });
+  if (n.heal === 'hp') game.party.forEach(h => { h.hp = h.stats.hp; }); else if (n.heal) restParty();
+  if (n.pay) { game.gold -= n.pay; sfx('coin'); }
   const notes = [];
   if (n.take) addItem(n.take.item, -n.take.count);
   if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${itemDef(n.give.item).name} x${n.give.count}.`); }
@@ -29,6 +30,11 @@ function open(n) {
   pages = n.text.flatMap(t => chunk(wrap(withDirections(t), width)).map(lines => ({ lines, n })));
   notes.forEach(t => pages.push({ lines: [t], n: {}, note: true }));
   page = 0; shown = 0; list = null; if (n.sfx) sfx(n.sfx);
+}
+/** The last page has been read: open the shop, sleep, or move on. */
+function finish() {
+  if (node.shop) machine.push(State.SHOP, { id: node.shop });                       // resume() carries on afterwards
+  else if (node.rest) { music(null); sfx('rest'); fade.start(() => { restParty(); goTo(node.goto); }, 'black', 80); } else goTo(node.goto);
 }
 const chunk = lines => { const out = []; for (let i = 0; i < lines.length; i += LINES) out.push(lines.slice(i, i + LINES)); return out; };
 const length = () => pages[page].lines.join('').length;
@@ -43,6 +49,7 @@ export const dialogue = {
     const r = dialogueRef(p.ref); d = r.dialogue;
     goTo(r.node || d.start.find(s => check(s.if))?.goto);
   },
+  resume() { goTo(node.goto); },
   update() {
     if (list) {
       const i = list.update();
@@ -57,7 +64,7 @@ export const dialogue = {
     } else if (page === pages.length - 1 && choices().length) {
       list = new List(choices().map(c => ({ label: c.text }))); sfx('cursor');
     } else if (input.pressed('a') || input.pressed('b')) {
-      if (++page < pages.length) { shown = 0; if (pages[page].note) sfx('chest'); } else goTo(node.goto);
+      if (++page < pages.length) { shown = 0; if (pages[page].note) sfx('chest'); } else { page--; finish(); }
     }
   },
   draw(c = ctx) {
@@ -66,6 +73,7 @@ export const dialogue = {
     win(c, BOX.x, BOX.y, BOX.w, BOX.h);
     let x = BOX.x + 10;
     if (n.portrait) { drawPortrait(c, n.portrait, BOX.x + 7, BOX.y + 13); x += 42; }
+    if (list && choices().some(o => o.gold)) { win(c, W - 96, 6, 90, 22); text(c, 'Gold', W - 86, 13, COL.dim); text(c, game.gold, W - 16, 13, undefined, 'right'); }
     if (n.speaker) { const w = textWidth(n.speaker) + 14; win(c, BOX.x + 4, BOX.y - 9, w, 18); text(c, n.speaker, BOX.x + 11, BOX.y - 4, COL.gold); }
     let left = Math.floor(shown);
     lines.forEach((l, i) => { text(c, l.slice(0, Math.max(0, left)), x, BOX.y + 14 + i * 14); left -= l.length; });

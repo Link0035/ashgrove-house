@@ -1,0 +1,29 @@
+{
+  "id": "fern_gear",
+  "name": "Saddle and Steel",
+  "music": "town",
+  "light": [{"ambient": "#a898a8"}],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "W----------W",
+    "WWWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "rack", "at": [1, 2]},
+    {"type": "rack", "at": [9, 2]},
+    {"type": "armor", "at": [4, 2]},
+    {"type": "robe", "at": [3, 2]},
+    {"type": "barrel", "at": [1, 5]},
+    {"type": "crate", "at": [10, 5]},
+    {"type": "anvil", "at": [10, 7]},
+    {"type": "scales", "at": [8, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "fern_gear_keeper", "sprite": "saddler", "at": [6, 3], "facing": "down", "dialogue": "shops#fern_gear"}],
+  "triggers": [{"kind": "door", "at": [6, 8], "to": {"map": "fernreach", "at": [18, 8], "facing": "down"}}]
+}

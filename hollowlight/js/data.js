@@ -1,5 +1,5 @@
 // Loads every JSON file named in data/game.json and checks that they agree.
-export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, maps: {}, dialogues: {} };
+export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, shops: {}, maps: {}, dialogues: {} };
 
 /** read(path) returns parsed JSON. The page passes fetch, the tests pass the file system. */
 export async function loadData(read) {
@@ -44,9 +44,10 @@ export function validate(art) {
   const has = (table, id, where) => need(db[table][id], `${where}: unknown ${table} "${id}"`);
   const bagHas = (id, where) => need(db.items[id] || db.equipment[id], `${where}: unknown item "${id}"`);
   const flagsOnly = (cond, where) => { for (const k of Object.keys(cond || {})) if (k.startsWith('item:')) bagHas(k.slice(5), where); };
+  const priced = (def, where) => need(def?.price >= 2, `${where} needs a price`);
   for (const [n, t] of Object.entries(db.tiles)) { need(art.tiles.has(n), `tiles.json: no painter for "${n}" in js/tiles.js`); need([...t.char].length === 1, `tiles.json: "${n}" needs a single character`); }
   need(Object.keys(db.tileByChar).length === Object.keys(db.tiles).length, 'tiles.json: two tiles share a character');
-  bad.push(...art.spriteProblems(db.sprites), ...art.creatureProblems(), ...art.birdProblems());
+  bad.push(...art.spriteProblems(db.sprites), ...art.creatureProblems(), ...art.birdProblems(), ...art.sceneryProblems());
   for (const [n, c] of Object.entries(db.characters)) {
     has('sprites', c.sprite, `characters.json ${n}`); c.abilities.forEach(a => has('abilities', a.id, `characters.json ${n}`));
     need(db.sprites[c.sprite]?.battle, `characters.json: ${n} needs a sprite with battle stances`); need(art.passives.includes(c.passive), `characters.json: ${n} uses unknown passive "${c.passive}"`);
@@ -60,6 +61,15 @@ export function validate(art) {
     need(e.actions.length || e.phases, `enemies.json: ${n} has no actions`);
   }
   for (const [n, g] of Object.entries(db.equipment)) { need(!db.items[n], `equipment.json: "${n}" is also in items.json`); g.for.forEach(p => has('characters', p, `equipment.json ${n}`)); }
+  for (const [n, s] of Object.entries(db.shops)) {
+    const table = s.kind === 'magic' ? 'abilities' : null;
+    for (const id of [...s.stock, ...(s.later || []).flatMap(l => l.stock)]) {
+      if (!table) { bagHas(id, `shops.json ${n}`); priced(db.items[id] || db.equipment[id], `shops.json ${n}: "${id}"`); continue; }
+      has(table, id, `shops.json ${n}`); priced(db.abilities[id], `shops.json ${n}: "${id}"`); need(db.abilities[id]?.for?.length, `abilities.json: "${id}" is sold but nobody can learn it ("for")`);
+    }
+    need(s.stock.length, `shops.json: ${n} has nothing to sell`);
+  }
+  for (const [n, a] of Object.entries(db.abilities)) (a.for || []).forEach(p => has('characters', p, `abilities.json ${n}`));
   need(db.game.party.length === 4 && Object.keys(db.characters).length === 4, 'The party is exactly four characters');
   db.game.party.forEach(p => has('characters', p, 'game.json party'));
   Object.keys(db.game.items).forEach(i => bagHas(i, 'game.json items'));
@@ -103,6 +113,8 @@ export function validate(art) {
       if (node.goto) go(node.goto, n);
       for (const c of [...(node.choices || []), ...(node.branch || [])]) { go(c.goto, n); flagsOnly(c.if, `${W} ${n}`); }
       for (const g of [node.give, node.take]) if (g?.item) bagHas(g.item, `${W} ${n}`);
+      if (node.shop) has('shops', node.shop, `${W} ${n}`);
+      if (node.pay) need([...Object.values(d.nodes)].flatMap(m => m.choices || []).filter(c => c.goto === n).every(c => c.if?.[`gold:${node.pay}`] === true), `${W}: node "${n}" costs ${node.pay}, so every choice leading to it needs the condition "gold:${node.pay}"`);
       if (node.portrait) has('sprites', node.portrait, `${W} ${n}`);
     }
   }

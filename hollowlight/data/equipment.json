@@ -5,65 +5,87 @@
     "slot": "weapon",
     "for": ["wren"],
     "stats": {"str": 2},
-    "desc": "The lamplighter kept it for opening jars."
+    "desc": "The lamplighter kept it for opening jars.",
+    "price": 20
   },
   "iron_sabre": {
     "name": "Iron Sabre",
     "slot": "weapon",
     "for": ["wren"],
     "stats": {"str": 5},
-    "desc": "Heavier than it looks, and better kept."
+    "desc": "Heavier than it looks, and better kept.",
+    "price": 90
   },
   "thorn_edge": {
     "name": "Thorn Edge",
     "slot": "weapon",
     "for": ["wren"],
     "stats": {"str": 8, "spd": 2},
-    "desc": "Cut from the queen's own crown."
+    "desc": "Cut from the queen's own crown.",
+    "price": 240
   },
-  "rapier": {"name": "Rapier", "slot": "weapon", "for": ["sable"], "stats": {"str": 1, "mag": 1}, "desc": "Conclave issue. Never returned."},
+  "rapier": {
+    "name": "Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 1, "mag": 1},
+    "desc": "Conclave issue. Never returned.",
+    "price": 20
+  },
   "ember_rapier": {
     "name": "Ember Rapier",
     "slot": "weapon",
     "for": ["sable"],
     "stats": {"str": 4, "mag": 3},
     "element": "fire",
-    "desc": "Attacks burn."
+    "desc": "Attacks burn.",
+    "price": 220
   },
-  "mace": {"name": "Mace", "slot": "weapon", "for": ["bram"], "stats": {"str": 2}, "desc": "Plain, blunt and honest."},
+  "mace": {"name": "Mace", "slot": "weapon", "for": ["bram"], "stats": {"str": 2}, "desc": "Plain, blunt and honest.", "price": 20},
   "morningstar": {
     "name": "Morningstar",
     "slot": "weapon",
     "for": ["bram"],
     "stats": {"str": 5},
     "element": "light",
-    "desc": "Attacks strike with light."
+    "desc": "Attacks strike with light.",
+    "price": 200
   },
-  "willow_staff": {"name": "Willow Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 2}, "desc": "Leans toward water."},
+  "willow_staff": {"name": "Willow Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 2}, "desc": "Leans toward water.", "price": 20},
   "rime_staff": {
     "name": "Rime Staff",
     "slot": "weapon",
     "for": ["maeve"],
     "stats": {"mag": 5, "mp": 6},
     "element": "ice",
-    "desc": "Attacks freeze."
+    "desc": "Attacks freeze.",
+    "price": 200
   },
-  "travel_coat": {"name": "Travel Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 2}, "desc": "Good pockets."},
-  "robe": {"name": "Robe", "slot": "armor", "for": ["maeve"], "stats": {"def": 1, "res": 2}, "desc": "Ink on both cuffs."},
-  "chain_mail": {"name": "Chain Mail", "slot": "armor", "for": ["bram", "wren"], "stats": {"def": 4}, "desc": "It has been mended many times."},
+  "travel_coat": {"name": "Travel Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 2}, "desc": "Good pockets.", "price": 20},
+  "robe": {"name": "Robe", "slot": "armor", "for": ["maeve"], "stats": {"def": 1, "res": 2}, "desc": "Ink on both cuffs.", "price": 20},
+  "chain_mail": {
+    "name": "Chain Mail",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 4},
+    "desc": "It has been mended many times.",
+    "price": 50
+  },
   "husk_plate": {
     "name": "Husk Plate",
     "slot": "armor",
     "for": ["bram", "wren"],
     "stats": {"def": 8, "spd": -1},
-    "desc": "Empty when they found it. Mostly."
+    "desc": "Empty when they found it. Mostly.",
+    "price": 420
   },
   "moth_cloak": {
     "name": "Moth Cloak",
     "slot": "armor",
     "for": ["sable", "maeve"],
     "stats": {"def": 4, "res": 5},
-    "desc": "Soft. Leaves dust on everything."
+    "desc": "Soft. Leaves dust on everything.",
+    "price": 300
   },
   "warm_stone": {
     "name": "Warm Stone",
@@ -71,7 +93,8 @@
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"def": 1},
     "resist": ["fire"],
-    "desc": "Halves fire damage."
+    "desc": "Halves fire damage.",
+    "price": 160
   },
   "moth_charm": {
     "name": "Moth Charm",
@@ -79,23 +102,33 @@
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"res": 1},
     "immune": ["poison"],
-    "desc": "The wearer cannot be poisoned."
+    "desc": "The wearer cannot be poisoned.",
+    "price": 160
   },
   "quick_boots": {
     "name": "Quick Boots",
     "slot": "accessory",
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"spd": 3},
-    "desc": "Turns come around sooner."
+    "desc": "Turns come around sooner.",
+    "price": 200
   },
-  "gale_sabre": {"name": "Gale Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 11, "spd": 1}, "desc": "It hums in a crosswind."},
+  "gale_sabre": {
+    "name": "Gale Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 11, "spd": 1},
+    "desc": "It hums in a crosswind.",
+    "price": 440
+  },
   "storm_staff": {
     "name": "Storm Staff",
     "slot": "weapon",
     "for": ["maeve"],
     "stats": {"mag": 9, "mp": 10},
     "element": "light",
-    "desc": "Attacks strike with light."
+    "desc": "Attacks strike with light.",
+    "price": 700
   },
   "glass_rapier": {
     "name": "Glass Rapier",
@@ -103,7 +136,8 @@
     "for": ["sable"],
     "stats": {"str": 9, "mag": 8},
     "element": "ice",
-    "desc": "Attacks freeze. Do not drop it."
+    "desc": "Attacks freeze. Do not drop it.",
+    "price": 1100
   },
   "sun_mace": {
     "name": "Sun Mace",
@@ -111,21 +145,24 @@
     "for": ["bram"],
     "stats": {"str": 12, "mag": 3},
     "element": "light",
-    "desc": "Attacks strike with light."
+    "desc": "Attacks strike with light.",
+    "price": 1100
   },
   "star_robe": {
     "name": "Star Robe",
     "slot": "armor",
     "for": ["sable", "maeve"],
     "stats": {"def": 9, "res": 10},
-    "desc": "The stars on it move, slowly."
+    "desc": "The stars on it move, slowly.",
+    "price": 1300
   },
   "oath_shield": {
     "name": "River Charm",
     "slot": "accessory",
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"def": 4, "res": 4},
-    "desc": "Smooth, green and always cold."
+    "desc": "Smooth, green and always cold.",
+    "price": 900
   },
   "tide_crown": {
     "name": "Tide Crown",
@@ -133,5 +170,194 @@
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"mag": 5, "res": 6, "mp": 12, "spd": 2},
     "desc": "Salt never quite dries on it."
+  },
+  "duel_rapier": {
+    "name": "Duelling Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 3, "mag": 2},
+    "price": 85,
+    "desc": "Balanced for people who apologise first."
+  },
+  "oak_maul": {
+    "name": "Oak Maul",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 4},
+    "price": 80,
+    "desc": "A door hinge is still attached."
+  },
+  "ash_staff": {
+    "name": "Ash Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 3, "mp": 3},
+    "price": 80,
+    "desc": "Good for walking. Better for pointing."
+  },
+  "leather_vest": {
+    "name": "Leather Vest",
+    "slot": "armor",
+    "for": ["wren", "sable"],
+    "stats": {"def": 3, "spd": 1},
+    "price": 55,
+    "desc": "Creaks at the worst moments."
+  },
+  "wool_robe": {
+    "name": "Wool Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 2, "res": 4},
+    "price": 55,
+    "desc": "Itchy, and proud of it."
+  },
+  "feather_sabre": {
+    "name": "Feather Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 7, "spd": 2},
+    "price": 190,
+    "desc": "Light enough to forget. Do not forget it."
+  },
+  "briar_staff": {
+    "name": "Briar Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 6, "mp": 4},
+    "price": 200,
+    "desc": "It has been told to stop growing."
+  },
+  "rider_vest": {
+    "name": "Rider's Vest",
+    "slot": "armor",
+    "for": ["wren", "sable"],
+    "stats": {"def": 5, "spd": 1},
+    "price": 160,
+    "desc": "Padded where a strider would bite."
+  },
+  "scale_mail": {
+    "name": "Scale Mail",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 6},
+    "price": 190,
+    "desc": "Rattles like a purse."
+  },
+  "fern_robe": {
+    "name": "Fern Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 3, "res": 6},
+    "price": 160,
+    "desc": "Dyed green on purpose."
+  },
+  "feather_pin": {
+    "name": "Feather Pin",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"spd": 2},
+    "price": 130,
+    "desc": "Turns come around a little sooner."
+  },
+  "tide_rapier": {
+    "name": "Tide Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 6, "mag": 5},
+    "element": "ice",
+    "price": 340,
+    "desc": "Attacks freeze."
+  },
+  "anchor_mace": {
+    "name": "Anchor Mace",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 8},
+    "price": 350,
+    "desc": "Once held a ferry. Barely."
+  },
+  "coral_staff": {
+    "name": "Coral Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 7, "mp": 8},
+    "price": 340,
+    "desc": "You can hear the sea in it. It is complaining."
+  },
+  "oilskin_coat": {
+    "name": "Oilskin Coat",
+    "slot": "armor",
+    "for": ["wren", "sable"],
+    "stats": {"def": 7, "res": 3},
+    "price": 320,
+    "desc": "Everything slides off, including compliments."
+  },
+  "sea_robe": {
+    "name": "Sea Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 5, "res": 8},
+    "price": 340,
+    "desc": "Hemmed with small lead weights."
+  },
+  "sealskin_wrap": {
+    "name": "Sealskin Wrap",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"def": 2},
+    "resist": ["ice"],
+    "price": 220,
+    "desc": "Halves ice damage."
+  },
+  "forge_blade": {
+    "name": "Forge Blade",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 13},
+    "element": "fire",
+    "price": 720,
+    "desc": "Attacks burn. Still a bit warm."
+  },
+  "cinder_rapier": {
+    "name": "Cinder Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 8, "mag": 7},
+    "element": "fire",
+    "price": 700,
+    "desc": "Attacks burn."
+  },
+  "rivet_hammer": {
+    "name": "Rivet Hammer",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 10},
+    "price": 640,
+    "desc": "Sold with one careful owner. Ottoline."
+  },
+  "forge_plate": {
+    "name": "Forge Plate",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 10, "res": 2},
+    "price": 680,
+    "desc": "Every rivet is signed."
+  },
+  "ember_robe": {
+    "name": "Ember Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 6, "res": 9},
+    "resist": ["fire"],
+    "price": 640,
+    "desc": "Halves fire damage."
+  },
+  "power_band": {
+    "name": "Power Band",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"str": 4},
+    "price": 520,
+    "desc": "Too tight. That is how it works."
   }
 }

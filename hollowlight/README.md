@@ -28,14 +28,15 @@ The story has eight chapters, listed under **Map** in the menu; the first four a
 | `js/battle.js` | `BATTLE`: the flow of a fight, player choices, rewards |
 | `js/battle-rules.js` | Turn order, damage, statuses, enemy and boss decisions |
 | `js/battle-view.js` | Draws the battle and the turn-order strip |
-| `js/menu.js` | `MENU`: party, equipment, items, save, sound |
+| `js/menu.js` | `MENU`: party, equipment, items, magic, map, save, sound |
+| `js/shop.js` | `SHOP`: buying, selling and learning spells |
 | `js/mechanics.js` | Each hero's passive and special command |
 | `js/data.js` | Loads and checks all JSON |
 | `js/party.js` | Everything in a save file, levelling, story flags |
 | `js/story.js` | Chapters, known places, directions in dialogue |
 | `js/flight.js` | The airship's Mode 7 view and landing |
 | `js/tiles.js` | Procedural terrain, props and backdrops |
-| `js/art/` | Letter grids for every character, creature and vehicle |
+| `js/art/` | Letter grids for every character, creature, vehicle and shop fitting |
 | `js/sprites.js`, `monsters.js`, `vehicles.js` | Stamp those grids onto 1x canvases |
 | `js/audio.js` | Synthesised sound effects and music |
 | `js/input.js`, `ui.js` | Virtual pad; font, windows and lists |
@@ -57,6 +58,15 @@ States stack: `machine.push(State.DIALOGUE, {...})` opens one over the current s
 - **Equipment.** Three slots: `weapon`, `armor`, `accessory`. Pieces add stats and may set the attack `element`, `resist` elements or make the wearer `immune` to poison.
 - **Statuses.** `poison`, `guard` (half damage) and `cover`, counted in the target's own turns.
 - **Bosses.** Set `boss: true` and list `phases`. A phase lasts until HP falls to its `until` fraction and can change stats, weaknesses and actions. `pattern` loops through actions in order; without one they are picked by `weight`.
+
+## Towns, shops and inns
+
+Every town has four buildings, marked by the sign beside the door: equipment, items, magic and an inn.
+
+- **Shops** are listed in `data/shops.json`: a `name`, a `kind` (`gear`, `item` or `magic`), the `stock`, and `later` stock that arrives with a story flag. Prices sit on the goods themselves (`price` in `items.json`, `equipment.json` and `abilities.json`). Shops buy at half price; anything without a price cannot be sold.
+- **Magic shops** teach an ability to one hero. `for` lists who can learn it, and the save keeps it in `learned`. Healing spells also work from the menu.
+- **Inns** restore HP and MP, and the party wakes there after a defeat. A party that cannot pay is let in free. Wells restore HP only.
+- **Counters.** A tile with `"counter": true` lets the player talk to whoever stands behind it.
 
 ## Sprites
 
@@ -110,7 +120,7 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 }
 ```
 
-Nodes may also use `take`, `give: {"gold": 40}`, `heal: true`, `sfx`, and `branch` (a silent list of `if`/`goto`). An `if` compares story flags; `"item:herb": true` asks about the bag.
+Nodes may also use `take`, `give: {"gold": 40}`, `heal: true` (or `"hp"`), `pay: 20`, `rest: true` (a night's sleep), `shop: "wick_item"` (opens it, then follows `goto`), `sfx`, and `branch` (a silent list of `if`/`goto`). An `if` compares story flags; `"item:herb": true` asks about the bag and `"gold:20": true` about the purse. A choice with `"gold": true` shows the party's gold.
 
 **Abilities, items, equipment, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`; new passives and commands also need their name in `characters.schema.json`. New tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
 

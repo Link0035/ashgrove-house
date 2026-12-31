@@ -37,10 +37,18 @@ const mooring = () => (map.airship && game.flags.has_airship ? game.airship || m
 const shipAt = (x, y) => { const s = mooring(); return !!s && s[0] === x && s[1] === y; };
 const playMusic = () => music(game.ride === 'air' ? 'flight' : game.ride === 'bird' ? 'ride' : map.music);
 
+/** The nearest free tile, in case a town was rebuilt since the game was saved. */
+function openTile(m, at) {
+  const free = ([x, y]) => !isSolid(m, x, y, PROPS, check, game.ride);
+  if (free(at) || m.overworld) return at;
+  for (let r = 1; r < 12; r++) for (let y = at[1] - r; y <= at[1] + r; y++) for (let x = at[0] - r; x <= at[0] + r; x++) if (free([x, y]) && !m.triggers.some(t => covers(t, x, y))) return [x, y];
+  return at;
+}
 /** Put the party on a map. */
 export function enterMap(id, at, facing) {
   map = db.maps[id];
   if (!map.overworld) game.ride = null;                        // striders wait outside
+  at = openTile(map, at);
   if (map.rest) game.home = { map: id, at: [...at], facing };
   hero = makeActor(null, at, facing);
   trail = game.party.slice(1).map(() => makeActor(null, at, facing));
@@ -100,7 +108,8 @@ function startBattle(params) {
 
 /** Talk to, read or open whatever the hero is facing. */
 function interact() {
-  const x = hero.x + DIRS[hero.facing][0], y = hero.y + DIRS[hero.facing][1], n = npcAt(x, y);
+  const [dx, dy] = DIRS[hero.facing], reach = tileAt(map, hero.x + dx, hero.y + dy)?.counter ? 2 : 1;      // shopkeepers serve across the counter
+  const x = hero.x + dx * reach, y = hero.y + dy * reach, n = npcAt(x, y);
   if (n) { if (n.moving) return; n.facing = OPPOSITE[hero.facing]; machine.push(State.DIALOGUE, { ref: n.def.dialogue }); return; }
   const chest = found(map.props.filter(p => p.item), x, y);
   if (chest) {

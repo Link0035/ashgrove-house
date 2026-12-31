@@ -1,0 +1,35 @@
+{
+  "id": "salt_inn",
+  "name": "The Fog Bell",
+  "music": "town",
+  "light": [{"ambient": "#a090a8"}],
+  "rows": [
+    "              ",
+    "WWWWWWWWWWWWWW",
+    "W-----W------W",
+    "W-----W------W",
+    "W-----W-kkkkkW",
+    "W-----W------W",
+    "Wrrrr--------W",
+    "Wrrrr--------W",
+    "W------------W",
+    "WWWWWWWWW-WWWW"
+  ],
+  "props": [
+    {"type": "potions", "at": [11, 2]},
+    {"type": "ledger", "at": [9, 4], "offset": [0, -7]},
+    {"type": "hearth", "at": [8, 2]},
+    {"type": "bed", "at": [5, 2]},
+    {"type": "bed", "at": [3, 2]},
+    {"type": "bed", "at": [1, 2]},
+    {"type": "candles", "at": [4, 2]},
+    {"type": "table", "at": [3, 6]},
+    {"type": "barrel", "at": [12, 8]}
+  ],
+  "npcs": [
+    {"id": "salt_inn_keeper", "sprite": "innkeeper", "at": [10, 3], "facing": "down", "dialogue": "shops#salt_inn"},
+    {"id": "salt_guest", "sprite": "villager", "at": [1, 6], "facing": "right", "dialogue": "shops#salt_guest"}
+  ],
+  "rest": true,
+  "triggers": [{"kind": "door", "at": [9, 9], "to": {"map": "saltmere", "at": [4, 8], "facing": "down"}}]
+}

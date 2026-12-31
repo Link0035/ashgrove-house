@@ -1,0 +1,19 @@
+{
+  "id": "salt_gear",
+  "name": "The Keel",
+  "music": "town",
+  "light": [{"ambient": "#a898a8"}],
+  "rows": ["            ", "WWWWWWWWWWWW", "W----------W", "W----------W", "WkkkkkkkkkkW", "W----------W", "W----------W", "WWWWW-WWWWWW"],
+  "props": [
+    {"type": "rack", "at": [1, 2]},
+    {"type": "rack", "at": [7, 2]},
+    {"type": "armor", "at": [10, 2]},
+    {"type": "armor", "at": [4, 2]},
+    {"type": "robe", "at": [10, 5]},
+    {"type": "barrel", "at": [1, 5]},
+    {"type": "crate", "at": [1, 6]},
+    {"type": "scales", "at": [7, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "salt_gear_keeper", "sprite": "shipwright", "at": [5, 3], "facing": "down", "dialogue": "shops#salt_gear"}],
+  "triggers": [{"kind": "door", "at": [5, 7], "to": {"map": "saltmere", "at": [15, 8], "facing": "down"}}]
+}

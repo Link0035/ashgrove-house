@@ -89,5 +89,170 @@
     "fx": "heal",
     "effects": [{"type": "cure"}, {"type": "heal", "power": 10, "stat": "mag"}],
     "desc": "Cures poison and restores a little HP."
+  },
+  "hamstring": {
+    "name": "Hamstring",
+    "mp": 4,
+    "target": "enemy",
+    "school": "blade",
+    "fx": "slash",
+    "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.35}],
+    "for": ["wren"],
+    "price": 70,
+    "desc": "A low cut that pushes the enemy's turn back."
+  },
+  "ward": {
+    "name": "Ward",
+    "mp": 5,
+    "target": "ally",
+    "school": "white",
+    "fx": "guard",
+    "effects": [{"type": "status", "status": "guard", "turns": 2}],
+    "for": ["bram", "maeve"],
+    "price": 80,
+    "desc": "Halves the damage one ally takes for a while."
+  },
+  "wildfire": {
+    "name": "Wildfire",
+    "mp": 7,
+    "target": "enemies",
+    "school": "black",
+    "fx": "fire",
+    "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "fire"}],
+    "for": ["sable", "maeve"],
+    "price": 90,
+    "desc": "Fire damage to all enemies."
+  },
+  "hail": {
+    "name": "Hail",
+    "mp": 9,
+    "target": "enemies",
+    "school": "black",
+    "fx": "ice",
+    "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "ice"}],
+    "for": ["sable", "maeve"],
+    "price": 170,
+    "desc": "Ice damage to all enemies."
+  },
+  "tailwind": {
+    "name": "Tailwind",
+    "mp": 6,
+    "target": "ally",
+    "school": "white",
+    "fx": "dust",
+    "effects": [{"type": "hasten", "amount": 0.6}],
+    "for": ["sable", "maeve"],
+    "price": 180,
+    "desc": "Brings one ally's next turn closer."
+  },
+  "rekindle": {
+    "name": "Rekindle",
+    "mp": 14,
+    "target": "fallen",
+    "school": "white",
+    "fx": "light",
+    "effects": [{"type": "revive", "ratio": 0.35}],
+    "for": ["bram", "maeve"],
+    "price": 240,
+    "desc": "Revives a fallen ally."
+  },
+  "tide_cut": {
+    "name": "Tide Cut",
+    "mp": 7,
+    "target": "enemy",
+    "school": "blade",
+    "fx": "ice",
+    "effects": [{"type": "damage", "power": 26, "stat": "str", "element": "ice"}],
+    "for": ["wren"],
+    "price": 320,
+    "desc": "A freezing sword stroke."
+  },
+  "great_mend": {
+    "name": "Great Mend",
+    "mp": 9,
+    "target": "ally",
+    "school": "white",
+    "fx": "heal",
+    "effects": [{"type": "heal", "power": 42, "stat": "mag"}],
+    "for": ["sable", "bram", "maeve"],
+    "price": 320,
+    "desc": "Restores a lot of HP to one ally."
+  },
+  "flare": {
+    "name": "Flare",
+    "mp": 11,
+    "target": "enemy",
+    "school": "black",
+    "fx": "fire",
+    "effects": [{"type": "damage", "power": 36, "stat": "mag", "element": "fire"}],
+    "for": ["sable"],
+    "price": 360,
+    "desc": "Heavy fire damage to one enemy."
+  },
+  "lull": {
+    "name": "Lull",
+    "mp": 10,
+    "target": "enemies",
+    "school": "white",
+    "fx": "dust",
+    "effects": [{"type": "delay", "amount": 0.4}],
+    "for": ["maeve"],
+    "price": 340,
+    "desc": "Pushes back the turn of every enemy."
+  },
+  "whirl": {
+    "name": "Whirling Cut",
+    "mp": 10,
+    "target": "enemies",
+    "school": "blade",
+    "fx": "slash",
+    "effects": [{"type": "damage", "power": 18, "stat": "str", "element": "none"}],
+    "for": ["wren"],
+    "price": 660,
+    "desc": "A long, wide cut at every enemy."
+  },
+  "vow_blow": {
+    "name": "Vow Blow",
+    "mp": 8,
+    "target": "enemy",
+    "school": "blade",
+    "fx": "light",
+    "effects": [{"type": "damage", "power": 30, "stat": "str", "element": "light"}],
+    "for": ["bram"],
+    "price": 640,
+    "desc": "A heavy blow of light."
+  },
+  "glacier": {
+    "name": "Glacier",
+    "mp": 14,
+    "target": "enemy",
+    "school": "black",
+    "fx": "ice",
+    "effects": [{"type": "damage", "power": 44, "stat": "mag", "element": "ice"}],
+    "for": ["sable", "maeve"],
+    "price": 700,
+    "desc": "Heavy ice damage to one enemy."
+  },
+  "sunlance": {
+    "name": "Sunlance",
+    "mp": 14,
+    "target": "enemy",
+    "school": "black",
+    "fx": "light",
+    "effects": [{"type": "damage", "power": 42, "stat": "mag", "element": "light"}],
+    "for": ["maeve"],
+    "price": 720,
+    "desc": "Heavy light damage to one enemy."
+  },
+  "dawn": {
+    "name": "Dawn",
+    "mp": 18,
+    "target": "allies",
+    "school": "white",
+    "fx": "heal",
+    "effects": [{"type": "cure"}, {"type": "heal", "power": 26, "stat": "mag"}],
+    "for": ["maeve"],
+    "price": 800,
+    "desc": "Heals the whole party and cures poison."
   }
 }

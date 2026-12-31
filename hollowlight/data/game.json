@@ -23,8 +23,24 @@
     "reed_isle",
     "sealed_valley",
     "glass_isle",
-    "lone_isle"
+    "lone_isle",
+    "wick_gear",
+    "wick_item",
+    "wick_magic",
+    "fern_gear",
+    "fern_item",
+    "fern_magic",
+    "salt_gear",
+    "salt_item",
+    "salt_magic",
+    "ember_gear",
+    "ember_item",
+    "ember_magic",
+    "wick_inn",
+    "fern_inn",
+    "salt_inn",
+    "ember_inn"
   ],
-  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far"],
-  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story"]
+  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far", "shops"],
+  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story", "shops"]
 }

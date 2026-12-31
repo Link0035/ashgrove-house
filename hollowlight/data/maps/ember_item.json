@@ -1,0 +1,18 @@
+{
+  "id": "ember_item",
+  "name": "The Ash Counter",
+  "music": "town",
+  "light": [{"ambient": "#a898a8"}],
+  "rows": ["          ", "WWWWWWWWWW", "W--------W", "W--------W", "WkkkkkkkkW", "W--------W", "W--------W", "WWWWW-WWWW"],
+  "props": [
+    {"type": "potions", "at": [1, 2]},
+    {"type": "potions", "at": [7, 2]},
+    {"type": "crate", "at": [4, 2]},
+    {"type": "crate", "at": [1, 5]},
+    {"type": "barrel", "at": [8, 5]},
+    {"type": "barrel", "at": [8, 6]},
+    {"type": "ledger", "at": [7, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "ember_item_keeper", "sprite": "ash_boy", "at": [5, 3], "facing": "down", "dialogue": "shops#ember_item"}],
+  "triggers": [{"kind": "door", "at": [5, 7], "to": {"map": "emberholt", "at": [10, 7], "facing": "down"}}]
+}

@@ -42,7 +42,9 @@
     "waiting": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["One great lens. One heart coil from the Old Foundry, up the {way:emberholt:foundry} road. Then we find out if I am a genius or a warning."]
+      "text": [
+        "One great lens. One heart coil from the Old Foundry, up the {way:emberholt:foundry} road. Then we find out if I am a genius or a warning."
+      ]
     },
     "need_lens": {
       "speaker": "Ottoline",
@@ -90,7 +92,6 @@
       "text": ["The hull of an airship, on blocks. Somebody has carved four small notches by the rail, at four different heights."]
     },
     "man": {"text": ["\"We asked her to build a bridge. This is what we got.\""]},
-    "shut": {"text": ["A workshop, stacked to the ceiling. Something inside ticks, stops, and ticks again."]},
     "sign": {"text": ["EMBERHOLT. Old Foundry, {way:emberholt:foundry} road. Closed. Really closed."]}
   }
 }

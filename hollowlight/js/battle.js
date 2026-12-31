@@ -45,8 +45,8 @@ function applyEffect(u, act, e, t) {
     if (t.hero) { B.shake = 8; sfx('hurt'); }
     if (t.hp <= 0) t.status = {};
   } else if (t.hp <= 0 && e.type !== 'revive') { return; } else if (e.type === 'status') {
-    if (rules.inflict(t, e) && e.status === 'poison') pop(t, 'Poison', '#c890f0', 20);
-  } else if (e.type === 'delay') { rules.pushBack(t, e.amount); pop(t, 'Pushed back', COL.gold, 24); } else if (e.type === 'cure') { delete t.status.poison; } else {
+    if (rules.inflict(t, e)) pop(t, { poison: 'Poison', guard: 'Guarded' }[e.status] || '', e.status === 'poison' ? '#c890f0' : COL.mp, act.effects.length > 1 ? 20 : 0);
+  } else if (e.type === 'delay') { rules.pushBack(t, e.amount); pop(t, 'Pushed back', COL.gold, 24); } else if (e.type === 'hasten') { if (t === u) u.hurry = e.amount; else rules.pullForward(t, e.amount); pop(t, 'Hurried', COL.gold); } else if (e.type === 'cure') { if (t.status.poison) pop(t, 'Cured', COL.hp); delete t.status.poison; } else {
     const n = applySupport(e, t.hero || t, u.stats.mag);
     if (n != null && e.type === 'revive') { t.status = {}; rules.endTurn(t); }
     if (n != null || act.effects.length === 1) pop(t, n ?? 'No effect', n == null ? COL.dim : e.type === 'restore_mp' ? COL.mp : COL.hp);
@@ -106,7 +106,7 @@ function* chooseFrom(items, describe) {
 }
 function* chooseSpell(u, spells) {
   const cost = a => costOf(u, a);
-  const i = yield* chooseFrom(spells.map(a => ({ label: a.name, right: cost(a) || 'Free', disabled: cost(a) > u.mp })), j => spells[j].desc);
+  const i = yield* chooseFrom(spells.map(a => ({ label: a.name, right: cost(a) || 'Free', disabled: cost(a) > u.mp || a.target === 'fallen' && !B.heroes.some(h => h.hp <= 0) })), j => spells[j].desc);
   return i < 0 ? null : spells[i];
 }
 
@@ -116,14 +116,14 @@ const toolkit = {
   hideMenu() { B.menu = null; },
   *announce(message, fx, u) { B.message = message; sfx(fx); B.fx = { kind: fx, list: [u], t: 0 }; for (; B.fx.t < FX_LEN; B.fx.t++) yield; B.fx = null; yield* wait(18); B.message = null; },
   /** Re-aim the second half of a double action if its target has fallen. */
-  stillValid(act, list) { const ok = alive(list); return ok.length ? ok : act.target.startsWith('enem') ? alive(B.enemies).slice(0, 1) : alive(B.heroes).slice(0, 1); },
+  stillValid(act, list) { if (act.target === 'fallen') return list; const ok = alive(list); return ok.length ? ok : act.target.startsWith('enem') ? alive(B.enemies).slice(0, 1) : alive(B.heroes).slice(0, 1); },
 };
 
 /** One hero turn. Returns 'fled' if the party got away. */
 function* heroTurn(u) {
   const ch = charOf(u.hero), cmd = ch.command, special = COMMANDS[cmd.type], spells = knownAbilities(u.hero).map(id => db.abilities[id]);
   let cursor = 0;
-  const finish = (act, delay = 1) => { B.menu = null; passive(u).after?.(u, act); rules.endTurn(u, delay); return null; };
+  const finish = (act, delay = 1) => { B.menu = null; passive(u).after?.(u, act); rules.endTurn(u, Math.max(.2, delay - (u.hurry || 0))); u.hurry = 0; return null; };
   for (;;) {
     const bag = Object.keys(game.items).filter(id => itemDef(id).effects), boss = B.enemies.some(e => e.def.boss);
     const root = new List([
@@ -150,7 +150,7 @@ function* heroTurn(u) {
       const it = itemDef(bag[i]), t = yield* chooseTargets(it.target, u); if (!t) continue;
       addItem(bag[i], -1); B.menu = null; yield* perform(u, it, t); return finish({}, ITEM);
     }
-    if (r === 4) { u.status.guard = 1; B.menu = null; yield* toolkit.announce(`${u.name} braces.`, 'guard', u); return finish({}, DEFEND); }
+    if (r === 4) { u.status.guard = Math.max(1, u.status.guard || 0); B.menu = null; yield* toolkit.announce(`${u.name} braces.`, 'guard', u); return finish({}, DEFEND); }
     if (r === 5) {
       B.menu = null; const speed = l => alive(l).reduce((s, h) => s + h.stats.spd, 0) / alive(l).length;
       const ok = Math.random() < .55 + (speed(B.heroes) - speed(B.enemies)) * .03 + B.fleeTries++ * .15;

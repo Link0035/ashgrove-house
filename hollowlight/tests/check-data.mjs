@@ -9,10 +9,11 @@ const { tileNames, PROPS, BACKDROPS } = await import('../js/tiles.js');
 const { spriteProblems } = await import('../js/sprites.js');
 const { monsterNames, monsterColors, creatureProblems } = await import('../js/monsters.js');
 const { birdProblems } = await import('../js/vehicles.js');
+const { sceneryProblems } = await import('../js/art/scenery.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
 const { songNames } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
-const bad = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
+const bad = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
 
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');
@@ -55,9 +56,16 @@ for (const c of story) if (c.grants) {                          // the ride is h
   if (givers.length !== 1) bad.push(`story.json: "${c.done}" is set by ${givers.length} dialogue nodes, expected 1`);
 }
 for (const [id, m] of Object.entries(db.maps)) {
-  const near = o => { const [w, h] = o.size || PROPS[o.type]?.solid || [1, 1]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (next(o.at[0] + x, o.at[1] + y).some(([a, b]) => seen.has(`${id},${a},${b}`))) return true; return false; };
+  const across = ([x, y], [a, b]) => (tileAt(m, a, b)?.counter ? [2 * a - x, 2 * b - y] : [a, b]);               // shopkeepers are reached over a counter
+  const near = o => { const [w, h] = o.size || PROPS[o.type]?.solid || [1, 1]; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (next(o.at[0] + x, o.at[1] + y).map(q => across([o.at[0] + x, o.at[1] + y], q)).some(([a, b]) => seen.has(`${id},${a},${b}`))) return true; return false; };
   for (const t of m.triggers) if (!seen.has(`${id},${t.at}`)) bad.push(`maps/${id}.json: exit at ${t.at} cannot be reached`);
   for (const o of [...m.npcs, ...m.spots, ...m.props.filter(p => p.item || p.dialogue)]) if (!near(o)) bad.push(`maps/${id}.json: ${o.id || o.type || o.dialogue} at ${o.at} cannot be reached`);
 }
+// Every town has the four services, each offered by a keeper in the right room; everything but key items has a price.
+for (const t of ['wick', 'fern', 'salt', 'ember']) for (const k of ['gear', 'item', 'magic', 'inn']) {
+  const id = `${t}_${k}`, room = db.maps[id];
+  if (!room || !room.npcs.some(n => { const start = db.dialogues.shops.nodes[n.dialogue.split('#')[1]]; const seenNodes = new Set(), walk = x => { if (!x || seenNodes.has(x)) return false; seenNodes.add(x); return !!x.rest || x.shop === id || [x.goto, ...(x.branch || []).map(b => b.goto), ...(x.choices || []).map(c => c.goto)].some(g => walk(db.dialogues.shops.nodes[g])); }; return walk(start); })) bad.push(`${id}: no keeper offers this service`);
+}
+for (const [k, g] of Object.entries({ ...db.items, ...db.equipment })) if (!g.price && !g.key && k !== 'tide_crown') bad.push(`"${k}" has no price`);
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`Data OK: ${Object.keys(db.maps).length} maps, ${seen.size} reachable tiles, ${Object.keys(db.dialogues).length} dialogues.\nStory: airship after chapter ${shipAt} of ${story.length}. Reachable tiles on foot ${reach.foot.size}, by strider ${reach.bird.size}, by airship ${reach.airship.size}.`);

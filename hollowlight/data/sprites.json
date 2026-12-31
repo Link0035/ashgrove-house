@@ -101,5 +101,138 @@
     "cloth": ["#54307c", "#a464b4", "#e8a8d0"],
     "boots": "#5c2c40",
     "trim": "#f0c8d8"
+  },
+  "smith": {
+    "head": "elder",
+    "body": "apron",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#4c2448", "#945038", "#d89858"],
+    "legs": "#544868",
+    "boots": "#3c2438",
+    "trim": "#7c5040",
+    "skin": ["#74404c", "#c08058"]
+  },
+  "grocer": {
+    "head": "bun",
+    "body": "apron",
+    "hair": ["#6c1c40", "#c84828", "#f8a048"],
+    "cloth": ["#1c4460", "#2c8470", "#88d088"],
+    "legs": "#80603c",
+    "boots": "#4c2c38",
+    "trim": "#f4ecd8"
+  },
+  "hedge_mage": {
+    "head": "hood",
+    "body": "robe",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#2c2468", "#5048a0", "#9c98d8"],
+    "boots": "#3c2448",
+    "trim": "#e0a838"
+  },
+  "innkeeper": {
+    "head": "short",
+    "body": "apron",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#70285c", "#cc5c70", "#f8b098"],
+    "legs": "#544868",
+    "boots": "#4c2c38",
+    "trim": "#f4ecd8"
+  },
+  "saddler": {
+    "head": "ponytail",
+    "body": "apron",
+    "hair": ["#905030", "#d8a838", "#f8ec90"],
+    "cloth": ["#5c3050", "#a06038", "#e0a860"],
+    "legs": "#94704c",
+    "boots": "#4c2c38",
+    "trim": "#5c3c40"
+  },
+  "feed_man": {
+    "head": "short",
+    "body": "apron",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#24483c", "#5c8840", "#b8c868"],
+    "legs": "#80603c",
+    "boots": "#4c2c38",
+    "trim": "#d8c088"
+  },
+  "moss_mage": {
+    "head": "hood",
+    "body": "robe",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#1c3c50", "#387858", "#90b868"],
+    "boots": "#3c2c40",
+    "trim": "#e8d8a0",
+    "skin": ["#74404c", "#c08058"]
+  },
+  "host": {
+    "head": "bun",
+    "body": "robe",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#24245c", "#345898", "#68a0cc"],
+    "boots": "#3c2c40",
+    "trim": "#f4ecd8"
+  },
+  "shipwright": {
+    "head": "ponytail",
+    "body": "apron",
+    "hair": ["#1c1c40", "#3c3460", "#7c70a0"],
+    "cloth": ["#24245c", "#345898", "#68a0cc"],
+    "legs": "#5c5c84",
+    "boots": "#3c2c40",
+    "trim": "#a87850",
+    "skin": ["#74404c", "#c08058"]
+  },
+  "chandler": {
+    "head": "sailor",
+    "body": "apron",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#403868", "#746c98", "#b8b0c0"],
+    "legs": "#5c5c84",
+    "boots": "#3c2c40",
+    "trim": "#f4ecd8"
+  },
+  "glass_mage": {
+    "head": "long",
+    "body": "robe",
+    "hair": ["#905030", "#d8a838", "#f8ec90"],
+    "cloth": ["#1c4470", "#3088a0", "#90d8c8"],
+    "boots": "#3c2c40",
+    "trim": "#f4f0e0"
+  },
+  "riveter": {
+    "head": "goggles",
+    "body": "apron",
+    "hair": ["#6c1c40", "#c84828", "#f8a048"],
+    "cloth": ["#3c3050", "#686078", "#a8a0a0"],
+    "legs": "#544868",
+    "boots": "#3c2438",
+    "trim": "#a8603c"
+  },
+  "ash_boy": {
+    "head": "short",
+    "body": "apron",
+    "hair": ["#1c1c40", "#3c3460", "#7c70a0"],
+    "cloth": ["#683040", "#b86848", "#f0b070"],
+    "legs": "#544868",
+    "boots": "#3c2438",
+    "trim": "#c8c0b0"
+  },
+  "fire_mage": {
+    "head": "hood",
+    "body": "robe",
+    "hair": ["#1c1c40", "#3c3460", "#7c70a0"],
+    "cloth": ["#601848", "#b02840", "#f08850"],
+    "boots": "#3c2448",
+    "trim": "#f4cc58"
+  },
+  "traveller": {
+    "head": "hood",
+    "body": "shirt",
+    "hair": ["#1c1c40", "#3c3460", "#7c70a0"],
+    "cloth": ["#4c4030", "#807048", "#c0b080"],
+    "legs": "#544868",
+    "boots": "#3c2438",
+    "trim": "#a8603c"
   }
 }

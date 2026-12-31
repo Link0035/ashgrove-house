@@ -1,0 +1,17 @@
+{
+  "id": "fern_magic",
+  "name": "Moss and Letters",
+  "music": "town",
+  "light": [{"ambient": "#7898a0"}],
+  "rows": ["          ", "WWWWWWWWWW", "W--------W", "W--------W", "WkkkkkkkkW", "W--------W", "W---rrr--W", "W---rrr--W", "WWWWW-WWWW"],
+  "props": [
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "cauldron", "at": [4, 2]},
+    {"type": "orb", "at": [8, 5]},
+    {"type": "tomes", "at": [1, 6]},
+    {"type": "candles", "at": [7, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "fern_magic_keeper", "sprite": "moss_mage", "at": [5, 3], "facing": "down", "dialogue": "shops#fern_magic"}],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "fernreach", "at": [5, 18], "facing": "down"}}]
+}

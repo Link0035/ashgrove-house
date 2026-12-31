@@ -89,7 +89,9 @@
     "after": {
       "speaker": "Juna",
       "portrait": "juna",
-      "text": ["Press Z on open ground outside to ride, and Z again to get down. Saltmere is {way:fernreach:saltmere}, over the wide river."]
+      "text": [
+        "Press Z on open ground outside to ride, and Z again to get down. Saltmere is {way:fernreach:saltmere}, over the wide river."
+      ]
     },
     "hollow": {
       "text": ["A strider stands frozen between the ferns. Things with pale wings are circling it, very patiently.", "They notice you."]
@@ -103,8 +105,6 @@
     "man": {"text": ["\"The birds know when it is getting dark. Lately they never sit down.\""]},
     "girl": {"text": ["\"I am going to have a strider when I am eight. Juna said nine. We are negotiating.\""]},
     "sign": {"text": ["FERNREACH. Striders for hire. Please count your fingers before and after."]},
-    "shut": {"text": ["The door is barred. A small voice says there is nobody home."]},
-    "inn": {"text": ["A bed, a hot meal and a door that locks. Everyone wakes up feeling better."], "heal": true, "sfx": "heal"},
     "early": {
       "speaker": "Juna",
       "portrait": "juna",

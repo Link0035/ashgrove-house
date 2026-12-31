@@ -1,0 +1,41 @@
+{
+  "$schema": "schema/shops.schema.json",
+  "wick_gear": {
+    "name": "Hob's Forge",
+    "kind": "gear",
+    "stock": ["duel_rapier", "oak_maul", "ash_staff", "iron_sabre", "leather_vest", "wool_robe", "chain_mail"]
+  },
+  "wick_item": {
+    "name": "Tilly's Sundries",
+    "kind": "item",
+    "stock": ["herb", "bitterleaf", "lamp_oil", "spark_dust"],
+    "later": [{"if": {"chapter1_done": true}, "stock": ["sunherb"]}]
+  },
+  "wick_magic": {"name": "The Back Room", "kind": "magic", "stock": ["hamstring", "ward", "wildfire"]},
+  "fern_gear": {
+    "name": "Saddle and Steel",
+    "kind": "gear",
+    "stock": ["feather_sabre", "oak_maul", "briar_staff", "rider_vest", "scale_mail", "fern_robe", "feather_pin"]
+  },
+  "fern_item": {"name": "The Feed Store", "kind": "item", "stock": ["herb", "sunherb", "bitterleaf", "lamp_oil", "spark_dust"]},
+  "fern_magic": {"name": "Moss and Letters", "kind": "magic", "stock": ["hail", "tailwind", "rekindle", "hamstring", "ward", "wildfire"]},
+  "salt_gear": {
+    "name": "The Keel",
+    "kind": "gear",
+    "stock": ["tide_rapier", "anchor_mace", "coral_staff", "feather_sabre", "oilskin_coat", "sea_robe", "scale_mail", "sealskin_wrap"]
+  },
+  "salt_item": {
+    "name": "Harbour Chandlery",
+    "kind": "item",
+    "stock": ["herb", "sunherb", "bitterleaf", "lamp_oil", "spark_dust"],
+    "later": [{"if": {"chapter3_done": true}, "stock": ["bright_oil", "warm_stone"]}]
+  },
+  "salt_magic": {"name": "The Glass Net", "kind": "magic", "stock": ["tide_cut", "great_mend", "flare", "lull", "tailwind", "rekindle"]},
+  "ember_gear": {
+    "name": "Rivet and Sons",
+    "kind": "gear",
+    "stock": ["forge_blade", "cinder_rapier", "rivet_hammer", "coral_staff", "forge_plate", "ember_robe", "power_band", "quick_boots"]
+  },
+  "ember_item": {"name": "The Ash Counter", "kind": "item", "stock": ["herb", "sunherb", "bitterleaf", "lamp_oil", "bright_oil", "spark_dust"]},
+  "ember_magic": {"name": "Slow Fire", "kind": "magic", "stock": ["whirl", "vow_blow", "glacier", "sunlance", "dawn", "great_mend", "lull"]}
+}

@@ -8,11 +8,11 @@
     "TTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTT",
     "TT....................TT",
-    "TT......,....T........TT",
-    "TT.,..................TT",
+    "TT......,.............TT",
     "TT....................TT",
-    "TT.................,..TT",
-    "TT.......*....*.......TT",
+    "TT....................TT",
+    "TT....................TT",
+    "TT.......*.:..*.......TT",
     "TT...:....:::.....:...TT",
     "TT..:::::::::::::::::.TT",
     "TT..:::::::::::::::::.TT",
@@ -21,16 +21,18 @@
     "TT.,..*...:::..F:FFFF.TT",
     "TT........:::..F:,,,F.TT",
     "TT...,....:::..F,,,,F.TT",
-    "TT.T....,.:::..F,,,,F.TT",
+    "TT........:::..F,,,,F.TT",
     "TT........:::..FFFFFF.TT",
-    "TT..*.....:::.*.......TT",
-    "TT........:::.......T.TT",
+    "TT...::::::::.*.......TT",
+    "TT.*......:::.......T.TT",
     "TTTTTTTTTT:::TTTTTTTTTTT",
     "TTTTTTTTTT:::TTTTTTTTTTT"
   ],
   "props": [
-    {"type": "house", "at": [3, 5], "roof": "blue"},
-    {"type": "house", "at": [16, 5]},
+    {"type": "house", "at": [3, 5], "roof": "blue", "sign": "inn"},
+    {"type": "house", "at": [9, 4], "roof": "ochre", "sign": "item"},
+    {"type": "house", "at": [16, 5], "sign": "gear"},
+    {"type": "house", "at": [3, 15], "roof": "moss", "sign": "magic"},
     {"type": "lamp", "at": [9, 12]},
     {"type": "lamp", "at": [13, 7]},
     {"type": "well", "at": [6, 12]},
@@ -39,15 +41,17 @@
     {"type": "strider", "at": [17, 16], "facing": "down"},
     {"type": "strider", "at": [19, 14], "facing": "down", "if": {"biscuit_home": true}}
   ],
-  "spots": [
-    {"at": [5, 7], "dialogue": "fernreach#inn"},
-    {"at": [18, 7], "dialogue": "fernreach#shut"},
-    {"at": [6, 12], "size": [2, 1], "dialogue": "signs#well"}
-  ],
+  "spots": [{"at": [6, 12], "size": [2, 1], "dialogue": "signs#well"}],
   "npcs": [
     {"id": "juna", "sprite": "juna", "at": [15, 12], "facing": "down", "dialogue": "fernreach"},
-    {"id": "fern_man", "sprite": "villager", "at": [7, 14], "facing": "down", "dialogue": "fernreach#man", "wander": 2},
+    {"id": "fern_man", "sprite": "villager", "at": [8, 13], "facing": "down", "dialogue": "fernreach#man", "wander": 2},
     {"id": "fern_girl", "sprite": "girl", "at": [12, 15], "facing": "left", "dialogue": "fernreach#girl", "wander": 2}
   ],
-  "triggers": [{"kind": "edge", "at": [10, 21], "size": [3, 1], "to": {"map": "world", "at": [86, 85], "facing": "down"}}]
+  "triggers": [
+    {"kind": "door", "at": [5, 17], "to": {"map": "fern_magic", "at": [5, 7], "facing": "up"}},
+    {"kind": "door", "at": [18, 7], "to": {"map": "fern_gear", "at": [6, 7], "facing": "up"}},
+    {"kind": "door", "at": [11, 6], "to": {"map": "fern_item", "at": [6, 6], "facing": "up"}},
+    {"kind": "door", "at": [5, 7], "to": {"map": "fern_inn", "at": [9, 8], "facing": "up"}},
+    {"kind": "edge", "at": [10, 21], "size": [3, 1], "to": {"map": "world", "at": [86, 85], "facing": "down"}}
+  ]
 }

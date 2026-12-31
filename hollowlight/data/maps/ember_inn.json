@@ -1,0 +1,36 @@
+{
+  "id": "ember_inn",
+  "name": "The Banked Fire",
+  "music": "town",
+  "light": [{"ambient": "#a090a8"}],
+  "rows": [
+    "              ",
+    "WWWWWWWWWWWWWW",
+    "W------W-----W",
+    "W------W-----W",
+    "Wkkkkk-W-----W",
+    "W------W-----W",
+    "W--------rrrrW",
+    "W--------rrrrW",
+    "W------------W",
+    "WWWW-WWWWWWWWW"
+  ],
+  "props": [
+    {"type": "potions", "at": [1, 2]},
+    {"type": "ledger", "at": [4, 4], "offset": [0, -7]},
+    {"type": "hearth", "at": [4, 2]},
+    {"type": "bed", "at": [8, 2]},
+    {"type": "bed", "at": [10, 2]},
+    {"type": "bed", "at": [12, 2]},
+    {"type": "candles", "at": [9, 2]},
+    {"type": "table", "at": [9, 6]},
+    {"type": "barrel", "at": [1, 8]}
+  ],
+  "npcs": [
+    {"id": "ember_inn_keeper", "sprite": "woman", "at": [3, 3], "facing": "down", "dialogue": "shops#ember_inn"},
+    {"id": "ember_guest", "sprite": "traveller", "at": [12, 7], "facing": "left", "dialogue": "shops#ember_guest"},
+    {"id": "ember_guest2", "sprite": "villager", "at": [6, 8], "facing": "up", "dialogue": "shops#ember_guest2"}
+  ],
+  "rest": true,
+  "triggers": [{"kind": "door", "at": [4, 9], "to": {"map": "emberholt", "at": [5, 7], "facing": "down"}}]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shops",
+  "description": "What each shop sells. Prices are on the goods.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*$": {
+      "type": "object",
+      "required": ["name", "kind", "stock"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["gear", "item", "magic"], "description": "magic sells abilities, the others sell items and equipment"},
+        "stock": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "minItems": 1},
+        "later": {
+          "type": "array",
+          "description": "Extra stock once its story condition holds",
+          "items": {
+            "type": "object",
+            "required": ["if", "stock"],
+            "properties": {
+              "if": {"type": "object"},
+              "stock": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "minItems": 1}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
