@@ -1,0 +1,13 @@
+{
+  "id": "queen",
+  "start": [{"goto": "before"}],
+  "nodes": {
+    "before": {"text": ["Roots as thick as doors have grown around something bright. They are warm to the touch.", "They are also moving."]},
+    "after": {
+      "text": [
+        "The roots go slack and curl away, one by one. Behind them, a chest glows at the seams.",
+        "Maeve closes her book on her finger. \"This page was blank yesterday.\""
+      ]
+    }
+  }
+}

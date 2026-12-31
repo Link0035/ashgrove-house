@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enemies and bosses",
+  "description": "A boss lists \"phases\"; each lasts until HP falls to the \"until\" fraction and may override stats, weak, resist, actions and pattern.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*$": {
+      "type": "object",
+      "required": ["name", "art", "stats", "exp", "gold", "weak", "resist", "actions"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "art": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "stats": {"$ref": "#/$defs/stats"},
+        "exp": {"type": "number", "minimum": 0},
+        "gold": {"type": "number", "minimum": 0},
+        "weak": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
+        "resist": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
+        "immune": {"type": "array", "items": {"enum": ["poison"]}},
+        "float": {"type": "boolean"},
+        "boss": {"type": "boolean", "description": "Cannot be fled from; turn pushes work at half strength"},
+        "actions": {"type": "array", "items": {"$ref": "#/$defs/action"}},
+        "pattern": {
+          "type": "array",
+          "items": {"type": "integer", "minimum": 0},
+          "minItems": 1,
+          "description": "Fixed loop of action indexes"
+        },
+        "drops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["item", "chance"],
+            "properties": {
+              "item": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "chance": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+            },
+            "additionalProperties": false
+          }
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["until", "actions"],
+            "properties": {
+              "until": {"type": "number", "minimum": 0, "maximum": 1},
+              "message": {"type": "string", "minLength": 1},
+              "stats": {
+                "type": "object",
+                "properties": {
+                  "hp": {"type": "number", "minimum": 0},
+                  "mp": {"type": "number", "minimum": 0},
+                  "str": {"type": "number", "minimum": 0},
+                  "mag": {"type": "number", "minimum": 0},
+                  "def": {"type": "number", "minimum": 0},
+                  "res": {"type": "number", "minimum": 0},
+                  "spd": {"type": "number", "minimum": 0}
+                },
+                "additionalProperties": false
+              },
+              "weak": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
+              "resist": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
+              "actions": {"type": "array", "items": {"$ref": "#/$defs/action"}, "minItems": 1},
+              "pattern": {
+                "type": "array",
+                "items": {"type": "integer", "minimum": 0},
+                "minItems": 1,
+                "description": "Fixed loop of action indexes"
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 2
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "stats": {
+      "type": "object",
+      "required": ["hp", "str", "mag", "def", "res", "spd"],
+      "properties": {
+        "hp": {"type": "number", "minimum": 0},
+        "str": {"type": "number", "minimum": 0},
+        "mag": {"type": "number", "minimum": 0},
+        "def": {"type": "number", "minimum": 0},
+        "res": {"type": "number", "minimum": 0},
+        "spd": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "action": {
+      "type": "object",
+      "required": ["name", "target", "fx", "effects"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "target": {"enum": ["enemy", "enemies", "self"]},
+        "fx": {"enum": ["slash", "hurt", "fire", "ice", "light", "heal", "guard", "dust"]},
+        "effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}, "minItems": 1},
+        "weight": {"type": "number", "exclusiveMinimum": 0, "description": "Random choice weight, default 1; ignored with a pattern"},
+        "delay": {"type": "number", "exclusiveMinimum": 0, "description": "Turn length, 1 is normal"},
+        "tell": {"type": "string", "description": "Shown when used, to warn the player"}
+      },
+      "additionalProperties": false
+    },
+    "effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "power", "stat", "element"],
+          "properties": {
+            "type": {"const": "damage"},
+            "power": {"type": "number", "minimum": 0},
+            "stat": {"enum": ["str", "mag"]},
+            "element": {"enum": ["none", "fire", "ice", "light"]}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {"const": "heal"},
+            "power": {"type": "number", "minimum": 0},
+            "amount": {"type": "number", "minimum": 1},
+            "stat": {"const": "mag"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "amount"],
+          "properties": {"type": {"const": "restore_mp"}, "amount": {"type": "number", "minimum": 1}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "ratio"],
+          "properties": {"type": {"const": "revive"}, "ratio": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}},
+          "additionalProperties": false
+        },
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "cure"}}, "additionalProperties": false},
+        {
+          "type": "object",
+          "required": ["type", "status"],
+          "properties": {
+            "type": {"const": "status"},
+            "status": {"enum": ["poison", "guard", "cover"]},
+            "turns": {"type": "integer", "minimum": 1},
+            "chance": {"type": "number", "minimum": 0, "maximum": 1}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "amount"],
+          "properties": {"type": {"const": "delay"}, "amount": {"type": "number", "minimum": 0}},
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

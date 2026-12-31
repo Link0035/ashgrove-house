@@ -3,7 +3,7 @@ import { ctx, W, H, TILE, State, machine, fade, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { db, tileAt, covers, isSolid } from './data.js';
-import { game, check, addItem } from './party.js';
+import { game, check, addItem, itemDef } from './party.js';
 import { drawActor } from './sprites.js';
 import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights } from './tiles.js';
 import { text, textWidth, win } from './ui.js';
@@ -12,7 +12,8 @@ const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; both divide 16
 
-let map, hero, npcs, trail, bumpWait = 0, banner = 0, safeSteps = 0;
+let map, hero, npcs, trail, bumpWait = 0, banner = 0, safeSteps = 0, pending = null;
+                                                               // pending: the scripted battle in progress
 
 // ---- moving things ----
 const makeActor = (sprite, at, facing) => ({ sprite, x: at[0], y: at[1], px: at[0] * TILE, py: at[1] * TILE, facing, phase: 0, dist: 0, moving: false });
@@ -25,8 +26,9 @@ function slide(a, speed) {
   if (a.px === a.x * TILE && a.py === a.y * TILE) { a.moving = false; return true; }
   return false;
 }
+const found = (list, x, y, size) => list.find(r => check(r.if) && covers(r, x, y, size?.(r)));
 const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y);
-export const canEnter = (x, y) => !isSolid(map, x, y, PROPS) && !npcAt(x, y);
+export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check) && !npcAt(x, y);
 
 /** Put the party on a map. */
 export function enterMap(id, at, facing) {
@@ -61,7 +63,8 @@ function moveHero() {
 /** Called once per finished step. Returns true if it started something. */
 function arrive() {
   remember();
-  const t = map.triggers.find(r => covers(r, hero.x, hero.y));
+  const t = found(map.triggers, hero.x, hero.y);
+  if (t?.kind === 'battle') { pending = t; hero.phase = 0; if (t.before) machine.push(State.DIALOGUE, { ref: t.before }); else startBattle(t.battle); return true; }
   if (t) {
     sfx(t.kind === 'door' ? 'door' : 'stairs');
     fade.start(() => enterMap(t.to.map, t.to.at, t.to.facing));
@@ -71,24 +74,27 @@ function arrive() {
   const name = tileAt(map, hero.x, hero.y).name, zone = map.encounters.find(z => z.tiles.includes(name));
   if (zone && Math.random() < zone.rate) {
     const group = zone.groups[Math.floor(Math.random() * zone.groups.length)];
-    safeSteps = 6; sfx('encounter'); music(null);
-    fade.start(() => machine.push(State.BATTLE, { enemies: group, backdrop: zone.backdrop }), 'battle', 26);
-    return true;
+    startBattle({ enemies: group, backdrop: zone.backdrop }); return true;
   }
   return false;
+}
+
+function startBattle(params) {
+  safeSteps = 6; sfx('encounter'); music(null);
+  fade.start(() => machine.push(State.BATTLE, params), 'battle', 26);
 }
 
 /** Talk to, read or open whatever the hero is facing. */
 function interact() {
   const x = hero.x + DIRS[hero.facing][0], y = hero.y + DIRS[hero.facing][1], n = npcAt(x, y);
   if (n) { if (n.moving) return; n.facing = OPPOSITE[hero.facing]; machine.push(State.DIALOGUE, { ref: n.def.dialogue }); return; }
-  const chest = map.props.find(p => p.item && covers(p, x, y));
+  const chest = found(map.props.filter(p => p.item), x, y);
   if (chest) {
     if (game.flags[chest.flag]) return;
     game.flags[chest.flag] = true; addItem(chest.item, chest.count); sfx('chest');
-    machine.push(State.DIALOGUE, { lines: [`Found ${db.items[chest.item].name}${chest.count > 1 ? ` x${chest.count}` : ''}.`] }); return;
+    machine.push(State.DIALOGUE, { lines: [`Found ${itemDef(chest.item).name}${chest.count > 1 ? ` x${chest.count}` : ''}.`] }); return;
   }
-  const thing = [...map.props, ...map.spots].find(p => p.dialogue && covers(p, x, y, p.size || PROPS[p.type]?.solid));
+  const thing = found([...map.props, ...map.spots].filter(p => p.dialogue), x, y, p => p.size || PROPS[p.type]?.solid);
   if (thing) machine.push(State.DIALOGUE, { ref: thing.dialogue });
 }
 
@@ -121,6 +127,7 @@ function drawMap(c) {
   }
   const lights = [];
   for (const p of map.props) {
+    if (!check(p.if)) continue;
     const d = PROPS[p.type], [ox, oy] = p.offset || [0, 0], bottom = (p.at[1] + (d.solid[1] || 1)) * TILE + oy;
     const sx = p.at[0] * TILE + ox - cam.x + (d.solid[0] ? (d.solid[0] * TILE - d.w) >> 1 : 0), sy = bottom - d.h - cam.y;
     const state = p.item ? (game.flags[p.flag] ? 'open' : 'closed') : p.state?.find(s => check(s.if))?.state || '';
@@ -144,6 +151,11 @@ export const overworld = {
   /** params: { map, at, facing } */
   enter(p) { enterMap(p.map, p.at, p.facing); },
   resume(result) {
+    if (pending) {                                             // before-talk -> battle -> after-talk
+      if (result === undefined) { startBattle(pending.battle); return; }
+      const t = pending; pending = null;
+      if (result === 'victory') { game.flags[t.flag] = true; music(map.music); if (t.after) machine.push(State.DIALOGUE, { ref: t.after }); return; }
+    }
     if (result === 'defeat') {                                 // no game over: wake in town, purse lighter
       game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; }); game.gold = Math.floor(game.gold / 2);
       const s = db.game.start; enterMap(s.map, s.at, s.facing);

@@ -1,0 +1,91 @@
+{
+  "$schema": "schema/equipment.schema.json",
+  "short_sword": {
+    "name": "Short Sword",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 2},
+    "desc": "The lamplighter kept it for opening jars."
+  },
+  "iron_sabre": {
+    "name": "Iron Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 5},
+    "desc": "Heavier than it looks, and better kept."
+  },
+  "thorn_edge": {
+    "name": "Thorn Edge",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 8, "spd": 2},
+    "desc": "Cut from the queen's own crown."
+  },
+  "rapier": {"name": "Rapier", "slot": "weapon", "for": ["sable"], "stats": {"str": 1, "mag": 1}, "desc": "Conclave issue. Never returned."},
+  "ember_rapier": {
+    "name": "Ember Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 4, "mag": 3},
+    "element": "fire",
+    "desc": "Attacks burn."
+  },
+  "mace": {"name": "Mace", "slot": "weapon", "for": ["bram"], "stats": {"str": 2}, "desc": "Plain, blunt and honest."},
+  "morningstar": {
+    "name": "Morningstar",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 5},
+    "element": "light",
+    "desc": "Attacks strike with light."
+  },
+  "willow_staff": {"name": "Willow Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 2}, "desc": "Leans toward water."},
+  "rime_staff": {
+    "name": "Rime Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 5, "mp": 6},
+    "element": "ice",
+    "desc": "Attacks freeze."
+  },
+  "travel_coat": {"name": "Travel Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 2}, "desc": "Good pockets."},
+  "robe": {"name": "Robe", "slot": "armor", "for": ["maeve"], "stats": {"def": 1, "res": 2}, "desc": "Ink on both cuffs."},
+  "chain_mail": {"name": "Chain Mail", "slot": "armor", "for": ["bram", "wren"], "stats": {"def": 4}, "desc": "It has been mended many times."},
+  "husk_plate": {
+    "name": "Husk Plate",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 8, "spd": -1},
+    "desc": "Empty when they found it. Mostly."
+  },
+  "moth_cloak": {
+    "name": "Moth Cloak",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 4, "res": 5},
+    "desc": "Soft. Leaves dust on everything."
+  },
+  "warm_stone": {
+    "name": "Warm Stone",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"def": 1},
+    "resist": ["fire"],
+    "desc": "Halves fire damage."
+  },
+  "moth_charm": {
+    "name": "Moth Charm",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"res": 1},
+    "immune": ["poison"],
+    "desc": "The wearer cannot be poisoned."
+  },
+  "quick_boots": {
+    "name": "Quick Boots",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"spd": 3},
+    "desc": "Turns come around sooner."
+  }
+}

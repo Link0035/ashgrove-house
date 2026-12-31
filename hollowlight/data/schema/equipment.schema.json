@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Equipment",
+  "description": "Anything that goes in a weapon, armor or accessory slot.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*$": {
+      "type": "object",
+      "required": ["name", "slot", "for", "stats", "desc"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "slot": {"enum": ["weapon", "armor", "accessory"]},
+        "for": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "minItems": 1,
+          "description": "Hero ids that can wear it"
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "hp": {"type": "number"},
+            "mp": {"type": "number"},
+            "str": {"type": "number"},
+            "mag": {"type": "number"},
+            "def": {"type": "number"},
+            "res": {"type": "number"},
+            "spd": {"type": "number"}
+          },
+          "additionalProperties": false
+        },
+        "element": {"enum": ["none", "fire", "ice", "light"], "description": "Element of the Attack command"},
+        "resist": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
+        "immune": {"type": "array", "items": {"enum": ["poison"]}},
+        "desc": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

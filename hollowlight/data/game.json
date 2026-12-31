@@ -3,8 +3,8 @@
   "start": {"map": "wickhollow", "at": [13, 18], "facing": "up"},
   "party": ["wren", "sable", "bram", "maeve"],
   "gold": 60,
-  "items": {"herb": 3, "lamp_oil": 1},
-  "maps": ["wickhollow", "osric_house", "world", "cinder_cave"],
-  "dialogues": ["osric", "signs"],
-  "data": ["tiles", "sprites", "characters", "abilities", "items", "enemies"]
+  "items": {"herb": 3, "lamp_oil": 1, "warm_stone": 1},
+  "maps": ["wickhollow", "osric_house", "world", "cinder_cave", "cinder_depths"],
+  "dialogues": ["osric", "signs", "queen"],
+  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies"]
 }

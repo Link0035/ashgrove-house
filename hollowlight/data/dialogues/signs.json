@@ -9,6 +9,6 @@
     "lamp_off": {"text": ["The Great Lamp. The glass is cold, and leans very slightly to the north."]},
     "lamp_on": {"text": ["The Great Lamp burns low and steady. The dark keeps its distance."]},
     "shelf": {"text": ["\"On Wicks\", \"More On Wicks\", and a romance novel with the cover torn off."]},
-    "rockfall": {"text": ["A rockfall blocks the way down. Cold air leaks between the stones."]}
+    "spring": {"text": ["A warm spring. The water smells faintly of lamp smoke. Everyone feels restored."], "heal": true, "sfx": "heal"}
   }
 }

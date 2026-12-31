@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Abilities",
+  "description": "Spells and techniques bought with MP.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*$": {
+      "type": "object",
+      "required": ["name", "mp", "target", "school", "fx", "effects", "desc"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "mp": {"type": "number", "minimum": 0},
+        "target": {"enum": ["enemy", "enemies", "ally", "allies", "self"]},
+        "school": {"enum": ["blade", "black", "white"]},
+        "delay": {"type": "number", "exclusiveMinimum": 0},
+        "fx": {"enum": ["slash", "hurt", "fire", "ice", "light", "heal", "guard", "dust"]},
+        "effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}, "minItems": 1},
+        "desc": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "effect": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "power", "stat", "element"],
+          "properties": {
+            "type": {"const": "damage"},
+            "power": {"type": "number", "minimum": 0},
+            "stat": {"enum": ["str", "mag"]},
+            "element": {"enum": ["none", "fire", "ice", "light"]}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": {"const": "heal"},
+            "power": {"type": "number", "minimum": 0},
+            "amount": {"type": "number", "minimum": 1},
+            "stat": {"const": "mag"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "amount"],
+          "properties": {"type": {"const": "restore_mp"}, "amount": {"type": "number", "minimum": 1}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "ratio"],
+          "properties": {"type": {"const": "revive"}, "ratio": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}},
+          "additionalProperties": false
+        },
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "cure"}}, "additionalProperties": false},
+        {
+          "type": "object",
+          "required": ["type", "status"],
+          "properties": {
+            "type": {"const": "status"},
+            "status": {"enum": ["poison", "guard", "cover"]},
+            "turns": {"type": "integer", "minimum": 1},
+            "chance": {"type": "number", "minimum": 0, "maximum": 1}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "amount"],
+          "properties": {"type": {"const": "delay"}, "amount": {"type": "number", "minimum": 0}},
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

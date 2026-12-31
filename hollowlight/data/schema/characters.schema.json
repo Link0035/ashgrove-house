@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Party",
+  "description": "The four playable heroes, keyed by id. Exactly four, plus the optional $schema key.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {"^[a-z][a-z0-9_]*$": {"$ref": "#/$defs/hero"}},
+  "additionalProperties": false,
+  "minProperties": 4,
+  "maxProperties": 5,
+  "$defs": {
+    "hero": {
+      "type": "object",
+      "required": ["name", "sprite", "class", "level", "base", "growth", "equipment", "abilities", "passive", "command", "story"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "sprite": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "class": {"type": "string", "minLength": 1},
+        "level": {"type": "integer", "minimum": 1, "maximum": 99},
+        "base": {"$ref": "#/$defs/stats", "description": "Stats at level 1"},
+        "growth": {"$ref": "#/$defs/stats", "description": "Added per level, rounded down"},
+        "equipment": {"$ref": "#/$defs/slots", "description": "What the hero starts with"},
+        "abilities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "level"],
+            "properties": {"id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "level": {"type": "integer", "minimum": 1}},
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "description": "Ability ids and the level each is learned"
+        },
+        "passive": {"enum": ["momentum", "two_schools", "cover", "foresight"], "description": "A PASSIVES entry in js/mechanics.js"},
+        "command": {"$ref": "#/$defs/command"},
+        "story": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "stats": {
+      "type": "object",
+      "required": ["hp", "mp", "str", "mag", "def", "res", "spd"],
+      "properties": {
+        "hp": {"type": "number", "minimum": 0},
+        "mp": {"type": "number", "minimum": 0},
+        "str": {"type": "number", "minimum": 0},
+        "mag": {"type": "number", "minimum": 0},
+        "def": {"type": "number", "minimum": 0},
+        "res": {"type": "number", "minimum": 0},
+        "spd": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "slots": {
+      "type": "object",
+      "required": ["weapon", "armor", "accessory"],
+      "properties": {"weapon": {"type": ["string", "null"]}, "armor": {"type": ["string", "null"]}, "accessory": {"type": ["string", "null"]}},
+      "additionalProperties": false
+    },
+    "command": {
+      "description": "Unique special command. \"type\" is a COMMANDS entry in js/mechanics.js; the numbers tune it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["type", "name", "mp", "delay", "desc", "power", "stagger"],
+          "properties": {
+            "type": {"const": "finisher"},
+            "name": {"type": "string", "minLength": 1},
+            "mp": {"type": "number", "minimum": 0},
+            "delay": {"type": "number", "exclusiveMinimum": 0, "description": "Turn length: 1 is a normal turn, less comes round sooner"},
+            "desc": {"type": "string", "minLength": 1},
+            "power": {
+              "type": "array",
+              "items": {"type": "number", "minimum": 1},
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Power for 1, 2 and 3 Momentum"
+            },
+            "stagger": {"type": "number", "minimum": 0, "description": "Turns the target is pushed back at 3 Momentum"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "name", "mp", "delay", "desc"],
+          "properties": {
+            "type": {"const": "dualcast"},
+            "name": {"type": "string", "minLength": 1},
+            "mp": {"type": "number", "minimum": 0},
+            "delay": {"type": "number", "exclusiveMinimum": 0, "description": "Turn length: 1 is a normal turn, less comes round sooner"},
+            "desc": {"type": "string", "minLength": 1}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "name", "mp", "delay", "desc", "counter"],
+          "properties": {
+            "type": {"const": "oath"},
+            "name": {"type": "string", "minLength": 1},
+            "mp": {"type": "number", "minimum": 0},
+            "delay": {"type": "number", "exclusiveMinimum": 0, "description": "Turn length: 1 is a normal turn, less comes round sooner"},
+            "desc": {"type": "string", "minLength": 1},
+            "counter": {"type": "number", "minimum": 1, "description": "Power of the light counter-attack"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "name", "mp", "delay", "desc", "push"],
+          "properties": {
+            "type": {"const": "rewrite"},
+            "name": {"type": "string", "minLength": 1},
+            "mp": {"type": "number", "minimum": 0},
+            "delay": {"type": "number", "exclusiveMinimum": 0, "description": "Turn length: 1 is a normal turn, less comes round sooner"},
+            "desc": {"type": "string", "minLength": 1},
+            "push": {"type": "number", "minimum": 0, "description": "Turns the target is pushed back"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

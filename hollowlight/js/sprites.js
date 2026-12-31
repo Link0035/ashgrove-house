@@ -345,6 +345,9 @@ export function drawActor(c, id, facing, phase, x, y) {
   else drawFrame(c, id, 'sd' + step, x, y, facing === 'right');
 }
 
+/** Head only, 16x13, for the turn-order strip. */
+export const drawFace = (c, id, x, y) => c.drawImage(sheets[id], 0, 0, 16, 13, x, y, 16, 13);
+
 /** 16x14 face crop drawn at double size inside a framed plate. */
 export function drawPortrait(c, id, x, y) {
   c.fillStyle = '#f8f8f8'; c.fillRect(x, y, 36, 34);

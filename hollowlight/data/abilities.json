@@ -1,4 +1,5 @@
 {
+  "$schema": "schema/abilities.schema.json",
   "ember_cut": {
     "name": "Ember Cut",
     "mp": 3,
@@ -53,13 +54,40 @@
     "effects": [{"type": "heal", "power": 14, "stat": "mag"}],
     "desc": "Restores HP to the whole party."
   },
-  "oathguard": {
-    "name": "Oathguard",
+  "cleave": {
+    "name": "Cleave",
+    "mp": 5,
+    "target": "enemies",
+    "school": "blade",
+    "fx": "slash",
+    "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}],
+    "desc": "A wide cut at every enemy."
+  },
+  "smite": {
+    "name": "Smite",
     "mp": 3,
-    "target": "self",
-    "school": "oath",
-    "fx": "guard",
-    "effects": [{"type": "status", "status": "cover"}],
-    "desc": "Take every single-target hit until your next turn."
+    "target": "enemy",
+    "school": "blade",
+    "fx": "light",
+    "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "light"}],
+    "desc": "A blow that carries light."
+  },
+  "spark": {
+    "name": "Spark",
+    "mp": 7,
+    "target": "enemies",
+    "school": "black",
+    "fx": "light",
+    "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "light"}],
+    "desc": "Light damage to all enemies."
+  },
+  "purify": {
+    "name": "Purify",
+    "mp": 3,
+    "target": "ally",
+    "school": "white",
+    "fx": "heal",
+    "effects": [{"type": "cure"}, {"type": "heal", "power": 10, "stat": "mag"}],
+    "desc": "Cures poison and restores a little HP."
   }
 }

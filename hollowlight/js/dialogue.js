@@ -2,8 +2,8 @@
 import { ctx, W, H, machine, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx } from './audio.js';
-import { db, dialogueRef } from './data.js';
-import { game, check, addItem } from './party.js';
+import { dialogueRef } from './data.js';
+import { game, check, addItem, itemDef } from './party.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, textWidth, List, COL } from './ui.js';
 
@@ -22,7 +22,7 @@ function open(n) {
   if (n.heal) game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; });
   const notes = [];
   if (n.take) addItem(n.take.item, -n.take.count);
-  if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${db.items[n.give.item].name} x${n.give.count}.`); }
+  if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${itemDef(n.give.item).name} x${n.give.count}.`); }
   if (n.give?.gold) { game.gold += n.give.gold; notes.push(`Received ${n.give.gold} gold.`); }
   const width = BOX.w - 24 - (n.portrait ? 42 : 0);
   pages = n.text.flatMap(t => chunk(wrap(t, width)).map(lines => ({ lines, n })));

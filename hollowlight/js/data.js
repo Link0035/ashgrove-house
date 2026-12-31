@@ -1,11 +1,11 @@
 // Loads every JSON file named in data/game.json and checks that they agree.
-export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, enemies: {}, maps: {}, dialogues: {} };
+export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, maps: {}, dialogues: {} };
 
 /** read(path) returns parsed JSON. The page passes fetch, the tests pass the file system. */
 export async function loadData(read) {
   db.game = await read('game.json');
   await Promise.all([
-    ...db.game.data.map(async n => { db[n] = await read(`${n}.json`); }),
+    ...db.game.data.map(async n => { const { $schema, ...rows } = await read(`${n}.json`); db[n] = rows; }),
     ...db.game.maps.map(async n => { db.maps[n] = prepareMap(await read(`maps/${n}.json`)); }),
     ...db.game.dialogues.map(async n => { db.dialogues[n] = await read(`dialogues/${n}.json`); }),
   ]);
@@ -26,29 +26,42 @@ export const covers = (r, x, y, [w, h] = r.size || [1, 1]) => x >= r.at[0] && y 
 /** "osric" or "signs#gate" -> { dialogue, node } */
 export function dialogueRef(ref) { const [id, node] = ref.split('#'); return { dialogue: db.dialogues[id], node }; }
 
-/** Terrain and scenery only; the overworld adds actors on top. Trigger tiles are always walkable. */
-export function isSolid(m, x, y, props) {
+/**
+ * Terrain and scenery only; the overworld adds actors on top. Trigger tiles are always walkable.
+ * `when` tests the "if" of scenery that comes and goes with the story.
+ */
+export function isSolid(m, x, y, props, when = () => true) {
   const t = tileAt(m, x, y);
   if (!t) return true;
   if (m.triggers.some(r => covers(r, x, y))) return false;
-  return !!t.solid || m.props.some(p => covers(p, x, y, props[p.type].solid));
+  return !!t.solid || m.props.some(p => when(p.if) && covers(p, x, y, props[p.type].solid));
 }
 
 /** Returns a list of readable problems. Run by the page at start-up and by tests/check-data.mjs. */
 export function validate(art) {
   const bad = [], need = (ok, msg) => { if (!ok) bad.push(msg); };
   const has = (table, id, where) => need(db[table][id], `${where}: unknown ${table} "${id}"`);
-  const flagsOnly = (cond, where) => { for (const k of Object.keys(cond || {})) if (k.startsWith('item:')) has('items', k.slice(5), where); };
+  const bagHas = (id, where) => need(db.items[id] || db.equipment[id], `${where}: unknown item "${id}"`);
+  const flagsOnly = (cond, where) => { for (const k of Object.keys(cond || {})) if (k.startsWith('item:')) bagHas(k.slice(5), where); };
   for (const [n, t] of Object.entries(db.tiles)) { need(art.tiles.has(n), `tiles.json: no painter for "${n}" in js/tiles.js`); need([...t.char].length === 1, `tiles.json: "${n}" needs a single character`); }
   need(Object.keys(db.tileByChar).length === Object.keys(db.tiles).length, 'tiles.json: two tiles share a character');
   for (const [n, s] of Object.entries(db.sprites)) for (const m of s.mods || []) need(art.mods.includes(m), `sprites.json: ${n} uses unknown mod "${m}"`);
   for (const [n, c] of Object.entries(db.characters)) {
-    has('sprites', c.sprite, `characters.json ${n}`); c.abilities.forEach(a => has('abilities', a, `characters.json ${n}`));
-    need(art.mechanics.includes(c.mechanic), `characters.json: ${n} uses unknown mechanic "${c.mechanic}"`);
+    has('sprites', c.sprite, `characters.json ${n}`); c.abilities.forEach(a => has('abilities', a.id, `characters.json ${n}`));
+    need(art.passives.includes(c.passive), `characters.json: ${n} uses unknown passive "${c.passive}"`);
+    need(art.commands.includes(c.command?.type), `characters.json: ${n} uses unknown command "${c.command?.type}"`);
+    for (const [slot, id] of Object.entries(c.equipment)) if (id) need(db.equipment[id]?.slot === slot && db.equipment[id].for.includes(n), `characters.json: ${n} cannot wear "${id}" as ${slot}`);
   }
   for (const [n, e] of Object.entries(db.enemies)) need(art.monsters.includes(e.art), `enemies.json: ${n} uses unknown art "${e.art}"`);
+  for (const [n, e] of Object.entries(db.enemies)) {
+    (e.drops || []).forEach(d => bagHas(d.item, `enemies.json ${n}`));
+    for (const p of [e, ...(e.phases || [])]) need((p.pattern || []).every(i => p.actions[i]), `enemies.json: ${n} has a pattern pointing past its actions`);
+    need(e.actions.length || e.phases, `enemies.json: ${n} has no actions`);
+  }
+  for (const [n, g] of Object.entries(db.equipment)) { need(!db.items[n], `equipment.json: "${n}" is also in items.json`); g.for.forEach(p => has('characters', p, `equipment.json ${n}`)); }
+  need(db.game.party.length === 4 && Object.keys(db.characters).length === 4, 'The party is exactly four characters');
   db.game.party.forEach(p => has('characters', p, 'game.json party'));
-  Object.keys(db.game.items).forEach(i => has('items', i, 'game.json items'));
+  Object.keys(db.game.items).forEach(i => bagHas(i, 'game.json items'));
   for (const [id, m] of Object.entries(db.maps)) {
     const W = `maps/${id}.json`;
     need(m.id === id, `${W}: id should be "${id}"`);
@@ -57,10 +70,16 @@ export function validate(art) {
       for (const ch of new Set(r)) need(db.tileByChar[ch], `${W}: row ${y} uses unknown tile "${ch}"`);
     });
     need(!m.music || art.songs.includes(m.music), `${W}: unknown music "${m.music}"`);
-    for (const p of m.props) { need(art.props[p.type], `${W}: unknown prop "${p.type}"`); if (p.item) has('items', p.item, W); if (p.item) need(p.flag, `${W}: ${p.type} at ${p.at} holds an item but has no flag, so it would refill`); }
+    for (const p of m.props) { need(art.props[p.type], `${W}: unknown prop "${p.type}"`); if (p.item) bagHas(p.item, W); if (p.item) need(p.flag, `${W}: ${p.type} at ${p.at} holds an item but has no flag, so it would refill`); }
     for (const o of [...m.props, ...m.spots, ...m.npcs]) if (o.dialogue) { const r = dialogueRef(o.dialogue); need(r.dialogue && (!r.node || r.dialogue.nodes[r.node]), `${W}: unknown dialogue "${o.dialogue}"`); }
     for (const n of m.npcs) { has('sprites', n.sprite, W); need(!isSolid(m, ...n.at, art.props), `${W}: NPC ${n.id} stands in a wall at ${n.at}`); }
     for (const t of m.triggers) {
+      if (t.kind === 'battle') {
+        need(t.flag, `${W}: battle at ${t.at} has no flag, so it would never end`); t.battle.enemies.forEach(e => has('enemies', e, W));
+        need(art.backdrops.includes(t.battle.backdrop), `${W}: unknown backdrop "${t.battle.backdrop}"`); need(!t.battle.music || art.songs.includes(t.battle.music), `${W}: unknown music "${t.battle.music}"`);
+        for (const ref of [t.before, t.after]) if (ref) { const r = dialogueRef(ref); need(r.dialogue?.nodes[r.node], `${W}: unknown dialogue "${ref}"`); }
+        continue;
+      }
       const to = db.maps[t.to.map]; need(to, `${W}: trigger at ${t.at} leads to unknown map "${t.to.map}"`); if (!to) continue;
       need(!isSolid(to, ...t.to.at, art.props), `${W}: trigger at ${t.at} lands inside a wall on ${t.to.map} ${t.to.at}`);
       need(!to.triggers.some(r => covers(r, ...t.to.at)), `${W}: trigger at ${t.at} lands on another trigger on ${t.to.map} ${t.to.at}`);
@@ -74,7 +93,7 @@ export function validate(art) {
       need(node.text?.length || node.branch, `${W}: node "${n}" has no text`);
       if (node.goto) go(node.goto, n);
       for (const c of [...(node.choices || []), ...(node.branch || [])]) { go(c.goto, n); flagsOnly(c.if, `${W} ${n}`); }
-      for (const g of [node.give, node.take]) if (g?.item) has('items', g.item, `${W} ${n}`);
+      for (const g of [node.give, node.take]) if (g?.item) bagHas(g.item, `${W} ${n}`);
       if (node.portrait) has('sprites', node.portrait, `${W} ${n}`);
     }
   }

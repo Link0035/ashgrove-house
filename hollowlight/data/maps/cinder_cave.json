@@ -23,11 +23,15 @@
     "##########_#########"
   ],
   "props": [
-    {"type": "chest", "at": [14, 2], "item": "ember_shard", "count": 1, "flag": "chest_ember"},
-    {"type": "chest", "at": [3, 2], "item": "herb", "count": 2, "flag": "chest_herbs"}
+    {"type": "chest", "at": [14, 2], "item": "iron_sabre", "count": 1, "flag": "chest_sabre"},
+    {"type": "chest", "at": [3, 2], "item": "herb", "count": 2, "flag": "chest_herbs"},
+    {"type": "stairsdown", "at": [15, 2]}
   ],
-  "spots": [{"at": [9, 4], "dialogue": "signs#rockfall"}],
-  "triggers": [{"kind": "cave", "at": [10, 15], "to": {"map": "world", "at": [40, 13], "facing": "down"}}],
+  "spots": [],
+  "triggers": [
+    {"kind": "cave", "at": [10, 15], "to": {"map": "world", "at": [40, 13], "facing": "down"}},
+    {"kind": "stairs", "at": [15, 2], "to": {"map": "cinder_depths", "at": [5, 13], "facing": "up"}}
+  ],
   "encounters": [
     {
       "tiles": ["cavefloor"],

@@ -85,6 +85,50 @@ const ART = {
     c.ball(32, 40, 12, 13, 1, 8, { bias: .12 }); c.eye(25, 35, 2, 5, 8); c.eye(35, 35, 2, 5, 8); c.ball(32, 48, 4, 2.5, 2, 20, { flat: true, bias: -.4 }); c.ball(9, 48, 3, 3, 0); c.ball(55, 50, 2.5, 2.5, 0); c.ball(52, 10, 2, 2, 0);
     return c.render(['#701018 #b82818 #e86020 #f8a030', '#f88820 #f8c848 #f8f0a0', '#300818 #f8f8f8'], '#480818');
   },
+  husk() {
+    const c = new Clay(64, 64);
+    c.limb([[25, 44], [23, 60]], 4.5, 4, 0, 1); c.limb([[39, 44], [41, 60]], 4.5, 4, 0, 1); c.ball(22, 61, 6, 3, 0, 2); c.ball(42, 61, 6, 3, 0, 2);
+    c.poly([[18, 20], [46, 20], [54, 58], [44, 50], [32, 57], [20, 50], [10, 58]], 2, -3, .7, .1);
+    c.ball(32, 34, 13, 14, 0, 3); c.ball(32, 41, 10, 6, 1, 5); c.ball(18, 25, 7, 6, 0, 6); c.ball(46, 25, 7, 6, 0, 6);
+    c.limb([[17, 28], [12, 40]], 4, 3.5, 0, 5); c.limb([[47, 28], [52, 38]], 4, 3.5, 0, 5);
+    c.ball(32, 15, 9.5, 10, 0, 8); c.ball(32, 17, 6.5, 5, 4, 20, { flat: true, bias: -.5 }); c.poly([[30, 4], [34, 4], [38, 1], [41, 9], [33, 9]], 2, 7, .9, .4);
+    for (const x of [27, 35]) for (let i = 0; i < 6; i++) c.set(x + i % 3, 16 + (i / 3 | 0), 99, .9, 3);
+    c.limb([[11, 48], [11, 8]], 1.8, 1.4, 1, 15); c.poly([[6, 12], [11, 1], [16, 12]], 1, 16, .95, .5); c.limb([[6, 40], [16, 40]], 1.5, 1.5, 1, 16);
+    c.ball(52, 41, 9, 11, 1, 9); c.ball(52, 41, 6, 8, 2, 10);
+    return c.render(['#282838 #505068 #8888a0 #c8d0d8', '#604818 #b08830 #f0d870', '#401028 #802038 #b84048', '#40e0f8 #c0f8f8', '#080810']);
+  },
+  crag() {
+    const c = new Clay(64, 64), t = { tex: .1 };
+    c.ball(20, 56, 9, 8, 0, 2, t); c.ball(44, 56, 9, 8, 0, 2, t); c.ball(32, 34, 20, 18, 0, 4, t); c.ball(10, 34, 8, 9, 0, 6, t); c.ball(54, 34, 8, 9, 0, 6, t); c.ball(9, 48, 8, 9, 0, 8, t); c.ball(55, 48, 8, 9, 0, 8, t); c.ball(32, 16, 12, 10, 0, 10, t);
+    c.ball(27, 9, 8, 3.5, 1, 14, { rot: -12 }); c.ball(47, 26, 8, 4, 1, 9, { rot: -20 }); c.ball(14, 28, 6, 3, 1, 12); c.eye(24, 15, 2, 5, 4); c.eye(35, 15, 2, 5, 4);
+    c.limb([[24, 36], [30, 42], [27, 48]], 1.1, .7, 2, 20, { flat: true, bias: .2 }); c.limb([[30, 42], [38, 40]], 1.1, .7, 2, 20, { flat: true, bias: .2 });
+    return c.render(['#302830 #584850 #887068 #b8a088 #e0d0b0', '#284820 #508030 #90b848', '#a03008 #f8c040']);
+  },
+  moth() {
+    const c = new Clay(64, 64);
+    for (const s of [-1, 1]) {
+      const p = (...a) => a.map(([x, y]) => [32 + s * x, y]);
+      c.poly(p([3, 26], [14, 10], [30, 6], [31, 22], [22, 34], [6, 36]), 0, 0, .95, .35); c.poly(p([4, 34], [20, 36], [25, 48], [17, 58], [7, 48]), 0, -1, .8, .15);
+      c.ball(32 + s * 20, 19, 6, 6, 3, 5); c.ball(32 + s * 20, 19, 3.2, 3.2, 2, 8, { flat: true, bias: .3 }); c.ball(32 + s * 15, 45, 3.5, 3.5, 3, 5);
+      c.limb(p([3, 16], [8, 7], [14, 4]), 1.1, .7, 1, 12); for (let i = 0; i < 4; i++) c.limb(p([6 + i * 2.4, 10 - i * 1.7], [8 + i * 2.4, 13 - i * 1.7]), .7, .5, 1, 12);
+    }
+    c.ball(32, 42, 5.5, 14, 1, 6, { tex: .15 }); c.ball(32, 29, 8, 7, 1, 8, { tex: .12 }); c.ball(32, 20, 6.5, 6, 1, 10); c.eye(26, 18, 2, 4, 5); c.eye(34, 18, 2, 4, 5);
+    return c.render(['#403858 #685c88 #9890b8 #d0c8e0', '#483828 #786048 #b09878 #e8d8b8', '#701028 #f85858', '#201830 #382848']);
+  },
+  queen() {
+    const c = new Clay(128, 96);
+    for (const s of [-1, 1]) {
+      const p = (...a) => a.map(([x, y]) => [64 + s * x, y]), X = x => 64 + s * x;
+      c.limb(p([10, 78], [30, 84], [44, 70], [56, 76]), 6, 1.5, 1, -2); c.limb(p([8, 70], [28, 62], [46, 44], [58, 52]), 5, 1.3, 1, -3); c.limb(p([12, 86], [26, 92], [50, 92]), 5, 1.5, 1, -1); c.limb(p([12, 48], [27, 52], [34, 40], [42, 36]), 4, 2, 1, 6);
+      for (const [x, y] of [[30, 84], [44, 71], [28, 62], [45, 45]]) c.poly(p([x - 3, y - 3], [x + 1, y - 11], [x + 3, y - 2]), 3, 8, .9, .4);
+      for (const a of [20, 55, 90]) { const t = a * Math.PI / 180; c.ball(X(20 * Math.cos(t)), 24 - 14 * Math.sin(t), 12, 7, 0, 2, { rot: -a * s }); }
+      c.ball(X(18), 34, 11, 6, 0, 2, { rot: 35 * s }); c.poly(p([38, 38], [52, 28], [44, 42]), 3, 9, .9, .5);
+    }
+    c.ball(64, 80, 24, 16, 1, 0, { tex: .12 }); c.ball(64, 60, 13, 18, 1, 4, { tex: .05 }); c.ball(64, 48, 9, 9, 2, 6);
+    for (let i = 0; i < 5; i++) c.ball(48 + i * 8, 72 - Math.abs(i - 2) * 2, 8, 7, 0, 7, { rot: (i - 2) * 20 });
+    c.ball(64, 28, 11, 13, 2, 9); c.poly([[52, 22], [56, 10], [60, 18], [64, 6], [68, 18], [72, 10], [76, 22]], 3, 12, .95, .5); c.eye(57, 27, 4, 5, 4); c.eye(66, 27, 4, 5, 4); c.ball(64, 36, 4, 1.6, 4, 30, { flat: true, bias: -.5 });
+    return c.render(['#581038 #a02058 #e05080 #f8a8b0', '#103020 #205838 #489048 #98c860', '#587848 #a0c078 #e0f0b0', '#805018 #f0d060', '#200818 #f83040']);
+  },
 };
 export const monsterNames = () => Object.keys(ART);
 const cache = {};
@@ -92,5 +136,13 @@ const cache = {};
 export function monsterCanvas(art, white = false) {
   const base = cache[art] ||= ART[art]();
   if (!white) return base;
-  return cache[art + '!'] ||= (() => { const cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height; const c = cv.getContext('2d'); c.drawImage(base, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 64); return cv; })();
+  return cache[art + '!'] ||= (() => { const cv = document.createElement('canvas'); cv.width = base.width; cv.height = base.height; const c = cv.getContext('2d'); c.drawImage(base, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); return cv; })();
+}
+/** 16x16 thumbnail of the head and shoulders for the turn-order strip. */
+export function monsterIcon(art) {
+  return cache[art + '~'] ||= (() => {
+    const src = monsterCanvas(art), cv = document.createElement('canvas'); cv.width = cv.height = 16;
+    const c = cv.getContext('2d'), side = Math.min(48, src.height * .75); c.imageSmoothingQuality = 'high';
+    c.drawImage(src, (src.width - side) / 2, 0, side, side, 0, 0, 16, 16); return cv;
+  })();
 }

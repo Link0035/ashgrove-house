@@ -6,13 +6,28 @@ export const STATS = ['hp', 'mp', 'str', 'mag', 'def', 'res', 'spd'];
 export let game = null;
 
 export const expFor = lv => Math.round(18 * lv ** 1.7);                 // exp needed to leave level lv
-function computeStats(h) {
-  const c = db.characters[h.id];
-  h.stats = Object.fromEntries(STATS.map(s => [s, Math.floor(c.base[s] + c.growth[s] * (h.level - 1))]));
+export const SLOTS = ['weapon', 'armor', 'accessory'];
+/** Bag entries may be items or equipment; ids are unique across both files. */
+export const itemDef = id => db.items[id] || db.equipment[id];
+
+/** Level stats plus everything worn. Pass other equipment to preview a change. */
+export function statsWith(h, equipment = h.equipment) {
+  const c = db.characters[h.id], worn = Object.values(equipment).filter(Boolean).map(id => db.equipment[id].stats);
+  return Object.fromEntries(STATS.map(s => [s, Math.max(1, Math.floor(c.base[s] + c.growth[s] * (h.level - 1)) + worn.reduce((n, g) => n + (g[s] || 0), 0))]));
 }
+function computeStats(h) { h.stats = statsWith(h); h.hp = Math.min(h.hp ?? Infinity, h.stats.hp); h.mp = Math.min(h.mp ?? Infinity, h.stats.mp); }
+
+/** Wear something from the bag, or pass null to empty the slot. The old piece goes back in the bag. */
+export function equip(h, slot, id) {
+  if (h.equipment[slot]) addItem(h.equipment[slot], 1);
+  if (id) addItem(id, -1);
+  h.equipment[slot] = id; computeStats(h);
+}
+export const canWear = (h, slot) => Object.keys(game.items).filter(id => db.equipment[id]?.slot === slot && db.equipment[id].for.includes(h.id));
+export const knownAbilities = h => charOf(h).abilities.filter(a => a.level <= h.level).map(a => a.id);
 export const charOf = h => db.characters[h.id];
 
-function makeHero(id) { const h = { id, level: db.characters[id].level, exp: 0 }; computeStats(h); h.hp = h.stats.hp; h.mp = h.stats.mp; return h; }
+function makeHero(id) { const c = db.characters[id], h = { id, level: c.level, exp: 0, equipment: { ...c.equipment } }; computeStats(h); return h; }
 
 export function newGame() {
   const g = db.game;
@@ -26,7 +41,8 @@ export function loadGame() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s?.version !== VERSION || !db.maps[s.where.map]) return false;
-    s.party.forEach(computeStats); game = s; return true;
+    s.party.forEach(h => { h.equipment ||= { ...db.characters[h.id].equipment }; computeStats(h); });   // saves from Phase 1 have no equipment
+    game = s; return true;
   } catch { return false; }
 }
 

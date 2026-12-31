@@ -174,6 +174,15 @@ export const PROPS = {
   hearth: { w: 32, h: 34, solid: [2, 1], light: { r: 52, y: 24, color: 'fire' }, paint: k => { k.px(0, 2, R.stone[0], 32, 32); for (let y = 3; y < 33; y += 5) for (let x = 1 - y % 2 * 3; x < 31; x += 7) k.px(Math.max(1, x), y, R.stone[2 + (x + y) % 2], 6, 4); k.px(0, 0, R.stone[4], 32, 4); k.px(7, 13, '#180c10', 18, 21); k.ball(16, 28, 7, 8, ['#b82818', '#e86020', '#f8a030', '#f8e080'], { light: .15 }); k.px(9, 31, R.wood[1], 14, 3); } },
   town: { w: 32, h: 30, solid: [0, 0], paint: k => { for (const [x, y, r] of [[1, 4, R.roof], [16, 2, R.blue], [8, 13, R.roof]]) { k.px(x + 1, y + 7, R.wood[0], 13, 9); k.px(x + 2, y + 7, R.plaster[2], 11, 8); k.px(x + 4, y + 10, '#f8c848', 2, 3); k.px(x + 8, y + 10, R.wood[1], 3, 5); for (let i = 0; i < 8; i++) k.px(x + Math.max(0, 5 - i), y + i, i === 7 ? r[0] : r[i % 3 ? 2 : 3], 15 - Math.max(0, 5 - i) * 2, 1); } } },
   cavemouth: { w: 16, h: 22, solid: [0, 0], paint: k => { k.ball(8, 13, 8, 12, R.rock, { rim: R.rock[0], tex: .12 }); k.ball(8, 17, 5, 7, ['#080810']); k.px(4, 20, '#080810', 8, 2); } },
+  stairsdown: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(0, 0, R.cave[0], 16, 16); for (let i = 0; i < 4; i++) { k.px(1, 1 + i * 4, R.cave[4 - i], 14, 2); k.px(1, 3 + i * 4, R.cave[Math.max(0, 2 - i)], 14, 1); } } },
+  stairsup: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(0, 0, R.cave[0], 16, 16); for (let i = 0; i < 4; i++) { k.px(1, 1 + i * 4, i ? R.cave[4] : '#a898b0', 14, 2); k.px(1, 3 + i * 4, R.cave[2], 14, 1); } }, light: { r: 30, y: 8, color: 'cool' } },
+  spring: { w: 32, h: 20, solid: [2, 1], light: { r: 40, y: 10, color: 'fire' }, paint: k => { k.ball(16, 11, 16, 9, R.rock, { rim: R.rock[0], tex: .1 }); k.ball(16, 10, 12, 6, ['#a04818', '#e08030', '#f8c060', '#f8f0b0'], { light: .1 }); k.px(10, 8, '#fff8d8', 5, 1); k.px(18, 11, '#fff8d8', 4, 1); } },
+  briar: { w: 72, h: 48, solid: [4, 2], light: { r: 60, y: 26, color: 'fire' }, paint: k => {
+    const vine = [R.leaf[0], '#1c4830', '#2f7040', '#68a048'];
+    for (const [cx, cy, rr, a0, a1, w] of [[36, 46, 32, 3.2, 6.2, 4.5], [30, 44, 22, 3.3, 6, 4], [44, 46, 24, 3.2, 5.9, 4], [36, 30, 18, .3, 2.9, 3.5]])
+      for (let i = 0; i <= 44; i++) { const t = a0 + (a1 - a0) * i / 44, x = cx + Math.cos(t) * rr, y = cy + Math.sin(t) * rr * .95; k.ball(x, y, w, w, vine, { light: .04 }); if (i % 7 === 3) { k.px(x | 0, (y | 0) - w - 2, '#f0d060', 1, 4); k.px((x | 0) - 1, (y | 0) - w, '#a07828', 3, 2); } }
+    for (const [x, y] of [[14, 28], [36, 14], [58, 26]]) { k.ball(x, y, 6, 5, ['#581038', '#a02058', '#e05080', '#f8a8b0'], { rim: '#381028' }); k.px(x - 1, y - 1, '#f8d860', 3, 2); }
+  } },
   light: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(2, 0, '#c0d0f8', 12, 6); k.px(3, 6, '#90a8e0', 10, 5); k.px(4, 11, '#6078b8', 8, 5); }, light: { r: 34, y: 8, color: 'cool' } },
 };
 export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }

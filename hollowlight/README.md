@@ -1,6 +1,6 @@
 # Hollowlight
 
-A 16-bit style JRPG for the browser: HTML5 Canvas, Web Audio, plain JavaScript modules, no build step and no image or sound files. **This is Phase 1: the core engine, the data schema and a short playable slice.**
+A 16-bit style JRPG for the browser: HTML5 Canvas, Web Audio, plain JavaScript modules, no build step and no image or sound files. Built in phases: **Phase 1** is the engine, data format and first town; **Phase 2** is the battle system, equipment and first boss.
 
 ## Run it
 
@@ -12,9 +12,9 @@ npx serve hollowlight
 
 Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** opens the menu. Gamepads and touch work too.
 
-## Phase 1 slice
+## What you can play
 
-Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, and bring what you find back to him. What you say to him changes your reward and his later lines. The town well restores the party.
+Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
 ## How it fits together
 
@@ -23,9 +23,11 @@ Talk to Osric in Wickhollow, leave by the south path, follow the road east over 
 | `js/engine.js` | Canvas, fixed 60 updates per second, state machine, screen fades |
 | `js/overworld.js` | `OVERWORLD`: grid movement, collision, NPCs, followers, transitions, encounters |
 | `js/dialogue.js` | `DIALOGUE`: branching node graphs, typewriter text, choices |
-| `js/battle.js` | `BATTLE`: speed-ordered rounds, abilities, items, rewards |
-| `js/menu.js` | `MENU`: party, items, save, sound |
-| `js/mechanics.js` | One battle mechanic per class |
+| `js/battle.js` | `BATTLE`: the flow of a fight, player choices, rewards |
+| `js/battle-rules.js` | Turn order, damage, statuses, enemy and boss decisions |
+| `js/battle-view.js` | Draws the battle and the turn-order strip |
+| `js/menu.js` | `MENU`: party, equipment, items, save, sound |
+| `js/mechanics.js` | Each hero's passive and special command |
 | `js/data.js` | Loads and checks all JSON |
 | `js/party.js` | Everything in a save file, levelling, story flags |
 | `js/tiles.js`, `sprites.js`, `monsters.js` | Procedural art |
@@ -34,9 +36,25 @@ Talk to Osric in Wickhollow, leave by the south path, follow the road east over 
 
 States stack: `machine.push(State.DIALOGUE, {...})` opens one over the current state, `machine.pop(result)` closes it, and `machine.change(...)` replaces everything.
 
+## Battle rules
+
+- **Turn order.** Each unit waits `1000 / speed`, times the `delay` of its last action. Defend is 0.6, items 0.8, a normal action 1. The strip at the top shows the coming turns and updates as you move the cursor.
+- **Party.** Exactly four heroes. Each has one passive and one special command, chosen by name in `characters.json` and tuned by numbers there:
+
+| Hero | Passive | Special command |
+| --- | --- | --- |
+| Wren, Fighter | Momentum: attacks in a row hit harder | **Finisher** spends it; three stacks push the enemy's turn back |
+| Sable, Red Mage | Two Schools: a black spell makes the next white one free, and back | **Dualcast** casts one of each in a turn |
+| Bram, Paladin | Cover: protects allies below a third of their HP | **Oath** takes every single hit and strikes back |
+| Maeve, Sage | Foresight: shows what enemies will do | **Rewrite** erases an enemy's plan and delays it |
+
+- **Equipment.** Three slots: `weapon`, `armor`, `accessory`. Pieces add stats and may set the attack `element`, `resist` elements or make the wearer `immune` to poison.
+- **Statuses.** `poison`, `guard` (half damage) and `cover`, counted in the target's own turns.
+- **Bosses.** Set `boss: true` and list `phases`. A phase lasts until HP falls to its `until` fraction and can change stats, weaknesses and actions. `pattern` loops through actions in order; without one they are picked by `weight`.
+
 ## Adding content
 
-Content lives in `data/`. New maps and dialogue files must also be listed in `data/game.json`. Bad references show up on the title screen and in `node tests/check-data.mjs`.
+Content lives in `data/`. New maps and dialogue files must also be listed in `data/game.json`. The files in `data/schema/` are JSON Schemas for the party, abilities, equipment and enemies; editors such as VS Code use them for hints. Bad references show up on the title screen and in `node tests/check-data.mjs`.
 
 **A map** (`data/maps/<id>.json`). `rows` is drawn with the characters in `data/tiles.json`; any size works. Positions are `[column, row]` from 0.
 
@@ -53,7 +71,7 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 }
 ```
 
-`triggers` fire when stepped on (`kind`: `door`, `cave`, `stairs` or `edge`). `spots` are invisible things to examine. Enemy groups hold one to three enemies.
+`triggers` fire when stepped on (`kind`: `door`, `cave`, `stairs` or `edge`). A `battle` trigger runs a scripted fight once: see the end of `cinder_depths.json`. Props and triggers may carry an `if`. `spots` are invisible things to examine. Enemy groups hold one to three enemies.
 
 **A dialogue** (`data/dialogues/<id>.json`). The first `start` entry whose `if` holds is used. Maps can jump to a node with `"id#node"`.
 
@@ -72,11 +90,11 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 
 Nodes may also use `take`, `give: {"gold": 40}`, `heal: true`, `sfx`, and `branch` (a silent list of `if`/`goto`). An `if` compares story flags; `"item:herb": true` asks about the bag.
 
-**Characters, abilities, items, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`, new monster art in `js/monsters.js`, and new tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
+**Abilities, items, equipment, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`; new passives and commands also need their name in `characters.schema.json`. New monster art goes in `js/monsters.js`. New tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
 
 ## Tests
 
 ```
-node tests/check-data.mjs                                   # data and reachability
+node tests/check-data.mjs                                   # schemas, references and reachability
 python3 -m http.server 8123 & node tests/play.cjs http://localhost:8123/    # plays the game (needs Playwright)
 ```

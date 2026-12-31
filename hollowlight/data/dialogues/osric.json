@@ -52,7 +52,7 @@
     "promise": {
       "speaker": "Osric",
       "portrait": "osric",
-      "text": ["Then you are better than this town deserves. Take these. The bats up there bite."],
+      "text": ["Then you are better than this town deserves. Take these. Everything up there bites."],
       "give": {"item": "herb", "count": 3},
       "set": {"osric_deal": "promise"},
       "goto": "directions"
@@ -68,7 +68,9 @@
     "directions": {
       "speaker": "Osric",
       "portrait": "osric",
-      "text": ["Follow the road east and cross the river. Stay on the road if you are hurt: they do not like the open stone."]
+      "text": [
+        "Follow the road east and cross the river, then north. The ember is on the lower floor, and something has grown around it."
+      ]
     },
     "wait_promise": {
       "speaker": "Osric",

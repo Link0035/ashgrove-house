@@ -1,0 +1,62 @@
+{
+  "id": "cinder_depths",
+  "name": "Cinder Depths",
+  "music": "cave",
+  "light": [{"if": {"queen_down": true}, "ambient": "#686078"}, {"ambient": "#443c60"}],
+  "lantern": 66,
+  "rows": [
+    "####################",
+    "#########__#########",
+    "#######______#######",
+    "#######______#######",
+    "#######______#######",
+    "########____########",
+    "#########__#########",
+    "####_____________###",
+    "###__x___________###",
+    "###____####____x_###",
+    "###____####______###",
+    "####__######__######",
+    "####__######__######",
+    "###____####____#####",
+    "###____####____#####",
+    "####################"
+  ],
+  "props": [
+    {"type": "stairsup", "at": [5, 14]},
+    {"type": "briar", "at": [8, 2], "if": {"queen_down": false}},
+    {"type": "chest", "at": [9, 1], "item": "ember_shard", "count": 1, "flag": "chest_ember"},
+    {"type": "chest", "at": [13, 14], "item": "rime_staff", "count": 1, "flag": "chest_rime"},
+    {"type": "chest", "at": [14, 13], "item": "spark_dust", "count": 1, "flag": "chest_dust"},
+    {"type": "chest", "at": [16, 7], "item": "quick_boots", "count": 1, "flag": "chest_boots"},
+    {"type": "chest", "at": [3, 10], "item": "morningstar", "count": 1, "flag": "chest_star"},
+    {"type": "spring", "at": [7, 7], "dialogue": "signs#spring"}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [5, 14], "to": {"map": "cinder_cave", "at": [15, 3], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [9, 5],
+      "size": [2, 1],
+      "if": {"queen_down": false},
+      "before": "queen#before",
+      "after": "queen#after",
+      "flag": "queen_down",
+      "battle": {"enemies": ["briar_queen"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": ["cavefloor"],
+      "rate": 0.05,
+      "backdrop": "cave",
+      "groups": [
+        ["husk_guard", "mournmoth"],
+        ["cragback"],
+        ["mournmoth", "mournmoth"],
+        ["husk_guard", "cinder_wisp"],
+        ["cragback", "duskbat"]
+      ]
+    }
+  ]
+}

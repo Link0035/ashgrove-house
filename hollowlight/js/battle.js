@@ -1,265 +1,230 @@
-// BATTLE state: rounds in speed order. The flow is one generator, so the rules
-// read top to bottom; every `yield` waits one frame.
-import { ctx, W, H, State, machine, fade, stats } from './engine.js';
+// BATTLE state. The whole fight is one generator, so it reads top to bottom;
+// every `yield` waits one frame. Rules are in battle-rules.js, drawing in battle-view.js.
+import { ctx, machine, fade } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { db } from './data.js';
-import { game, charOf, gainExp, applySupport, addItem } from './party.js';
-import { drawFrame } from './sprites.js';
-import { monsterCanvas } from './monsters.js';
+import { game, charOf, gainExp, applySupport, addItem, itemDef, knownAbilities } from './party.js';
 import { backdrop } from './tiles.js';
-import { MECHANICS } from './mechanics.js';
-import { win, text, textWidth, gauge, hand, List, COL } from './ui.js';
+import { PASSIVES, COMMANDS } from './mechanics.js';
+import * as rules from './battle-rules.js';
+import { drawBattle, FX_LEN } from './battle-view.js';
+import { List, COL } from './ui.js';
 
-const ATTACK = { name: 'Attack', target: 'enemy', fx: 'slash', school: 'blade', effects: [{ type: 'damage', stat: 'str', power: 12, element: 'none' }] };
-const FX_LEN = 26, PANEL = 160;
-let heroes, enemies, script, bg, message, pops, fx, menu, targets, shake, active, round, ending;
-
-const alive = l => l.filter(u => u.hp > 0);
-const pick = l => l[Math.floor(Math.random() * l.length)];
-const mech = u => (u.hero ? MECHANICS[charOf(u.hero).mechanic] : {});
-const foresight = () => heroes.some(h => h.hp > 0 && mech(h).reveals);
-const costOf = (u, a) => mech(u).cost?.(u, a) ?? a.mp ?? 0;
+const { alive } = rules;
+/** Everything the view needs to draw. Rebuilt for each fight. */
+const B = {};
+const units = () => [...B.heroes, ...B.enemies];
+const passive = u => (u.hero ? PASSIVES[charOf(u.hero).passive] : {});
+const command = u => (u.hero ? charOf(u.hero).command : null);
+const costOf = (u, a) => passive(u).cost?.(u, a) ?? a.mp;
 const wait = function* (n) { while (n-- > 0) yield; };
+const DEFEND = .6, ITEM = .8;                                  // turn lengths of the basic commands
 
 function makeUnits(ids) {
-  heroes = game.party.map((hero, i) => ({
-    hero, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, x: 196 + (i % 2) * 14 + i * 3, y: 76 + i * 20, dx: 0,
+  B.heroes = game.party.map((hero, i) => ({
+    hero, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, status: {}, x: 196 + (i % 2) * 14 + i * 3, y: 76 + i * 20, dx: 0, oy: 0,
     get hp() { return hero.hp; }, set hp(v) { hero.hp = v; }, get mp() { return hero.mp; }, set mp(v) { hero.mp = v; },
   }));
-  const seen = {}, spots = [[[84, 146]], [[58, 128], [112, 152]], [[36, 112], [140, 116], [88, 154]]][ids.length - 1];
-  enemies = ids.map((id, i) => {
+  const seen = {}, spots = [[[84, 146]], [[50, 128], [120, 148]], [[36, 112], [140, 116], [88, 150]]][ids.length - 1];
+  B.enemies = ids.map((id, i) => {
     const def = db.enemies[id], n = seen[id] = (seen[id] || 0) + 1, many = ids.filter(j => j === id).length > 1;
-    return { def, name: def.name + (many ? ' ' + 'ABC'[n - 1] : ''), stats: def.stats, hp: def.stats.hp, x: spots[i][0], y: spots[i][1], dx: 0, gone: 0 };
+    const e = { def, name: def.name + (many ? ' ' + 'ABC'[n - 1] : ''), stats: def.stats, hp: def.stats.hp, status: {}, beat: 0, x: spots[i][0], y: spots[i][1], dx: 0, oy: 0, gone: 0 };
+    rules.nextPhase(e); return e;
   });
 }
 
-// ---- rules ----
-const ELEMENT = { weak: 1.6, resist: .5 };
-function damageFor(u, t, e) {
-  const def = e.stat === 'str' ? t.stats.def : t.stats.res;
-  let n = u.stats[e.stat] * e.power / 10 * (.92 + Math.random() * .16) * (mech(u).power?.(u) || 1) - def * .5, tag = '';
-  if (t.def?.weak.includes(e.element)) { n *= ELEMENT.weak; tag = 'Weak!'; }
-  if (t.def?.resist.includes(e.element)) { n *= ELEMENT.resist; tag = 'Resist'; }
-  if (t.guard) n *= .5;
-  return { n: Math.max(1, Math.round(n)), tag };
-}
-/** Enemies commit at the start of a round, which is what Foresight shows. */
-function plan(e) {
-  const total = e.def.actions.reduce((s, a) => s + a.weight, 0); let r = Math.random() * total;
-  e.act = e.def.actions.find(a => (r -= a.weight) < 0); e.aim = pick(alive(heroes));
-}
-const pop = (u, s, color, delay = 0) => pops.push({ x: u.x, y: u.y - (u.hero ? 26 : 50), s: String(s), color, t: -delay });
+const pop = (u, s, color, delay = 0) => B.pops.push({ x: u.x, y: u.y - (u.hero ? 26 : 50), s: String(s), color, t: -delay });
+const FX_SOUND = { dust: 'fall' };
 
-/** Perform an ability, attack or item. */
-function* perform(u, act, aimed) {
-  let list = aimed;
-  message = act.name; active = u;
+function applyEffect(u, act, e, t) {
+  if (e.type === 'damage') {
+    if (t.hp <= 0) return;
+    const { n, tag } = rules.damage(u, t, e, act.raw ? 1 : passive(u).power?.(u));
+    t.hp = Math.max(0, t.hp - n); t.flash = 12; pop(t, n, COL.text); if (tag) pop(t, tag, tag === 'Weak!' ? COL.gold : COL.dim, 14);
+    if (t.hero) { B.shake = 8; sfx('hurt'); }
+    if (t.hp <= 0) t.status = {};
+  } else if (t.hp <= 0 && e.type !== 'revive') { return; } else if (e.type === 'status') {
+    if (rules.inflict(t, e) && e.status === 'poison') pop(t, 'Poison', '#c890f0', 20);
+  } else if (e.type === 'delay') { rules.pushBack(t, e.amount); pop(t, 'Pushed back', COL.gold, 24); } else if (e.type === 'cure') { delete t.status.poison; } else {
+    const n = applySupport(e, t.hero || t, u.stats.mag);
+    if (n != null && e.type === 'revive') { t.status = {}; rules.endTurn(t); }
+    if (n != null || act.effects.length === 1) pop(t, n ?? 'No effect', n == null ? COL.dim : e.type === 'restore_mp' ? COL.mp : COL.hp);
+  }
+}
+
+/** Perform an attack, ability, item or enemy action on `list`. */
+function* perform(u, act, list) {
+  if (!list.length) return;
+  B.message = act.name; B.active = u; let guard = null;
+  if (!act.effects.length) { yield* wait(40); B.message = null; return; }
   const dir = u.hero ? -1 : 1;
   for (let i = 0; i < 8; i++) { u.dx += dir * 2; yield; }
   u.pose = 'atk';
-  // Cover: a paladin may step in front of a single-target hit
-  if (!u.hero && act.target === 'enemy') {
-    const guard = heroes.find(h => h.hp > 0 && h !== list[0] && mech(h).intercepts?.(h, list[0]));
-    if (guard) { message = `${guard.name} covers ${list[0].name}!`; sfx('guard'); guard.dx = list[0].x - guard.x - 12; guard.oy = list[0].y - guard.y; list = [guard]; yield* wait(22); }
+  // somebody may step in front of a single-target hit
+  if (act.target === 'enemy') {
+    const side = u.hero ? B.enemies : B.heroes;
+    guard = side.find(h => h.hp > 0 && h !== list[0] && (h.status.cover || COMMANDS[command(h)?.type]?.intercepts?.(h) || passive(h).intercepts?.(h, list[0])));
+    if (guard) { B.message = `${guard.name} covers ${list[0].name}!`; sfx('guard'); guard.dx = list[0].x - guard.x + (u.hero ? 14 : -12); guard.oy = list[0].y - guard.y + 1; list = [guard]; yield* wait(22); }
   }
-  sfx({ slash: 'slash', hurt: 'hurt', fire: 'fire', ice: 'ice', light: 'light', heal: 'heal', guard: 'guard' }[act.fx]);
-  fx = { kind: act.fx, list, t: 0 };
-  for (; fx.t < FX_LEN; fx.t++) yield;
-  fx = null;
-  for (const e of act.effects) for (const t of list) {
-    if (e.type === 'damage') {
-      if (t.hp <= 0) continue;
-      const { n, tag } = damageFor(u, t, e);
-      t.hp = Math.max(0, t.hp - n); t.flash = 12; pop(t, n, COL.text); if (tag) pop(t, tag, tag === 'Weak!' ? COL.gold : COL.dim, 14);
-      if (t.hero) { shake = 8; sfx('hurt'); }
-    } else if (e.type === 'status') t[e.status] = true;
-    else { const n = applySupport(e, t.hero, u.stats.mag); pop(t, n ?? 'No effect', n == null ? COL.dim : e.type === 'restore_mp' ? COL.mp : COL.hp); }
-  }
-  yield* wait(26);
+  sfx(FX_SOUND[act.fx] || act.fx); B.fx = { kind: act.fx, list, t: 0 };
+  for (; B.fx.t < FX_LEN; B.fx.t++) yield;
+  B.fx = null;
+  for (const e of act.effects) for (const t of list) applyEffect(u, act, e, t);
+  yield* wait(28);
   for (const t of list) if (t.hp <= 0 && !t.hero && !t.gone) { sfx('fall'); while (t.gone < 20) { t.gone++; yield; } }
-  u.pose = null; message = null;
-  heroes.forEach(h => { h.oy = 0; if (h !== u) h.dx = 0; });
+  u.pose = null; B.message = null;
+  units().forEach(h => { if (h !== u) { h.oy = 0; h.dx = 0; } });
   while (u.dx) { u.dx -= dir * 2; yield; }
-  active = null;
+  if (act.tell) { B.message = act.tell; yield* wait(60); B.message = null; }
+  const counter = guard?.status.oath && u.hp > 0 && guard.hp > 0 && COMMANDS[command(guard).type].counter;
+  if (counter) yield* perform(guard, counter(guard, command(guard)), [u]);
 }
 
-/** Ask the player who to aim at. Returns a unit list, or null if cancelled. */
+// ---- player choices ----
 function* chooseTargets(kind, u) {
   if (kind === 'self') return [u];
-  const side = kind.startsWith('enem') ? alive(enemies) : kind === 'fallen' ? heroes.filter(h => h.hp <= 0) : alive(heroes);
-  if (kind === 'enemies' || kind === 'allies') {
-    targets = side; yield;
-    for (;;) { if (input.pressed('a')) { sfx('confirm'); targets = null; return side; } if (input.pressed('b')) { sfx('cancel'); targets = null; return null; } yield; }
-  }
-  let i = kind === 'ally' ? Math.max(0, side.indexOf(u)) : 0; targets = [side[i]]; yield;
+  const side = kind.startsWith('enem') ? alive(B.enemies) : kind === 'fallen' ? B.heroes.filter(h => h.hp <= 0) : alive(B.heroes);
+  const all = kind === 'enemies' || kind === 'allies';
+  let i = kind === 'ally' ? Math.max(0, side.indexOf(u)) : 0;
+  const done = v => { B.targets = null; sfx(v ? 'confirm' : 'cancel'); return v; };
   for (;;) {
-    const old = i;
-    if (input.repeat('down') || input.repeat('right')) i = (i + 1) % side.length;
-    if (input.repeat('up') || input.repeat('left')) i = (i + side.length - 1) % side.length;
-    if (i !== old) sfx('cursor');
-    targets = [side[i]];
-    if (input.pressed('a')) { sfx('confirm'); targets = null; return [side[i]]; }
-    if (input.pressed('b')) { sfx('cancel'); targets = null; return null; }
-    yield;
+    B.targets = all ? side : [side[i]]; yield;
+    if (input.pressed('a')) return done(B.targets);
+    if (input.pressed('b')) return done(null);
+    if (all) continue;
+    const step = (input.repeat('down') || input.repeat('right')) - (input.repeat('up') || input.repeat('left'));
+    if (step) { i = (i + step + side.length) % side.length; sfx('cursor'); }
   }
 }
-function* runList(items, opts) {
-  const outer = menu, list = new List(items, opts); menu = { list, sub: !!opts?.sub, desc: opts?.desc, outer: opts?.sub ? outer : null };
-  yield;
-  for (;;) { const r = list.update(); if (r !== null) { menu = opts?.sub ? outer : null; return r; } yield; }
+/** Submenu over the command list. Returns an index or -1. */
+function* chooseFrom(items, describe) {
+  const root = B.menu, list = new List(items);
+  B.menu = { list, root: root.root || root, describe }; yield;
+  let r; while ((r = list.update()) === null) yield;
+  B.menu = B.menu.root; return r;
 }
+function* chooseSpell(u, spells) {
+  const cost = a => costOf(u, a);
+  const i = yield* chooseFrom(spells.map(a => ({ label: a.name, right: cost(a) || 'Free', disabled: cost(a) > u.mp })), j => spells[j].desc);
+  return i < 0 ? null : spells[i];
+}
+
+/** The toolkit handed to special commands in mechanics.js. */
+const toolkit = {
+  chooseTargets, chooseSpell, perform, costOf, attackElement: rules.attackElement,
+  hideMenu() { B.menu = null; },
+  *announce(message, fx, u) { B.message = message; sfx(fx); B.fx = { kind: fx, list: [u], t: 0 }; for (; B.fx.t < FX_LEN; B.fx.t++) yield; B.fx = null; yield* wait(18); B.message = null; },
+  /** Re-aim the second half of a double action if its target has fallen. */
+  stillValid(act, list) { const ok = alive(list); return ok.length ? ok : act.target.startsWith('enem') ? alive(B.enemies).slice(0, 1) : alive(B.heroes).slice(0, 1); },
+};
 
 /** One hero turn. Returns 'fled' if the party got away. */
 function* heroTurn(u) {
-  u.guard = false; u.cover = false; active = u;
-  const abilities = charOf(u.hero).abilities.map(id => db.abilities[id]);
+  const ch = charOf(u.hero), cmd = ch.command, special = COMMANDS[cmd.type], spells = knownAbilities(u.hero).map(id => db.abilities[id]);
   let cursor = 0;
+  const finish = (act, delay = 1) => { B.menu = null; passive(u).after?.(u, act); rules.endTurn(u, delay); return null; };
   for (;;) {
-    const bag = Object.keys(game.items).filter(id => !db.items[id].key);
-    const root = new List([{ label: 'Attack' }, { label: 'Ability' }, { label: 'Item', disabled: !bag.length }, { label: 'Defend' }, { label: 'Flee' }]);
-    root.i = cursor; menu = { list: root }; yield;
+    const bag = Object.keys(game.items).filter(id => itemDef(id).effects), boss = B.enemies.some(e => e.def.boss);
+    const root = new List([
+      { label: 'Attack', delay: 1 }, { label: cmd.name, delay: cmd.delay, disabled: cmd.mp > u.mp || !(special.ready?.(u, spells) ?? true), desc: cmd.desc },
+      { label: 'Ability', delay: 1 }, { label: 'Item', delay: ITEM, disabled: !bag.length }, { label: 'Defend', delay: DEFEND, desc: 'Halve damage. Your next turn comes sooner.' }, { label: 'Flee', delay: 1, disabled: boss }]);
+    root.i = cursor; B.menu = { list: root }; yield;
     let r; while ((r = root.update()) === null || r === -1) yield;
     cursor = r;
-    if (r === 0) { const t = yield* chooseTargets('enemy', u); if (t) { menu = null; yield* perform(u, ATTACK, t); mech(u).after?.(u, { offensive: true }); return null; } }
-    if (r === 1) {
-      const i = yield* runList(abilities.map(a => ({ label: a.name, right: costOf(u, a) || 'Free', disabled: costOf(u, a) > u.mp })), { sub: true, desc: j => abilities[j].desc });
-      if (i >= 0) {
-        const a = abilities[i], t = yield* chooseTargets(a.target, u);
-        if (t) { const cost = costOf(u, a); u.mp -= cost; menu = null; yield* perform(u, a, t); mech(u).after?.(u, { offensive: a.effects[0].type === 'damage', school: a.school, free: cost === 0 }); return null; }
-      }
+    if (r === 0) {
+      const t = yield* chooseTargets('enemy', u); if (!t) continue;
+      B.menu = null; yield* perform(u, { name: 'Attack', target: 'enemy', fx: 'slash', effects: [{ type: 'damage', stat: 'str', power: 12, element: rules.attackElement(u) }] }, t);
+      return finish({ offensive: true });
     }
+    if (r === 1) { const act = yield* special.use(toolkit, u, cmd, spells); if (act) { u.mp -= cmd.mp; return finish(act, cmd.delay); } }
     if (r === 2) {
-      const usable = id => db.items[id].target !== 'fallen' || heroes.some(h => h.hp <= 0);
-      const i = yield* runList(bag.map(id => ({ label: db.items[id].name, right: 'x' + game.items[id], disabled: !usable(id) })), { sub: true, desc: j => db.items[bag[j]].desc });
-      if (i >= 0) { const it = db.items[bag[i]], t = yield* chooseTargets(it.target, u); if (t) { addItem(bag[i], -1); menu = null; yield* perform(u, it, t); mech(u).after?.(u, {}); return null; } }
+      const a = yield* chooseSpell(u, spells); if (!a) continue;
+      const t = yield* chooseTargets(a.target, u); if (!t) continue;
+      const cost = costOf(u, a); u.mp -= cost; B.menu = null; yield* perform(u, a, t);
+      return finish({ offensive: a.effects[0].type === 'damage', school: a.school, free: cost === 0 }, a.delay);
     }
-    if (r === 3) { menu = null; u.guard = true; sfx('guard'); message = `${u.name} braces.`; mech(u).after?.(u, {}); yield* wait(28); message = null; return null; }
-    if (r === 4) {
-      menu = null; const speed = l => alive(l).reduce((s, h) => s + h.stats.spd, 0) / alive(l).length;
-      const ok = Math.random() < .55 + (speed(heroes) - speed(enemies)) * .03 + round * .12;
-      message = ok ? 'Got away!' : "Couldn't get away!"; sfx(ok ? 'stairs' : 'deny'); mech(u).after?.(u, {});
-      yield* wait(44); message = null; return ok ? 'fled' : null;
+    if (r === 3) {
+      const usable = id => itemDef(id).target !== 'fallen' || B.heroes.some(h => h.hp <= 0);
+      const i = yield* chooseFrom(bag.map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !usable(id) })), j => itemDef(bag[j]).desc); if (i < 0) continue;
+      const it = itemDef(bag[i]), t = yield* chooseTargets(it.target, u); if (!t) continue;
+      addItem(bag[i], -1); B.menu = null; yield* perform(u, it, t); return finish({}, ITEM);
+    }
+    if (r === 4) { u.status.guard = 1; B.menu = null; yield* toolkit.announce(`${u.name} braces.`, 'guard', u); return finish({}, DEFEND); }
+    if (r === 5) {
+      B.menu = null; const speed = l => alive(l).reduce((s, h) => s + h.stats.spd, 0) / alive(l).length;
+      const ok = Math.random() < .55 + (speed(B.heroes) - speed(B.enemies)) * .03 + B.fleeTries++ * .15;
+      B.message = ok ? 'Got away!' : "Couldn't get away!"; sfx(ok ? 'stairs' : 'deny');
+      yield* wait(44); B.message = null; finish({}); return ok ? 'fled' : null;
     }
   }
 }
 
+function* enemyTurn(e) {
+  const act = e.act; rules.retarget(e, B.heroes);
+  yield* perform(e, act, act.target === 'enemies' ? alive(B.heroes) : act.target === 'self' ? [e] : [e.aim]);
+  e.aim = null; rules.plan(e, B.heroes); rules.endTurn(e, act.delay);
+}
+
 function* fight() {
-  const names = [...new Set(enemies.map(e => e.def.name))];
-  message = names.join(' and ') + (enemies.length > 1 ? ' appear!' : ' appears!'); yield* wait(56); message = null;
-  for (round = 0; ; round++) {
-    alive(enemies).forEach(plan);
-    const order = [...alive(heroes), ...alive(enemies)].map(u => [u.stats.spd * (.85 + Math.random() * .3), u]).sort((a, b) => b[0] - a[0]);
-    for (const [, u] of order) {
-      if (u.hp <= 0) continue;
-      if (u.hero) { if ((yield* heroTurn(u)) === 'fled') return 'fled'; } else {
-        if (u.aim.hp <= 0) u.aim = pick(alive(heroes));
-        const act = u.act; u.act = null;
-        yield* perform(u, act, act.target === 'enemies' ? alive(heroes) : [u.aim]);
-      }
-      active = null;
-      if (!alive(enemies).length) return 'victory';
-      if (!alive(heroes).length) return 'defeat';
+  units().forEach(rules.rollStart); B.enemies.forEach(e => rules.plan(e, B.heroes));
+  const names = [...new Set(B.enemies.map(e => e.def.name))];
+  B.message = names.join(' and ') + (B.enemies.length > 1 ? ' appear!' : ' appears!'); yield* wait(56); B.message = null;
+  for (;;) {
+    const u = B.active = rules.nextUnit(units());
+    const poison = rules.tickStatuses(u);
+    if (poison) { u.hp = Math.max(u.hero ? 1 : 0, u.hp - poison); pop(u, poison, '#c890f0'); yield* wait(24); if (u.hp <= 0) { sfx('fall'); while (u.gone < 20) { u.gone++; yield; } } }
+    if (u.hp > 0) { if (u.hero) { if ((yield* heroTurn(u)) === 'fled') return 'fled'; } else yield* enemyTurn(u); }
+    B.active = null;
+    if (!alive(B.enemies).length) return 'victory';
+    if (!alive(B.heroes).length) return 'defeat';
+    for (const e of alive(B.enemies)) {
+      rules.retarget(e, B.heroes);
+      const phase = rules.nextPhase(e);                        // a boss may change its ways
+      if (phase) { sfx('encounter'); B.shake = 30; B.message = phase.message; e.act = null; rules.plan(e, B.heroes); yield* wait(80); B.message = null; }
     }
   }
 }
 const confirm = function* () { yield* wait(10); while (!input.pressed('a') && !input.pressed('b')) yield; };
 
+function* rewards() {
+  music(null); sfx('victory');
+  const sum = k => B.enemies.reduce((s, e) => s + e.def[k], 0), exp = sum('exp'), gold = sum('gold');
+  game.gold += gold; B.message = `Victory! ${exp} EXP, ${gold} gold.`; yield* confirm();
+  for (const d of B.enemies.flatMap(e => e.def.drops || [])) if (Math.random() < d.chance) { addItem(d.item, 1); sfx('chest'); B.message = `Found ${itemDef(d.item).name}.`; yield* confirm(); }
+  for (const h of B.heroes) {
+    if (h.hp <= 0) { h.hp = 1; continue; }                     // the fallen limp home, without EXP
+    const before = knownAbilities(h.hero);
+    if (!gainExp(h.hero, exp)) continue;
+    B.message = `${h.name} reached level ${h.hero.level}!`; sfx('save'); yield* confirm();
+    for (const id of knownAbilities(h.hero)) if (!before.includes(id)) { B.message = `${h.name} learned ${db.abilities[id].name}!`; sfx('light'); yield* confirm(); }
+  }
+}
 function* run() {
-  const result = yield* fight();
-  ending = result;
-  if (result === 'victory') {
-    music(null); sfx('victory');
-    const exp = enemies.reduce((s, e) => s + e.def.exp, 0), gold = enemies.reduce((s, e) => s + e.def.gold, 0);
-    game.gold += gold; message = `Victory! ${exp} EXP, ${gold} gold.`; yield* confirm();
-    for (const h of heroes) {
-      if (h.hp <= 0) h.hp = 1;                                 // the fallen limp home, without EXP
-      else if (gainExp(h.hero, exp)) { message = `${h.name} reached level ${h.hero.level}!`; sfx('save'); yield* confirm(); }
-    }
-  } else if (result === 'defeat') { music(null); message = 'The dark closes in...'; yield* confirm(); }
-  else heroes.forEach(h => { if (h.hp <= 0) h.hp = 1; });
+  const result = B.ending = yield* fight();
+  B.heroes.forEach(h => { h.status = {}; });
+  if (result === 'victory') yield* rewards();
+  else if (result === 'defeat') { music(null); B.message = 'The dark closes in...'; yield* confirm(); } else B.heroes.forEach(h => { if (h.hp <= 0) h.hp = 1; });
   fade.start(() => machine.pop(result));
   for (;;) yield;
 }
 
-// ---- drawing ----
-const PART = { fire: ['#f8f0a0', '#f8a030', '#e04818'], ice: ['#f8f8f8', '#a0f0f8', '#48a0e0'], light: ['#ffffff', '#f8f0a0', '#f8d060'], heal: ['#f8f8f8', '#a0f8b0', '#48c868'], guard: ['#f8f8f8', '#a0c0f8', '#6090e0'] };
-function drawFx(c) {
-  const { kind, list, t } = fx, k = t / FX_LEN;
-  if (kind === 'light' && t < 14 && t % 4 < 2) { c.fillStyle = 'rgba(248,240,200,.28)'; c.fillRect(0, 0, W, PANEL); }
-  for (const u of list) {
-    const cx = u.x + u.dx, cy = u.y + (u.oy || 0) - (u.hero ? 12 : 28), R = u.hero ? 12 : 26;
-    if (kind === 'slash' || kind === 'hurt') {
-      for (let i = -8; i < 9; i++) { const p = i + k * 40 - 20; if (Math.abs(p) > 8) continue; const x = cx + p * R / 8, y = cy + p * R / 8 * (u.hero ? 1 : -1); c.fillStyle = '#fff'; c.fillRect(x | 0, y | 0, 4, 2); c.fillStyle = '#f8a0a0'; c.fillRect((x | 0) + 1, (y | 0) + 2, 3, 1); }
-      continue;
-    }
-    for (let i = 0; i < 26; i++) {
-      const a = i * 2.4, life = (k * 1.6 + i * .037) % 1, r = R * (kind === 'guard' ? 1 : .3 + (i % 5) * .18);
-      let x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
-      if (kind === 'fire' || kind === 'heal') y += R * .7 - life * R * 1.7; else if (kind === 'ice') { x = cx + Math.cos(a) * R * (1.3 - life); y = cy + Math.sin(a) * R * (1.3 - life); } else if (kind === 'light') { x = cx + Math.cos(a + k * 3) * R * life * 1.3; y = cy + Math.sin(a + k * 3) * R * life * 1.3; }
-      const s = life < .5 ? 3 : 2; c.fillStyle = PART[kind][Math.min(2, life * 3 | 0)];
-      if (kind === 'fire') c.fillRect(x | 0, y | 0, s, s + 1); else { c.fillRect((x | 0) - 1, y | 0, 3, 1); c.fillRect(x | 0, (y | 0) - 1, 1, 3); }
-    }
-  }
-}
-function drawIntent(c, e) {
-  const label = `${e.act.name} > ${e.act.target === 'enemies' ? 'All' : e.aim.name}`, w = textWidth(label) + 8, x = Math.max(2, Math.min(170 - w, e.x - w / 2 | 0)), y = Math.max(2, e.y - 78);
-  c.fillStyle = 'rgba(24,16,48,.82)'; c.fillRect(x, y, w, 11); text(c, label, x + 4, y + 2, '#d8b8f8');
-}
 export const battle = {
-  /** params: { enemies:[id...], backdrop } */
-  enter(p) { makeUnits(p.enemies); bg = backdrop(p.backdrop); pops = []; message = fx = menu = targets = active = ending = null; shake = 0; script = run(); music('battle'); },
+  /** params: { enemies:[id...], backdrop, music?, boss? } */
+  enter(p) {
+    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0 });
+    makeUnits(p.enemies); B.script = run(); music(p.music || 'battle');
+  },
   update() {
-    pops = pops.filter(p => ++p.t < 46); if (shake) shake--;
-    for (const u of [...heroes, ...enemies]) if (u.flash) u.flash--;
-    script.next();
+    B.pops = B.pops.filter(p => ++p.t < 46); if (B.shake) B.shake--;
+    for (const u of units()) if (u.flash) u.flash--;
+    B.foresight = B.heroes.some(h => h.hp > 0 && passive(h).reveals);
+    B.script.next();
   },
-  draw(c = ctx) {
-    c.save(); if (shake) c.translate(shake % 4 < 2 ? 2 : -2, 0);
-    c.drawImage(bg, 0, 0);
-    for (const e of enemies) {
-      if (e.gone >= 20) continue;
-      const bob = e.def.float ? Math.sin(stats.frame / 18 + e.x) * 3 - 8 : 0, x = Math.round(e.x - 32 + e.dx), y = Math.round(e.y - 64 + bob);
-      c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(e.x - 20 + e.dx, e.y - 4, 40, 4);
-      const cv = monsterCanvas(e.def.art, e.flash > 6 && e.flash % 4 < 2);
-      if (!e.gone) c.drawImage(cv, x, y); else for (let r = 0; r < 64; r++) if ((r * 7) % 20 >= e.gone) c.drawImage(cv, 0, r, 64, 1, x + (r % 2 ? e.gone : -e.gone), y + r, 64, 1);   // dissolve
-    }
-    for (const h of heroes) {
-      const x = h.x - 8 + h.dx, y = h.y - 24 + (h.oy || 0), low = h.hp < h.stats.hp / 4;
-      c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(x + 2, h.y + (h.oy || 0) - 2, 12, 3);
-      if (h.flash % 4 > 1) continue;
-      const frame = h.hp <= 0 ? 'ko' : ending === 'victory' ? ((stats.frame >> 4) & 1 ? 'dn0' : 'dn1') : h.pose || (h.dx && h.dx % 8 ? 'sd1' : h.guard || low ? 'ko' : 'sd0');
-      drawFrame(c, h.sprite, frame, x, y);
-    }
-    if (fx) drawFx(c);
-    c.restore();
-    if (!message && !fx && foresight()) for (const e of alive(enemies)) if (e.act) drawIntent(c, e);
-    if (targets && (targets.length === 1 || (stats.frame >> 3) & 1)) for (const t of targets) hand(c, t.x - (t.hero ? 20 : 34) + (stats.frame >> 4 & 1), t.y - (t.hero ? 16 : 32));
-    for (const p of pops) if (p.t >= 0) text(c, p.s, p.x, p.y - Math.min(12, p.t * 1.5) + Math.max(0, p.t - 8) * .1, p.color, 'center');
-    if (message) { const w = Math.max(110, textWidth(message) + 24); win(c, (W - w) >> 1, 6, w, 22); text(c, message, W / 2, 13, undefined, 'center'); }
-    drawPanel(c);
-  },
-  peek: () => ({ enemies: enemies.map(e => e.hp), heroes: heroes.map(h => h.hp), menu: menu?.list.items.map(i => i.label), targets: targets?.length || 0, message, ending }),
+  draw(c = ctx) { drawBattle(c, B, { passive }); },
+  /** Read-only view for tests. */
+  peek: () => ({
+    enemies: B.enemies.map(e => e.hp), names: B.enemies.map(e => e.name), heroes: B.heroes.map(h => h.hp), active: B.active?.name, acts: B.enemies.map(e => e.act?.name), message: B.message, ending: B.ending,
+    menu: B.menu?.list.items.map(i => i.label), off: B.menu?.list.items.map(i => !!i.disabled), cursor: B.menu?.list.i, sub: !!B.menu?.root, targets: B.targets?.map(t => t.name) || null, order: B.active && !B.ending ? rules.forecast(units(), B.active, 1, 8).map(u => u.name) : [], statuses: units().map(u => ({ ...u.status })),
+  }),
 };
-function drawPanel(c) {
-  const h = H - PANEL;
-  win(c, 0, PANEL, 92, h); win(c, 92, PANEL, W - 92, h);
-  heroes.forEach((u, i) => {
-    const y = PANEL + 6 + i * 14, col = u.hp <= 0 ? COL.bad : u === active ? COL.gold : COL.text;
-    text(c, u.name, 101, y, col);
-    text(c, u.hp, 164, y, u.hp < u.stats.hp / 4 ? COL.bad : COL.text, 'right'); gauge(c, 168, y + 3, 34, u.hp / u.stats.hp, COL.hp);
-    text(c, u.mp, 220, y, COL.text, 'right'); gauge(c, 224, y + 3, 24, u.mp / u.stats.mp, COL.mp);
-    const pips = mech(u).pips?.(u) || 0; for (let p = 0; p < pips; p++) { c.fillStyle = COL.gold; c.fillRect(134 + p * 4, y + 3, 3, 3); }
-  });
-  if (menu) {
-    const root = menu.outer || menu;
-    root.list.draw(c, 6, PANEL + 6, 80, 11, !menu.sub);
-    if (menu.sub) {
-      const x = 74, w = 124; win(c, x, PANEL - 4, w, h + 4);
-      menu.list.rows = 3; menu.list.draw(c, x + 7, PANEL + 3, w - 14, 13);
-      const d = menu.desc(menu.list.i); win(c, 4, 6, W - 8, 22); text(c, d, W / 2, 13, undefined, 'center');
-    }
-  } else if (ending !== 'victory') enemies.filter(e => e.hp > 0).forEach((e, i) => text(c, e.name, 10, PANEL + 8 + i * 14, e === active ? COL.gold : COL.text));
-  const badge = active && mech(active).badge?.(active);
-  if (badge && menu) { const w = textWidth(badge) + 14; win(c, W - w - 2, PANEL - 20, w, 18); text(c, badge, W - w + 5, PANEL - 15, COL.gold); }
-}

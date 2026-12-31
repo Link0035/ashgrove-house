@@ -7,7 +7,7 @@ import * as party from './party.js';
 import { buildSprites, spriteMods, drawActor } from './sprites.js';
 import { tileNames, PROPS } from './tiles.js';
 import { monsterNames } from './monsters.js';
-import { MECHANICS } from './mechanics.js';
+import { PASSIVES, COMMANDS } from './mechanics.js';
 import { overworld } from './overworld.js';
 import { dialogue } from './dialogue.js';
 import { battle } from './battle.js';
@@ -35,7 +35,7 @@ function paintTitle() {
 
 try {
   await loadData(read);
-  const problems = validate({ tiles: tileNames(), mods: spriteMods(), mechanics: Object.keys(MECHANICS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: ['field', 'forest', 'cave'] });
+  const problems = validate({ tiles: tileNames(), mods: spriteMods(), passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), props: PROPS, songs: songNames(), backdrops: ['field', 'forest', 'cave'] });
   if (problems.length) throw new Error(problems.join('\n'));
   buildSprites(db.sprites); paintTitle(); initInput($('pad'));
   $('new').onclick = () => begin(false); $('continue').onclick = () => begin(true);
