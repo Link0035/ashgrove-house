@@ -898,6 +898,53 @@ const SCENARIOS = {
     }
     assert.equal((await errand(g, 'show'))[0], 'done'); await g.shot('motley_after');
   },
+  // ---- What the Well Says, A Boat for Nobody, The Eighth Camp
+  async 'wishes: an echo that holds the gates'(g) {
+    await calm(g); await ask(g, 'dustwell', 'dust_girl'); assert.equal((await errand(g, 'well'))[0], 'shut', 'asked before the gulls'); await g.ready({ harbour_done: true }); assert.equal((await errand(g, 'well'))[0], 'asking'); await ask(g, 'dustwell', 'dust_man'); await ask(g, 'dustwell', 'dust_girl', 'We will get his voice back.'); assert.deepEqual(await errand(g, 'well'), ['taken', 0, 0]);
+    await ask(g, 'dustwell', [15, 11], 'Climb down.'); assert.equal((await g.at()).map, 'wl_shaft'); await g.ready({ wl_heard: true }); await steps(g, 'UUUULLLLUUL'); assert(!(await g.flags()).wl_shaft_a, 'the gate opened by itself'); await steps(g, 'RRRRRU'); assert((await g.flags()).wl_shaft_a); await g.shot('echo'); await leave(g, 'wl_coins');
+    await steps(g, 'UULLLLLLUULURRRRRRRUUULLLLRRRRRRRR'); assert((await g.flags()).wl_coins_b, 'two stones at once'); await g.shot('echo2'); await g.place('wl_coins', [11, 14], 'up'); await steps(g, 'UURRURDRRRRRRR'); await g.tap('ArrowRight'); await g.tap('z'); await g.talk(); assert.equal(await owns(g, 'wishing_penny'), 1); await g.walk(11, 1); assert.equal((await g.at()).map, 'wl_under');
+  },
+  async 'wishes: under the town'(g) {
+    await calm(g); await g.ready({ wl_papa: true }); await g.place('wl_under', [12, 14], 'up'); await steps(g, 'URUUDDRRRRRRRRR'); await g.tap('ArrowRight'); await g.tap('z'); await g.talk(); assert.equal(await owns(g, 'echo_shell'), 1);
+    await g.place('wl_under', [12, 14], 'up'); await steps(g, 'ULLLLLLLLLUUURRRRRRRRRUUURUULLLLLLLLLD'); await g.walk(12, 1); assert.equal((await g.at()).map, 'wl_deep');
+    await g.place('wl_deep', [12, 14], 'up'); await steps(g, 'ULLLLLUULLLLULRLRRRRRRRRRRUULLRRDDRRRRRRRRRD'); assert((await g.flags()).wl_deep_b); await g.shot('echo3'); await g.walk(12, 1); assert.equal((await g.at()).map, 'wl_mouth');
+  },
+  async 'wishes: the Wishing, and the last coin'(g) {
+    await calm(g, 'wishing'); await g.ready({ harbour_done: true, well_took: true, wl_papa: true }); await g.place('wl_mouth', [10, 14], 'up'); await g.walk(10, 11); await g.talkTo('BATTLE', '"We have what we want."'); await boss(g); await g.idle(); assert((await g.flags()).wishing_down); await g.shot('wishes'); const had = await g.flags();
+    for (const [pick, end] of [['"Rain. Just once, for Dustwell."', 'rain'], ['"Put it back in the well."', 'back'], ['"Give it to your Papa."', 'papa']]) { await g.p.evaluate(f => { hollowlight.party.game.flags = { ...f }; delete hollowlight.party.game.items.come_up_again; }, had); await ask(g, 'dustwell', 'dust_girl', pick); const f = await g.flags(); assert.equal(f.well_end, end); assert(f.well_done); assert.equal(await owns(g, 'come_up_again'), 1); await ask(g, 'dustwell', 'dust_girl'); await ask(g, 'dustwell', 'dust_man'); }
+    assert.equal((await errand(g, 'well'))[0], 'done');
+  },
+  async 'wishes: stones that hold you once'(g) {
+    await calm(g); await g.ready({ glass_done: true }); await ask(g, 'glassford', 'glass_old', 'We will see where it goes.'); assert.equal((await errand(g, 'boat'))[0], 'taken'); await ask(g, 'glassford', [19, 16], 'Get in.'); assert.equal((await g.at()).map, 'bt_landing'); await g.walk(8, 1); assert.equal((await g.at()).map, 'bt_one');
+    await g.walk(6, 12); await steps(g, 'UU'); assert.equal((await g.at()).sunk, 1); assert(!(await g.p.evaluate(() => hollowlight.overworld.canEnter(6, 11))), 'a stone held twice');
+    await steps(g, 'U'); await g.shot('stones'); await g.place('bt_one', [6, 12], 'up');
+    await steps(g, 'U' + 'UUURDDRRRULLUU'); assert((await g.flags()).bt_s1, 'not every stone was used'); await g.shot('stones_done'); await g.walk(8, 2); assert.equal((await g.at()).map, 'bt_two');
+  },
+  async 'wishes: getting wet'(g) {
+    await calm(g); await g.place('bt_three', [9, 15], 'up'); await steps(g, 'UUURD'); assert.equal((await g.at()).sunk, 4);
+    await g.place('bt_three', [9, 15], 'up'); await steps(g, 'UUULD'); await steps(g, 'L'); await steps(g, 'U'); await steps(g, 'U'); assert(!(await g.flags()).wet_bt_three); await steps(g, 'RRRR'); await steps(g, 'DD'); await steps(g, 'L'); await steps(g, 'U'); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); await g.talk(); await g.idle(); assert((await g.flags()).wet_bt_three); assert.equal((await g.at()).sunk, 0, 'the stones did not come back');
+  },
+  async 'wishes: two wider waters'(g) {
+    await calm(g); await g.place('bt_two', [6, 13], 'up'); await steps(g, 'U' + 'ULURRDRUURDDRRULURULLLLU'); assert((await g.flags()).bt_s2); await g.walk(8, 2); assert.equal((await g.at()).map, 'bt_garden'); await ask(g, 'bt_garden', [9, 7]); await g.walk(10, 2); assert.equal((await g.at()).map, 'bt_three');
+    await g.walk(9, 15); await steps(g, 'U' + 'ULLLLLURRRUUURDDDRUUURDDDDRUUUUULLLLU'); assert((await g.flags()).bt_s3); await g.walk(8, 2); assert.equal((await g.at()).map, 'bt_house');
+  },
+  async 'wishes: the ferryman, and a name'(g) {
+    await calm(g, 'ferrycoat'); await g.ready({ glass_done: true, boat_took: true, bt_s1: true, bt_s2: true, bt_s3: true }); await g.place('bt_house', [11, 13], 'up'); await g.walk(11, 11); await boss(g); await g.idle(); assert((await g.flags()).ferry_down); const had = await g.flags();
+    await ask(g, 'bt_house', 'bt_odile', '"Nobody."', '"Delio."', '"We had better look again."'); assert(!(await g.flags()).odile_named);
+    for (const [pick, end] of [['"She could come here."', 'stay'], ['"Come and see her."', 'home']]) { await g.p.evaluate(f => { hollowlight.party.game.flags = { ...f }; delete hollowlight.party.game.items.two_cups; }, had); await ask(g, 'bt_house', 'bt_odile', '"Odile."', pick); assert.equal((await g.flags()).boat_end, end); await ask(g, 'glassford', 'glass_old'); assert((await g.flags()).boat_done); assert.equal(await owns(g, 'two_cups'), 1); await ask(g, 'glassford', 'glass_old'); }
+    await g.shot('odile'); await ask(g, 'glassford', 'glass_odile'); await ask(g, 'bt_house', [11, 5]); assert.equal((await errand(g, 'boat'))[0], 'done');
+  },
+  async 'wishes: three logs, and doors that count'(g) {
+    await calm(g); await g.ready({ glass_done: true }); await ask(g, 'last_light', 'last_guide', 'What is at the eighth?', 'We will go and count.'); for (const [k, m] of [['ash', 'camp_ash'], ['pale', 'camp_pale'], ['ribs', 'camp_ribs']]) { assert(!(await g.flags())['wood_' + k]); await ask(g, m, [6, 4], 'Keep going.'); assert((await g.flags())['wood_' + k], k); } assert.deepEqual(await errand(g, 'camp'), ['taken', 1, 0]);
+    await ask(g, 'last_light', 'last_guide', '"Four. Show us."'); assert.equal((await g.at()).map, 'ec_way'); await g.ready({ ec_in: true }); await g.walk(13, 12); await steps(g, 'DRDL'); assert((await g.flags()).ec_way_a, 'four people on four marks'); await g.shot('marks'); await g.walk(6, 9); await g.walk(5, 5); await steps(g, 'RRDD'); assert((await g.flags()).ec_way_b); await g.walk(10, 1); assert.equal((await g.at()).map, 'ec_camp');
+    assert.equal((await g.at()).people, 4); await steps(g, 'UUU'); await g.walk(6, 5); await steps(g, 'RRRRR'); assert(!(await g.flags()).ec_camp_c, 'four people counted as five'); await ask(g, 'ec_camp', [9, 8], 'Sleep, and take turns to watch.'); await g.walk(6, 5); assert.equal((await g.at()).people, 5); await steps(g, 'RRRRR'); assert((await g.flags()).ec_camp_c); await g.shot('five'); await g.walk(9, 1); assert.equal((await g.at()).map, 'ec_rows');
+  },
+  async 'wishes: five of them, and then four'(g) {
+    await calm(g, 'thefifth'); await g.ready({ glass_done: true, ec_took: true, ec_slept: true, wood_ash: true, wood_pale: true, wood_ribs: true }); await g.place('ec_rows', [10, 18], 'up'); await g.walk(8, 17); await steps(g, 'RRRRR'); assert((await g.flags()).ec_rows_d); await g.walk(4, 11); await steps(g, 'RRRDD'); assert((await g.flags()).ec_rows_e); await g.walk(3, 8); await g.walk(4, 7); await steps(g, 'UURRD'); assert((await g.flags()).ec_rows_f); await g.shot('rows'); await g.walk(10, 1); assert.equal((await g.at()).map, 'ec_fire');
+    await g.walk(10, 12); assert.equal((await g.at()).people, 5); await g.walk(10, 10); await g.talkTo('BATTLE', '"There are four of us."'); await boss(g); await g.idle(); assert((await g.flags()).fifth_down); await g.walk(10, 8); assert.equal((await g.at()).people, 4, 'one of them is still there'); const had = await g.flags(); await g.shot('ione');
+    for (const [pick, end] of [['"That you kept the fire."', 'stay'], ['"Tell him yourself. Come home."', 'home']]) { await g.p.evaluate(f => { hollowlight.party.game.flags = { ...f }; delete hollowlight.party.game.items.five_notches; }, had); await ask(g, 'ec_fire', 'ec_ione', pick); assert.equal((await g.flags()).ione_end, end); await ask(g, 'last_light', 'last_guide'); assert((await g.flags()).ec_done); assert.equal(await owns(g, 'five_notches'), 1); }
+    await ask(g, 'last_light', 'last_ione'); await ask(g, 'last_light', 'last_guide', 'We will manage.'); assert.equal((await errand(g, 'camp'))[0], 'done');
+  },
   async 'a save from before the new world map'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.version = 1; s.where = { map: 'world', at: [20, 28], facing: 'down' }; for (const f of ['ride', 'home', 'airship']) delete s[f]; localStorage[k] = JSON.stringify(s); });
     await g.start('#continue'); await g.idle(); const p = await g.at(); assert.deepEqual([p.map, p.x, p.y], ['world', ...await g.spot('wickhollow')]);

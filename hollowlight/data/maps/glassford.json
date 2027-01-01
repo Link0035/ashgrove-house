@@ -46,12 +46,13 @@
     {"type": "sign", "at": [12, 9], "dialogue": "hunts#board_glass"}
   ],
   "spots": [
-    {"at": [19, 16], "size": [2, 1], "dialogue": "east#glass_boat"}
+    {"at": [19, 16], "size": [2, 1], "dialogue": "wells#boat_in"}
   ],
   "npcs": [
     {"id": "glass_man", "sprite": "shipwright", "at": [18, 11], "facing": "left", "dialogue": "east#glass_man", "wander": 2},
     {"id": "glass_girl", "sprite": "girl", "at": [7, 9], "facing": "down", "dialogue": "favours#glass_girl_in", "wander": 2, "errand": "marble"},
-    {"id": "glass_old", "sprite": "chandler", "at": [13, 13], "facing": "right", "dialogue": "favours#glass_old_in"}
+    {"id": "glass_old", "sprite": "chandler", "at": [13, 13], "facing": "right", "dialogue": "wells#hesper_in", "errand": "boat"},
+    {"id": "glass_odile", "sprite": "odile", "at": [17, 12], "facing": "left", "dialogue": "wells#od_town", "if": {"boat_done": true, "boat_end": "home"}}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 5], "to": {"map": "glass_inn", "at": [4, 8], "facing": "up"}},

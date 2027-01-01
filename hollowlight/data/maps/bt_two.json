@@ -1,0 +1,124 @@
+{
+  "id": "bt_two",
+  "name": "The Second Water",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#b8c8dc"
+    }
+  ],
+  "stones": {
+    "flag": "bt_s2",
+    "start": [8, 16],
+    "facing": "up",
+    "dialogue": "wells#bt_wet"
+  },
+  "props": [
+    {
+      "type": "grate",
+      "at": [8, 2],
+      "dialogue": "wells#bt_gate",
+      "if": {
+        "bt_s2": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [8, 2],
+      "if": {
+        "bt_s2": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [8, 17]
+    },
+    {
+      "type": "sign",
+      "at": [10, 4],
+      "dialogue": "wells#slab2"
+    },
+    {
+      "type": "chest",
+      "at": [13, 5],
+      "item": "oar_mace",
+      "count": 1,
+      "flag": "chest_bt2"
+    },
+    {
+      "type": "chest",
+      "at": [3, 15],
+      "item": "bright_oil",
+      "count": 3,
+      "flag": "chest_bt3"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [8, 2],
+      "to": {
+        "map": "bt_garden",
+        "at": [10, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [8, 17],
+      "to": {
+        "map": "bt_one",
+        "at": [8, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "mistgrass"
+      ],
+      "rate": 0.05,
+      "backdrop": "mist",
+      "groups": [
+        [
+          "oilskin",
+          "oilskin"
+        ],
+        [
+          "brine_drowner",
+          "navy_coat"
+        ],
+        [
+          "oilskin",
+          "navy_coat"
+        ],
+        [
+          "navy_coat"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "@@@@@@@&@@@@@@@@@",
+    "@@@@@@@&&&&&@@@@@",
+    "@@@@@@@@&&&&@@@@@",
+    "@@@@@&&&&&&&@@@@@",
+    "@@@@@&&&&&&&@@@@@",
+    "@@@@@@&@@@@@@@@@@",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTT"
+  ]
+}

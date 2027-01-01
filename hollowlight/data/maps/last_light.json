@@ -49,7 +49,8 @@
     {"id": "last_grocer", "sprite": "ash_grocer", "at": [13, 4], "facing": "down", "dialogue": "shops#last_item"},
     {"id": "last_mage", "sprite": "night_scholar", "at": [4, 9], "facing": "right", "dialogue": "shops#last_magic"},
     {"id": "last_keeper", "sprite": "fire_keeper", "at": [14, 9], "facing": "down", "dialogue": "shops#last_inn"},
-    {"id": "last_guide", "sprite": "traveller", "at": [10, 10], "facing": "down", "dialogue": "unlit#guide"}
+    {"id": "last_guide", "sprite": "traveller", "at": [10, 10], "facing": "down", "dialogue": "wells#guide_in", "errand": "camp"},
+    {"id": "last_ione", "sprite": "ione", "at": [8, 7], "facing": "down", "dialogue": "wells#ione_town", "if": {"ec_done": true, "ione_end": "home"}}
   ],
   "triggers": [
     {"kind": "edge", "at": [8, 14], "size": [4, 1], "to": {"map": "world", "at": [261, 283], "facing": "down"}}

@@ -4,9 +4,7 @@
   "music": "cave",
   "save": true,
   "light": [
-    {
-      "ambient": "#7898a0"
-    }
+    {"ambient": "#7898a0"}
   ],
   "lantern": 60,
   "rows": [
@@ -22,74 +20,14 @@
     "OOOOObbbOOOOO"
   ],
   "props": [
-    {
-      "type": "camp",
-      "at": [
-        6,
-        4
-      ],
-      "dialogue": "unlit#fire"
-    },
-    {
-      "type": "firewood",
-      "at": [
-        8,
-        4
-      ]
-    },
-    {
-      "type": "chest",
-      "at": [
-        3,
-        2
-      ],
-      "item": "old_compass",
-      "count": 1,
-      "flag": "chest_camp_pale"
-    },
-    {
-      "type": "chest",
-      "at": [
-        10,
-        3
-      ],
-      "item": "bright_oil",
-      "count": 5,
-      "flag": "chest_camp_pale2"
-    },
-    {
-      "type": "sign",
-      "at": [
-        4,
-        5
-      ],
-      "dialogue": "unlit#camp_pale"
-    },
-    {
-      "type": "savelamp",
-      "at": [
-        8,
-        6
-      ],
-      "dialogue": "signs#save"
-    }
+    {"type": "camp", "at": [6, 4], "dialogue": "wells#fire_pale"},
+    {"type": "firewood", "at": [8, 4]},
+    {"type": "chest", "at": [3, 2], "item": "old_compass", "count": 1, "flag": "chest_camp_pale"},
+    {"type": "chest", "at": [10, 3], "item": "bright_oil", "count": 5, "flag": "chest_camp_pale2"},
+    {"type": "sign", "at": [4, 5], "dialogue": "unlit#camp_pale"},
+    {"type": "savelamp", "at": [8, 6], "dialogue": "signs#save"}
   ],
   "triggers": [
-    {
-      "kind": "edge",
-      "at": [
-        5,
-        9
-      ],
-      "size": [
-        3,
-        1
-      ],
-      "to": {
-        "map": "world",
-        "at": [128, 309],
-        "facing": "down"
-      }
-    }
+    {"kind": "edge", "at": [5, 9], "size": [3, 1], "to": {"map": "world", "at": [128, 309], "facing": "down"}}
   ]
 }

@@ -1,0 +1,122 @@
+{
+  "id": "bt_house",
+  "name": "The Grey House",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#b8c8dc"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [11, 17]
+    },
+    {
+      "type": "linenhouse",
+      "at": [9, 4],
+      "dialogue": "wells#bt_door"
+    },
+    {
+      "type": "savelamp",
+      "at": [9, 15],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "bellflower",
+      "at": [4, 8]
+    },
+    {
+      "type": "bellflower",
+      "at": [18, 8]
+    },
+    {
+      "type": "rowboat",
+      "at": [17, 12]
+    },
+    {
+      "type": "chest",
+      "at": [5, 6],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_bt8",
+      "if": {
+        "ferry_down": true
+      }
+    },
+    {
+      "type": "chest",
+      "at": [17, 6],
+      "item": "lamp_of_welcome",
+      "count": 1,
+      "flag": "chest_bt9",
+      "if": {
+        "ferry_down": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [11, 17],
+      "to": {
+        "map": "bt_three",
+        "at": [8, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [2, 11],
+      "size": [19, 1],
+      "if": {
+        "ferry_down": false
+      },
+      "before": "wells#ferry_before",
+      "after": "wells#ferry_after",
+      "flag": "ferry_down",
+      "battle": {
+        "enemies": [
+          "ferrycoat"
+        ],
+        "backdrop": "mist",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "bt_odile",
+      "sprite": "odile",
+      "at": [11, 8],
+      "facing": "down",
+      "dialogue": "wells#odile_in",
+      "if": {
+        "ferry_down": true,
+        "boat_home": false
+      }
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTT%%%%%%%%%%%%%%%TTTT",
+    "TTT%%%%%%%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%%%%%%%TTT",
+    "TT%%%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%%%TT",
+    "TTT%%%%%%%%%%%%%%%%%TTT",
+    "TTTT%%%%%%%%%%%%%%%TTTT",
+    "TTTTTTT%%%%%%%%%TTTTTTT",
+    "TTTTTTTTT%%%%%TTTTTTTTT",
+    "TTTTTTTTT%%%%%TTTTTTTTT",
+    "TTTTTTTTTT%%%TTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTT"
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "id": "ec_camp",
+  "name": "The Eighth Camp",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#685c78"
+    }
+  ],
+  "lantern": 70,
+  "fifth": {
+    "ec_slept": true,
+    "fifth_down": false
+  },
+  "stand": [
+    {
+      "at": [
+        [7, 5],
+        [8, 5],
+        [9, 5],
+        [10, 5],
+        [11, 5]
+      ],
+      "flag": "ec_camp_c"
+    }
+  ],
+  "rest": false,
+  "props": [
+    {
+      "type": "countdoor",
+      "at": [9, 3],
+      "look": 5,
+      "dialogue": "wells#ec_door5",
+      "if": {
+        "ec_camp_c": false
+      }
+    },
+    {
+      "type": "footmark",
+      "at": [7, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [8, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [9, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [10, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [11, 5]
+    },
+    {
+      "type": "camp",
+      "at": [9, 8],
+      "dialogue": "wells#ec_fire"
+    },
+    {
+      "type": "firewood",
+      "at": [11, 8]
+    },
+    {
+      "type": "savelamp",
+      "at": [6, 10],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "camp",
+      "at": [3, 7],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [5, 11],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [13, 11],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [15, 7],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [14, 9],
+      "dialogue": "wells#ec_tent5",
+      "if": {
+        "ec_slept": true
+      }
+    },
+    {
+      "type": "sign",
+      "at": [12, 12],
+      "dialogue": "wells#ec_sign2"
+    },
+    {
+      "type": "chest",
+      "at": [2, 9],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_ec3"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [9, 1],
+      "to": {
+        "map": "ec_rows",
+        "at": [10, 18],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [9, 14],
+      "to": {
+        "map": "ec_way",
+        "at": [10, 2],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "OOOOOOOOOOOOOOOOOOO",
+    "OOOOOOOOOaOOOOOOOOO",
+    "OOOOOOOOaaaOOOOOOOO",
+    "OOOOOOOOOaOOOOOOOOO",
+    "OOOOaaaaaaaaaaaOOOO",
+    "OOOaaaaaaaaaaaaaOOO",
+    "OOaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaOO",
+    "OOOaaaaaaaaaaaaaOOO",
+    "OOOOaaaaaaaaaaaOOOO",
+    "OOOOOOaaaaaaaOOOOOO",
+    "OOOOOOOaaaaaOOOOOOO",
+    "OOOOOOOOOaOOOOOOOOO",
+    "OOOOOOOOOOOOOOOOOOO"
+  ]
+}

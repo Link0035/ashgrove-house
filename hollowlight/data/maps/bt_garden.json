@@ -1,0 +1,51 @@
+{
+  "id": "bt_garden",
+  "name": "A Table for Two",
+  "music": "cave",
+  "light": [
+    {"ambient": "#b8c8dc"}
+  ],
+  "spots": [
+    {"at": [6, 11], "size": [1, 1], "dialogue": "wells#bt_note2"},
+    {"at": [14, 4], "size": [1, 1], "dialogue": "wells#bt_note3"}
+  ],
+  "props": [
+    {"type": "stairsup", "at": [10, 2]},
+    {"type": "stairsdown", "at": [10, 14]},
+    {"type": "laidtable", "at": [9, 7], "dialogue": "wells#bt_table"},
+    {"type": "savelamp", "at": [13, 7], "dialogue": "signs#save"},
+    {"type": "bellflower", "at": [5, 6]},
+    {"type": "bellflower", "at": [15, 9]},
+    {"type": "bellflower", "at": [4, 9]},
+    {"type": "bellflower", "at": [16, 6]},
+    {"type": "chest", "at": [3, 8], "item": "goldherb", "count": 4, "flag": "chest_bt6"},
+    {"type": "chest", "at": [17, 8], "item": "mist_cloak", "count": 1, "flag": "chest_bt7"},
+    {"type": "note", "at": [6, 11]},
+    {"type": "note", "at": [14, 4]}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [10, 2], "to": {"map": "bt_three", "at": [8, 18], "facing": "up"}},
+    {"kind": "stairs", "at": [10, 14], "to": {"map": "bt_two", "at": [8, 3], "facing": "down"}}
+  ],
+  "encounters": [
+    {"tiles": ["mistgrass"], "rate": 0.04, "backdrop": "mist", "groups": [["navy_coat", "navy_coat"], ["oilskin", "grey_coat"], ["brine_drowner", "navy_coat"], ["grey_coat"], ["brine_drowner", "brine_drowner"]]}
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTT%TTTTTTTTTT",
+    "TTTTTT%%%%%%%%%TTTTTT",
+    "TTTT%%%%%%%%%%%%%TTTT",
+    "TTT%%%%%%%%%%%%%%%TTT",
+    "TT%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%TT",
+    "TT%%%%%%%%%%%%%%%%%TT",
+    "TTT%%%%%%%%%%%%%%%TTT",
+    "TTTT%%%%%%%%%%%%%TTTT",
+    "TTTTTT%%%%%%%%%TTTTTT",
+    "TTTTTTTT%%%%%TTTTTTTT",
+    "TTTTTTTTTT%TTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTT"
+  ]
+}

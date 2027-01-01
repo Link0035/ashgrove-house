@@ -1,0 +1,253 @@
+{
+  "id": "ec_rows",
+  "name": "Rows and Rows of Tents",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#685c78"
+    }
+  ],
+  "lantern": 58,
+  "fifth": {
+    "ec_slept": true,
+    "fifth_down": false
+  },
+  "stand": [
+    {
+      "at": [
+        [9, 17],
+        [11, 17],
+        [13, 17]
+      ],
+      "flag": "ec_rows_d"
+    },
+    {
+      "at": [
+        [5, 11],
+        [7, 11],
+        [7, 13]
+      ],
+      "flag": "ec_rows_e"
+    },
+    {
+      "at": [
+        [5, 5],
+        [4, 6],
+        [6, 6]
+      ],
+      "flag": "ec_rows_f"
+    }
+  ],
+  "spots": [
+    {
+      "at": [9, 11],
+      "size": [1, 1],
+      "dialogue": "wells#ec_note3"
+    },
+    {
+      "at": [15, 4],
+      "size": [1, 1],
+      "dialogue": "wells#ec_note4"
+    }
+  ],
+  "props": [
+    {
+      "type": "countdoor",
+      "at": [10, 15],
+      "look": 5,
+      "dialogue": "wells#ec_door5",
+      "if": {
+        "ec_rows_d": false
+      }
+    },
+    {
+      "type": "footmark",
+      "at": [9, 17]
+    },
+    {
+      "type": "footmark",
+      "at": [11, 17]
+    },
+    {
+      "type": "footmark",
+      "at": [13, 17]
+    },
+    {
+      "type": "countdoor",
+      "at": [10, 9],
+      "look": 5,
+      "dialogue": "wells#ec_door5",
+      "if": {
+        "ec_rows_e": false
+      }
+    },
+    {
+      "type": "footmark",
+      "at": [5, 11]
+    },
+    {
+      "type": "footmark",
+      "at": [7, 11]
+    },
+    {
+      "type": "footmark",
+      "at": [7, 13]
+    },
+    {
+      "type": "countdoor",
+      "at": [10, 3],
+      "look": 5,
+      "dialogue": "wells#ec_door5",
+      "if": {
+        "ec_rows_f": false
+      }
+    },
+    {
+      "type": "footmark",
+      "at": [5, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [4, 6]
+    },
+    {
+      "type": "footmark",
+      "at": [6, 6]
+    },
+    {
+      "type": "camp",
+      "at": [3, 16],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [17, 16],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [3, 10],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [17, 10],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "camp",
+      "at": [12, 8],
+      "dialogue": "wells#ec_tent"
+    },
+    {
+      "type": "chest",
+      "at": [3, 13],
+      "item": "watch_blade",
+      "count": 1,
+      "flag": "chest_ec4"
+    },
+    {
+      "type": "chest",
+      "at": [17, 7],
+      "item": "ember_charm",
+      "count": 1,
+      "flag": "chest_ec5"
+    },
+    {
+      "type": "chest",
+      "at": [16, 13],
+      "item": "goldherb",
+      "count": 5,
+      "flag": "chest_ec6"
+    },
+    {
+      "type": "note",
+      "at": [9, 11]
+    },
+    {
+      "type": "note",
+      "at": [15, 4]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [10, 1],
+      "to": {
+        "map": "ec_fire",
+        "at": [10, 15],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [10, 19],
+      "to": {
+        "map": "ec_camp",
+        "at": [9, 2],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "ash"
+      ],
+      "rate": 0.045,
+      "backdrop": "unlit",
+      "groups": [
+        [
+          "tentling",
+          "bone_tent"
+        ],
+        [
+          "tallyman",
+          "bone_tent"
+        ],
+        [
+          "black_coat",
+          "tallyman"
+        ],
+        [
+          "ashen_drowner",
+          "bone_tent"
+        ],
+        [
+          "night_tent"
+        ],
+        [
+          "bone_tent",
+          "bone_tent"
+        ],
+        [
+          "tallyman",
+          "chalkman"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "OOOOOOOOOOOOOOOOOOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOOOOOOOaaaOOOOOOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaOaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaOOaaaaOO",
+    "OOaaaaOaaaaaaOOaaaaOO",
+    "OOaaaaaaaaaaaOOaaaaOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOOaaaaaaaaaaaaaOOOO",
+    "OOOOOOOOaaaaaOOOOOOOO",
+    "OOOOOOOOOOOOOOOOOOOOO"
+  ]
+}

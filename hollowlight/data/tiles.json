@@ -61,5 +61,11 @@
   "hardhoney": {"char": "A", "slick": true},
   "combwall": {"char": "X", "solid": true, "blend": ["combwall"]},
   "boards": {"char": "R"},
-  "curtain": {"char": "V", "solid": true, "blend": ["curtain"]}
+  "curtain": {"char": "V", "solid": true, "blend": ["curtain"]},
+  "coinfloor": {"char": "J"},
+  "wellbrick": {"char": "I", "solid": true, "blend": ["wellbrick"]},
+  "stepstone": {"char": "&"},
+  "sunkstone": {"char": "?", "solid": true},
+  "mistwater": {"char": "@", "solid": true, "animated": true},
+  "mistgrass": {"char": "%"}
 }

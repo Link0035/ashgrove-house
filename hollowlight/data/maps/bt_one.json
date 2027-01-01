@@ -1,0 +1,116 @@
+{
+  "id": "bt_one",
+  "name": "The First Water",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#b8c8dc"
+    }
+  ],
+  "stones": {
+    "flag": "bt_s1",
+    "start": [8, 15],
+    "facing": "up",
+    "dialogue": "wells#bt_wet"
+  },
+  "props": [
+    {
+      "type": "grate",
+      "at": [8, 2],
+      "dialogue": "wells#bt_gate",
+      "if": {
+        "bt_s1": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [8, 2],
+      "if": {
+        "bt_s1": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [8, 16]
+    },
+    {
+      "type": "sign",
+      "at": [10, 4],
+      "dialogue": "wells#slab1"
+    },
+    {
+      "type": "chest",
+      "at": [3, 5],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_bt1"
+    },
+    {
+      "type": "boat",
+      "at": [0, 9]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [8, 2],
+      "to": {
+        "map": "bt_two",
+        "at": [8, 16],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [8, 16],
+      "to": {
+        "map": "bt_landing",
+        "at": [8, 2],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "mistgrass"
+      ],
+      "rate": 0.05,
+      "backdrop": "mist",
+      "groups": [
+        [
+          "oilskin"
+        ],
+        [
+          "oilskin",
+          "oilskin"
+        ],
+        [
+          "brine_drowner",
+          "oilskin"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "@@@@@@@@&@@@@@@@@",
+    "@@@@@@&&&@@@@@@@@",
+    "@@@@@@&&&&&@@@@@@",
+    "@@@@@@&&&&&@@@@@@",
+    "@@@@@@&@@@@@@@@@@",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTT"
+  ]
+}

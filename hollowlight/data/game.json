@@ -200,7 +200,22 @@
     "mot_gear",
     "mot_item",
     "mot_magic",
-    "motley"
+    "motley",
+    "wl_shaft",
+    "wl_coins",
+    "wl_under",
+    "wl_deep",
+    "wl_mouth",
+    "bt_landing",
+    "bt_one",
+    "bt_two",
+    "bt_three",
+    "bt_garden",
+    "bt_house",
+    "ec_way",
+    "ec_camp",
+    "ec_rows",
+    "ec_fire"
   ],
   "dialogues": [
     "osric",
@@ -229,7 +244,8 @@
     "post",
     "favours",
     "rounds",
-    "shows"
+    "shows",
+    "wells"
   ],
   "data": [
     "tiles",

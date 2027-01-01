@@ -414,5 +414,8 @@
   "props_master": {"head": "goggles", "body": "apron", "hair": ["#383040", "#706878", "#b0a8b0"], "cloth": ["#284830", "#508058", "#98b880"], "legs": "#504048", "boots": "#302028", "trim": "#e0c070"},
   "interval_man": {"head": "short", "body": "coat", "hair": ["#281820", "#583038", "#a06858"], "cloth": ["#a82838", "#d85048", "#f8a880"], "legs": "#303040", "boots": "#201828", "trim": "#f8f0d8"},
   "smoke_mage": {"head": "hood", "body": "robe", "hair": ["#201838", "#403068", "#8070b0"], "cloth": ["#181838", "#383878", "#7878c8"], "legs": "#302848", "boots": "#201830", "trim": "#f8a0c0"},
-  "green_host": {"head": "long", "body": "robe", "hair": ["#402838", "#905068", "#d898a0"], "cloth": ["#205040", "#489070", "#98d0a0"], "legs": "#484050", "boots": "#302830", "trim": "#f8e8b0"}
+  "green_host": {"head": "long", "body": "robe", "hair": ["#402838", "#905068", "#d898a0"], "cloth": ["#205040", "#489070", "#98d0a0"], "legs": "#484050", "boots": "#302830", "trim": "#f8e8b0"},
+  "fifth": {"head": "hood", "body": "coat", "hair": ["#181420", "#282030", "#383040"], "cloth": ["#302838", "#504458", "#786880"], "legs": "#282030", "boots": "#181420", "trim": "#a89898"},
+  "odile": {"head": "bun", "body": "tunic", "hair": ["#584858", "#a898a0", "#e8e0e0"], "cloth": ["#284860", "#5088a0", "#a0d0d8"], "legs": "#485068", "boots": "#283040", "trim": "#f8f0d0"},
+  "ione": {"head": "hood", "body": "coat", "hair": ["#402018", "#884828", "#c88048"], "cloth": ["#401828", "#783040", "#b86060"], "legs": "#403040", "boots": "#201828", "trim": "#f0c070"}
 }

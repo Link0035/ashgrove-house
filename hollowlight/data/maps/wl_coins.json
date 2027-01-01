@@ -1,0 +1,186 @@
+{
+  "id": "wl_coins",
+  "name": "A Floor of Wishes",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7898b0"
+    }
+  ],
+  "lantern": 64,
+  "echo": {
+    "delay": 8
+  },
+  "spots": [
+    {
+      "at": [2, 9],
+      "size": [1, 1],
+      "dialogue": "wells#wish3"
+    },
+    {
+      "at": [18, 10],
+      "size": [1, 1],
+      "dialogue": "wells#wish4"
+    },
+    {
+      "at": [5, 5],
+      "size": [1, 1],
+      "dialogue": "wells#wish5"
+    },
+    {
+      "at": [17, 7],
+      "size": [1, 1],
+      "dialogue": "wells#wish6"
+    }
+  ],
+  "props": [
+    {
+      "type": "echoplate",
+      "at": [4, 10]
+    },
+    {
+      "type": "echogate",
+      "at": [11, 8],
+      "hold": [
+        [4, 10]
+      ],
+      "flag": "wl_coins_a"
+    },
+    {
+      "type": "echoplate",
+      "at": [7, 6]
+    },
+    {
+      "type": "echoplate",
+      "at": [15, 6]
+    },
+    {
+      "type": "echogate",
+      "at": [11, 4],
+      "hold": [
+        [7, 6],
+        [15, 6]
+      ],
+      "flag": "wl_coins_b"
+    },
+    {
+      "type": "echoplate",
+      "at": [13, 12]
+    },
+    {
+      "type": "echogate",
+      "at": [20, 12],
+      "hold": [
+        [13, 12]
+      ],
+      "flag": "wl_coins_d"
+    },
+    {
+      "type": "chest",
+      "at": [22, 12],
+      "item": "wishing_penny",
+      "count": 1,
+      "flag": "chest_wl2"
+    },
+    {
+      "type": "note",
+      "at": [2, 9]
+    },
+    {
+      "type": "note",
+      "at": [18, 10]
+    },
+    {
+      "type": "note",
+      "at": [5, 5]
+    },
+    {
+      "type": "note",
+      "at": [17, 7]
+    },
+    {
+      "type": "chest",
+      "at": [18, 13],
+      "item": "bright_oil",
+      "count": 3,
+      "flag": "chest_wl3"
+    },
+    {
+      "type": "hole",
+      "at": [11, 1]
+    },
+    {
+      "type": "cord",
+      "at": [10, 15]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [11, 1],
+      "to": {
+        "map": "wl_under",
+        "at": [12, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [10, 15],
+      "to": {
+        "map": "wl_shaft",
+        "at": [9, 4],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "coinfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "well",
+      "groups": [
+        [
+          "coin_penny",
+          "coin_penny"
+        ],
+        [
+          "well_drowner",
+          "coin_penny"
+        ],
+        [
+          "well_drowner",
+          "well_drowner"
+        ],
+        [
+          "coin_maw"
+        ],
+        [
+          "coin_penny",
+          "well_drowner"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIIIIIIIII",
+    "IIIIIIIIIIJJJIIIIIIIIIIII",
+    "IIIIIIIIIIJJJIIIIIIIIIIII",
+    "IIIIIIIIIIIJIIIIIIIIIIIII",
+    "IIIIIIIIIIIJIIIIIIIIIIIII",
+    "IIIIJJJJJJJJJJJJJJJIIIIII",
+    "IIIIJJJJJJJJJJJJJJJIIIIII",
+    "IIIIJJJJJJJJJJJJJJJIIIIII",
+    "IIIIIIIIIIIJIIIIIIIIIIIII",
+    "IJJJJJJJJJJJJJJJJJJJJIIII",
+    "IJJJJJIIJJJJJJJIIJJJJIIII",
+    "IJJJJJIIJJJJJJJIIJJJJIIII",
+    "IJJJJJJJJJJJJJJJJJJJJJJII",
+    "IIIIJJJJJJJJJJJJJJJIIIIII",
+    "IIIIIIIIIJJJIIIIIIIIIIIII",
+    "IIIIIIIIIJJJIIIIIIIIIIIII",
+    "IIIIIIIIIIIIIIIIIIIIIIIII"
+  ]
+}

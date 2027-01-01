@@ -1,0 +1,39 @@
+{
+  "id": "bt_landing",
+  "name": "The Other Side",
+  "music": "cave",
+  "light": [
+    {"ambient": "#b8c8dc"}
+  ],
+  "spots": [
+    {"at": [5, 3], "size": [1, 1], "dialogue": "wells#bt_note1"}
+  ],
+  "props": [
+    {"type": "savelamp", "at": [4, 5], "dialogue": "signs#save"},
+    {"type": "stairsup", "at": [8, 1]},
+    {"type": "sign", "at": [10, 7], "dialogue": "wells#bt_sign"},
+    {"type": "boat", "at": [11, 10]},
+    {"type": "chest", "at": [12, 4], "item": "sunherb", "count": 5, "flag": "chest_bt0"},
+    {"type": "note", "at": [5, 3]},
+    {"type": "pierpost", "at": [6, 11]}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [8, 1], "to": {"map": "bt_one", "at": [8, 15], "facing": "up"}},
+    {"kind": "edge", "at": [8, 11], "to": {"map": "glassford", "at": [18, 14], "facing": "down"}}
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTTTTT%%%%%TTTTTT",
+    "TTTT%%%%%%%%%TTTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTTT%%%%%%%%%TTTT",
+    "@@@@@@@zzz@@@@@@@",
+    "@@@@@@@zzz@@@@@@@",
+    "@@@@@@@zzz@@@@@@@",
+    "@@@@@@@zzz@@@@@@@",
+    "@@@@@@@@@@@@@@@@@"
+  ]
+}

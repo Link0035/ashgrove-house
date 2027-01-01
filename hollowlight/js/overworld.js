@@ -6,6 +6,7 @@ import { db, tileAt, covers, isSolid } from './data.js';
 import { game, check, addItem, itemDef, restParty } from './party.js';
 import { drawActor } from './sprites.js';
 import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask, drawTide, drawTaper } from './tiles.js';
+import { heldGates, isStone, stonesOf, stoodOn } from './rooms.js';
 import { drawBird, shipSide } from './vehicles.js';
 import { flight, landingSpot, worldPicture } from './flight.js';
 import { text, textWidth, win, COL } from './ui.js';
@@ -18,7 +19,7 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
 const TROT = 4, GALLOP = 8;
 
-let map, hero, npcs, trail, twin = null, blocks = [], watchers = [], caught = false, staged = false, bumpWait = 0, banner = 0, tick = 0, highGround = null, flame = 0, gloom = null, safeSteps = 0, pending = null;
+let map, hero, npcs, trail, twin = null, blocks = [], watchers = [], caught = false, staged = false, bumpWait = 0, banner = 0, tick = 0, highGround = null, flame = 0, past = [], echo = null, sunk = new Set(), gloom = null, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
 
 // ---- moving things ----
@@ -36,7 +37,7 @@ const found = (list, x, y, size) => list.find(r => check(r.if) && covers(r, x, y
 /** People come and go with the story, as scenery does. */
 const present = n => check(n.def.if);
 const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y && present(n));
-export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check, game.ride) && !npcAt(x, y) && !shipAt(x, y) && !blockAt(x, y) && !(flooded() && isLow(x, y));
+export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check, game.ride) && !npcAt(x, y) && !shipAt(x, y) && !blockAt(x, y) && !(flooded() && isLow(x, y)) && !sunk.has(`${x},${y}`) && !map.props.some(p => p.hold && p.at[0] === x && p.at[1] === y && !openGate(p));
 const blockAt = (x, y) => blocks.find(b => b.x === x && b.y === y);
 /** The tide: on a map with "tide": { dry, wet, flag, dialogue } the sea bed is bare for `dry` steps and under water for `wet` steps, until the flag is set. */
 const tideRuns = () => !!map.tide && !game.flags[map.tide.flag];
@@ -62,6 +63,32 @@ function hold(p) {
   if (p.type === 'tapers') { flame = map.taper.steps; sfx('fire'); if (!game.flags.seen_tapers) { game.flags.seen_tapers = true; machine.push(State.DIALOGUE, { ref: map.taper.first }); } return; }
   if (!flame) { machine.push(State.DIALOGUE, { ref: p.dialogue }); return; }
   game.flags[p.melt] = true; sfx(p.type === 'waxdoor' ? 'dismount' : 'fire'); if (p.after) machine.push(State.DIALOGUE, { ref: p.after });
+}
+// ---- echoes, sinking stones, and doors that count (see rooms.js) ----
+const feet = () => [hero, ...trail].map(a => [a.x, a.y]), weights = () => [[hero.x, hero.y], ...(echo ? [[echo.x, echo.y]] : [])];
+/** Open for good, or only for as long as something is standing on its stone. */
+const openGate = g => !!game.flags[g.flag] || heldGates(map, weights()).includes(g);
+/** The echo sets off at the same moment as the party, along the way they went `delay` steps ago. */
+function follow() {
+  past.push([hero.x, hero.y]); const to = past[past.length - 1 - map.echo.delay]; if (!to) return;
+  if (!echo) { echo = makeActor(null, to, 'down'); sfx('whistle'); return; }
+  const d = Object.keys(DIRS).find(k => echo.x + DIRS[k][0] === to[0] && echo.y + DIRS[k][1] === to[1]); if (d) step(echo, d);
+}
+/** What the floor makes of the step just taken. Returns true if it started something. */
+function underfoot() {
+  if (map.echo) for (const g of heldGates(map, weights())) if (g.hold.length > 1 && !game.flags[g.flag]) { game.flags[g.flag] = true; sfx('chest'); }
+  for (const g of map.echo ? map.props : []) if (g.hold && g.at[0] === hero.x && g.at[1] === hero.y && !game.flags[g.flag]) { game.flags[g.flag] = true; sfx('chest'); }
+  if (map.stand) for (const d of stoodOn(map, feet())) if (!game.flags[d.flag]) { game.flags[d.flag] = true; sfx('chest'); }
+  const s = map.stones; if (!s || game.flags[s.flag]) return false;
+  if (!isStone(map, hero.x, hero.y)) { if (sunk.size) { sunk.clear(); sfx('dismount'); } return false; }
+  if (stonesOf(map).every(([x, y]) => sunk.has(`${x},${y}`) || (x === hero.x && y === hero.y))) { game.flags[s.flag] = true; sunk.clear(); sfx('chest'); return false; }
+  if (Object.values(DIRS).some(([x, y]) => canEnter(hero.x + x, hero.y + y))) return false;
+  hero.phase = 0; sfx('fall'); fade.start(() => { enterMap(map.id, s.start, s.facing || 'up'); const f = `wet_${map.id}`; if (!game.flags[f]) { game.flags[f] = true; machine.push(State.DIALOGUE, { ref: s.dialogue }); } }); return true;
+}
+/** Some nights there are five of them. */
+function headcount() {
+  const n = map.alone ? 0 : game.party.length - 1 + (map.fifth && check(map.fifth) ? 1 : 0);
+  while (trail.length > n) trail.pop(); while (trail.length < n) { const a = trail[trail.length - 1] || hero; trail.push(makeActor(null, [a.x, a.y], a.facing)); }
 }
 /** The tile the airship is moored on, or null. */
 const mooring = () => (map.airship && game.flags.has_airship ? game.airship || map.airship : null);
@@ -89,12 +116,12 @@ export function enterMap(id, at, facing) {
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
   twin = map.twin ? makeActor(null, map.twin.at, map.twin.axis === 'xy' ? MIRRORED[facing] || facing : facing) : null;
   blocks = map.push && !game.flags[map.push.flag] ? map.push.at.map(at => makeActor(null, at, 'down')) : [];                 // solved rooms have been tidied
-  callWatchers(); tick = 0; flame = 0; highGround = [...at];
+  callWatchers(); tick = 0; flame = 0; past = [[...at]]; echo = null; sunk.clear(); highGround = [...at];
   banner = 150; safeSteps = 4; gloom = gloomAt(map, ...at); remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
 }
 /** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
 export function stage({ map: id, at, cast = [] }) {
-  staged = true; twin = null; blocks = []; watchers = []; map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
+  staged = true; twin = null; blocks = []; watchers = []; echo = null; sunk.clear(); map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
   npcs = [...map.npcs.filter(n => !cast.some(c => c[0] === n.sprite)).map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n })), ...cast.map(([who, x, y, facing = 'down']) => Object.assign(makeActor(who, [x, y], facing), { def: {} }))];
 }
 function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: hero.facing }; }
@@ -150,8 +177,8 @@ function reflect(dir) {
 function moveHero() {
   const fast = input.held('b'), speed = game.ride === 'bird' ? (fast ? GALLOP : TROT) : fast ? RUN : WALK;
   if (slide(hero, speed) && arrive()) return;
-  trail.forEach(t => slide(t, speed)); if (twin) slide(twin, speed); watchers.forEach(w => slide(w, speed)); blocks.forEach(b => { if (slide(b, speed)) glide(b); }); if (onIce(hero.x, hero.y)) hero.phase = 0;
-  if (hero.moving) return;
+  trail.forEach(t => slide(t, speed)); if (twin) slide(twin, speed); if (echo) slide(echo, speed); watchers.forEach(w => slide(w, speed)); blocks.forEach(b => { if (slide(b, speed)) glide(b); }); if (onIce(hero.x, hero.y)) hero.phase = 0;
+  if (hero.moving) return; headcount();
   const belt = carriedBy(hero.x, hero.y), pushed = belt && canEnter(hero.x + DIRS[belt][0], hero.y + DIRS[belt][1]), dir = pushed ? belt : input.dir();
   if (!dir) { hero.phase = 0; trail.forEach(t => { t.phase = 0; }); bumpWait = 0; return; }
   hero.facing = dir;
@@ -160,13 +187,13 @@ function moveHero() {
   if (blockAt(hero.x + dx, hero.y + dy)) shove(blockAt(hero.x + dx, hero.y + dy), dir);
   if (!canEnter(hero.x + dx, hero.y + dy)) { hero.phase = 0; if (--bumpWait <= 0) { bumpWait = 24; if (flooded() && isLow(hero.x + dx, hero.y + dy)) { bumpWait = 14; turnTide(); } else sfx('bump'); } return; }      // leaning on the water is a way to wait for it
   // followers step into the tile the one ahead is leaving
-  let ahead = { x: hero.x, y: hero.y };
+  let ahead = { x: hero.x, y: hero.y }; if (map.stones && isStone(map, hero.x, hero.y) && !game.flags[map.stones.flag]) { sunk.add(`${hero.x},${hero.y}`); sfx('bump'); }
   for (const t of trail) {
     const old = { x: t.x, y: t.y }, d = Object.keys(DIRS).find(k => t.x + DIRS[k][0] === ahead.x && t.y + DIRS[k][1] === ahead.y);
     if (d) step(t, d);
     ahead = old;
   }
-  step(hero, dir); if (twin) reflect(dir); if (watchers.length) stalk(dir);
+  step(hero, dir); if (map.echo) follow(); if (twin) reflect(dir); if (watchers.length) stalk(dir);
 }
 
 /** The world map sets its monsters by the closest known landmark. */
@@ -174,7 +201,7 @@ const nearestPlace = () => map.places?.filter(p => !p.secret).reduce((a, b) => (
 /** Called once per finished step. Returns true if it started something. */
 function arrive() {
   remember(); if (caught) { takeBack(); return true; }
-  if (turnTide()) return true;
+  if (turnTide() || underfoot()) return true;
   burnDown(); if (machine.current !== State.OVERWORLD) return true;
   const t = found(map.triggers, hero.x, hero.y);
   if (t?.kind === 'battle') { pending = t; hero.phase = 0; if (t.before) machine.push(State.DIALOGUE, { ref: t.before }); else startBattle(t.battle); return true; }
@@ -272,7 +299,7 @@ function drawMap(c) {
   const sprites = [];                                          // everything that stands up, sorted by its feet
   if (map.w * TILE < W || map.h * TILE < H) { c.fillStyle = '#080810'; c.fillRect(0, 0, W, H); }
   for (let y = y0; y <= y0 + 17; y++) for (let x = x0 - 1; x <= x0 + 17; x++) {
-    const t = tileAt(map, x, y); if (!t) continue;
+    let t = tileAt(map, x, y); if (!t) continue; if (sunk.size && sunk.has(`${x},${y}`) && !trail.some(a => Math.abs(a.px - x * TILE) < 12 && Math.abs(a.py - y * TILE) < 12)) t = db.tiles.sunkstone;
     const sx = x * TILE - cam.x, sy = y * TILE - cam.y;
     if (y <= y0 + 14) drawGround(c, t, t.blend ? tileMask(map, t, x, y) : 0, x, y, sx, sy, stats.frame);
     if (isTall(t)) sprites.push([y * TILE + 15, () => drawTall(c, t, x, y, sx, sy)]);
@@ -283,7 +310,7 @@ function drawMap(c) {
     if (!check(p.if)) continue;
     const d = PROPS[p.type], [ox, oy] = p.offset || [0, 0], bottom = (p.at[1] + (d.solid[1] || 1)) * TILE + oy;
     const sx = p.at[0] * TILE + ox - cam.x + (d.solid[0] ? (d.solid[0] * TILE - d.w) >> 1 : 0), sy = bottom - d.h - cam.y;
-    const state = p.item ? (game.flags[p.flag] ? 'open' : 'closed') : stateOf(p) + (d.frames ? (stats.frame >> 2) % d.frames : '');
+    const state = p.item ? (game.flags[p.flag] ? 'open' : 'closed') : (p.hold ? (openGate(p) ? 'open' : '') : p.type === 'echoplate' ? (weights().some(([a, b]) => a === p.at[0] && b === p.at[1]) ? 'down' : '') : p.type === 'footmark' ? (feet().some(([a, b]) => a === p.at[0] && b === p.at[1]) ? 'down' : '') : stateOf(p)) + (d.frames ? (stats.frame >> 2) % d.frames : '');
     if (sx < W && sx + d.w > 0 && sy < H && sy + d.h > 0) sprites.push([d.solid[0] || d.h > 16 ? bottom - 1 : bottom - 16.5, () => c.drawImage(propCanvas(p, state), sx, sy)]);    // flat things lie under everybody's feet
     const l = state === 'lit' ? d.lit : d.light;
     if (l) lights.push({ x: sx + d.w / 2, y: sy + l.y, r: l.r, color: l.color });
@@ -302,9 +329,10 @@ function drawMap(c) {
   npcs.filter(present).forEach(n => actor(n, n.sprite, 0));
   if (!staged) for (const n of npcs) if (n.def.errand && present(n) && [].concat(n.def.errand).some(id => errand(id).state === 'asking')) sprites.push([1e6, () => bubble(c, n.px - cam.x + 3, n.py - cam.y - 20 - (stats.frame >> 4 & 1))]);
   if (map.overworld && race() && !staged) race().flags.forEach(([x, y], i) => { if (i >= race().n) sprites.push([y * TILE + 15, () => drawFlag(c, x * TILE - cam.x, y * TILE - cam.y, i === race().n)]); });
-  trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
+  trail.forEach((t, i) => actor(t, game.party[i + 1] ? db.characters[game.party[i + 1].id].sprite : 'fifth', -.2 - i * .1));
   for (const b of blocks) { const cv = propCanvas({ type: map.push.type }); sprites.push([b.py + 14.5, () => c.drawImage(cv, b.px - cam.x + ((TILE - cv.width) >> 1), b.py - cam.y + TILE - cv.height)]); }
   if (twin) sprites.push([twin.py + 15, () => { c.globalAlpha = .75; drawActor(c, db.characters[game.party[0].id].sprite, twin.facing, twin.phase, twin.px - cam.x, twin.py - cam.y - 9); c.globalAlpha = 1; }]);
+  if (echo) { lights.push({ x: echo.px - cam.x + 8, y: echo.py - cam.y, r: 30, color: 'cool' }); sprites.push([echo.py + 15, () => { c.globalAlpha = .45 + (stats.frame >> 3 & 1) * .1; drawActor(c, db.characters[leader()].sprite, echo.facing, echo.phase, echo.px - cam.x, echo.py - cam.y - 9); c.globalAlpha = 1; }]); }
   for (const w of watchers) { const cv = propCanvas({ type: map.watch.type || 'watcher' }); lights.push({ x: w.px - cam.x + 8, y: w.py - cam.y - 12, r: 15, color: 'cool' }); sprites.push([w.py + 14.5, () => c.drawImage(cv, w.px - cam.x + ((TILE - cv.width) >> 1), w.py - cam.y + TILE - cv.height)]); }
   if (!staged) actor(hero, db.characters[leader()].sprite, 0);
   if (flame && !staged) sprites.push([hero.py + (hero.facing === 'up' ? 14 : 15.5), () => drawTaper(c, hero.px - cam.x + { left: -2, right: 14, up: 12, down: 1 }[hero.facing], hero.py - cam.y - 2, stats.frame)]);
@@ -377,5 +405,5 @@ export const overworld = {
   },
   canEnter,
   /** Read-only view for tests and debugging. */
-  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), watchers: watchers.map(w => [w.x, w.y]), flame, tide: tideRuns() ? { wet: flooded(), left: tideLeft() } : null, mooring: mooring() }),
+  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), watchers: watchers.map(w => [w.x, w.y]), flame, echo: echo && [echo.x, echo.y], sunk: sunk.size, people: trail.length + 1, tide: tideRuns() ? { wet: flooded(), left: tideLeft() } : null, mooring: mooring() }),
 };

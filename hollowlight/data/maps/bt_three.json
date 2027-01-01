@@ -1,0 +1,132 @@
+{
+  "id": "bt_three",
+  "name": "The Widest Water",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#b8c8dc"
+    }
+  ],
+  "stones": {
+    "flag": "bt_s3",
+    "start": [8, 18],
+    "facing": "up",
+    "dialogue": "wells#bt_wet"
+  },
+  "props": [
+    {
+      "type": "grate",
+      "at": [8, 2],
+      "dialogue": "wells#bt_gate",
+      "if": {
+        "bt_s3": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [8, 2],
+      "if": {
+        "bt_s3": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [8, 19]
+    },
+    {
+      "type": "sign",
+      "at": [10, 4],
+      "dialogue": "wells#slab3"
+    },
+    {
+      "type": "chest",
+      "at": [3, 4],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_bt4"
+    },
+    {
+      "type": "chest",
+      "at": [13, 4],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_bt5"
+    },
+    {
+      "type": "savelamp",
+      "at": [3, 17],
+      "dialogue": "signs#save"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [8, 2],
+      "to": {
+        "map": "bt_house",
+        "at": [11, 16],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [8, 19],
+      "to": {
+        "map": "bt_garden",
+        "at": [10, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "mistgrass"
+      ],
+      "rate": 0.05,
+      "backdrop": "mist",
+      "groups": [
+        [
+          "navy_coat",
+          "navy_coat"
+        ],
+        [
+          "navy_coat",
+          "grey_coat"
+        ],
+        [
+          "brine_drowner",
+          "brine_drowner"
+        ],
+        [
+          "grey_coat",
+          "brine_drowner"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "@@@@@@@&@@@@@@@@@",
+    "@@@@@@@&&&&&@@@@@",
+    "@@@@@@@&&&&&@@@@@",
+    "@@@@@@@&&&&&@@@@@",
+    "@@@@@@@&&&&&@@@@@",
+    "@@@@&&&&&&&&@@@@@",
+    "@@@@&&&&&&&&@@@@@",
+    "@@@@@@@@@&@@@@@@@",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTT%%%%%%%%%%%TTT",
+    "TTTTTTTT%TTTTTTTT",
+    "TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTT"
+  ]
+}

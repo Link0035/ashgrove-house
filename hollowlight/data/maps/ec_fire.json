@@ -1,0 +1,121 @@
+{
+  "id": "ec_fire",
+  "name": "The Last Watch",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#685c78"
+    }
+  ],
+  "lantern": 80,
+  "fifth": {
+    "ec_slept": true,
+    "fifth_down": false
+  },
+  "props": [
+    {
+      "type": "camp",
+      "at": [10, 6],
+      "dialogue": "wells#ec_lastfire"
+    },
+    {
+      "type": "savelamp",
+      "at": [9, 14],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "firewood",
+      "at": [12, 6]
+    },
+    {
+      "type": "camp",
+      "at": [6, 4]
+    },
+    {
+      "type": "camp",
+      "at": [14, 4]
+    },
+    {
+      "type": "chest",
+      "at": [4, 8],
+      "item": "moon_oil",
+      "count": 3,
+      "flag": "chest_ec7",
+      "if": {
+        "fifth_down": true
+      }
+    },
+    {
+      "type": "chest",
+      "at": [16, 8],
+      "item": "tally_staff",
+      "count": 1,
+      "flag": "chest_ec8",
+      "if": {
+        "fifth_down": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [10, 16],
+      "to": {
+        "map": "ec_rows",
+        "at": [10, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [3, 10],
+      "size": [15, 1],
+      "if": {
+        "fifth_down": false
+      },
+      "before": "wells#fifth_before",
+      "after": "wells#fifth_after",
+      "flag": "fifth_down",
+      "battle": {
+        "enemies": [
+          "thefifth"
+        ],
+        "backdrop": "unlit",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "ec_ione",
+      "sprite": "ione",
+      "at": [9, 5],
+      "facing": "down",
+      "dialogue": "wells#ione_in",
+      "if": {
+        "fifth_down": true
+      }
+    }
+  ],
+  "rows": [
+    "OOOOOOOOOOOOOOOOOOOOO",
+    "OOOOOOOOOOOOOOOOOOOOO",
+    "OOOOOOaaaaaaaaaOOOOOO",
+    "OOOOaaaaaaaaaaaaaOOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOOaaaaaaaaaaaaaOOOO",
+    "OOOOOOaaaaaaaaaOOOOOO",
+    "OOOOOOOOOaaaOOOOOOOOO",
+    "OOOOOOOOOaaaOOOOOOOOO",
+    "OOOOOOOOOaaaOOOOOOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOOOOOOOOOOOOOOOOOOO"
+  ]
+}

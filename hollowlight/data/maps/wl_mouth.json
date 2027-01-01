@@ -1,0 +1,108 @@
+{
+  "id": "wl_mouth",
+  "name": "The Wishing",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7898b0"
+    }
+  ],
+  "lantern": 90,
+  "props": [
+    {
+      "type": "cord",
+      "at": [10, 16]
+    },
+    {
+      "type": "savelamp",
+      "at": [9, 14],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [5, 10],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_wl8",
+      "if": {
+        "wishing_down": true
+      }
+    },
+    {
+      "type": "chest",
+      "at": [15, 10],
+      "item": "last_wish",
+      "count": 1,
+      "flag": "chest_wl9",
+      "if": {
+        "wishing_down": true
+      }
+    },
+    {
+      "type": "candles",
+      "at": [5, 4]
+    },
+    {
+      "type": "candles",
+      "at": [15, 4]
+    },
+    {
+      "type": "candles",
+      "at": [3, 8]
+    },
+    {
+      "type": "candles",
+      "at": [17, 8]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [10, 16],
+      "to": {
+        "map": "wl_deep",
+        "at": [12, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [4, 11],
+      "size": [13, 1],
+      "if": {
+        "wishing_down": false
+      },
+      "before": "wells#wish_before",
+      "after": "wells#wish_after",
+      "flag": "wishing_down",
+      "battle": {
+        "enemies": [
+          "wishing"
+        ],
+        "backdrop": "well",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIIIII",
+    "IIIIIIIIIIIIIIIIIIIII",
+    "IIIIIIJJJJJJJJJIIIIII",
+    "IIIIJJJJJKKKJJJJJIIII",
+    "IIIJJJJKKKKKKKJJJJIII",
+    "IIIJJJJKKKKKKKJJJJIII",
+    "IIJJJJJJJKKKJJJJJJJII",
+    "IIJJJJJJJJJJJJJJJJJII",
+    "IIJJJJJJJJJJJJJJJJJII",
+    "IIIJJJJJJJJJJJJJJJIII",
+    "IIIJJJJJJJJJJJJJJJIII",
+    "IIIIJJJJJJJJJJJJJIIII",
+    "IIIIIIJJJJJJJJJIIIIII",
+    "IIIIIIIIIJJJIIIIIIIII",
+    "IIIIIIIIIJJJIIIIIIIII",
+    "IIIIIIIIIJJJIIIIIIIII",
+    "IIIIIIIIIJJJIIIIIIIII",
+    "IIIIIIIIIIIIIIIIIIIII"
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "wl_shaft",
+  "name": "The Bottom of the Well",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7898b0"
+    }
+  ],
+  "lantern": 64,
+  "echo": {
+    "delay": 8
+  },
+  "spots": [
+    {
+      "at": [3, 4],
+      "size": [1, 1],
+      "dialogue": "wells#wish1"
+    },
+    {
+      "at": [15, 8],
+      "size": [1, 1],
+      "dialogue": "wells#wish2"
+    }
+  ],
+  "props": [
+    {
+      "type": "echoplate",
+      "at": [5, 6]
+    },
+    {
+      "type": "echogate",
+      "at": [9, 3],
+      "hold": [
+        [5, 6]
+      ],
+      "flag": "wl_shaft_a"
+    },
+    {
+      "type": "savelamp",
+      "at": [16, 5],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "sign",
+      "at": [12, 9],
+      "dialogue": "wells#wl_sign"
+    },
+    {
+      "type": "chest",
+      "at": [2, 9],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_wl1"
+    },
+    {
+      "type": "bucket",
+      "at": [13, 9]
+    },
+    {
+      "type": "note",
+      "at": [3, 4]
+    },
+    {
+      "type": "note",
+      "at": [15, 8]
+    },
+    {
+      "type": "hole",
+      "at": [9, 1]
+    },
+    {
+      "type": "cord",
+      "at": [9, 11]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [9, 1],
+      "to": {
+        "map": "wl_coins",
+        "at": [11, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [9, 11],
+      "to": {
+        "map": "dustwell",
+        "at": [15, 12],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [7, 9],
+      "size": [5, 1],
+      "dialogue": "wells#wl_first",
+      "if": {
+        "wl_heard": false
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "coinfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "well",
+      "groups": [
+        [
+          "coin_penny"
+        ],
+        [
+          "coin_penny",
+          "coin_penny"
+        ],
+        [
+          "well_drowner",
+          "coin_penny"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIII",
+    "IIIIIIIIJJJIIIIIIII",
+    "IIIIIIIIJJJIIIIIIII",
+    "IIIIIIIIIJIIIIIIIII",
+    "IJJJJJJJJJJJJJJJJJI",
+    "IJJJJJJJJJJJJJJJJJI",
+    "IJJJJJJJJJJJJJJJJJI",
+    "IJJJJJJJJJJIIJJJJJI",
+    "IJJJJJJJJJJIIJJJJJI",
+    "IJJJJJJJJJJJJJJJJJI",
+    "IIIIIIIJJJJJIIIIIII",
+    "IIIIIIIJJJJJIIIIIII",
+    "IIIIIIIIIIIIIIIIIII"
+  ]
+}

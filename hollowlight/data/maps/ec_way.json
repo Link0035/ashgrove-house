@@ -1,0 +1,207 @@
+{
+  "id": "ec_way",
+  "name": "The Way Nobody Marked",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#685c78"
+    }
+  ],
+  "lantern": 58,
+  "fifth": {
+    "ec_slept": true,
+    "fifth_down": false
+  },
+  "stand": [
+    {
+      "at": [
+        [13, 13],
+        [14, 13],
+        [13, 14],
+        [14, 14]
+      ],
+      "flag": "ec_way_a"
+    },
+    {
+      "at": [
+        [6, 5],
+        [7, 5],
+        [7, 6],
+        [7, 7]
+      ],
+      "flag": "ec_way_b"
+    }
+  ],
+  "spots": [
+    {
+      "at": [16, 12],
+      "size": [1, 1],
+      "dialogue": "wells#ec_note1"
+    },
+    {
+      "at": [4, 8],
+      "size": [1, 1],
+      "dialogue": "wells#ec_note2"
+    }
+  ],
+  "props": [
+    {
+      "type": "countdoor",
+      "at": [10, 10],
+      "look": 4,
+      "dialogue": "wells#ec_door4",
+      "if": {
+        "ec_way_a": false
+      }
+    },
+    {
+      "type": "footmark",
+      "at": [13, 13]
+    },
+    {
+      "type": "footmark",
+      "at": [14, 13]
+    },
+    {
+      "type": "footmark",
+      "at": [13, 14]
+    },
+    {
+      "type": "footmark",
+      "at": [14, 14]
+    },
+    {
+      "type": "countdoor",
+      "at": [10, 3],
+      "look": 4,
+      "dialogue": "wells#ec_door4",
+      "if": {
+        "ec_way_b": false
+      }
+    },
+    {
+      "type": "footmark",
+      "at": [6, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [7, 5]
+    },
+    {
+      "type": "footmark",
+      "at": [7, 6]
+    },
+    {
+      "type": "footmark",
+      "at": [7, 7]
+    },
+    {
+      "type": "sign",
+      "at": [8, 16],
+      "dialogue": "wells#ec_sign1"
+    },
+    {
+      "type": "chest",
+      "at": [2, 14],
+      "item": "goldherb",
+      "count": 4,
+      "flag": "chest_ec1"
+    },
+    {
+      "type": "chest",
+      "at": [17, 8],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_ec2"
+    },
+    {
+      "type": "savelamp",
+      "at": [13, 16],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "note",
+      "at": [16, 12]
+    },
+    {
+      "type": "note",
+      "at": [4, 8]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [10, 1],
+      "to": {
+        "map": "ec_camp",
+        "at": [9, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [10, 18],
+      "to": {
+        "map": "last_light",
+        "at": [8, 13],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [4, 16],
+      "size": [13, 1],
+      "dialogue": "wells#ec_enter",
+      "if": {
+        "ec_in": false
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "ash"
+      ],
+      "rate": 0.045,
+      "backdrop": "unlit",
+      "groups": [
+        [
+          "tentling"
+        ],
+        [
+          "tallyman"
+        ],
+        [
+          "tentling",
+          "tentling"
+        ],
+        [
+          "tallyman",
+          "tentling"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "OOOOOOOOOOOOOOOOOOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOOOOOOOaaaOOOOOOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOOaaaaaaaaaaaaaOOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOaaaaaaaaaaOOaaaOOO",
+    "OOOaaaaaaaaaaOOaaaOOO",
+    "OOOOaaaaaaaaaaaaaOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOaaaaOOaaaaaaaaaaaOO",
+    "OOaaaaOOaaaaaaaaaaaOO",
+    "OOaaaaaaaaaaaaaaaaaOO",
+    "OOOaaaaaaaaaaaaaaaOOO",
+    "OOOOaaaaaaaaaaaaaOOOO",
+    "OOOOOOOOaaaaaOOOOOOOO",
+    "OOOOOOOOOOaOOOOOOOOOO",
+    "OOOOOOOOOOOOOOOOOOOOO"
+  ]
+}

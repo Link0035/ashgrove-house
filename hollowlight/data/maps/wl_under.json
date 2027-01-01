@@ -1,0 +1,182 @@
+{
+  "id": "wl_under",
+  "name": "Under the Town",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7898b0"
+    }
+  ],
+  "lantern": 64,
+  "echo": {
+    "delay": 12
+  },
+  "spots": [
+    {
+      "at": [20, 6],
+      "size": [1, 1],
+      "dialogue": "wells#wish7"
+    },
+    {
+      "at": [3, 10],
+      "size": [1, 1],
+      "dialogue": "wells#wish8"
+    }
+  ],
+  "props": [
+    {
+      "type": "echoplate",
+      "at": [3, 13]
+    },
+    {
+      "type": "echogate",
+      "at": [12, 9],
+      "hold": [
+        [3, 13]
+      ],
+      "flag": "wl_under_a"
+    },
+    {
+      "type": "echoplate",
+      "at": [4, 6]
+    },
+    {
+      "type": "echoplate",
+      "at": [13, 7]
+    },
+    {
+      "type": "echogate",
+      "at": [12, 4],
+      "hold": [
+        [4, 6],
+        [13, 7]
+      ],
+      "flag": "wl_under_b"
+    },
+    {
+      "type": "echoplate",
+      "at": [13, 13]
+    },
+    {
+      "type": "echogate",
+      "at": [22, 13],
+      "hold": [
+        [13, 13]
+      ],
+      "flag": "wl_under_d"
+    },
+    {
+      "type": "chest",
+      "at": [23, 13],
+      "item": "echo_shell",
+      "count": 1,
+      "flag": "chest_wl4"
+    },
+    {
+      "type": "roots",
+      "at": [2, 5]
+    },
+    {
+      "type": "roots",
+      "at": [22, 8]
+    },
+    {
+      "type": "note",
+      "at": [20, 6]
+    },
+    {
+      "type": "note",
+      "at": [3, 10]
+    },
+    {
+      "type": "spring",
+      "at": [20, 8],
+      "dialogue": "signs#spring"
+    },
+    {
+      "type": "chest",
+      "at": [2, 7],
+      "item": "goldherb",
+      "count": 4,
+      "flag": "chest_wl5"
+    },
+    {
+      "type": "hole",
+      "at": [12, 1]
+    },
+    {
+      "type": "cord",
+      "at": [12, 15]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [12, 1],
+      "to": {
+        "map": "wl_deep",
+        "at": [12, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 15],
+      "to": {
+        "map": "wl_coins",
+        "at": [11, 2],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "coinfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "well",
+      "groups": [
+        [
+          "coin_maw",
+          "coin_penny"
+        ],
+        [
+          "well_drowner",
+          "coin_maw"
+        ],
+        [
+          "well_bride",
+          "well_drowner"
+        ],
+        [
+          "coin_maw",
+          "coin_maw"
+        ],
+        [
+          "well_drowner",
+          "well_drowner"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIIIIIIIII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIIJIIIIIIIIIIII",
+    "IIIIIIIIIIIIJIIIIIIIIIIII",
+    "IIJJJJJJJJJJJJJJJJJJJJJII",
+    "IIJJJJIIIIJJJJJIIIIJJJJII",
+    "IIJJJJIIIIJJJJJIIIIJJJJII",
+    "IIJJJJJJJJJJJJJJJJJJJJJII",
+    "IIIIIIIIIIIIJIIIIIIIIIIII",
+    "IIIJJJJJJJJJJJJJJJJJJJIII",
+    "IIIJIIIIIIIJJJIIIIIIIJIII",
+    "IIIJIIIIIIIJJJIIIIIIIJIII",
+    "IIIJJJJJJJJJJJJJJJJJJJJJI",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIIIIIIIIIIIIIII"
+  ]
+}

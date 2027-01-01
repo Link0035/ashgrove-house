@@ -100,11 +100,11 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 218: 24 story bosses, 22 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 136 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea, and the wasps, wax men, puppets and audiences of Waxcombe and Motley are 4 designs in 14 colours; the others are 7 designs in up to 18 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 238: 24 story bosses, 25 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 153 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea, and the wasps, wax men, puppets and audiences of Waxcombe and Motley are 4 designs in 14 colours, and the drowned, toads, coats, tents and tallymen of the well, the far bank and the eighth camp 5 designs in 17; the others are 7 designs in up to 18 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## Errands
 
-Twenty-two side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
+Twenty-five side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
 
 | Errand | Who, and where | Opens after |
 | --- | --- | --- |
@@ -119,6 +119,9 @@ Twenty-two side stories, tracked under **Errands** in the menu and listed in `da
 | To Whoever Is Still Up | Nell again (`dl_*`) | the first eight |
 | The Queen Who Forgot Summer | Linnet, Waxcombe (`hv_*`) | the striders |
 | The Long Third Act | Fenella, Motley (`ps_*`) | chapter 5 |
+| A Boat for Nobody | Hesper, Glassford (`bt_*`) | the glassworks |
+| What the Well Says | Nila, Dustwell (`wl_*`) | the Buried Sea |
+| The Eighth Camp | the guide, Last Light (`ec_*`) | the glassworks |
 | The Third Room | Perrin, the inn at Wickhollow (`rt_*`) | the striders |
 | The Strider Cup | Bex, Fernreach (races on the world map) | the striders |
 | Eight Corners | Marl, the inn at Saltmere (`tv_store`) | chapter 3 |
@@ -233,6 +236,11 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 ```
 
 `triggers` fire when stepped on (`kind`: `door`, `cave`, `stairs` or `edge`). A `battle` trigger runs a scripted fight once: see the end of `cinder_depths.json`. Props and triggers may carry an `if`. `spots` are invisible things to examine. Enemy groups hold one to three enemies, and a scripted fight up to four.
+
+**Echoes, stones and doors that count** (`js/rooms.js`). Three kinds of room share their rules with the tests, and `check-data.mjs` solves every one of them (`ROOMS=1` prints the answers).
+- `"echo": {"delay": 8}`: the party's own steps follow them, that many steps late. An `echogate` has `"hold": [[x, y]]`, the `echoplate` that keeps it open, and a `flag`, set once somebody has gone through. With two plates, both must be pressed at the same moment. It only works if the walk from plate to gate has the right length, and odd or even matters.
+- `"stones": {"flag", "start", "facing", "dialogue"}`: each `stepstone` tile (`&`) sinks when it is left. Using all of them in one walk sets the flag; running out of stones starts again from `start`.
+- `"stand": [{"at": [[x, y], ...], "flag"}]`: the whole party must cover these `footmark`s at once. `"fifth": {...}` is a condition: while it holds, somebody else walks at the end of the line.
 
 **A flame to carry.** A map with `"taper": {"steps": 26, "first", "draught", "burnt"}` (the last three are dialogues, each shown once) lets the leader take a light from a `tapers` prop. It burns for that many steps, and a `draught` prop puts it out. Any prop with `"melt": "<flag>"` and a `dialogue` for cold hands needs the flame, such as a `waxdoor` or a cold `brazier`. `check-data.mjs` makes sure that every one of them is near enough to a light (`TAPER=1` prints the distances). A tile with `"slick": true` keeps people sliding, and `watch.type` names the prop that the watchers look like.
 

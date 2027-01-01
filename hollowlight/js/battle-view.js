@@ -91,7 +91,7 @@ function drawPanel(c, B, passive) {
     text(c, u.mp, 220, y, COL.text, 'right'); gauge(c, 224, y + 3, 24, u.mp / u.stats.mp, COL.mp);
     const pips = passive(u).pips?.(u) || 0; for (let p = 0; p < pips; p++) { c.fillStyle = COL.gold; c.fillRect(134 + p * 4, y + 3, 3, 3); }
   });
-  if (!menu) { if (!B.ending) B.enemies.filter(e => e.hp > 0).forEach((e, i) => text(c, e.name, 10, PANEL + 9 + i * 14, e === active ? COL.gold : COL.text)); return; }
+  if (!menu) { if (!B.ending) B.enemies.filter(e => e.hp > 0).flatMap(e => wrap(e.name, 78).map((line, j) => [j ? ' ' + line : line, e])).forEach(([line, e], i) => text(c, line, 10, PANEL + 9 + i * 14, e === active ? COL.gold : COL.text)); return; }
   (menu.root || menu).list.draw(c, 6, PANEL + 6, 80, 10, !menu.root && !B.targets);
   if (menu.root) { win(c, 74, PANEL - 4, 124, h + 4); menu.list.rows = 4; menu.list.draw(c, 81, PANEL + 4, 110, 14, !B.targets); }
   if (B.targets) banner(c, B.targets.length > 1 ? (B.targets[0].hero ? 'Whole party' : 'All enemies') : B.targets[0].name);

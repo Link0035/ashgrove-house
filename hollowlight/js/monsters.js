@@ -8,6 +8,7 @@ const FACES = { gloop: [32, 1, 2], bat: [31, 16, 1], thorn: [34, 8, 2], wisp: [2
   ashhound: [70, 10, 1], urnmaw: [24, 32, 2], palecap: [36, 4, 1], weaver: [56, 30, 1], ribcrawler: [64, 16, 1], gravekite: [70, 11, 1], slagmaw: [49, 17, 2], scorchtail: [62, 46, 1], merelamprey: [42, 12, 2], graspling: [36, 42, 1], nightmare: [68, 9, 1], knell: [32, 12, 2],
   glassblower: [56, 8, 2], reflection: [72, 8, 2], seamstress: [58, 9, 1], undertow: [77, 12, 1], foreman: [41, 11, 1], chorister: [49, 8, 2], oldkeeper: [46, 15, 1], founder: [47, 22, 1], invigilator: [45, 20, 1], muster: [51, 18, 1], unbound: [49, 36, 1], snuffer: [44, 14, 1], wright: [44, 16, 1],
   deckhand: [44, 10, 1], lodger: [42, 18, 2], watchbelow: [57, 20, 1], heldsea: [78, 30, 1],
+  drowner: [37, 18, 1], coinmaw: [22, 4, 2], emptycoat: [36, 20, 1], tentling: [52, 38, 1], tallyman: [34, 12, 1], wishing: [46, 34, 2], ferrycoat: [54, 20, 1], thefifth: [52, 18, 1],
   hivedrone: [22, 16, 1], waxman: [32, 16, 1], smoker: [44, 20, 1], winterqueen: [52, 12, 1], puppet: [30, 12, 1], clapper: [40, 20, 1], pantohorse: [14, 8, 1], prompter: [46, 62, 2],
   nobwren: [38, 12, 1], nobsable: [38, 12, 1], nobbram: [38, 14, 1], nobmaeve: [38, 12, 1], longguest: [84, 14, 2], lasthour: [48, 14, 2],
   holemother: [56, 16, 1], holder: [48, 30, 2], deadletter: [56, 14, 1] };

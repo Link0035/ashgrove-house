@@ -43,12 +43,12 @@
     {"type": "sign", "at": [8, 12], "dialogue": "hunts#board_dust"}
   ],
   "spots": [
-    {"at": [15, 11], "size": [2, 1], "dialogue": "signs#well"}
+    {"at": [15, 11], "size": [2, 1], "dialogue": "wells#well_in"}
   ],
   "npcs": [
-    {"id": "dust_man", "sprite": "villager", "at": [18, 9], "facing": "left", "dialogue": "east#dust_man", "wander": 2},
+    {"id": "dust_man", "sprite": "villager", "at": [18, 9], "facing": "left", "dialogue": "wells#papa_in", "wander": 2},
     {"id": "dust_scribe", "sprite": "hedge_mage", "at": [9, 11], "facing": "down", "dialogue": "favours#dust_scribe_in", "errand": "book"},
-    {"id": "dust_girl", "sprite": "girl", "at": [16, 12], "facing": "up", "dialogue": "east#dust_girl"}
+    {"id": "dust_girl", "sprite": "girl", "at": [16, 12], "facing": "up", "dialogue": "wells#girl_in", "errand": "well"}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 5], "to": {"map": "dust_inn", "at": [9, 8], "facing": "up"}},

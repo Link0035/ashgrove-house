@@ -11,6 +11,7 @@ const { monsterNames, monsterColors, creatureProblems } = await import('../js/mo
 const { birdProblems } = await import('../js/vehicles.js');
 const { sceneryProblems } = await import('../js/art/scenery.js');
 const { gloomProblems } = await import('../js/gloom.js');
+const { walkEcho, walkStones, walkStand, stonesOf, isStone } = await import('../js/rooms.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
 const { songNames, songProblems } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
@@ -66,6 +67,23 @@ function explore(ride) {
     if (t?.to) queue.push([t.to.map, ...t.to.at]); else next(x, y).forEach(p => queue.push([id, ...p]));
   }
   return seen;
+}
+// Rooms with an echo, sinking stones or doors that count are solved here, by the same rules as in the game.
+for (const [id, m] of Object.entries(db.maps)) {
+  const wall = (x, y) => isSolid(m, x, y, PROPS, c => !c), free = (x, y) => x >= 0 && y >= 0 && x < m.w && y < m.h && !wall(x, y), W = `maps/${id}.json`;
+  const ways = Object.values(db.maps).flatMap(o => o.triggers.filter(t => t.to?.map === id).map(t => t.to.at)).concat(Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).filter(n => n.travel?.map === id).map(n => n.travel.at)));
+  if (m.echo) {
+    const first = ways.find(a => a[1] > m.h / 2), { been, best } = walkEcho(m, first, free); if (process.env.ROOMS) console.log(id, 'echo', JSON.stringify(best));
+    for (const g of m.props.filter(p => p.hold)) { if (best[g.flag] === undefined) bad.push(`${W}: gate ${g.flag} can never be held open`); else if (!been.has(g.at.join())) bad.push(`${W}: gate ${g.flag} opens, but cannot be walked through`); }
+    for (const t of m.triggers) if (!been.has(t.at.join())) bad.push(`${W}: with the gates working, ${t.kind} at ${t.at} cannot be reached`);
+  }
+  if (m.stones) {
+    const bank = a => [[0, 1], [1, 0], [-1, 0], [0, -1]].map(([x, y]) => [a[0] + x, a[1] + y]), near = new Set([m.stones.start.join()]), q = [m.stones.start];
+    for (let i = 0; i < q.length; i++) for (const b of bank(q[i])) if (!near.has(b.join()) && free(...b) && !isStone(m, ...b)) { near.add(b.join()); q.push(b); }
+    const way = walkStones(m, stonesOf(m).filter(a => bank(a).some(b => near.has(b.join())))); if (process.env.ROOMS) console.log(id, 'stones', stonesOf(m).length, way && way.slice(1).map((b, i) => ({ '0,-1': 'U', '0,1': 'D', '-1,0': 'L', '1,0': 'R' })[`${b[0] - way[i][0]},${b[1] - way[i][1]}`]).join(''), way?.[0]);
+    if (!way) bad.push(`${W}: the stones cannot all be used in one walk`);
+  }
+  for (const d of m.stand || []) { const n = 4 + (m.props.some(p => p.type === 'countdoor' && p.look > 4) ? 1 : 0), way = walkStand(d.at, n, free); if (process.env.ROOMS) console.log(id, d.flag, JSON.stringify(way)); if (!way) bad.push(`${W}: ${n} people cannot stand on all the marks of ${d.flag}`); if (m.props.some(p => p.look > 4) && walkStand(d.at, n - 1, free)) bad.push(`${W}: ${d.flag} should need five, but four can do it`); }
 }
 // A taper lasts long enough: with what has melted already out of the way, every door and lamp can be reached from a rack with the flame still in hand, and never by a wide margin everywhere.
 for (const [id, m] of Object.entries(db.maps)) if (m.taper) {

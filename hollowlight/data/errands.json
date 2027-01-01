@@ -1033,5 +1033,174 @@
       }
     ],
     "ending": "They went west, and they did not go alone."
+  },
+  "boat": {
+    "title": "A Boat for Nobody",
+    "from": "Hesper",
+    "place": "glassford",
+    "if": {
+      "glass_done": true
+    },
+    "took": "boat_took",
+    "level": 20,
+    "steps": [
+      {
+        "goal": "Sit in the little boat by the sand in Glassford, and see where it goes. Use every stone to cross the first water. Each one holds you once.",
+        "done": [
+          "bt_s1"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "Cross the second water.",
+        "done": [
+          "bt_s2"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "Cross the widest water. Read the slab on the other side of each one.",
+        "done": [
+          "bt_s3"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "There is a ferryman at the grey house.",
+        "done": [
+          "ferry_down"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "Tell her who she is.",
+        "done": [
+          "odile_named"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "Talk to Hesper in Glassford.",
+        "done": [
+          "boat_done"
+        ],
+        "places": [
+          "glassford"
+        ]
+      }
+    ],
+    "ending": "It was her go."
+  },
+  "well": {
+    "title": "What the Well Says",
+    "from": "Nila",
+    "place": "dustwell",
+    "if": {
+      "harbour_done": true
+    },
+    "took": "well_took",
+    "level": 25,
+    "steps": [
+      {
+        "goal": "Climb down the well in Dustwell. Your echo walks a few steps behind you, and it can hold a gate open.",
+        "done": [
+          "wl_papa"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      },
+      {
+        "goal": "Find out what has been asking people what they want.",
+        "done": [
+          "wishing_down"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      },
+      {
+        "goal": "Talk to Nila in Dustwell.",
+        "done": [
+          "well_done"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      }
+    ],
+    "ending": "She only liked the noise it made."
+  },
+  "camp": {
+    "title": "The Eighth Camp",
+    "from": "The guide",
+    "place": "last_light",
+    "if": {
+      "glass_done": true
+    },
+    "took": "ec_took",
+    "level": 30,
+    "steps": [
+      {
+        "goal": "Leave a log at the first three fires of the Unlit Shore: the ash, the moss, and the bones.",
+        "done": [
+          "wood_ash",
+          "wood_pale",
+          "wood_ribs"
+        ],
+        "places": [
+          "camp_ash",
+          "camp_pale",
+          "camp_ribs"
+        ]
+      },
+      {
+        "goal": "The guide in Last Light knows where the path starts. Sleep at the eighth fire.",
+        "done": [
+          "ec_slept"
+        ],
+        "places": [
+          "last_light"
+        ]
+      },
+      {
+        "goal": "The doors count. Stand on all the marks at once, and go on to the last watch.",
+        "done": [
+          "fifth_down"
+        ],
+        "places": [
+          "last_light"
+        ]
+      },
+      {
+        "goal": "Talk to the woman at the last fire.",
+        "done": [
+          "ione_met"
+        ],
+        "places": [
+          "last_light"
+        ]
+      },
+      {
+        "goal": "Let the guide in Last Light count you.",
+        "done": [
+          "ec_done"
+        ],
+        "places": [
+          "last_light"
+        ]
+      }
+    ],
+    "ending": "One, two, three, four. And Ione."
   }
 }

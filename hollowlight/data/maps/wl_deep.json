@@ -1,0 +1,187 @@
+{
+  "id": "wl_deep",
+  "name": "Where the Voices Go",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7898b0"
+    }
+  ],
+  "lantern": 64,
+  "echo": {
+    "delay": 14
+  },
+  "spots": [
+    {
+      "at": [20, 12],
+      "size": [1, 1],
+      "dialogue": "wells#wish9"
+    },
+    {
+      "at": [4, 7],
+      "size": [1, 1],
+      "dialogue": "wells#wish10"
+    }
+  ],
+  "props": [
+    {
+      "type": "echoplate",
+      "at": [3, 11]
+    },
+    {
+      "type": "echogate",
+      "at": [12, 9],
+      "hold": [
+        [3, 11]
+      ],
+      "flag": "wl_deep_a"
+    },
+    {
+      "type": "echoplate",
+      "at": [21, 11]
+    },
+    {
+      "type": "echoplate",
+      "at": [10, 8]
+    },
+    {
+      "type": "echogate",
+      "at": [12, 4],
+      "hold": [
+        [21, 11],
+        [10, 8]
+      ],
+      "flag": "wl_deep_b"
+    },
+    {
+      "type": "echoplate",
+      "at": [8, 5]
+    },
+    {
+      "type": "echogate",
+      "at": [22, 6],
+      "hold": [
+        [8, 5]
+      ],
+      "flag": "wl_deep_d"
+    },
+    {
+      "type": "chest",
+      "at": [23, 6],
+      "item": "well_rope_mail",
+      "count": 1,
+      "flag": "chest_wl6"
+    },
+    {
+      "type": "savelamp",
+      "at": [13, 2],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [3, 13],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_wl7"
+    },
+    {
+      "type": "note",
+      "at": [20, 12]
+    },
+    {
+      "type": "note",
+      "at": [4, 7]
+    },
+    {
+      "type": "hole",
+      "at": [12, 1]
+    },
+    {
+      "type": "cord",
+      "at": [12, 15]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "cave",
+      "at": [12, 1],
+      "to": {
+        "map": "wl_mouth",
+        "at": [10, 15],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 15],
+      "to": {
+        "map": "wl_under",
+        "at": [12, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [12, 13],
+      "size": [1, 1],
+      "dialogue": "wells#wl_voices",
+      "if": {
+        "wl_papa": false
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "coinfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "well",
+      "groups": [
+        [
+          "well_bride",
+          "coin_maw"
+        ],
+        [
+          "coin_silver",
+          "coin_silver"
+        ],
+        [
+          "well_bride",
+          "well_drowner"
+        ],
+        [
+          "coin_silver",
+          "well_bride"
+        ],
+        [
+          "coin_gilt",
+          "coin_gilt"
+        ],
+        [
+          "well_bride",
+          "coin_silver"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIIIIIIIII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIIJIIIIIIIIIIII",
+    "IIIIIIIIIIIIJIIIIIIIIIIII",
+    "IIIJJJJJJJJJJJJJJJJJJJIII",
+    "IIIJJJIIIIIIIIIIIJJJJJJJI",
+    "IIIJJJIIIIIIIIIIIJJJJJIII",
+    "IIIJJJJJJJJJJJJJJJJJJJIII",
+    "IIIIIIIIIIIIJIIIIIIIIIIII",
+    "IIJJJJJJJJJJJJJJJJJJJJJII",
+    "IIJJJJJJIIIIIIIJJJJJJJJII",
+    "IIJJJJJJIIIIIIIJJJJJJJJII",
+    "IIJJJJJJJJJJJJJJJJJJJJJII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIJJJIIIIIIIIIII",
+    "IIIIIIIIIIIIIIIIIIIIIIIII"
+  ]
+}

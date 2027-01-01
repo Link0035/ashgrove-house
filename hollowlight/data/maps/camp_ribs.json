@@ -4,9 +4,7 @@
   "music": "cave",
   "save": true,
   "light": [
-    {
-      "ambient": "#a09c98"
-    }
+    {"ambient": "#a09c98"}
   ],
   "lantern": 60,
   "rows": [
@@ -22,74 +20,14 @@
     "OOOOOjjjOOOOO"
   ],
   "props": [
-    {
-      "type": "camp",
-      "at": [
-        6,
-        4
-      ],
-      "dialogue": "unlit#fire"
-    },
-    {
-      "type": "firewood",
-      "at": [
-        3,
-        4
-      ]
-    },
-    {
-      "type": "chest",
-      "at": [
-        9,
-        2
-      ],
-      "item": "spine_rapier",
-      "count": 1,
-      "flag": "chest_camp_ribs"
-    },
-    {
-      "type": "chest",
-      "at": [
-        2,
-        3
-      ],
-      "item": "goldherb",
-      "count": 5,
-      "flag": "chest_camp_ribs2"
-    },
-    {
-      "type": "sign",
-      "at": [
-        8,
-        5
-      ],
-      "dialogue": "unlit#camp_ribs"
-    },
-    {
-      "type": "savelamp",
-      "at": [
-        4,
-        6
-      ],
-      "dialogue": "signs#save"
-    }
+    {"type": "camp", "at": [6, 4], "dialogue": "wells#fire_ribs"},
+    {"type": "firewood", "at": [3, 4]},
+    {"type": "chest", "at": [9, 2], "item": "spine_rapier", "count": 1, "flag": "chest_camp_ribs"},
+    {"type": "chest", "at": [2, 3], "item": "goldherb", "count": 5, "flag": "chest_camp_ribs2"},
+    {"type": "sign", "at": [8, 5], "dialogue": "unlit#camp_ribs"},
+    {"type": "savelamp", "at": [4, 6], "dialogue": "signs#save"}
   ],
   "triggers": [
-    {
-      "kind": "edge",
-      "at": [
-        5,
-        9
-      ],
-      "size": [
-        3,
-        1
-      ],
-      "to": {
-        "map": "world",
-        "at": [332, 297],
-        "facing": "down"
-      }
-    }
+    {"kind": "edge", "at": [5, 9], "size": [3, 1], "to": {"map": "world", "at": [332, 297], "facing": "down"}}
   ]
 }
