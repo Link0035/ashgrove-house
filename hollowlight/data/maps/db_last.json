@@ -1,0 +1,98 @@
+{
+  "id": "db_last",
+  "name": "The Last Page",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#b0a8c8"
+    }
+  ],
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [4, 11],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 12]
+    },
+    {
+      "type": "lectern",
+      "at": [7, 4],
+      "dialogue": "favours#tom_page",
+      "if": {
+        "tomorrow_down": true
+      }
+    },
+    {
+      "type": "candles",
+      "at": [3, 3]
+    },
+    {
+      "type": "candles",
+      "at": [11, 3]
+    },
+    {
+      "type": "chest",
+      "at": [10, 11],
+      "item": "unread_robe",
+      "count": 1,
+      "flag": "chest_sd13"
+    },
+    {
+      "type": "ledger",
+      "at": [2, 8]
+    },
+    {
+      "type": "ledger",
+      "at": [12, 8]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 12],
+      "to": {
+        "map": "db_2",
+        "at": [6, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 9],
+      "size": [3, 1],
+      "if": {
+        "tomorrow_down": false
+      },
+      "before": "favours#tom_before",
+      "after": "favours#tom_after",
+      "flag": "tomorrow_down",
+      "battle": {
+        "enemies": [
+          "tomorrow"
+        ],
+        "backdrop": "page",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNPPPPPPPPPPPNN",
+    "NNPPPPPPPPPPPNN",
+    "NNPPPPPPPPPPPNN",
+    "NNPPPPPPPPPPPNN",
+    "NNPPPPPPPPPPPNN",
+    "NNPPPPPPPPPPPNN",
+    "NNPPPPPPPPPPPNN",
+    "NNNNNNPPPNNNNNN",
+    "NNNPPPPPPPPPNNN",
+    "NNNPPPPPPPPPNNN",
+    "NNNNNNNNNNNNNNN"
+  ]
+}

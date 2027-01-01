@@ -1,0 +1,402 @@
+{
+  "$schema": "schema/errands.schema.json",
+  "post": {
+    "title": "Nine Letters, Late",
+    "from": "Nell",
+    "place": "wickhollow",
+    "if": {
+      "chapter1_done": true
+    },
+    "took": "post_took",
+    "level": 6,
+    "steps": [
+      {
+        "goal": "Hand out eight late letters, one in each town. Look for whoever has been waiting.",
+        "done": [
+          "post_fern",
+          "post_salt",
+          "post_mill",
+          "post_ember",
+          "post_hearth",
+          "post_dust",
+          "post_glass",
+          "post_harbour"
+        ],
+        "places": [
+          "fernreach",
+          "saltmere",
+          "millrace",
+          "emberholt",
+          "hearthmoor",
+          "dustwell",
+          "glassford",
+          "low_harbour"
+        ]
+      },
+      {
+        "goal": "Tell Nell in Wickhollow that her bag is empty.",
+        "done": [
+          "post_done"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      }
+    ],
+    "ending": "Eight people opened a door that somebody had been standing at for a very long time."
+  },
+  "chicks": {
+    "title": "The Ones Not Home Yet",
+    "from": "Hob",
+    "place": "fernreach",
+    "if": {
+      "has_strider": true
+    },
+    "took": "chicks_took",
+    "level": 6,
+    "steps": [
+      {
+        "goal": "Three strider chicks are out past Fernreach: on an island in the lake, by the bridge on the south road, and at the edge of the swamp.",
+        "done": [
+          "chick_1",
+          "chick_2",
+          "chick_3"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      },
+      {
+        "goal": "Tell Hob in Fernreach that they are all home.",
+        "done": [
+          "chicks_done"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      }
+    ],
+    "ending": "Everybody was counted. Some of them were counted twice, out of happiness."
+  },
+  "light": {
+    "title": "The Wrong Light",
+    "from": "Dell",
+    "place": "saltmere",
+    "if": {
+      "chapter3_done": true
+    },
+    "took": "light_took",
+    "level": 11,
+    "steps": [
+      {
+        "goal": "The fisherman at the end of the pier in Saltmere rows to the Bell Rock. Follow only the lights that keep still.",
+        "done": [
+          "wrong_down"
+        ],
+        "places": [
+          "saltmere"
+        ]
+      },
+      {
+        "goal": "Bring Tobb home from under the Bell Rock.",
+        "done": [
+          "tobb_home"
+        ],
+        "places": [
+          "saltmere"
+        ]
+      },
+      {
+        "goal": "Talk to Dell in Saltmere.",
+        "done": [
+          "light_done"
+        ],
+        "places": [
+          "saltmere"
+        ]
+      }
+    ],
+    "ending": "He came home. It was the dinner that did it."
+  },
+  "holes": {
+    "title": "Holes",
+    "from": "Liss",
+    "place": "millrace",
+    "if": {
+      "mill_done": true
+    },
+    "took": "holes_took",
+    "level": 13,
+    "steps": [
+      {
+        "goal": "Thin out the moths, for Liss in Millrace. Any kind will do.",
+        "done": [
+          "holes_cut"
+        ],
+        "places": [
+          "millrace"
+        ],
+        "slay": {
+          "art": "moth",
+          "count": 12
+        }
+      },
+      {
+        "goal": "Something is wearing the blankets in the old cloth store. The stair is behind Liss, in Millrace.",
+        "done": [
+          "holemother_down"
+        ],
+        "places": [
+          "millrace"
+        ]
+      },
+      {
+        "goal": "Tell Liss that the store is empty.",
+        "done": [
+          "holes_done"
+        ],
+        "places": [
+          "millrace"
+        ]
+      }
+    ],
+    "ending": "The tablecloths of Millrace are safe, for now, from everything but soup."
+  },
+  "bridge": {
+    "title": "A Bridge, As Asked",
+    "from": "Corin",
+    "place": "emberholt",
+    "if": {
+      "has_airship": true
+    },
+    "took": "bridge_took",
+    "level": 14,
+    "steps": [
+      {
+        "goal": "Ask Ottoline, in Emberholt, about the bridge. Use the word early.",
+        "done": [
+          "bridge_plans"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "Corin will show you the gorge. Push a girder on to each plate.",
+        "done": [
+          "eb_built"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "Cross the bridge, and see what was left in the old quarry.",
+        "done": [
+          "unpaid_down"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "Tell Corin in Emberholt that it holds.",
+        "done": [
+          "bridge_done"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      }
+    ],
+    "ending": "It took nine years and one afternoon."
+  },
+  "goats": {
+    "title": "Six Goats, and Gerald",
+    "from": "Anni",
+    "place": "hearthmoor",
+    "if": {
+      "has_airship": true
+    },
+    "took": "goats_took",
+    "level": 14,
+    "steps": [
+      {
+        "goal": "Put a bell on each of the six goats in the ice caves. The way down is by the west wall of Hearthmoor.",
+        "done": [
+          "goat_1",
+          "goat_2",
+          "goat_3",
+          "goat_4",
+          "goat_5",
+          "goat_6"
+        ],
+        "places": [
+          "hearthmoor"
+        ]
+      },
+      {
+        "goal": "Go and stand with Gerald, in Hearthmoor.",
+        "done": [
+          "gerald_up"
+        ],
+        "places": [
+          "hearthmoor"
+        ]
+      },
+      {
+        "goal": "Talk to Anni.",
+        "done": [
+          "goats_done"
+        ],
+        "places": [
+          "hearthmoor"
+        ]
+      }
+    ],
+    "ending": "He stood in front of them, and then they stood round him."
+  },
+  "book": {
+    "title": "Tomorrow, in His Own Hand",
+    "from": "Ambrose",
+    "place": "dustwell",
+    "if": {
+      "chapter7_done": true
+    },
+    "took": "book_took",
+    "level": 17,
+    "steps": [
+      {
+        "goal": "Ambrose, in Dustwell, has the book. Read as far as the last page. Stand on both marks at once.",
+        "done": [
+          "tomorrow_down"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      },
+      {
+        "goal": "Finish the last page, one way or the other.",
+        "done": [
+          "book_end"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      },
+      {
+        "goal": "See how Ambrose is, in Dustwell.",
+        "done": [
+          "book_done"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      }
+    ],
+    "ending": "Nobody knows what Ambrose will do next, and that includes Ambrose."
+  },
+  "marble": {
+    "title": "The Town in the Marble",
+    "from": "Tilly",
+    "place": "glassford",
+    "if": {
+      "glass_done": true
+    },
+    "took": "marble_took",
+    "level": 18,
+    "steps": [
+      {
+        "goal": "Tilly, in Glassford, has the marble. Find the five things in it that are not like the real town.",
+        "done": [
+          "gm_house",
+          "gm_sign",
+          "gm_boat",
+          "gm_twice",
+          "gm_lamp"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "Stand on the bridge in the marble, and look up.",
+        "done": [
+          "holder_down"
+        ],
+        "places": [
+          "glassford"
+        ]
+      },
+      {
+        "goal": "Talk to Tilly, outside the marble.",
+        "done": [
+          "marble_done"
+        ],
+        "places": [
+          "glassford"
+        ]
+      }
+    ],
+    "ending": "It is in your pocket, where it is dark, and nobody can look in."
+  },
+  "dead": {
+    "title": "To Whoever Is Still Up",
+    "from": "Nell",
+    "place": "wickhollow",
+    "if": {
+      "post_done": true,
+      "chicks_done": true,
+      "light_done": true,
+      "holes_done": true,
+      "bridge_done": true,
+      "goats_done": true,
+      "book_done": true,
+      "marble_done": true
+    },
+    "took": "dead_took",
+    "level": 21,
+    "steps": [
+      {
+        "goal": "Nell, in Wickhollow, can post you to the Dead Letter Office. Find an address for each of the four letters there.",
+        "done": [
+          "dl_a",
+          "dl_b",
+          "dl_c",
+          "dl_d"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      },
+      {
+        "goal": "Go through the stacks, and ask for the ninth letter.",
+        "done": [
+          "deadletter_down"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      },
+      {
+        "goal": "Read the ninth letter.",
+        "done": [
+          "ninth_read"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      },
+      {
+        "goal": "Nell is waiting, and there is something on the stove.",
+        "done": [
+          "dead_done"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      }
+    ],
+    "ending": "Delivered."
+  }
+}

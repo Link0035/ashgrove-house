@@ -50,7 +50,7 @@ function explore(ride) {
   if (ride === 'airship') for (let y = 0; y < world.h; y++) for (let x = 0; x < world.w; x++) if (tileAt(world, x, y).land) queue.push([world.id, x, y]);
   while (queue.length) {
     const [id, x, y] = queue.pop(), m = db.maps[id], k = `${id},${x},${y}`;
-    if (seen.has(k) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && !n.if && n.at[0] === x && n.at[1] === y)) continue;
+    if (seen.has(k) || m.push?.plates.some(p => p[0] === x && p[1] === y) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && !n.if && n.at[0] === x && n.at[1] === y)) continue;
     seen.add(k);
     const t = m.triggers.find(r => covers(r, x, y));
     for (const o of [...m.npcs, ...m.spots, ...m.props]) if (o.dialogue && !rode.has(o)) { rode.add(o); leads(o.dialogue).forEach(t => queue.push([t.map, ...t.at])); }
@@ -77,6 +77,8 @@ const canVisit = (place, how) => reach[how].has(`${world.id},${world.places.find
 
 // The pacing promise: every chapter works with the travel it names, never needs more, and cannot be reached with less.
 const story = db.story.chapters;
+// Side stories are extra: nothing the main story asks for may be one of their flags.
+for (const [id, e] of Object.entries(db.errands)) for (const f of [e.took, ...e.steps.flatMap(s => s.done)]) for (const c of story) if (c.done === f || c.if?.[f] !== undefined) throw new Error(`story "${c.id}" needs errand "${id}"`);
 for (const c of story) for (const p of c.places) {
   if (!canVisit(p, c.travel)) bad.push(`story.json: ${c.id} needs ${p}, which cannot be reached by ${c.travel}`);
   const less = TRAVEL[TRAVEL.indexOf(c.travel) - 1];

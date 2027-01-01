@@ -4,7 +4,9 @@
   "music": "town",
   "save": true,
   "rest": true,
-  "light": [{"ambient": "#e0c8b0"}],
+  "light": [
+    {"ambient": "#e0c8b0"}
+  ],
   "rows": [
     "^^^^^^^^^^^^^^^^^^^^^^^",
     "^^^^^^^^^^^^^^^^^^^^^^^",
@@ -40,17 +42,12 @@
     {"type": "chest", "at": [20, 15], "item": "spark_dust", "count": 3, "flag": "chest_dustwell"},
     {"type": "sign", "at": [8, 12], "dialogue": "hunts#board_dust"}
   ],
-  "spots": [{"at": [15, 11], "size": [2, 1], "dialogue": "signs#well"}],
+  "spots": [
+    {"at": [15, 11], "size": [2, 1], "dialogue": "signs#well"}
+  ],
   "npcs": [
-    {
-      "id": "dust_man",
-      "sprite": "villager",
-      "at": [18, 9],
-      "facing": "left",
-      "dialogue": "east#dust_man",
-      "wander": 2
-    },
-    {"id": "dust_scribe", "sprite": "hedge_mage", "at": [9, 11], "facing": "down", "dialogue": "east#dust_scribe"},
+    {"id": "dust_man", "sprite": "villager", "at": [18, 9], "facing": "left", "dialogue": "east#dust_man", "wander": 2},
+    {"id": "dust_scribe", "sprite": "hedge_mage", "at": [9, 11], "facing": "down", "dialogue": "favours#dust_scribe_in", "errand": "book"},
     {"id": "dust_girl", "sprite": "girl", "at": [16, 12], "facing": "up", "dialogue": "east#dust_girl"}
   ],
   "triggers": [

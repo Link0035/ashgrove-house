@@ -29,7 +29,10 @@
     "TTTTTTTTTTTT::TTTTTTTTTTTT",
     "TTTTTTTTTTTT::TTTTTTTTTTTT"
   ],
-  "light": [{"if": {"lamp_lit": true}, "ambient": "#c8b8c0"}, {"ambient": "#7078a8"}],
+  "light": [
+    {"if": {"lamp_lit": true}, "ambient": "#c8b8c0"},
+    {"ambient": "#7078a8"}
+  ],
   "props": [
     {"type": "savelamp", "at": [16, 12], "dialogue": "signs#save"},
     {"type": "house", "at": [3, 5], "roof": "ochre", "sign": "gear"},
@@ -43,7 +46,11 @@
     {"type": "lamp", "at": [14, 20]},
     {"type": "well", "at": [8, 14]},
     {"type": "sign", "at": [15, 18], "dialogue": "signs#gate"},
-    {"type": "sign", "at": [9, 16], "dialogue": "hunts#board_wick"}
+    {"type": "sign", "at": [9, 16], "dialogue": "hunts#board_wick"},
+    {"type": "postbox", "at": [8, 18], "dialogue": "favours#postbox"},
+    {"type": "table", "at": [15, 14], "if": {"dead_done": true}},
+    {"type": "table", "at": [15, 16], "if": {"dead_done": true}},
+    {"type": "goat", "at": [9, 12], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#gerald_3", "if": {"dead_done": true}}
   ],
   "spots": [
     {"at": [11, 11], "size": [3, 2], "dialogue": "signs#lamp"},
@@ -51,14 +58,17 @@
   ],
   "npcs": [
     {"id": "osric", "sprite": "osric", "at": [13, 14], "facing": "down", "dialogue": "osric"},
-    {
-      "id": "master",
-      "sprite": "lamplighter",
-      "at": [11, 14],
-      "facing": "down",
-      "dialogue": "spire#master",
-      "if": {"chapter8_done": true}
-    }
+    {"id": "master", "sprite": "lamplighter", "at": [11, 14], "facing": "down", "dialogue": "spire#master", "if": {"chapter8_done": true}},
+    {"id": "nell", "sprite": "nell", "at": [9, 19], "facing": "right", "dialogue": "favours#nell", "errand": "post", "if": {"post_done": false}},
+    {"id": "nell2", "sprite": "nell", "at": [9, 19], "facing": "right", "dialogue": "favours#nell2", "errand": "dead", "if": {"post_done": true}},
+    {"id": "sp_tobb", "sprite": "tobb", "at": [15, 13], "facing": "down", "dialogue": "favours#sp_tobb", "if": {"dead_done": true}},
+    {"id": "sp_dell", "sprite": "woman", "at": [16, 13], "facing": "down", "dialogue": "favours#sp_dell", "if": {"dead_done": true}},
+    {"id": "sp_liss", "sprite": "woman", "at": [17, 14], "facing": "left", "dialogue": "favours#sp_liss", "if": {"dead_done": true}},
+    {"id": "sp_corin", "sprite": "villager", "at": [14, 16], "facing": "right", "dialogue": "favours#sp_corin", "if": {"dead_done": true}},
+    {"id": "sp_anni", "sprite": "girl", "at": [9, 11], "facing": "down", "dialogue": "favours#sp_anni", "if": {"dead_done": true}},
+    {"id": "sp_amb", "sprite": "hedge_mage", "at": [17, 16], "facing": "left", "dialogue": "favours#sp_amb", "if": {"dead_done": true}},
+    {"id": "sp_tilly", "sprite": "girl", "at": [10, 13], "facing": "down", "dialogue": "favours#sp_tilly", "if": {"dead_done": true}},
+    {"id": "sp_pip", "sprite": "girl", "at": [15, 17], "facing": "up", "dialogue": "favours#sp_pip", "if": {"dead_done": true}}
   ],
   "triggers": [
     {"kind": "door", "at": [20, 17], "to": {"map": "wick_inn", "at": [4, 8], "facing": "up"}},

@@ -4,7 +4,9 @@
   "music": "town",
   "save": true,
   "rest": true,
-  "light": [{"ambient": "#c8c0c0"}],
+  "light": [
+    {"ambient": "#c8c0c0"}
+  ],
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TT.....T..ww....T......TTT",
@@ -43,18 +45,13 @@
     {"type": "chest", "at": [22, 2], "item": "goldherb", "count": 2, "flag": "chest_glassford"},
     {"type": "sign", "at": [12, 9], "dialogue": "hunts#board_glass"}
   ],
-  "spots": [{"at": [19, 16], "size": [2, 1], "dialogue": "east#glass_boat"}],
+  "spots": [
+    {"at": [19, 16], "size": [2, 1], "dialogue": "east#glass_boat"}
+  ],
   "npcs": [
-    {
-      "id": "glass_man",
-      "sprite": "shipwright",
-      "at": [18, 11],
-      "facing": "left",
-      "dialogue": "east#glass_man",
-      "wander": 2
-    },
-    {"id": "glass_girl", "sprite": "girl", "at": [7, 9], "facing": "down", "dialogue": "east#glass_girl", "wander": 2},
-    {"id": "glass_old", "sprite": "chandler", "at": [13, 13], "facing": "right", "dialogue": "east#glass_old"}
+    {"id": "glass_man", "sprite": "shipwright", "at": [18, 11], "facing": "left", "dialogue": "east#glass_man", "wander": 2},
+    {"id": "glass_girl", "sprite": "girl", "at": [7, 9], "facing": "down", "dialogue": "favours#glass_girl_in", "wander": 2, "errand": "marble"},
+    {"id": "glass_old", "sprite": "chandler", "at": [13, 13], "facing": "right", "dialogue": "favours#glass_old_in"}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 5], "to": {"map": "glass_inn", "at": [4, 8], "facing": "up"}},

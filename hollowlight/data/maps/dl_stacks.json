@@ -1,0 +1,134 @@
+{
+  "id": "dl_stacks",
+  "name": "Undeliverable",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#686488"
+    }
+  ],
+  "lantern": 60,
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [10, 5]
+    },
+    {
+      "type": "stairsdown",
+      "at": [1, 18]
+    },
+    {
+      "type": "chest",
+      "at": [1, 8],
+      "item": "star_tonic",
+      "count": 3,
+      "flag": "chest_sd15"
+    },
+    {
+      "type": "chest",
+      "at": [13, 8],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_sd16"
+    },
+    {
+      "type": "chest",
+      "at": [19, 5],
+      "item": "postal_sabre",
+      "count": 1,
+      "flag": "chest_sd17"
+    },
+    {
+      "type": "chest",
+      "at": [22, 17],
+      "item": "goldherb",
+      "count": 6,
+      "flag": "chest_sd18"
+    },
+    {
+      "type": "sign",
+      "at": [2, 18],
+      "dialogue": "favours#dl_shelf"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [10, 5],
+      "to": {
+        "map": "dl_desk",
+        "at": [7, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [1, 18],
+      "to": {
+        "map": "dl_hall",
+        "at": [9, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "millfloor"
+      ],
+      "rate": 0.03,
+      "backdrop": "mill",
+      "groups": [
+        [
+          "duskgloop",
+          "evenbat",
+          "evenbat"
+        ],
+        [
+          "snuffed_wisp",
+          "snuffed_wisp",
+          "ashen_moth"
+        ],
+        [
+          "hollow_watch",
+          "ashen_moth"
+        ],
+        [
+          "stairback",
+          "evenbat"
+        ],
+        [
+          "hollow_watch",
+          "hollow_watch"
+        ],
+        [
+          "nightbriar",
+          "snuffed_wisp"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SuuuuuuuuuuuuuuuuuuuuuuuS",
+    "SuuuuuuuuuuuuuuuuuuuuuuuS",
+    "SuuSSSSSSSSSSuuSSSSSSSuuS",
+    "SuuuuuuuuSuuSuuuuuSuuuuuS",
+    "SuuuuuuuuSuuSuuuuuSuuuuuS",
+    "SSSSSSSuuSuuSSSSuuSSSSSSS",
+    "SuuuuuuuuuuuuuuSuuuuuuuuS",
+    "SuuuuuuuuuuuuuuSuuuuuuuuS",
+    "SSSSSSSSSSSSSSSSuuSSSSuuS",
+    "SuuuuuuuuuuuuuuuuuuuuuuuS",
+    "SuuuuuuuuuuuuuuuuuuuuuuuS",
+    "SuuSSSSSSSSSSuuSuuSSSSuuS",
+    "SuuSuuuuuuuuuuuuuuSuuuuuS",
+    "SuuSuuuuuuuuuuuuuuSuuuuuS",
+    "SuuSuuSSSSSSSSSSSSSuuSuuS",
+    "SuuSuuuuuuuuuuuuuuuuuSuuS",
+    "SuuSuuuuuuuuuuuuuuuuuSuuS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

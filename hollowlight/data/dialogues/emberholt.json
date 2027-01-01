@@ -1,6 +1,7 @@
 {
   "id": "emberholt",
   "start": [
+    {"if": {"bridge_took": true, "bridge_plans": false}, "goto": "favours#otto"},
     {
       "if": {
         "has_airship": true,

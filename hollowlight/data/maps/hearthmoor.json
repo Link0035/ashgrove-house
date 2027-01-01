@@ -4,7 +4,9 @@
   "music": "town",
   "save": true,
   "rest": true,
-  "light": [{"ambient": "#b8c0dc"}],
+  "light": [
+    {"ambient": "#b8c0dc"}
+  ],
   "rows": [
     "!!!!!!!!!!!!!!!!!!!!!!!!",
     "!!!!!!!!!!!!!!!!!!!!!!!!",
@@ -38,32 +40,27 @@
     {"type": "firewood", "at": [14, 6]},
     {"type": "barrel", "at": [21, 6]},
     {"type": "chest", "at": [3, 15], "item": "bright_oil", "count": 2, "flag": "chest_hearthmoor"},
-    {"type": "sign", "at": [14, 12], "dialogue": "hunts#board_hearth"}
+    {"type": "sign", "at": [14, 12], "dialogue": "hunts#board_hearth"},
+    {"type": "goat", "at": [6, 11], "state": [{"if": {"gerald_up": false}, "state": "snow"}], "dialogue": "favours#gerald"},
+    {"type": "stairsdown", "at": [3, 12], "if": {"goats_took": true}},
+    {"type": "goat", "at": [5, 10], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#goat_town", "if": {"goat_1": true, "goat_2": true, "goat_3": true, "goat_4": true, "goat_5": true, "goat_6": true}},
+    {"type": "goat", "at": [7, 12], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#goat_town", "if": {"goat_1": true, "goat_2": true, "goat_3": true, "goat_4": true, "goat_5": true, "goat_6": true}},
+    {"type": "goat", "at": [4, 11], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#goat_town", "if": {"goat_1": true, "goat_2": true, "goat_3": true, "goat_4": true, "goat_5": true, "goat_6": true}},
+    {"type": "goat", "at": [5, 13], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#goat_town", "if": {"goat_1": true, "goat_2": true, "goat_3": true, "goat_4": true, "goat_5": true, "goat_6": true}},
+    {"type": "goat", "at": [6, 13], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#goat_town", "if": {"goat_1": true, "goat_2": true, "goat_3": true, "goat_4": true, "goat_5": true, "goat_6": true}},
+    {"type": "goat", "at": [7, 10], "state": [{"if": {}, "state": "bell"}], "dialogue": "favours#goat_town", "if": {"goat_1": true, "goat_2": true, "goat_3": true, "goat_4": true, "goat_5": true, "goat_6": true}}
   ],
   "spots": [],
   "npcs": [
-    {
-      "id": "hearth_man",
-      "sprite": "feed_man",
-      "at": [8, 12],
-      "facing": "right",
-      "dialogue": "east#hearth_man",
-      "wander": 2
-    },
-    {
-      "id": "hearth_girl",
-      "sprite": "girl",
-      "at": [7, 9],
-      "facing": "down",
-      "dialogue": "east#hearth_girl",
-      "wander": 2
-    }
+    {"id": "hearth_man", "sprite": "feed_man", "at": [8, 12], "facing": "right", "dialogue": "favours#hearth_man_in", "wander": 2},
+    {"id": "hearth_girl", "sprite": "girl", "at": [7, 9], "facing": "down", "dialogue": "favours#hearth_girl_in", "wander": 2, "errand": "goats"}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 5], "to": {"map": "hearth_inn", "at": [4, 8], "facing": "up"}},
     {"kind": "door", "at": [11, 5], "to": {"map": "hearth_item", "at": [5, 6], "facing": "up"}},
     {"kind": "door", "at": [18, 5], "to": {"map": "hearth_gear", "at": [5, 7], "facing": "up"}},
     {"kind": "door", "at": [18, 12], "to": {"map": "hearth_magic", "at": [4, 7], "facing": "up"}},
-    {"kind": "edge", "at": [11, 17], "size": [2, 1], "to": {"map": "world", "at": [372, 32], "facing": "down"}}
+    {"kind": "edge", "at": [11, 17], "size": [2, 1], "to": {"map": "world", "at": [372, 32], "facing": "down"}},
+    {"kind": "stairs", "at": [3, 12], "if": {"goats_took": true}, "to": {"map": "hm_caves_1", "at": [7, 15], "facing": "up"}}
   ]
 }

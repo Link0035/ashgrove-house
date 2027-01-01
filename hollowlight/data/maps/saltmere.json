@@ -4,7 +4,10 @@
   "music": "town",
   "save": true,
   "rest": true,
-  "light": [{"if": {"chapter3_done": true}, "ambient": "#d0c8c8"}, {"ambient": "#6070a0"}],
+  "light": [
+    {"if": {"chapter3_done": true}, "ambient": "#d0c8c8"},
+    {"ambient": "#6070a0"}
+  ],
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -44,15 +47,9 @@
   "spots": [],
   "npcs": [
     {"id": "pell", "sprite": "pell", "at": [14, 11], "facing": "left", "dialogue": "saltmere"},
-    {
-      "id": "salt_woman",
-      "sprite": "woman",
-      "at": [20, 12],
-      "facing": "left",
-      "dialogue": "saltmere#woman",
-      "wander": 2
-    },
-    {"id": "salt_man", "sprite": "villager", "at": [13, 17], "facing": "down", "dialogue": "saltmere#fisher"}
+    {"id": "salt_woman", "sprite": "woman", "at": [20, 12], "facing": "left", "dialogue": "favours#salt_woman_in", "wander": 2, "errand": "light"},
+    {"id": "salt_man", "sprite": "villager", "at": [13, 17], "facing": "down", "dialogue": "favours#salt_man_in"},
+    {"id": "tobb", "sprite": "tobb", "at": [19, 11], "facing": "down", "dialogue": "favours#tobb_town", "if": {"tobb_home": true}}
   ],
   "triggers": [
     {"kind": "door", "at": [21, 7], "to": {"map": "salt_magic", "at": [5, 7], "facing": "up"}},

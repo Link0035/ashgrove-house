@@ -1,5 +1,5 @@
 // Loads every JSON file named in data/game.json and checks that they agree.
-export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, tales: {}, ending: {}, shops: {}, maps: {}, dialogues: {} };
+export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, tales: {}, errands: {}, ending: {}, shops: {}, maps: {}, dialogues: {} };
 
 /** read(path) returns parsed JSON. The page passes fetch, the tests pass the file system. */
 export async function loadData(read) {
@@ -116,6 +116,13 @@ export function validate(art) {
     for (const s of t.steps) { s.done.forEach(f => need(set(f), `${W}: nothing ever sets "${f}"`)); need(places.some(p => p.id === s.place), `${W}: "${s.place}" is not a place on the world map`); }
     for (const [name, p] of Object.entries(t.paths)) need(Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => [n, ...(n.choices || [])].some(x => x.set?.[`${id}_path`] === name))), `${W}: no choice leads to the path "${name}"`);
   }
+  for (const [id, e] of Object.entries(db.errands)) {
+    const W = `errands.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))) || Object.values(db.maps).some(m => m.triggers.some(t => t.flag === f) || m.push?.flag === f || m.twin?.flag === f);
+    need(set(e.took), `${W}: nothing ever sets "${e.took}"`); need(Object.values(db.maps).some(m => m.npcs.some(n => n.errand === id)), `${W}: nobody asks for it (an NPC needs "errand": "${id}")`);
+    for (const s of e.steps) { if (s.slay) need(s.done.length === 1 && art.monsters.includes(s.slay.art), `${W}: a hunt needs one flag and a known enemy design`); else s.done.forEach(f => need(set(f), `${W}: nothing ever sets "${f}"`)); need(s.places.length === 1 || s.places.length === s.done.length, `${W}: name one place, or one for each flag`); }
+    for (const p of [e.place, ...e.steps.flatMap(s => s.places)]) need(places.some(q => q.id === p), `${W}: "${p}" is not a place on the world map`);
+  }
+  for (const m of Object.values(db.maps)) for (const n of m.npcs) if (n.errand) need(db.errands[n.errand], `maps/${m.id}.json: unknown errand "${n.errand}"`);
   need(db.game.party.every(p => db.tales[p]), 'tales.json: every hero needs a tale');
   db.ending.cards.forEach((c, i) => {
     const W = `ending.json card ${i + 1}`, m = db.maps[c.map]; need(m, `${W}: unknown map "${c.map}"`); flagsOnly(c.if, W);
@@ -123,7 +130,7 @@ export function validate(art) {
   });
   for (const r of db.ending.credits) if (r.sprite) has('sprites', r.sprite, 'ending.json credits');
   need(art.songs.includes(db.ending.music), `ending.json: unknown music "${db.ending.music}"`);
-  const texts = [...db.ending.cards.flatMap(c => c.text), ...db.story.chapters.map(c => c.goal), ...Object.values(db.tales).flatMap(t => t.steps.map(s => s.goal)), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
+  const texts = [...db.ending.cards.flatMap(c => c.text), ...db.story.chapters.map(c => c.goal), ...[...Object.values(db.tales), ...Object.values(db.errands)].flatMap(t => t.steps.map(s => s.goal)), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
   for (const s of texts) for (const [tag, a, b] of s.matchAll(/\{way:(\w*):(\w*)\}|\{/g)) need([a, b].every(id => places.some(p => p.id === id)), `Text "${s.slice(0, 40)}...": bad direction ${tag}`);
   for (const c of db.story.chapters) {
     c.places.forEach(p => need(places.some(q => q.id === p), `story.json ${c.id}: "${p}" is not a place on the world map`));

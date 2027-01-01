@@ -1,0 +1,143 @@
+{
+  "id": "hm_caves_2",
+  "name": "The Blue Hollow",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7890c0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "goat",
+      "at": [13, 11],
+      "state": [
+        {
+          "if": {
+            "goat_4": true
+          },
+          "state": "bell"
+        }
+      ],
+      "dialogue": "favours#goat_4a",
+      "if": {
+        "gerald_up": false
+      }
+    },
+    {
+      "type": "goat",
+      "at": [4, 8],
+      "state": [
+        {
+          "if": {
+            "goat_5": true
+          },
+          "state": "bell"
+        }
+      ],
+      "dialogue": "favours#goat_5a",
+      "if": {
+        "gerald_up": false
+      }
+    },
+    {
+      "type": "goat",
+      "at": [4, 6],
+      "state": [
+        {
+          "if": {
+            "goat_6": true
+          },
+          "state": "bell"
+        }
+      ],
+      "dialogue": "favours#goat_6a",
+      "if": {
+        "gerald_up": false
+      }
+    },
+    {
+      "type": "firewood",
+      "at": [4, 18]
+    },
+    {
+      "type": "stairsdown",
+      "at": [9, 20]
+    },
+    {
+      "type": "chest",
+      "at": [9, 2],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_sd11"
+    },
+    {
+      "type": "chest",
+      "at": [13, 2],
+      "item": "horn_rapier",
+      "count": 1,
+      "flag": "chest_sd12"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [9, 20],
+      "to": {
+        "map": "hm_caves_1",
+        "at": [3, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "snow",
+      "groups": [
+        [
+          "sleetgloop",
+          "snowbat"
+        ],
+        [
+          "frost_wisp",
+          "hoarmoth"
+        ],
+        [
+          "drift_husk"
+        ],
+        [
+          "icethorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSgggggS",
+    "SSSSSSSSSgggggS",
+    "SSSSSSSSSgggggS",
+    "SSSSSSSSSSSgSSS",
+    "SiiiiiiiiiiiiSS",
+    "SiiiiiSiiiiiiiS",
+    "SiiiiiiiiiiiSiS",
+    "SiiiiiiiiiiiSiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiSiiiiiiiiiiS",
+    "SiiSiiiiiiiiiiS",
+    "SSiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiSS",
+    "SiiiSiiiiiiiiiS",
+    "SSSSSSSgSSSSSSS",
+    "SSSSgggggggSSSS",
+    "SSSSgggggggSSSS",
+    "SSSSgggggggSSSS",
+    "SSSSSSSSSSSSSSS"
+  ]
+}

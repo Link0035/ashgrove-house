@@ -67,8 +67,10 @@ async function player(browser, name) {
   /** Wait for a hero's menu, letting everyone before them defend. */
   const turnOf = async who => { for (let i = 0; i < 20; i++) { await p.waitForFunction(() => hollowlight.battle.peek().menu); if ((await p.evaluate(() => hollowlight.battle.peek().active)) === who) return; await choose('Defend'); await p.waitForFunction(() => !hollowlight.battle.peek().menu); } assert.fail('turn never came'); };
   const fight = async () => { await p.waitForFunction(() => hollowlight.machine.current === 'BATTLE'); for (let i = 0; i < 700 && await state() === 'BATTLE'; i++) await tap('z'); await idle(); };
+  /** In the main menu: go to an entry by name and open it. */
+  const entry = async label => { for (let i = 0; i < 12; i++) { if ((await p.evaluate(() => hollowlight.menu.peek().entry)) === label) return tap('z'); await tap('ArrowDown'); } assert.fail(`${name}: no "${label}" in the menu`); };
   const shot = f => SHOTS && p.screenshot({ path: `${SHOTS}/${f}.png` });
-  return { p, start, state, at, flags, tap, idle, place, spot, walk, talk, talkTo, ready, fight, choose, turnOf, shot, errors, context };
+  return { p, start, state, at, flags, tap, idle, place, spot, walk, talk, talkTo, ready, fight, choose, turnOf, entry, shot, errors, context };
 }
 
 /** No chance encounters, and the named enemies fall to one blow: for checking puzzles, not difficulty. */
@@ -92,6 +94,15 @@ const ride = async (g, plan) => {
     await g.walk(fx, fy); await g.p.keyboard.down(key); await g.p.waitForFunction(([x, y]) => { const s = hollowlight.overworld.peek(); return s.x >= x && s.x < x + 5 && s.y >= y && s.y < y + 4; }, [tx, ty]); await g.p.keyboard.up(key); await g.p.waitForFunction(() => !hollowlight.overworld.peek().moving);
   }
 };
+
+/** Stand next to somebody (by id) or something (by place) and talk to them; the conversation may move everyone elsewhere. */
+const ask = async (g, map, who, ...picks) => {
+  const to = Array.isArray(who) ? who : await g.p.evaluate(([m, w]) => { const n = hollowlight.db.maps[m].npcs.find(n => n.id === w); delete n.wander; return n.at; }, [map, who]);
+  await g.place(map, to, 'up'); await g.idle(); const [x, y, f] = await g.p.evaluate(([x, y]) => [[x, y + 1, 'up'], [x - 1, y, 'right'], [x + 1, y, 'left'], [x, y - 1, 'down']].find(([a, b]) => hollowlight.overworld.canEnter(a, b)), to);
+  await g.place(map, [x, y], f); await g.idle(); await g.tap('z'); assert.equal(await g.state(), 'DIALOGUE', `${map}: nobody at ${to}`); await g.talkTo('OVERWORLD', ...picks); await g.idle();
+};
+const errand = (g, id) => g.p.evaluate(async id => { const e = (await import('./js/story.js')).errand(id); return [e.state, e.n, e.count]; }, id);
+const owns = (g, item) => g.p.evaluate(i => hollowlight.party.game.items[i] || 0, item);
 
 const SCENARIOS = {
   async 'collision, doors and signs'(g) {
@@ -139,14 +150,14 @@ const SCENARIOS = {
   async 'saving: towns, overworld and save lamps'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { Math.random = () => .9; });
     const KEY = 'hollowlight.save', wipe = () => g.p.evaluate(k => localStorage.removeItem(k), KEY), where = () => g.p.evaluate(k => JSON.parse(localStorage[k] || 'null')?.where, KEY);
-    const menuSave = async shot => { await wipe(); await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); if (shot) await g.shot(shot); await g.tap('x'); await g.idle(); assert.equal(await g.state(), 'OVERWORLD'); return where(); };
+    const menuSave = async shot => { await wipe(); await g.tap('c'); await g.entry('Save'); if (shot) await g.shot(shot); await g.tap('x'); await g.idle(); assert.equal(await g.state(), 'OVERWORLD'); return where(); };
     const [x, y] = await g.spot('wickhollow', 0, 1);
     for (const [map, at] of [['wickhollow', [12, 16]], ['fernreach', [11, 11]], ['saltmere', [12, 10]], ['emberholt', [10, 12]], ['wick_inn', [3, 5]], ['world', [x, y]]]) { await g.place(map, at, 'down'); assert.equal((await menuSave())?.map, map, `could not save in ${map}`); }
     await g.place('spire_3', [10, 8], 'up'); assert.equal(await menuSave('save_no'), undefined, 'a dungeon should need a save lamp');
     await g.tap('z'); await g.talk('Not now.'); assert.equal(await where(), undefined); await g.tap('z'); await g.talk('Save.'); assert.equal((await where()).map, 'spire_3'); await g.shot('save_lamp');
     await g.start('#continue'); await g.idle(); assert.deepEqual([(await g.at()).map, (await g.at()).x, (await g.at()).y], ['spire_3', 10, 8]);
     // every lamp can be walked up to
-    for (const [map, [lx, ly]] of await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => (m.props || []).filter(p => p.type === 'savelamp').map(p => [m.id, p.at])))) { await g.place(map, [lx, ly + 1], 'up'); await g.tap('z'); assert.equal(await g.state(), 'DIALOGUE', `no lamp in ${map}`); await g.talk('Save.'); assert.equal((await where()).map, map); }
+    for (const [map, [lx, ly]] of await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => (m.props || []).filter(p => p.type === 'savelamp' && p.dialogue === 'signs#save').map(p => [m.id, p.at])))) { await g.place(map, [lx, ly + 1], 'up'); await g.tap('z'); assert.equal(await g.state(), 'DIALOGUE', `no lamp in ${map}`); await g.talk('Save.'); assert.equal((await where()).map, map); }
   },
   async 'world map: M key, place names, in the air and indoors'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, has_airship: true, seen_wickhollow: true, seen_fernreach: true, seen_saltmere: true, seen_emberholt: true }); await g.p.evaluate(() => { Math.random = () => .9; });
@@ -157,7 +168,7 @@ const SCENARIOS = {
     // in the air: map, save, and load again still flying
     const [ax, ay] = (await g.at()).mooring; await g.place('world', [ax, ay + 1], 'up'); await g.tap('z'); await g.p.waitForFunction(() => hollowlight.overworld.peek().ride === 'air' && hollowlight.fade.done);
     await g.p.keyboard.down('ArrowUp'); await g.p.waitForTimeout(1500); await g.p.keyboard.up('ArrowUp'); await g.p.waitForTimeout(900);
-    await g.tap('m'); assert.equal(await g.state(), 'MENU'); await g.shot('worldmap_air'); await g.tap('x'); await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x');
+    await g.tap('m'); assert.equal(await g.state(), 'MENU'); await g.shot('worldmap_air'); await g.tap('x'); await g.tap('c'); await g.entry('Save'); await g.tap('x');
     const at = await g.p.evaluate(() => JSON.parse(localStorage['hollowlight.save']).where.at); assert(Math.abs(at[1] - ay) + Math.abs(at[0] - ax) > 3, 'the save should hold where the ship is');
     await g.start('#continue'); await g.idle(); assert.equal((await g.at()).ride, 'air'); assert.deepEqual(await g.p.evaluate(async () => (await import('/hollowlight/js/flight.js')).flight.tile()), at); await g.shot('air_loaded');
   },
@@ -169,7 +180,7 @@ const SCENARIOS = {
   async 'menu, save and continue'(g) {
     await g.start(); await g.idle(); await g.walk(10, 12); await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 10; });
     await g.tap('c'); assert.equal(await g.state(), 'MENU'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); await g.tap('z');
-    assert.equal(await g.p.evaluate(() => hollowlight.party.game.party[0].hp), 50, 'herb did not heal'); await g.tap('x'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.shot('map'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); assert.equal(await g.state(), 'OVERWORLD');
+    assert.equal(await g.p.evaluate(() => hollowlight.party.game.party[0].hp), 50, 'herb did not heal'); await g.tap('x'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.shot('map'); await g.tap('x'); await g.entry('Save'); await g.tap('x'); assert.equal(await g.state(), 'OVERWORLD');
     await g.p.evaluate(() => { const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.party.forEach(h => delete h.equipment); localStorage[k] = JSON.stringify(s); });   // like a Phase 1 save
     await g.start('#continue'); await g.idle(); assert.deepEqual([(await g.at()).x, (await g.at()).y, await g.p.evaluate(() => hollowlight.party.game.party[0].hp)], [10, 12, 50]);
   },
@@ -203,7 +214,7 @@ const SCENARIOS = {
     await g.tap('ArrowRight'); assert.equal((await shop()).mode, 'sell'); await point('Short Sword'); await g.shot('shop_sell'); await g.tap('z'); await g.tap('z'); s = await G(); assert.equal(s.gold, 920); assert(!s.items.short_sword); await leave();
     await browse('wick_item'); await point('Herb'); await g.tap('z'); await g.tap('ArrowUp'); await g.tap('ArrowUp'); await g.shot('shop_count'); await g.tap('z'); s = await G(); assert.equal(s.gold, 896); assert.equal(s.items.herb, 6); await leave();
     await browse('wick_magic'); await point('Wildfire'); await g.tap('z'); await g.shot('shop_magic'); await g.tap('ArrowDown'); assert.equal((await shop()).pick, 3, 'the list should skip heroes who cannot learn'); await g.tap('z'); s = await G(); assert.equal(s.gold, 806); assert.deepEqual(s.party[3].learned, ['wildfire']); await leave();
-    await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 5; }); await g.tap('c'); for (let i = 0; i < 3; i++) await g.tap('ArrowDown'); await g.tap('z'); for (let i = 0; i < 3; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.shot('magic_menu'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); await g.shot('magic_cast'); assert((await G()).party[0].hp > 5, 'Mend All did nothing'); await g.tap('x'); await g.tap('x'); await g.tap('x'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.start('#continue'); await g.idle();
+    await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 5; }); await g.tap('c'); for (let i = 0; i < 3; i++) await g.tap('ArrowDown'); await g.tap('z'); for (let i = 0; i < 3; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.shot('magic_menu'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); await g.shot('magic_cast'); assert((await G()).party[0].hp > 5, 'Mend All did nothing'); await g.tap('x'); await g.tap('x'); await g.tap('x'); await g.entry('Save'); await g.start('#continue'); await g.idle();
     assert.deepEqual((await G()).party[3].learned, ['wildfire'], 'the spell was not saved');
     await g.place('world', await g.spot('wickhollow')); await g.p.evaluate(() => hollowlight.machine.push('BATTLE', { enemies: ['gloop'], backdrop: 'field' })); await g.turnOf('Maeve'); await g.choose('Ability'); assert((await g.p.evaluate(() => hollowlight.battle.peek().menu)).includes('Wildfire'));
   },
@@ -224,7 +235,7 @@ const SCENARIOS = {
     await g.walk(6, 6, async () => await g.state() !== 'OVERWORLD'); await g.p.evaluate(() => { hollowlight.db.enemies.shade.stats.str = 900; }); await g.talkTo('BATTLE'); await g.fight(); await g.talk(); let s = await g.at(); assert.deepEqual([s.map, s.x, s.y], ['lamp_top', 6, 8], 'a lost trial should restart at the door'); assert.equal(await g.p.evaluate(() => hollowlight.party.game.gold), 500, 'a lost trial cost gold');
     await g.p.evaluate(() => { const e = hollowlight.db.enemies.shade; e.stats.str = 1; e.stats.hp = 30; }); await g.walk(6, 6, async () => await g.state() !== 'OVERWORLD'); await g.talkTo('BATTLE'); await g.turnOf('Wren'); assert.equal((await g.p.evaluate(() => hollowlight.battle.peek().heroes)).length, 1); await g.shot('trial_wren'); await g.fight(); await g.talk('"Come in. Sit by the fire."');
     assert.equal(await tale(), 3); assert.equal(await g.p.evaluate(() => hollowlight.party.commandOf(hollowlight.party.game.party[0]).name), 'Lanternfall'); assert(await g.p.evaluate(() => hollowlight.party.game.items.lamplighters_flask)); assert.equal(await g.state(), 'OVERWORLD');
-    await g.tap('c'); for (let i = 0; i < 5; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.shot('tales'); await g.tap('x'); await g.tap('x');
+    await g.tap('c'); await g.entry('Tales'); await g.shot('tales'); await g.tap('x'); await g.tap('x');
     await g.p.evaluate(() => { Object.assign(hollowlight.db.enemies.gloop.stats, { hp: 400, str: 1 }); hollowlight.machine.push('BATTLE', { enemies: ['gloop', 'gloop'], backdrop: 'field' }); }); await g.turnOf('Wren'); await g.choose('Attack'); await g.choose('Gloop A'); await g.p.waitForFunction(() => !hollowlight.battle.peek().menu); await g.turnOf('Wren'); const old = await g.p.evaluate(() => hollowlight.battle.peek().enemies); await g.choose('Lanternfall'); await g.tap('z'); await g.p.waitForFunction(o => hollowlight.battle.peek().enemies.every((h, i) => h < o[i]), old);
   },
   async 'tale: Sable and the hearing'(g) {
@@ -488,7 +499,7 @@ const SCENARIOS = {
     await g.tap('z'); while (await g.state() === 'DIALOGUE') await g.tap('z'); assert.equal((await g.at()).ride, 'bird', 'got down in the gloom');
     await g.p.evaluate(() => { Math.random = () => .99; }); await g.walk(edge - 1, y); await g.tap('z'); assert.equal((await g.at()).ride, null);
     await g.walk(edge + 2, y); await g.shot('gloom'); await g.tap('z'); while (await g.state() === 'DIALOGUE') await g.tap('z'); assert.equal((await g.at()).ride, null, 'a strider came into the gloom');
-    await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); assert(await g.p.evaluate(() => localStorage.length > 0), 'the overworld must allow saving, here too'); await g.tap('x');
+    await g.tap('c'); await g.entry('Save'); assert(await g.p.evaluate(() => localStorage.length > 0), 'the overworld must allow saving, here too'); await g.tap('x');
     // one fight: the enemies have the patch's strength, and the EXP its bonus, which fades for a strong party
     const sums = await g.p.evaluate(async () => {
       const { gloomBattle, lesson } = await import('./js/gloom.js'), { db, machine, party, battle } = hollowlight, q = db.maps.world.glooms[0]; Math.random = () => 0; const fight = gloomBattle(q); machine.push('BATTLE', fight);
@@ -515,7 +526,7 @@ const SCENARIOS = {
     await g.p.evaluate(() => { Math.random = () => 0; });                                      // every step on foot would now start a fight
     await g.tap('z'); assert.equal(await ride(), 'bird'); await g.walk(...wet); await g.shot('ride');
     await g.tap('z'); assert.equal(await ride(), 'bird', 'got down in the middle of a river');
-    await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); await g.start('#continue'); await g.idle(); assert.equal(await ride(), 'bird', 'loading a save dropped the party in the river');
+    await g.tap('c'); await g.entry('Save'); await g.tap('x'); await g.start('#continue'); await g.idle(); assert.equal(await ride(), 'bird', 'loading a save dropped the party in the river');
     await g.p.evaluate(() => { Math.random = () => 0; }); await g.walk(...over); assert.equal(await g.state(), 'OVERWORLD', 'a battle started while riding');
     await g.tap('z'); assert.equal(await ride(), null); await g.p.evaluate(() => { Math.random = window.rnd || (() => .5); });
     await g.tap('z'); await g.place('saltmere', [2, 10]); assert.equal(await ride(), null, 'rode into town');
@@ -709,6 +720,74 @@ const SCENARIOS = {
     const had = await g.p.evaluate(() => [hollowlight.party.game.gold, hollowlight.party.game.party[0].level]); await g.talkTo('BATTLE', 'Fight!'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.shot('beast'); await g.fight(); await g.talkTo('OVERWORLD');
     const now = await g.p.evaluate(() => [hollowlight.party.game.gold, hollowlight.party.game.party[0].level]); assert(now[0] >= had[0] + 2000 && now[1] > had[1], `reward: ${had} -> ${now}`); assert((await g.flags()).mossjaw_down);
     const [cx, cy] = await g.p.evaluate(m => hollowlight.db.maps[m].props.find(p => p.item === 'moss_charm').at, lair); await g.walk(cx, cy + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert(await g.p.evaluate(() => hollowlight.party.game.items.moss_charm));
+  },
+  async 'errands: eight late letters, and the list in the menu'(g) {
+    await calm(g); assert(await g.p.evaluate(async () => (await import('./js/story.js')).errands().every(e => e.state === 'shut')), 'somebody asks too early'); await g.ready({ chapter1_done: true });
+    assert.deepEqual(await errand(g, 'post'), ['asking', 0, 0]); await ask(g, 'fernreach', 'fern_girl'); assert(!(await g.flags()).post_fern, 'a letter before the bag');
+    await ask(g, 'wickhollow', 'nell', 'Who are they for?', 'Give us the bag.'); assert.equal(await owns(g, 'post_bag'), 1);
+    const to = [['fern', 'fernreach', 'fern_girl'], ['salt', 'saltmere', 'salt_woman'], ['mill', 'millrace', 'mr_old'], ['ember', 'emberholt', 'ember_man'], ['hearth', 'hearthmoor', 'hearth_man'], ['dust', 'dustwell', 'dust_scribe'], ['glass', 'glassford', 'glass_old'], ['harbour', 'lh_town', 'lh_child']];
+    for (const [i, [k, map, who]] of to.entries()) { await ask(g, map, who); assert((await g.flags())['post_' + k], k); assert.deepEqual(await errand(g, 'post'), ['taken', i === 7 ? 1 : 0, i === 7 ? 0 : i + 1]); }
+    await g.p.evaluate(() => hollowlight.machine.push('MENU')); await g.entry('Errands'); await g.p.waitForTimeout(200); await g.shot('errands'); await g.tap('z'); await g.tap('x'); await g.tap('x'); for (let i = 0; i < 4 && await g.state() !== 'OVERWORLD'; i++) await g.tap('x');
+    const exp = () => g.p.evaluate(() => hollowlight.party.game.party.map(h => h.level)), had = await exp(); await ask(g, 'wickhollow', 'nell'); assert.deepEqual(await errand(g, 'post'), ['done', 2, 0]); assert.equal(await owns(g, 'post_boots'), 1); assert.equal(await owns(g, 'post_bag'), 0); (await exp()).forEach((e, i) => assert(e > had[i], 'the reward teaches nothing'));
+  },
+  async 'errands: three strider chicks and one duskling'(g) {
+    await calm(g); await g.ready({ chapter1_done: true, has_strider: true }); await ask(g, 'fernreach', 'fern_man', 'You should tell her.', 'All right. Where?');
+    await ask(g, 'world', [98, 75]); await g.shot('chick'); await ask(g, 'world', [73, 99]); assert.deepEqual(await errand(g, 'chicks'), ['taken', 0, 2]); await ask(g, 'world', [70, 80]); await ask(g, 'world', [76, 73], '"What a lovely chick."');
+    await ask(g, 'fernreach', 'fern_man'); const f = await g.flags(); assert(f.chicks_done && f.odd_kept); assert.equal(await owns(g, 'nest_down'), 1); await ask(g, 'fernreach', [18, 18]); await ask(g, 'fernreach', 'fern_man');
+  },
+  async 'errands: only the light that keeps still'(g) {
+    await calm(g, 'secondlight'); await g.ready({ chapter1_done: true, chapter3_done: true }); await ask(g, 'saltmere', 'salt_woman', 'The lighthouse is lit now.', 'We will go.'); await ask(g, 'saltmere', 'salt_man', 'Row us out.'); assert.equal((await g.at()).map, 'sl_reef');
+    const out = async d => { const [x, y] = { n: [8, 2], w: [1, 6], e: [15, 6] }[d]; await g.walk(8, 8, async () => await g.state() === 'DIALOGUE'); if (await g.state() === 'DIALOGUE') { await g.talk(); await g.walk(8, 8); } await g.walk(x, y); await g.p.keyboard.down({ n: 'ArrowUp', w: 'ArrowLeft', e: 'ArrowRight' }[d]); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); await g.p.keyboard.up({ n: 'ArrowUp', w: 'ArrowLeft', e: 'ArrowRight' }[d]); await g.talkTo('OVERWORLD'); await g.idle(); return g.flags(); };
+    let f = await out('w'); assert(f.sl_1); await g.shot('reef'); f = await out('n'); assert(f.sl_2); f = await out('w'); assert(!f.sl_1 && !f.sl_2, 'a wrong light should lead back to the start'); for (const d of 'wne') await out(d); assert((await g.flags()).sl_3); await out('n'); assert.equal((await g.at()).map, 'sl_deep');
+    await ask(g, 'sl_deep', [7, 3]); assert(!(await g.flags()).tobb_home); await g.place('sl_deep', [7, 10], 'up'); await g.walk(7, 8, async () => await g.state() !== 'OVERWORLD'); await boss(g); await g.idle(); await ask(g, 'sl_deep', [7, 3], 'Your name.'); assert.equal((await g.at()).map, 'saltmere');
+    await ask(g, 'saltmere', 'salt_woman'); assert.equal((await errand(g, 'light'))[0], 'done'); assert.equal(await owns(g, 'still_lantern'), 1); await ask(g, 'saltmere', 'tobb');
+  },
+  async 'errands: twelve moths and their mother'(g) {
+    await calm(g, 'holemother', 'cloth_moth'); await g.ready({ chapter1_done: true, mill_done: true }); await ask(g, 'millrace', 'mr_woman', 'Have you tried a candle?', 'We will deal with them.');
+    const hunt = async n => { await g.p.evaluate(n => hollowlight.machine.push('BATTLE', { enemies: Array(n).fill('cloth_moth'), backdrop: 'mill' }), n); await g.fight(); };
+    await hunt(3); assert.deepEqual(await errand(g, 'holes'), ['taken', 0, 3]); for (let i = 0; i < 3; i++) await hunt(3); assert((await g.flags()).holes_cut);
+    await ask(g, 'millrace', 'mr_woman'); await g.place('millrace', [8, 16], 'down'); await g.idle(); await g.walk(8, 17); assert.equal((await g.at()).map, 'mr_store'); await g.walk(9, 8, async () => await g.state() !== 'OVERWORLD'); await boss(g); await ask(g, 'millrace', 'mr_woman'); assert.equal((await errand(g, 'holes'))[0], 'done'); assert.equal(await owns(g, 'darned_robe'), 1);
+  },
+  async 'errands: a bridge, as asked'(g) {
+    await calm(g, 'unpaid'); await g.ready({ chapter1_done: true, has_airship: true }); await ask(g, 'emberholt', 'ember_man', 'Is it boring?', 'All right. We will ask.'); await ask(g, 'emberholt', 'ottoline', 'What if it falls down?'); assert((await g.flags()).bridge_plans);
+    await ask(g, 'emberholt', 'ember_man', 'To the gorge.'); assert.equal((await g.at()).map, 'eb_gorge'); await g.walk(4, 9); await steps(g, 'URU'); await ask(g, 'eb_gorge', [5, 10]); const s = await g.at(); assert.deepEqual([s.map, s.x, s.y], ['eb_gorge', 4, 9], 'the cord should put everything back');
+    await follow(g, 'UUUURRRRDRRDDLUDLLLDLUUULURRRRDRLURRDLDR'); assert((await g.flags()).eb_built, 'no bridge'); await g.shot('bridge'); await g.walk(15, 6); await g.walk(17, 3); assert.equal((await g.at()).map, 'eb_quarry');
+    await g.walk(22, 7, async () => await g.state() !== 'OVERWORLD'); await boss(g); await ask(g, 'emberholt', 'ember_man', "Ottoline's Bridge."); assert.equal((await errand(g, 'bridge'))[0], 'done'); assert.equal(await owns(g, 'keystone_maul'), 1); await ask(g, 'eb_gorge', [16, 8]); await ask(g, 'emberholt', 'ember_man', 'Lead on.'); assert.equal((await g.at()).map, 'eb_gorge');
+  },
+  ...Object.fromEntries([['hm_caves_1', [7, 14], ['ULDRURDLULL', 'ULDRURDLULUU', 'ULDRURDLULURDLUU'], 1], ['hm_caves_2', [7, 17], ['URDRDD', 'URDRDLDRDLURULUU', 'ULL'], 4]].map(([map, from, paths, first]) => [`errands: goats ${first} to ${first + 2}`, async g => {
+    await calm(g); await g.ready({ chapter1_done: true, goats_took: true });
+    for (const [i, path] of paths.entries()) { await g.place(map, from, 'up'); await g.idle(); await slip(g, path.slice(0, -1)); await g.tap({ U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }[path.at(-1)]); await g.tap('z'); await g.talkTo('OVERWORLD'); assert((await g.flags())['goat_' + (first + i)], `goat ${first + i}`); }
+    assert.deepEqual(await errand(g, 'goats'), ['taken', 0, 3]);
+  }])),
+  async 'errands: a night with Gerald'(g) {
+    await calm(g); await g.ready({ chapter1_done: true, has_airship: true }); await ask(g, 'hearthmoor', [6, 11]); await ask(g, 'hearthmoor', 'hearth_girl', 'What could six goats do?', 'Where are the caves?'); await g.place('hearthmoor', [4, 12], 'left'); await g.idle(); await g.walk(3, 12); assert.equal((await g.at()).map, 'hm_caves_1');
+    await g.ready({ goat_1: true, goat_2: true, goat_3: true, goat_4: true, goat_5: true, goat_6: true }); await ask(g, 'hearthmoor', 'hearth_girl'); await ask(g, 'hearthmoor', [6, 11], 'Stand with them.'); assert((await g.flags()).gerald_up); await g.shot('gerald'); await ask(g, 'hearthmoor', 'hearth_girl'); assert.equal((await errand(g, 'goats'))[0], 'done'); assert.equal(await owns(g, 'gerald_mitts'), 1);
+  },
+  async 'errands: the ice caves can be crossed'(g) {
+    await calm(g); await g.ready({ chapter1_done: true, goats_took: true }); await g.place('hm_caves_1', [7, 14], 'up'); await slip(g, 'ULDRULUR'); await leave(g, 'hm_caves_2'); await g.place('hm_caves_2', [7, 17], 'up'); await slip(g, 'URDRDLDRDLURULURU'); await g.walk(13, 3); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert.equal(await owns(g, 'horn_rapier'), 1);
+  },
+  async 'errands: tomorrow, in his own hand'(g) {
+    await calm(g, 'tomorrow'); await g.ready({ chapter1_done: true, chapter7_done: true }); await ask(g, 'dustwell', 'dust_scribe', 'Let us read it.', 'Open it.'); assert.equal((await g.at()).map, 'db_1');
+    await steps(g, 'ULUUULURRRRLLLLLLDRRDRRRRDRDRU'); assert((await g.flags()).db_1_met); await g.shot('page'); await g.walk(12, 8); assert.equal((await g.at()).map, 'db_2'); await steps(g, 'LUUDDLLLRUUUURULLRRRRRUULRDULL'); assert((await g.flags()).db_2_met); await g.walk(6, 2); assert.equal((await g.at()).map, 'db_last');
+    await g.walk(7, 9, async () => await g.state() !== 'OVERWORLD'); await boss(g); await ask(g, 'db_last', [7, 4], 'Tear the page out.'); assert.equal((await g.at()).map, 'dustwell'); await ask(g, 'dustwell', 'dust_scribe'); assert.equal((await errand(g, 'book'))[0], 'done'); assert.equal(await owns(g, 'tomorrow_staff'), 1);
+  },
+  async 'errands: the town in the marble'(g) {
+    await calm(g, 'holder'); await g.ready({ chapter1_done: true, glass_done: true }); await ask(g, 'glassford', 'glass_girl', 'Do not look into it!', 'Hold it up to the light.'); assert.equal((await g.at()).map, 'gm_town'); await ask(g, 'gm_town', 'gm_girl');
+    await g.place('gm_town', [14, 17], 'down'); await g.idle(); await g.p.keyboard.down('ArrowDown'); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); await g.p.keyboard.up('ArrowDown'); await g.talkTo('OVERWORLD'); await g.idle(); assert((await g.at()).y < 6, 'the road should curve');
+    const at = await g.p.evaluate(() => { const m = hollowlight.db.maps.gm_town, p = d => m.props.find(p => p.dialogue === 'favours#' + d); return { sign: p('gm_sign_0').at, lamp: p('gm_lamp_0').at, boat: p('gm_boat_0').at, house: p('gm_house_0').at }; });
+    await g.place('gm_town', [10, 9], 'up'); await g.idle(); await g.walk(10, 8); assert.equal(await g.state(), 'OVERWORLD', 'it leaned in too soon');
+    await ask(g, 'gm_town', at.sign); await ask(g, 'gm_town', at.lamp); await ask(g, 'gm_town', at.boat); await ask(g, 'gm_town', 'gm_old2'); assert.deepEqual(await errand(g, 'marble'), ['taken', 0, 4]);
+    const door = await g.p.evaluate(([x, y]) => { const o = hollowlight.overworld; for (let j = y; j < y + 7; j++) for (let i = x; i < x + 6; i++) if (o.canEnter(i, j) && !o.canEnter(i, j - 1) && i > x && i < x + 4) return [i, j]; }, at.house); await g.place('gm_town', door, 'up'); await g.idle(); await g.tap('z'); await g.talk(); assert.deepEqual(await errand(g, 'marble'), ['taken', 1, 0]);
+    await ask(g, 'gm_town', 'gm_girl'); await g.place('gm_town', [8, 8], 'right'); await g.idle(); await g.walk(10, 8, async () => await g.state() !== 'OVERWORLD'); await g.talkTo('BATTLE'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.shot('holder'); await boss(g);
+    await ask(g, 'gm_town', 'gm_girl', 'Shut your eyes.'); assert.equal((await g.at()).map, 'glassford'); await ask(g, 'glassford', 'glass_girl'); assert.equal((await errand(g, 'marble'))[0], 'done'); assert.equal(await owns(g, 'town_marble'), 1);
+  },
+  async 'errands: whoever is still up, and a supper'(g) {
+    const done = ['chicks_done', 'light_done', 'holes_done', 'bridge_done', 'goats_done', 'book_done']; await calm(g, 'deadletter'); await g.ready({ chapter1_done: true, post_done: true, ...Object.fromEntries(done.map(k => [k, true])) });
+    await ask(g, 'wickhollow', 'nell2'); assert.equal((await errand(g, 'dead'))[0], 'shut'); await g.ready({ marble_done: true }); assert.equal((await errand(g, 'dead'))[0], 'asking'); await ask(g, 'wickhollow', 'nell2', 'Post us.'); assert.equal((await g.at()).map, 'dl_hall');
+    await ask(g, 'dl_hall', [3, 7], 'Glassford'); assert(!(await g.flags()).dl_a, 'a wrong address'); for (const [x, t] of [[3, 'Saltmere'], [6, 'Hearthmoor'], [12, 'Dustwell'], [15, 'Glassford']]) await ask(g, 'dl_hall', [x, 7], t); assert((await g.flags()).dl_open); await g.shot('office');
+    await g.walk(9, 1); assert.equal((await g.at()).map, 'dl_stacks'); const up = await g.p.evaluate(() => hollowlight.db.maps.dl_stacks.props.find(p => p.type === 'stairsup').at); await g.walk(...up); assert.equal((await g.at()).map, 'dl_desk');
+    await g.walk(7, 10, async () => await g.state() !== 'OVERWORLD'); await boss(g); await ask(g, 'dl_desk', [7, 4], 'Go home.'); assert.equal((await g.at()).map, 'wickhollow'); assert.equal(await owns(g, 'ninth_letter'), 1);
+    await ask(g, 'wickhollow', 'nell2'); assert.equal((await errand(g, 'dead'))[0], 'done'); assert.equal(await owns(g, 'unlit_candle'), 1); for (const n of ['tobb', 'dell', 'liss', 'corin', 'anni', 'amb', 'tilly', 'pip']) await ask(g, 'wickhollow', 'sp_' + n); await g.place('wickhollow', [13, 15], 'up'); await g.p.waitForTimeout(900); await g.shot('supper');
   },
   async 'a save from before the new world map'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.version = 1; s.where = { map: 'world', at: [20, 28], facing: 'down' }; for (const f of ['ride', 'home', 'airship']) delete s[f]; localStorage[k] = JSON.stringify(s); });

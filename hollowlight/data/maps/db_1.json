@@ -1,0 +1,87 @@
+{
+  "id": "db_1",
+  "name": "The Other Page",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#a8a0c0"
+    }
+  ],
+  "spots": [
+    {
+      "at": [6, 11],
+      "size": [1, 1],
+      "dialogue": "favours#page_note"
+    },
+    {
+      "at": [8, 11],
+      "size": [1, 1],
+      "dialogue": "favours#page_note"
+    }
+  ],
+  "twin": {
+    "at": [3, 5],
+    "axis": "xy",
+    "flag": "db_1_met",
+    "seals": [
+      [11, 8],
+      [10, 3]
+    ]
+  },
+  "props": [
+    {
+      "type": "seal",
+      "at": [11, 8]
+    },
+    {
+      "type": "seal",
+      "at": [10, 3]
+    },
+    {
+      "type": "gap",
+      "at": [12, 8],
+      "if": {
+        "db_1_met": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [12, 8],
+      "if": {
+        "db_1_met": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [12, 8],
+      "to": {
+        "map": "db_2",
+        "at": [7, 10],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [7, 12],
+      "dialogue": "favours#page_out"
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNNPNPPPPPPPNNN",
+    "NNNPPNNPPPNPNNN",
+    "NNNPPPPPPPNPNNN",
+    "NNNPPPPPNPNPNNN",
+    "NNNPNPPPPPPPNNN",
+    "NNNNNNPPNPPPPNN",
+    "NNNPPPPPPNPPNNN",
+    "NNNPNPNPPPPPNNN",
+    "NNNNNNNPNNNNNNN",
+    "NNNNNNNPNNNNNNN",
+    "NNNNNNNNNNNNNNN"
+  ]
+}

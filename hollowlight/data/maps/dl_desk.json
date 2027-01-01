@@ -1,0 +1,132 @@
+{
+  "id": "dl_desk",
+  "name": "The Last Desk",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#706890"
+    }
+  ],
+  "lantern": 60,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [7, 14]
+    },
+    {
+      "type": "savelamp",
+      "at": [4, 12],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "pigeonholes",
+      "at": [2, 3]
+    },
+    {
+      "type": "pigeonholes",
+      "at": [4, 3]
+    },
+    {
+      "type": "pigeonholes",
+      "at": [9, 3]
+    },
+    {
+      "type": "pigeonholes",
+      "at": [11, 3]
+    },
+    {
+      "type": "desk",
+      "at": [7, 4],
+      "dialogue": "favours#ninth",
+      "if": {
+        "deadletter_down": true
+      }
+    },
+    {
+      "type": "desk",
+      "at": [7, 4],
+      "if": {
+        "deadletter_down": false
+      }
+    },
+    {
+      "type": "letters",
+      "at": [3, 6]
+    },
+    {
+      "type": "letters",
+      "at": [11, 6]
+    },
+    {
+      "type": "letters",
+      "at": [2, 9]
+    },
+    {
+      "type": "letters",
+      "at": [12, 9]
+    },
+    {
+      "type": "letters",
+      "at": [4, 5]
+    },
+    {
+      "type": "letters",
+      "at": [10, 5]
+    },
+    {
+      "type": "chest",
+      "at": [10, 13],
+      "item": "stamped_mail",
+      "count": 1,
+      "flag": "chest_sd20"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 14],
+      "to": {
+        "map": "dl_stacks",
+        "at": [11, 5],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 10],
+      "size": [3, 1],
+      "if": {
+        "deadletter_down": false
+      },
+      "before": "favours#dead_before",
+      "after": "favours#dead_after",
+      "flag": "deadletter_down",
+      "battle": {
+        "enemies": [
+          "deadletter"
+        ],
+        "backdrop": "mill",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuSS",
+    "SSSSSSuuuSSSSSS",
+    "SSSuuuuuuuuuSSS",
+    "SSSuuuuuuuuuSSS",
+    "SSSSSSuuuSSSSSS",
+    "SSSSSSSSSSSSSSS"
+  ]
+}

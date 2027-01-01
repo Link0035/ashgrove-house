@@ -4,7 +4,9 @@
   "music": "town",
   "save": true,
   "rest": true,
-  "light": [{"ambient": "#b0a0b8"}],
+  "light": [
+    {"ambient": "#b0a0b8"}
+  ],
   "rows": [
     "^^^^^^^^^^^^^^^^^^^^^^",
     "^^^^^^^^^^^^^^^^^^^^^^",
@@ -46,14 +48,7 @@
   ],
   "npcs": [
     {"id": "ottoline", "sprite": "ottoline", "at": [13, 14], "facing": "down", "dialogue": "emberholt"},
-    {
-      "id": "ember_man",
-      "sprite": "villager",
-      "at": [8, 12],
-      "facing": "right",
-      "dialogue": "emberholt#man",
-      "wander": 2
-    }
+    {"id": "ember_man", "sprite": "villager", "at": [8, 12], "facing": "right", "dialogue": "favours#ember_man_in", "wander": 2, "errand": "bridge"}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 16], "to": {"map": "ember_magic", "at": [5, 7], "facing": "up"}},

@@ -148,7 +148,21 @@
     "lh_fog",
     "lh_town",
     "lh_deep",
-    "lh_light"
+    "lh_light",
+    "sl_reef",
+    "sl_deep",
+    "mr_store",
+    "eb_gorge",
+    "eb_quarry",
+    "hm_caves_1",
+    "hm_caves_2",
+    "db_1",
+    "db_2",
+    "db_last",
+    "gm_town",
+    "dl_hall",
+    "dl_stacks",
+    "dl_desk"
   ],
   "dialogues": [
     "osric",
@@ -173,7 +187,9 @@
     "works",
     "cold",
     "crown",
-    "harbour"
+    "harbour",
+    "post",
+    "favours"
   ],
   "data": [
     "tiles",
@@ -186,6 +202,7 @@
     "story",
     "shops",
     "tales",
+    "errands",
     "ending"
   ]
 }

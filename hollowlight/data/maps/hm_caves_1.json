@@ -1,0 +1,140 @@
+{
+  "id": "hm_caves_1",
+  "name": "Under Hearthmoor",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7890c0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "goat",
+      "at": [8, 5],
+      "state": [
+        {
+          "if": {
+            "goat_1": true
+          },
+          "state": "bell"
+        }
+      ],
+      "dialogue": "favours#goat_1a",
+      "if": {
+        "gerald_up": false
+      }
+    },
+    {
+      "type": "goat",
+      "at": [9, 3],
+      "state": [
+        {
+          "if": {
+            "goat_2": true
+          },
+          "state": "bell"
+        }
+      ],
+      "dialogue": "favours#goat_2a",
+      "if": {
+        "gerald_up": false
+      }
+    },
+    {
+      "type": "goat",
+      "at": [4, 5],
+      "state": [
+        {
+          "if": {
+            "goat_3": true
+          },
+          "state": "bell"
+        }
+      ],
+      "dialogue": "favours#goat_3a",
+      "if": {
+        "gerald_up": false
+      }
+    },
+    {
+      "type": "firewood",
+      "at": [4, 15]
+    },
+    {
+      "type": "stairsup",
+      "at": [9, 17]
+    },
+    {
+      "type": "savelamp",
+      "at": [5, 15],
+      "dialogue": "signs#save"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [9, 17],
+      "to": {
+        "map": "hearthmoor",
+        "at": [4, 12],
+        "facing": "right"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [3, 2],
+      "to": {
+        "map": "hm_caves_2",
+        "at": [7, 18],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "snow",
+      "groups": [
+        [
+          "sleetgloop",
+          "snowbat"
+        ],
+        [
+          "frost_wisp",
+          "hoarmoth"
+        ],
+        [
+          "drift_husk"
+        ],
+        [
+          "icethorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSSgSSSSSSSSSSS",
+    "SiiiSiiiSiiSiiS",
+    "SiiiiiiiiiiSiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiSiiiiiiSiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiSiiiiiiiiiiS",
+    "SiiiSiiiiiSiiiS",
+    "SSSSSSSgSSSSSSS",
+    "SSSSgggggggSSSS",
+    "SSSSgggggggSSSS",
+    "SSSSgggggggSSSS",
+    "SSSSSSSSSSSSSSS"
+  ]
+}

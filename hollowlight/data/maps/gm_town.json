@@ -1,0 +1,175 @@
+{
+  "id": "gm_town",
+  "name": "Glassford?",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "holder_down": true
+      },
+      "ambient": "#c8c8e0"
+    },
+    {
+      "ambient": "#7088c8"
+    }
+  ],
+  "props": [
+    {
+      "type": "house",
+      "at": [3, 3],
+      "roof": "blue",
+      "sign": "inn"
+    },
+    {
+      "type": "house",
+      "at": [12, 3],
+      "sign": "gear"
+    },
+    {
+      "type": "house",
+      "at": [18, 3],
+      "roof": "ochre",
+      "sign": "item"
+    },
+    {
+      "type": "house",
+      "at": [3, 10],
+      "roof": "violet",
+      "sign": "magic"
+    },
+    {
+      "type": "house",
+      "at": [18, 10],
+      "roof": "moss",
+      "dialogue": "favours#gm_house_0"
+    },
+    {
+      "type": "savelamp",
+      "at": [14, 9],
+      "dialogue": "favours#gm_lamp_0"
+    },
+    {
+      "type": "lamp",
+      "at": [9, 9],
+      "dialogue": "favours#gm_lampost"
+    },
+    {
+      "type": "lamp",
+      "at": [17, 13],
+      "dialogue": "favours#gm_lampost"
+    },
+    {
+      "type": "sign",
+      "at": [17, 9],
+      "dialogue": "favours#gm_sign_0"
+    },
+    {
+      "type": "sign",
+      "at": [12, 9],
+      "dialogue": "favours#gm_board"
+    },
+    {
+      "type": "boat",
+      "at": [19, 16]
+    },
+    {
+      "type": "boat",
+      "at": [6, 17]
+    },
+    {
+      "type": "boat",
+      "at": [4, 9],
+      "dialogue": "favours#gm_boat_0"
+    },
+    {
+      "type": "chest",
+      "at": [22, 2],
+      "item": "glass_heart",
+      "count": 1,
+      "flag": "chest_sd14"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [14, 18],
+      "size": [2, 1],
+      "dialogue": "favours#gm_edge"
+    },
+    {
+      "kind": "battle",
+      "at": [10, 7],
+      "size": [2, 2],
+      "if": {
+        "gm_house": true,
+        "gm_sign": true,
+        "gm_boat": true,
+        "gm_twice": true,
+        "gm_lamp": true,
+        "holder_down": false
+      },
+      "before": "favours#holder_before",
+      "after": "favours#holder_after",
+      "flag": "holder_down",
+      "battle": {
+        "enemies": [
+          "holder"
+        ],
+        "backdrop": "night",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "gm_girl",
+      "sprite": "girl",
+      "at": [7, 9],
+      "facing": "down",
+      "dialogue": "favours#gm_tilly"
+    },
+    {
+      "id": "gm_man",
+      "sprite": "shipwright",
+      "at": [17, 11],
+      "facing": "left",
+      "dialogue": "favours#gm_man"
+    },
+    {
+      "id": "gm_old",
+      "sprite": "chandler",
+      "at": [13, 13],
+      "facing": "down",
+      "dialogue": "favours#gm_old"
+    },
+    {
+      "id": "gm_old2",
+      "sprite": "chandler",
+      "at": [8, 13],
+      "facing": "up",
+      "dialogue": "favours#gm_twice_0"
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT.....T..ww....T......TTT",
+    "TT........ww............TT",
+    "TT........ww............TT",
+    "TT........ww............TT",
+    "TT........ww............TT",
+    "TT...:....ww..:.....:...TT",
+    "TT..::::::==::::::::::..TT",
+    "TT..::::::==::::::::::..TT",
+    "TT....,...ww...::.......TT",
+    "TT........ww...::...*...TT",
+    "TT........ww...::.......TT",
+    "TT...,....ww...::.......TT",
+    "TT...:....ww...::...,...TT",
+    "TT..::::::==:::::::::...TT",
+    "ssssssssssww==::sssssssTTT",
+    "~~~~~~~~~~~~~~==~~~~~~~~~~",
+    "~~~~~~~~~~~~~~==~~~~~~~~~~",
+    "~~~~~~~~~~~~~~==~~~~~~~~~~"
+  ]
+}

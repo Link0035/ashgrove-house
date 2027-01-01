@@ -4,6 +4,7 @@ import { ctx, machine, fade } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { db } from './data.js';
+import { tally } from './story.js';
 import { game, charOf, gainExp, applySupport, addItem, itemDef, knownAbilities, commandOf, restParty } from './party.js';
 import { backdrop } from './tiles.js';
 import { PASSIVES, COMMANDS } from './mechanics.js';
@@ -211,6 +212,7 @@ function* rewards() {
   const sum = k => B.enemies.reduce((s, e) => s + e.def[k], 0), exp = Math.round(sum('exp') * (B.lesson || 1)), gold = sum('gold');
   game.gold += gold; B.message = `${B.looks ? 'It looked back.' : B.hold ? 'You held.' : 'Victory!'} ${exp} EXP, ${gold} gold.`; yield* confirm();
   for (const d of B.enemies.flatMap(e => e.def.drops || [])) if (Math.random() < d.chance) { addItem(d.item, 1); sfx('chest'); B.message = `Found ${itemDef(d.item).name}.`; yield* confirm(); }
+  for (const line of tally(B.enemies.map(e => e.def.art))) { B.message = line; sfx('chest'); yield* confirm(); }
   for (const h of B.heroes) {
     if (h.hp <= 0) { h.hp = 1; continue; }                     // the fallen limp home, without EXP
     const before = knownAbilities(h.hero);

@@ -55,4 +55,4 @@ try {
   $('error').hidden = false; $('error').textContent = location.protocol === 'file:' ? 'Open this folder through a web server, for example: npx serve' : e.message; console.error(e);
 }
 // Console access for debugging, and what the tests drive.
-window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, shop: shopState, tale, ending };
+window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, menu, shop: shopState, tale, ending };

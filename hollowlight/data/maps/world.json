@@ -492,7 +492,11 @@
       "type": "low_harbour",
       "at": [358, 196],
       "offset": [-8, 2]
-    }
+    },
+    {"type": "chick", "at": [98, 75], "dialogue": "favours#chick_1", "if": {"chicks_took": true, "chick_1": false}},
+    {"type": "chick", "at": [73, 99], "dialogue": "favours#chick_2", "if": {"chicks_took": true, "chick_2": false}},
+    {"type": "chick", "at": [70, 80], "dialogue": "favours#chick_3", "if": {"chicks_took": true, "chick_3": false}},
+    {"type": "chick", "at": [76, 73], "dialogue": "favours#chick_odd", "state": [{"if": {}, "state": "odd"}], "if": {"chicks_took": true, "odd_met": false}}
   ],
   "triggers": [
     {

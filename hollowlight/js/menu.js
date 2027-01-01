@@ -5,12 +5,12 @@ import { sfx, setMuted, audio } from './audio.js';
 import { db } from './data.js';
 import { game, charOf, expFor, saveGame, canSave, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, commandOf, pathOf, STATS, SLOTS } from './party.js';
 import { PASSIVES } from './mechanics.js';
-import { chapter, chapters, worldMap, knownPlaces, whereabouts, tale, withDirections } from './story.js';
+import { chapter, chapters, worldMap, knownPlaces, whereabouts, tale, errands, withDirections } from './story.js';
 import { worldPicture } from './flight.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, textWidth, wrap, gauge, hand, List, COL } from './ui.js';
 
-let mapOnly, mapAt, root, view, sub, slot, gear, pick, caster = 0, note, noteT, mapY = 0;
+let mapOnly, mapAt, root, view, sub, slot, gear, pick, caster = 0, log, note, noteT, mapY = 0;
 const SLOT_NAME = { weapon: 'Weapon', armor: 'Armor', accessory: 'Accessory' };
 const LABEL = { hp: 'Max HP', mp: 'Max MP', str: 'Strength', mag: 'Magic', def: 'Defence', res: 'Spirit', spd: 'Speed' };
 /** Healing, magic and revival also work outside battle. */
@@ -18,7 +18,7 @@ const helps = it => ['heal', 'restore_mp', 'revive'].includes(it.effects?.[0].ty
 const effectOf = it => it.effects.find(e => e.type !== 'cure');
 const items = () => Object.keys(game.items);
 const itemList = () => new List(items().map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !helps(itemDef(id)) })), { rows: 11 });
-const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Tales' }, { label: 'Save', dim: !canSave() }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
+const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Tales' }, { label: 'Errands' }, { label: 'Save', dim: !canSave() }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
 const spells = () => knownAbilities(game.party[caster]).map(id => db.abilities[id]), spell = () => spells()[sub.i];
 const spellList = () => new List(spells().map(a => ({ label: a.name, right: a.mp, disabled: !helps(a) || a.mp > game.party[caster].mp || game.party[caster].hp <= 0 })), { rows: 9 });
 const slotList = () => new List(SLOTS.map(s => ({ label: SLOT_NAME[s] })));
@@ -28,6 +28,13 @@ function gearList(h) {
   gear = worn && slot === 'accessory' ? [null, ...ids] : ids;
   return new List(gear.map(id => ({ label: id ? itemDef(id).name : 'Remove', right: id ? 'x' + game.items[id] : '' })), { rows: 5 });
 }
+/** Side stories: the ones under way, then the finished ones, then towns where somebody has something on their mind. */
+const errandList = () => {
+  const all = errands(), rank = { taken: 0, asking: 1, done: 2 };
+  log = all.filter(e => e.state !== 'shut' && (e.state !== 'asking' || game.flags[`seen_${db.errands[e.id].place}`])).sort((a, b) => rank[a.state] - rank[b.state]);
+  return new List(log.map(e => ({ label: e.state === 'asking' ? '. . .' : e.title, dim: e.state !== 'taken', right: e.state === 'done' ? 'Done' : e.state === 'asking' ? placeName(db.errands[e.id].place) : `Lv ${db.errands[e.id].level}` })), { rows: 8 });
+};
+const placeName = id => worldMap().places.find(p => p.id === id).name;
 const say = s => { note = s; noteT = 110; };
 
 /** Move `pick` over the four heroes; returns the index on confirm, -1 on cancel. */
@@ -51,9 +58,10 @@ const views = {
     if (r === 3) { view = 'mage'; pick = 0; }
     if (r === 4) { view = 'map'; mapAt = -1; }
     if (r === 5) view = 'tales';
-    if (r === 6 && !canSave()) { sfx('deny'); say('Look for a blue save lamp.'); }
-    else if (r === 6) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
-    if (r === 7) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
+    if (r === 6) { view = 'errands'; sub = errandList(); }
+    if (r === 7 && !canSave()) { sfx('deny'); say('Look for a blue save lamp.'); }
+    else if (r === 7) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
+    if (r === 8) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
   },
   map() {
     const list = knownPlaces(), step = (input.repeat('right') || input.repeat('down')) - (input.repeat('left') || input.repeat('up'));
@@ -61,6 +69,7 @@ const views = {
     if (input.pressed('map')) { sfx('cancel'); machine.pop(); } else views.tales();
   },
   tales() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); if (view === 'map' && mapOnly) machine.pop(); else view = 'root'; } },
+  errands() { const r = sub.update(); if (r === -1 || input.pressed('menu')) view = 'root'; },
   party() { const r = pickHero(); if (r === -1) view = 'root'; else if (r !== null) { sfx('confirm'); view = 'hero'; } },
   hero() {
     if (input.pressed('b') || input.pressed('a')) { sfx('cancel'); view = 'party'; }
@@ -145,7 +154,7 @@ function drawWorld(c) {
   const room = 120, want = Math.max(0, Math.min(tall - room, Math.round(((at?.at || me || [0, 0])[1]) * k - room / 2))); mapY += Math.sign(want - mapY) * Math.min(4, Math.abs(want - mapY)); const y0 = 8 - mapY;
   win(c, 0, 0, W, 136); c.save(); c.beginPath(); c.rect(x0, 8, 240, room); c.clip(); c.drawImage(worldPicture(m), x0, y0, 240, tall);
   const dot = ([x, y], col, r) => { const a = Math.round(x0 + x * k), b = Math.round(y0 + y * k); c.fillStyle = '#181828'; c.fillRect(a - r - 1, b - r - 1, r * 2 + 3, r * 2 + 3); c.fillStyle = col; c.fillRect(a - r, b - r, r * 2 + 1, r * 2 + 1); };
-  for (const p of places) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : p.gloom ? '#d070f0' : '#f8f8f8', p.goal ? 2 : 1);
+  for (const p of places) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : p.chore ? '#78e070' : p.gloom ? '#d070f0' : '#f8f8f8', p.goal || p.chore ? 2 : 1);
   if (game.flags.has_airship && game.ride !== 'air') dot(game.airship || m.airship, '#f89858', 1);
   if (me && blink) dot(me, '#60f0f8', 1);
   c.restore(); if (mapY > 0) text(c, '^', 246, 10, COL.gold, 'right'); if (mapY < tall - room) text(c, 'v', 246, 118, COL.gold, 'right');
@@ -169,8 +178,19 @@ function drawTales(c) {
     wrap(s, 192).slice(0, 2).forEach((l, j) => text(c, l, 52, y + 23 + j * 12, t.open ? COL.text : COL.dim));
   });
 }
+function drawErrands(c) {
+  win(c, 0, 0, W, 118); win(c, 0, 118, W, H - 118); if (!log.length) { text(c, 'Nobody has asked for anything.', 14, 14); text(c, 'Look for people with something to say.', 14, 128, COL.dim); return; }
+  sub.draw(c, 8, 11, 238, 13); const e = log[sub.i], def = db.errands[e.id], para = (s, y, col) => wrap(withDirections(s), 232).forEach((l, i) => text(c, l, 12, y + i * 12, col));
+  if (sub.top > 0) text(c, '^', 246, 4, COL.gold, 'right'); if (sub.top + 8 < log.length) text(c, 'v', 246, 106, COL.gold, 'right');
+  if (e.state === 'asking') { para(`Somebody in ${placeName(def.place)} has something on their mind. Look for a speech bubble.`, 130); return; }
+  text(c, e.title, 12, 128, COL.gold); text(c, `For ${def.from}`, 12, 141, COL.dim); for (let k = 0; k < e.of; k++) { c.fillStyle = '#181828'; c.fillRect(238 - (e.of - 1 - k) * 8, 128, 7, 7); c.fillStyle = k < e.n ? '#f8d860' : '#505080'; c.fillRect(239 - (e.of - 1 - k) * 8, 129, 5, 5); }
+  if (e.need > 1) text(c, `${e.count} of ${e.need}`, 246, 141, undefined, 'right'); para(e.step ? e.step.goal : def.ending, 156, e.step ? undefined : COL.dim);
+  if (e.step) { c.fillStyle = '#78e070'; c.fillRect(13, 210, 5, 5); text(c, e.marks.length > 2 ? `${e.marks.length} places on the map` : e.marks.map(placeName).join(', '), 24, 208, COL.dim); }
+}
 const drawNote = c => { win(c, 38, 98, 180, 26); text(c, note, W / 2, 107, undefined, 'center'); };
 export const menu = {
+  /** For tests: where the menu is, and the entry under the pointer. */
+  peek: () => ({ view, entry: root?.items[root.i].label }),
   /** { view: 'map' } opens the world map alone. */
   enter(p) { root = rootList(); view = p?.view || 'root'; mapOnly = view === 'map'; mapAt = -1; pick = 0; noteT = 0; },
   update() { if (noteT) noteT--; views[view](); },
@@ -180,8 +200,9 @@ export const menu = {
     if (view === 'slots' || view === 'gear') { drawEquip(c); if (noteT) drawNote(c); return; }
     if (view === 'map') { drawWorld(c); return; }
     if (view === 'tales') { drawTales(c); return; }
+    if (view === 'errands') { drawErrands(c); return; }
     drawParty(c, view === 'party' || view === 'use' || view === 'who' || view === 'mage' || view === 'cast');
-    win(c, 0, 0, 76, 119); root.draw(c, 6, 9, 64, 13, view === 'root');
+    win(c, 0, 0, 76, 132); root.draw(c, 6, 9, 64, 13, view === 'root');
     win(c, 0, H - 46, 76, 46); text(c, 'Gold', 8, H - 38, COL.dim); text(c, game.gold, 68, H - 38, undefined, 'right');
     const s = Math.floor(game.frames / 60); text(c, 'Time', 8, H - 24, COL.dim); text(c, `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`, 68, H - 24, undefined, 'right');
     if (view === 'items') { win(c, 76, 0, W - 76, H - 46); sub.draw(c, 84, 10, 158, 14); win(c, 76, H - 46, W - 76, 46); wrap(itemDef(items()[sub.i]).desc, 156).forEach((l, i) => text(c, l, 86, H - 36 + i * 12)); }

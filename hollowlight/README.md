@@ -28,7 +28,7 @@ The story has eleven chapters, listed under **Map** in the menu, and all eleven 
 | `js/battle.js` | `BATTLE`: the flow of a fight, player choices, rewards |
 | `js/battle-rules.js` | Turn order, damage, statuses, enemy and boss decisions |
 | `js/battle-view.js` | Draws the battle and the turn-order strip |
-| `js/menu.js` | `MENU`: party, equipment, items, magic, map, tales, save, sound |
+| `js/menu.js` | `MENU`: party, equipment, items, magic, map, tales, errands, save, sound |
 | `js/shop.js` | `SHOP`: buying, selling and learning spells |
 | `js/mechanics.js` | Each hero's passive and special command |
 | `js/data.js` | Loads and checks all JSON |
@@ -100,7 +100,25 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 172: 24 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 112 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea; the others are 7 designs in up to 16 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 178: 24 story bosses, 6 bosses of side stories, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 112 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea; the others are 7 designs in up to 16 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+
+## Errands
+
+Nine side stories for the townspeople, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
+
+| Errand | Who, and where | Opens after |
+| --- | --- | --- |
+| Nine Letters, Late | Nell, Wickhollow; one letter in each of eight towns | chapter 1 |
+| The Ones Not Home Yet | Hob, Fernreach | the striders |
+| The Wrong Light | Dell, Saltmere (`sl_*`) | the lighthouse |
+| Holes | Liss, Millrace (`mr_store`) | the mill |
+| A Bridge, As Asked | Corin, Emberholt (`eb_*`) | the airship |
+| Six Goats, and Gerald | Anni, Hearthmoor (`hm_*`) | the airship |
+| Tomorrow, in His Own Hand | Ambrose, Dustwell (`db_*`) | chapter 7 |
+| The Town in the Marble | Tilly, Glassford (`gm_town`) | the glassworks |
+| To Whoever Is Still Up | Nell again (`dl_*`) | the other eight |
+
+An errand has an `if` for when it opens, the flag that means it was `took`, a suggested `level`, and `steps`. Each step has a `goal`, the flags that finish it (`done`) and its `places`: one for all of them, or one for each flag. `"slay": {"art", "count"}` counts beaten enemies of one kind instead. The words are in `dialogues/favours.json` and `post.json`, and the new bosses in `tools/strays.mjs`.
 
 ## The three continents
 
@@ -216,7 +234,7 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 }
 ```
 
-Nodes may also use `take`, `give: {"gold": 40}`, `heal: true` (or `"hp"`), `pay: 20`, `rest: true` (a night's sleep), `shop: "wick_item"` (opens it, then follows `goto`), `travel: {"map", "at", "facing"}`, `dark: true` (a night scene), `sfx`, and `branch` (a silent list of `if`/`goto`). A `goto` may name another file, as in `"bram#night"`. Props, people, spots and triggers can all carry an `if`. An `if` compares story flags; `"item:herb": true` asks about the bag and `"gold:20": true` about the purse. A choice with `"gold": true` shows the party's gold.
+Nodes may also use `take`, `give: {"gold": 40, "exp": 100}`, `heal: true` (or `"hp"`), `pay: 20`, `rest: true` (a night's sleep), `shop: "wick_item"` (opens it, then follows `goto`), `travel: {"map", "at", "facing"}`, `dark: true` (a night scene), `sfx`, and `branch` (a silent list of `if`/`goto`). A `goto` may name another file, as in `"bram#night"`. Props, people, spots and triggers can all carry an `if`. An `if` compares story flags; `"item:herb": true` asks about the bag and `"gold:20": true` about the purse. A choice with `"gold": true` shows the party's gold.
 
 **Abilities, items, equipment, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`; new passives and commands also need their name in `characters.schema.json`. New tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
 

@@ -161,7 +161,7 @@
       "sprite": "drowned_girl",
       "at": [11, 15],
       "facing": "down",
-      "dialogue": "harbour#child",
+      "dialogue": "favours#lh_child_in",
       "wander": 2
     },
     {

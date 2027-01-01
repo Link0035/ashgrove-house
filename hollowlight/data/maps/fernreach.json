@@ -4,7 +4,9 @@
   "music": "town",
   "save": true,
   "rest": true,
-  "light": [{"ambient": "#c0b8d0"}],
+  "light": [
+    {"ambient": "#c0b8d0"}
+  ],
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTT",
@@ -42,27 +44,20 @@
     {"type": "strider", "at": [18, 15], "facing": "left"},
     {"type": "strider", "at": [17, 16], "facing": "down"},
     {"type": "strider", "at": [19, 14], "facing": "down", "if": {"biscuit_home": true}},
-    {
-      "type": "duskling",
-      "at": [14, 15],
-      "dialogue": "spire#dusk_hay",
-      "state": [{"if": {}, "state": "lit"}],
-      "if": {"chapter8_done": true, "ending": "lantern"}
-    },
-    {"type": "sign", "at": [8, 17], "dialogue": "hunts#board_fern"}
+    {"type": "duskling", "at": [14, 15], "dialogue": "spire#dusk_hay", "state": [{"if": {}, "state": "lit"}], "if": {"chapter8_done": true, "ending": "lantern"}},
+    {"type": "sign", "at": [8, 17], "dialogue": "hunts#board_fern"},
+    {"type": "chick", "at": [17, 12], "dialogue": "favours#chick_home", "if": {"chicks_done": true}},
+    {"type": "chick", "at": [19, 12], "if": {"chicks_done": true}},
+    {"type": "chick", "at": [20, 12], "if": {"chicks_done": true}},
+    {"type": "chick", "at": [18, 18], "state": [{"if": {}, "state": "odd"}], "dialogue": "favours#odd_home", "if": {"chicks_done": true, "odd_kept": true}}
   ],
-  "spots": [{"at": [6, 12], "size": [2, 1], "dialogue": "signs#well"}],
+  "spots": [
+    {"at": [6, 12], "size": [2, 1], "dialogue": "signs#well"}
+  ],
   "npcs": [
     {"id": "juna", "sprite": "juna", "at": [15, 12], "facing": "down", "dialogue": "fernreach"},
-    {
-      "id": "fern_man",
-      "sprite": "villager",
-      "at": [8, 13],
-      "facing": "down",
-      "dialogue": "fernreach#man",
-      "wander": 2
-    },
-    {"id": "fern_girl", "sprite": "girl", "at": [12, 15], "facing": "left", "dialogue": "fernreach#girl", "wander": 2}
+    {"id": "fern_man", "sprite": "villager", "at": [8, 13], "facing": "down", "dialogue": "favours#fern_man_in", "wander": 2, "errand": "chicks"},
+    {"id": "fern_girl", "sprite": "girl", "at": [12, 15], "facing": "left", "dialogue": "favours#fern_girl_in", "wander": 2}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 17], "to": {"map": "fern_magic", "at": [5, 7], "facing": "up"}},

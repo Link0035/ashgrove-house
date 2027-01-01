@@ -1,0 +1,111 @@
+{
+  "id": "sl_deep",
+  "name": "The Place It Kept",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#405080"
+    }
+  ],
+  "lantern": 54,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [4, 10],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 12]
+    },
+    {
+      "type": "shipribs",
+      "at": [9, 3]
+    },
+    {
+      "type": "coral",
+      "at": [2, 7]
+    },
+    {
+      "type": "coral",
+      "at": [12, 8]
+    },
+    {
+      "type": "farlight",
+      "at": [5, 3],
+      "if": {
+        "wrong_down": true,
+        "tobb_home": false
+      }
+    },
+    {
+      "type": "chest",
+      "at": [3, 2],
+      "item": "lurers_hook",
+      "count": 1,
+      "flag": "chest_sd3"
+    },
+    {
+      "type": "barrel",
+      "at": [2, 3]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 12],
+      "to": {
+        "map": "sl_reef",
+        "at": [8, 10],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 8],
+      "size": [3, 1],
+      "if": {
+        "wrong_down": false
+      },
+      "before": "favours#wrong_before",
+      "after": "favours#wrong_after",
+      "flag": "wrong_down",
+      "battle": {
+        "enemies": [
+          "secondlight"
+        ],
+        "backdrop": "cave",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "tobb_lost",
+      "sprite": "tobb",
+      "at": [7, 3],
+      "facing": "down",
+      "dialogue": "favours#tobb_cave",
+      "if": {
+        "tobb_home": false
+      }
+    }
+  ],
+  "rows": [
+    "YYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYY",
+    "YYyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyYY",
+    "YYYYYYyyyYYYYYY",
+    "YYYyyyyyyyyyYYY",
+    "YYYyyyyyyyyyYYY",
+    "YYYYYYyyyYYYYYY",
+    "YYYYYYYYYYYYYYY"
+  ]
+}

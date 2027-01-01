@@ -397,5 +397,7 @@
   "mistress_vale": {"head": "bun", "body": "robe", "hair": ["#485878", "#90a8b8", "#e0ece8"], "cloth": ["#182c48", "#305870", "#78a8a8"], "boots": "#182030", "trim": "#f8e080"},
   "drowned_man": {"head": "elder", "body": "tunic", "hair": ["#385060", "#6c8c94", "#b0ccc4"], "cloth": ["#203448", "#3c5c70", "#7498a0"], "legs": "#485868", "boots": "#283040"},
   "drowned_girl": {"head": "long", "body": "robe", "hair": ["#304858", "#587c88", "#a0c4bc"], "cloth": ["#403458", "#705c88", "#b098b8"], "boots": "#282c40", "trim": "#d0e8e0"},
-  "salt_digger": {"head": "long", "body": "coat", "hair": ["#382030", "#704038", "#b87850"], "cloth": ["#685040", "#a88860", "#e8d0a0"], "boots": "#483038", "trim": "#d06048"}
+  "salt_digger": {"head": "long", "body": "coat", "hair": ["#382030", "#704038", "#b87850"], "cloth": ["#685040", "#a88860", "#e8d0a0"], "boots": "#483038", "trim": "#d06048"},
+  "nell": {"head": "short", "body": "coat", "hair": ["#48202c", "#a04830", "#e89858"], "cloth": ["#183060", "#3060a0", "#78a8d8"], "boots": "#483028", "trim": "#d84850"},
+  "tobb": {"head": "sailor", "body": "shirt", "hair": ["#383048", "#706878", "#b8b0b0"], "cloth": ["#303848", "#586c80", "#98b0b8"], "legs": "#485060", "boots": "#302838", "trim": "#d8c8a0"}
 }

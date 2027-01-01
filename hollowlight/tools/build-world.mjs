@@ -280,7 +280,7 @@ if (process.argv[2] === '--search') {                          // --search from 
   // the gloom: blots of dead ground with a ragged edge. They never cover a road, water or rock.
   const { fbm } = makeNoise(SEED + 9);
   for (const { id, at: [x, y], r: size } of map.glooms) {
-    let n = 0; const roads = [...map.props, { at: map.airship }].map(p => p.at);
+    let n = 0; const roads = [...map.props.slice(0, map.places.length), { at: map.airship }].map(p => p.at);
     for (let b = y - 12; b <= y + 12; b++) for (let a = x - 12; a <= x + 12; a++) if (inside(a, b) && Math.hypot(a - x, (b - y) * 1.15) < size + fbm(a, b, 5, 700, 2) * 2.5 && '.,*fnpmsoe'.includes(r.rows[b][a])) { r.rows[b] = r.rows[b].slice(0, a) + 'G' + r.rows[b].slice(a + 1); n++; if (roads.some(p => Math.hypot(p[0] - a, p[1] - b) < 3)) throw new Error(`${id} is too close to a place`); }
     if (n < size * size * 2) throw new Error(`${id} has no room`);
   }

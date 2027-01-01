@@ -1,0 +1,125 @@
+{
+  "id": "dl_hall",
+  "name": "The Dead Letter Office",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#787090"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "grate",
+      "at": [9, 2],
+      "dialogue": "favours#dl_shut",
+      "if": {
+        "dl_open": false
+      }
+    },
+    {
+      "type": "pigeonholes",
+      "at": [2, 3]
+    },
+    {
+      "type": "pigeonholes",
+      "at": [5, 3]
+    },
+    {
+      "type": "pigeonholes",
+      "at": [12, 3]
+    },
+    {
+      "type": "pigeonholes",
+      "at": [15, 3]
+    },
+    {
+      "type": "sign",
+      "at": [7, 4],
+      "dialogue": "favours#dl_rules"
+    },
+    {
+      "type": "letters",
+      "at": [3, 7],
+      "dialogue": "favours#dl_a0",
+      "if": {
+        "dl_a": false
+      }
+    },
+    {
+      "type": "letters",
+      "at": [6, 7],
+      "dialogue": "favours#dl_b0",
+      "if": {
+        "dl_b": false
+      }
+    },
+    {
+      "type": "letters",
+      "at": [12, 7],
+      "dialogue": "favours#dl_c0",
+      "if": {
+        "dl_c": false
+      }
+    },
+    {
+      "type": "letters",
+      "at": [15, 7],
+      "dialogue": "favours#dl_d0",
+      "if": {
+        "dl_d": false
+      }
+    },
+    {
+      "type": "savelamp",
+      "at": [14, 9],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "crate",
+      "at": [2, 10]
+    },
+    {
+      "type": "letters",
+      "at": [16, 10]
+    },
+    {
+      "type": "stairsup",
+      "at": [9, 1]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [8, 12],
+      "size": [3, 1],
+      "dialogue": "favours#dl_out"
+    },
+    {
+      "kind": "stairs",
+      "at": [9, 1],
+      "to": {
+        "map": "dl_stacks",
+        "at": [1, 17],
+        "facing": "up"
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSuSSSSSSSSS",
+    "SSSSSSSSSuSSSSSSSSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSuuuuuuuuuuuuuuuSS",
+    "SSSSSSSSuuuSSSSSSSS",
+    "SSSSSSSSuuuSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSS"
+  ]
+}

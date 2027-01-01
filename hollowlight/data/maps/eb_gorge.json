@@ -1,0 +1,183 @@
+{
+  "id": "eb_gorge",
+  "name": "The Gorge",
+  "music": "town",
+  "light": [
+    {
+      "ambient": "#b0a0b8"
+    }
+  ],
+  "push": {
+    "type": "girder",
+    "flag": "eb_built",
+    "dialogue": "favours#gorge_sign",
+    "at": [
+      [9, 6],
+      [9, 7],
+      [9, 8]
+    ],
+    "plates": [
+      [11, 5],
+      [11, 6],
+      [11, 7]
+    ]
+  },
+  "props": [
+    {
+      "type": "plate",
+      "at": [11, 5]
+    },
+    {
+      "type": "plate",
+      "at": [11, 6]
+    },
+    {
+      "type": "plate",
+      "at": [11, 7]
+    },
+    {
+      "type": "gap",
+      "at": [12, 4],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 5],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 6],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 7],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [13, 4],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [13, 5],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [13, 6],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [13, 7],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [14, 4],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [14, 5],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [14, 6],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [14, 7],
+      "if": {
+        "eb_built": false
+      }
+    },
+    {
+      "type": "cord",
+      "at": [5, 10],
+      "dialogue": "favours#gorge_cord"
+    },
+    {
+      "type": "sign",
+      "at": [16, 8],
+      "dialogue": "favours#bridge_sign",
+      "if": {
+        "eb_built": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [17, 3]
+    },
+    {
+      "type": "firewood",
+      "at": [18, 9]
+    },
+    {
+      "type": "chest",
+      "at": [15, 10],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_sd6"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [4, 12],
+      "dialogue": "favours#gorge_out"
+    },
+    {
+      "kind": "stairs",
+      "at": [17, 3],
+      "to": {
+        "map": "eb_quarry",
+        "at": [3, 15],
+        "facing": "up"
+      }
+    }
+  ],
+  "rows": [
+    "^^^^^^^^^^^^NNN^^^^^^",
+    "^^^^^^^^^^^^NNN^^^^^^",
+    "^^^^^^^^^^^^NNN^^^^^^",
+    "^^^^^^^^^^^^NNN..:.^^",
+    "^^^^.^......===..:.^^",
+    "^^^^........===..:.^^",
+    "^^^^..^^....===..:.^^",
+    "^^^^..^.^...===....^^",
+    "^^^^........NNN....^^",
+    "^^^^......^.NNN....^^",
+    "^^^^..^^^^^^NNN....^^",
+    "^^^^:^^^^^^^NNN^^^^^^",
+    "^^^^:^^^^^^^NNN^^^^^^",
+    "^^^^^^^^^^^^NNN^^^^^^"
+  ]
+}

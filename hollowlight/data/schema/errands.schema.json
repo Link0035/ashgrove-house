@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Errands",
+  "description": "Optional side stories, in menu order. Dialogue sets \"took\" and the step flags; a step with \"slay\" is counted in battle and sets its own flag.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*$": {
+      "type": "object",
+      "required": ["title", "from", "place", "took", "level", "steps", "ending"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "from": {"type": "string", "minLength": 1, "description": "Who asks"},
+        "place": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+        "if": {"type": "object", "description": "Flags needed before anybody asks"},
+        "took": {"type": "string", "description": "Flag set when the party says yes"},
+        "level": {"type": "integer", "minimum": 1, "description": "Suggested level"},
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["goal", "done", "places"],
+            "properties": {
+              "goal": {"type": "string", "minLength": 1},
+              "done": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Flags that must all be set"},
+              "places": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Marked on the map: one place, or one for each flag"},
+              "slay": {"type": "object", "required": ["art", "count"], "properties": {"art": {"type": "string"}, "count": {"type": "integer", "minimum": 1}}, "additionalProperties": false}
+            },
+            "additionalProperties": false
+          }
+        },
+        "ending": {"type": "string", "minLength": 1, "description": "Shown once it is over"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

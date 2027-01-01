@@ -106,6 +106,13 @@
       "type": "sign",
       "at": [20, 18],
       "dialogue": "mill#town_bird"
+    },
+    {
+      "type": "stairsdown",
+      "at": [8, 17],
+      "if": {
+        "holes_cut": true
+      }
     }
   ],
   "triggers": [
@@ -154,6 +161,18 @@
         "at": [122, 135],
         "facing": "down"
       }
+    },
+    {
+      "kind": "stairs",
+      "at": [8, 17],
+      "if": {
+        "holes_cut": true
+      },
+      "to": {
+        "map": "mr_store",
+        "at": [9, 13],
+        "facing": "up"
+      }
     }
   ],
   "npcs": [
@@ -162,8 +181,9 @@
       "sprite": "woman",
       "at": [9, 15],
       "facing": "up",
-      "dialogue": "mill#weaver",
-      "wander": 1
+      "dialogue": "favours#mr_woman_in",
+      "wander": 1,
+      "errand": "holes"
     },
     {
       "id": "mr_man",
@@ -185,7 +205,7 @@
       "sprite": "old_miller",
       "at": [24, 10],
       "facing": "down",
-      "dialogue": "mill#old"
+      "dialogue": "favours#mr_old_in"
     },
     {
       "id": "mr_edda",

@@ -10,7 +10,7 @@ import { drawBird, shipSide } from './vehicles.js';
 import { flight, landingSpot, worldPicture } from './flight.js';
 import { text, textWidth, win, COL } from './ui.js';
 import { gloomAt, gloomBattle, gloomNote } from './gloom.js';
-import { knownPlaces } from './story.js';
+import { knownPlaces, errand } from './story.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -245,6 +245,10 @@ function wanderNpcs() {
 const camAxis = (p, size, view) => (size <= view ? (size - view) >> 1 : Math.max(0, Math.min(size - view, p + 8 - (view >> 1))));
 export const camera = () => ({ x: camAxis(hero.px, map.w * TILE, W), y: camAxis(hero.py, map.h * TILE, H) });
 
+/** A speech bubble over somebody who would like some help. */
+function bubble(c, x, y) {
+  for (const [a, b, w, h, col] of [[0, 0, 11, 9, '#181828'], [1, 1, 9, 7, '#f8f8f8'], [4, 9, 4, 1, '#181828'], [5, 8, 2, 1, '#f8f8f8'], [5, 10, 2, 1, '#181828'], [2, 4, 1, 2, '#4060a8'], [5, 4, 1, 2, '#4060a8'], [8, 4, 1, 2, '#4060a8']]) { c.fillStyle = col; c.fillRect(Math.round(x) + a, Math.round(y) + b, w, h); }
+}
 function drawMap(c) {
   const cam = camera(), x0 = Math.floor(cam.x / TILE), y0 = Math.floor(cam.y / TILE);
   const tide = tideRuns() && !staged ? flooded() ? 2 : tideLeft() <= 4 ? 1 : 0 : 0;      // the sea bed shines before the water comes
@@ -279,6 +283,7 @@ function drawMap(c) {
   };
   const actor = (a, id, nudge) => sprites.push([a.py + 15 + nudge, () => { if (game.ride === 'bird') { rider(a, id, a.px - cam.x, a.py - cam.y); return; } c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(a.px - cam.x + 3, a.py - cam.y + 13, 10, 3); drawActor(c, id, a.facing, a.phase, a.px - cam.x, a.py - cam.y - 9); }]);
   npcs.filter(present).forEach(n => actor(n, n.sprite, 0));
+  if (!staged) for (const n of npcs) if (n.def.errand && present(n) && errand(n.def.errand).state === 'asking') sprites.push([1e6, () => bubble(c, n.px - cam.x + 3, n.py - cam.y - 20 - (stats.frame >> 4 & 1))]);
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
   for (const b of blocks) { const cv = propCanvas({ type: map.push.type }); sprites.push([b.py + 14.5, () => c.drawImage(cv, b.px - cam.x + ((TILE - cv.width) >> 1), b.py - cam.y + TILE - cv.height)]); }
   if (twin) sprites.push([twin.py + 15, () => { c.globalAlpha = .75; drawActor(c, db.characters[game.party[0].id].sprite, twin.facing, twin.phase, twin.px - cam.x, twin.py - cam.y - 9); c.globalAlpha = 1; }]);
@@ -298,7 +303,7 @@ function drawNearby(c) {
   const w = 64, h = 48, x = W - w - 6, y = H - h - 6, clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v))), ox = clamp(hero.px / TILE - w / 2, map.w - w), oy = clamp(hero.py / TILE - h / 2, map.h - h);
   c.fillStyle = '#181828'; c.fillRect(x - 2, y - 2, w + 4, h + 4); c.fillStyle = '#f8f8f8'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.drawImage(worldPicture(map), ox, oy, w, h, x, y, w, h);
   const dot = ([tx, ty], col) => { const a = tx - ox, b = ty - oy; if (a < 2 || b < 2 || a > w - 3 || b > h - 3) return; c.fillStyle = '#181828'; c.fillRect(x + a - 2, y + b - 2, 5, 5); c.fillStyle = col; c.fillRect(x + a - 1, y + b - 1, 3, 3); };
-  for (const p of knownPlaces()) dot(p.at, p.goal ? '#f8d860' : p.gloom ? '#d070f0' : '#f8f8f8');
+  for (const p of knownPlaces()) dot(p.at, p.goal ? '#f8d860' : p.chore ? '#78e070' : p.gloom ? '#d070f0' : '#f8f8f8');
   if (mooring()) dot(mooring(), '#f89858'); if (stats.frame >> 4 & 1) dot([hero.x, hero.y], '#60f0f8');
 }
 export const overworld = {

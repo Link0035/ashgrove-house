@@ -65,5 +65,7 @@
   "clear_pane": {"name": "Clear Pane", "key": true, "desc": "Lantern glass, and not a crack in it. Paid for."},
   "lampcloth": {"name": "Lampcloth", "key": true, "desc": "Nine hundred yards, folded very small. Strong enough for four."},
   "patience_log": {"name": "Log of the Patience", "key": true, "desc": "The last page is addressed to the harbour."},
-  "harbour_oil": {"name": "Harbour Oil", "key": true, "desc": "One flask, paid for twice. It smells of weather."}
+  "harbour_oil": {"name": "Harbour Oil", "key": true, "desc": "One flask, paid for twice. It smells of weather."},
+  "post_bag": {"name": "Nell's Letters", "key": true, "desc": "Eight letters for eight towns. Every one of them is late."},
+  "goat_bells": {"name": "Six Small Bells", "key": true, "desc": "One for each of them, from Anni."}
 }

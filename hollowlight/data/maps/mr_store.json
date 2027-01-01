@@ -1,0 +1,160 @@
+{
+  "id": "mr_store",
+  "name": "The Old Cloth Store",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#786880"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [9, 14]
+    },
+    {
+      "type": "savelamp",
+      "at": [13, 12],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "bolts",
+      "at": [2, 3]
+    },
+    {
+      "type": "bolts",
+      "at": [5, 3]
+    },
+    {
+      "type": "bolts",
+      "at": [12, 3]
+    },
+    {
+      "type": "bolts",
+      "at": [15, 3]
+    },
+    {
+      "type": "bolts",
+      "at": [3, 11]
+    },
+    {
+      "type": "bolts",
+      "at": [5, 11]
+    },
+    {
+      "type": "dummy",
+      "at": [3, 6],
+      "dialogue": "favours#store_rail"
+    },
+    {
+      "type": "dummy",
+      "at": [5, 6],
+      "dialogue": "favours#store_rail"
+    },
+    {
+      "type": "dummy",
+      "at": [13, 6],
+      "dialogue": "favours#store_rail"
+    },
+    {
+      "type": "dummy",
+      "at": [15, 6],
+      "dialogue": "favours#store_rail"
+    },
+    {
+      "type": "crate",
+      "at": [15, 13]
+    },
+    {
+      "type": "chest",
+      "at": [2, 8],
+      "item": "moth_eaten_cloak",
+      "count": 1,
+      "flag": "chest_sd4"
+    },
+    {
+      "type": "chest",
+      "at": [16, 8],
+      "item": "bright_oil",
+      "count": 2,
+      "flag": "chest_sd5"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [9, 14],
+      "to": {
+        "map": "millrace",
+        "at": [8, 16],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 8],
+      "size": [3, 1],
+      "if": {
+        "holemother_down": false
+      },
+      "before": "favours#mother_before",
+      "after": "favours#mother_after",
+      "flag": "holemother_down",
+      "battle": {
+        "enemies": [
+          "holemother"
+        ],
+        "backdrop": "mill",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "millfloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "mill",
+      "groups": [
+        [
+          "cloth_moth",
+          "cloth_moth"
+        ],
+        [
+          "flour_husk",
+          "cloth_moth"
+        ],
+        [
+          "pond_light",
+          "cloth_moth"
+        ],
+        [
+          "chaffwing",
+          "chaffwing",
+          "cloth_moth"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "UUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuUU",
+    "UUUUUUUUuuuUUUUUUUU",
+    "UUUUUUUUuuuUUUUUUUU",
+    "UUUuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuUUU",
+    "UUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUU"
+  ]
+}
