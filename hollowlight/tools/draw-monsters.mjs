@@ -3,6 +3,7 @@
 // from a cool, violet shadow to a warm light. An extra palette recolours the same grid for a tougher cousin.
 import { writeFileSync } from 'node:fs';
 import { Easel } from './easel.mjs';
+import { recolours } from './recolours.mjs';
 const K = '#1c1028', pal = s => ({ k: K, ...Object.fromEntries(s.trim().split(/\s+/).map(p => { const [l, c] = p.split(':'); return [l, '#' + c]; })) });
 const A = 'abcde', B = 'fghi', C = 'lmno', D = 'pq', art = {};
 
@@ -732,7 +733,7 @@ qqpp`);
 
 let out = '// Creature, airship and scenery pixel art: one letter per pixel, coloured by the palettes beside it.\n// Edit pixels here by hand, or redraw a layout in tools/draw-monsters.mjs and run it (that rewrites this file).\nexport const CREATURES = {\n';
 for (const [n, a] of Object.entries(art)) {
-  const g = a.draw(), used = new Set(g.join('')); used.delete('.'); const lost = [...used].filter(l => !a.colors.base[l]); if (lost.length) console.log(n, 'has no colour for', lost.join(' '));
+  Object.assign(a.colors, recolours(n, a.colors.base)); const g = a.draw(), used = new Set(g.join('')); used.delete('.'); const lost = [...used].filter(l => !a.colors.base[l]); if (lost.length) console.log(n, 'has no colour for', lost.join(' '));
   if (used.size > 15) console.log(n, 'uses', used.size, 'colours');
   out += `  ${/^\w+$/.test(n) ? n : `'${n}'`}: {\n    colors: ${JSON.stringify(Object.fromEntries(Object.entries(a.colors).map(([k, p]) => [k, Object.fromEntries(Object.entries(p).filter(([l]) => used.has(l)))]))).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'").replace(/,/g, ', ')},\n    grid: \`\n${g.join('\n')}\`,\n  },\n`;
 }

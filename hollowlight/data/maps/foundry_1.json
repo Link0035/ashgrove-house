@@ -34,7 +34,13 @@
       "tiles": ["cavefloor"],
       "rate": 0.05,
       "backdrop": "cave",
-      "groups": [["rust_husk", "cinder_wisp"], ["cinderback"], ["rust_husk", "rust_husk"]]
+      "groups": [
+        ["iron_husk", "weld_wisp"],
+        ["cinderback"],
+        ["iron_husk", "forgebat"],
+        ["moltgloop", "moltgloop"],
+        ["wirethorn"]
+      ]
     }
   ]
 }

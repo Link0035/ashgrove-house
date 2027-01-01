@@ -10,8 +10,10 @@
       "groups": [
         ["hollow_watch", "snuffed_wisp"],
         ["ashen_moth", "ashen_moth"],
-        ["snuffed_wisp", "ashen_moth", "snuffed_wisp"],
-        ["hollow_watch", "hollow_watch"]
+        ["snuffed_wisp", "ashen_moth", "evenbat"],
+        ["stairback"],
+        ["duskgloop", "duskgloop"],
+        ["nightbriar", "evenbat"]
       ]
     }
   ],

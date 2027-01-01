@@ -35,7 +35,13 @@
       "tiles": ["planks"],
       "rate": 0.05,
       "backdrop": "tower",
-      "groups": [["galebat", "galebat"], ["saltgloop", "galebat"], ["blue_wisp"]]
+      "groups": [
+        ["beaconbat", "beaconbat"],
+        ["inkgloop", "beaconbat"],
+        ["blue_wisp"],
+        ["kelpthorn", "inkgloop"],
+        ["lampmoth"]
+      ]
     }
   ]
 }

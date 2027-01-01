@@ -8,10 +8,12 @@
       "rate": 0.035,
       "backdrop": "tower",
       "groups": [
-        ["hollow_watch", "snuffed_wisp"],
-        ["ashen_moth", "ashen_moth"],
-        ["snuffed_wisp", "ashen_moth", "snuffed_wisp"],
-        ["hollow_watch", "hollow_watch"]
+        ["lampless", "dead_star"],
+        ["eclipse_moth", "eclipse_moth"],
+        ["dead_star", "eclipse_moth", "midnight_bat"],
+        ["hollowback"],
+        ["lastgloop", "endthorn"],
+        ["endthorn", "midnight_bat"]
       ]
     }
   ],

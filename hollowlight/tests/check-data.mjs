@@ -15,6 +15,15 @@ const { songNames, songProblems } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
 const bad = songProblems().concat(validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS }));
 
+// Regular enemies: every one lives somewhere, and within a design each later colour is stronger than the one before.
+const regular = Object.entries(db.enemies).filter(([, e]) => e.stats && !e.boss), met = new Set(Object.values(db.maps).flatMap(m => m.encounters.flatMap(z => z.groups.flat()))), last = {}, looks = new Set();
+for (const [id, e] of regular) {
+  const was = last[e.art], look = `${e.art}/${e.colors || 'base'}`; last[e.art] = e;
+  if (!met.has(id)) bad.push(`enemies.json ${id}: no map has it`);
+  if (looks.has(look)) bad.push(`enemies.json ${id}: another enemy already looks like ${look}`); looks.add(look);
+  if (was && !(e.stats.hp > was.stats.hp && Math.max(e.stats.str, e.stats.mag) > Math.max(was.stats.str, was.stats.mag) && e.exp > was.exp)) bad.push(`enemies.json ${id}: should be stronger than ${was.name}, or stand before it`);
+}
+
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');
 for (const n of db.game.data) {

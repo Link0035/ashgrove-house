@@ -7,7 +7,14 @@
       "tiles": ["snow"],
       "rate": 0.05,
       "backdrop": "snow",
-      "groups": [["rust_husk", "blue_wisp"], ["blue_wisp", "blue_wisp"], ["rust_husk", "rust_husk"]]
+      "groups": [
+        ["oathless", "grave_candle"],
+        ["grave_candle", "grave_candle"],
+        ["oathless", "belfry_bat"],
+        ["tombback"],
+        ["ironthorn", "vowgloop"],
+        ["shroudmoth", "shroudmoth"]
+      ]
     }
   ],
   "light": [{"if": {"chapter6_done": true}, "ambient": "#c8c0c8"}, {"ambient": "#7888b8"}],

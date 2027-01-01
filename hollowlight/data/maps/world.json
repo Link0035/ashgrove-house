@@ -196,271 +196,222 @@
   ],
   "encounters": [
     {
-      "tiles": [
-        "grass",
-        "tallgrass",
-        "flowers",
-        "hill",
-        "sand",
-        "desert",
-        "snow"
-      ],
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
       "rate": 0.05,
       "backdrop": "field",
       "groups": [
-        [
-          "gloop",
-          "gloop"
-        ],
-        [
-          "gloop",
-          "duskbat"
-        ],
-        [
-          "duskbat",
-          "duskbat"
-        ]
+        ["gloop", "gloop"],
+        ["gloop", "duskbat"],
+        ["duskbat", "duskbat"],
+        ["candlemoth"],
+        ["straw_husk"]
       ],
-      "near": [
-        "wickhollow"
-      ]
+      "near": ["wickhollow"]
     },
     {
-      "tiles": [
-        "forest",
-        "pine",
-        "swamp"
-      ],
+      "tiles": ["forest", "pine", "swamp"],
       "rate": 0.08,
       "backdrop": "forest",
-      "groups": [
-        [
-          "thornling"
-        ],
-        [
-          "thornling",
-          "gloop"
-        ],
-        [
-          "duskbat",
-          "duskbat",
-          "gloop"
-        ]
-      ],
-      "near": [
-        "wickhollow"
-      ]
+      "groups": [["thornling"], ["thornling", "gloop"], ["wickling"], ["pebbleback"]],
+      "near": ["wickhollow"]
     },
     {
-      "tiles": [
-        "grass",
-        "tallgrass",
-        "flowers",
-        "hill",
-        "sand",
-        "desert",
-        "snow"
-      ],
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [["sootgloop", "emberbat"], ["sootgloop", "sootgloop"], ["mournmoth"], ["husk_guard"]],
+      "near": ["cinder_cave"]
+    },
+    {
+      "tiles": ["forest", "pine", "swamp"],
+      "rate": 0.08,
+      "backdrop": "forest",
+      "groups": [["cavethorn", "emberbat"], ["cavethorn"], ["mournmoth", "cavethorn"], ["cinder_wisp"]],
+      "near": ["cinder_cave"]
+    },
+    {
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
       "rate": 0.05,
       "backdrop": "field",
       "groups": [
-        [
-          "duskbat",
-          "duskbat",
-          "gloop"
-        ],
-        [
-          "thornling",
-          "gloop"
-        ],
-        [
-          "mournmoth"
-        ]
+        ["mossgloop", "fernwing"],
+        ["leafmoth"],
+        ["fernwing", "fernwing"],
+        ["mossgloop", "glade_wisp"]
       ],
-      "near": [
-        "cinder_cave",
-        "fernreach",
-        "fern_hollow"
-      ]
+      "near": ["fernreach", "fern_hollow"]
     },
     {
-      "tiles": [
-        "forest",
-        "pine",
-        "swamp"
-      ],
+      "tiles": ["forest", "pine", "swamp"],
       "rate": 0.08,
       "backdrop": "forest",
       "groups": [
-        [
-          "thornling",
-          "thornling"
-        ],
-        [
-          "mournmoth",
-          "thornling"
-        ]
+        ["hollybite"],
+        ["hollybite", "mossgloop"],
+        ["leafmoth", "hollybite"],
+        ["bark_husk"],
+        ["mossback"]
       ],
-      "near": [
-        "cinder_cave",
-        "fernreach",
-        "fern_hollow"
-      ]
+      "near": ["fernreach", "fern_hollow"]
     },
     {
-      "tiles": [
-        "grass",
-        "tallgrass",
-        "flowers",
-        "hill",
-        "sand",
-        "desert",
-        "snow"
-      ],
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
       "rate": 0.05,
       "backdrop": "field",
       "groups": [
-        [
-          "saltgloop",
-          "saltgloop"
-        ],
-        [
-          "saltgloop",
-          "galebat"
-        ],
-        [
-          "galebat",
-          "galebat"
-        ]
+        ["saltgloop", "saltgloop"],
+        ["saltgloop", "galebat"],
+        ["galebat", "galebat"],
+        ["spraymoth", "saltgloop"]
       ],
-      "near": [
-        "saltmere",
-        "lighthouse"
-      ]
+      "near": ["saltmere"]
     },
     {
-      "tiles": [
-        "forest",
-        "pine",
-        "swamp"
-      ],
+      "tiles": ["forest", "pine", "swamp"],
       "rate": 0.08,
       "backdrop": "forest",
       "groups": [
-        [
-          "bogthorn",
-          "galebat"
-        ],
-        [
-          "bogthorn",
-          "bogthorn"
-        ]
+        ["bogthorn", "galebat"],
+        ["bogthorn", "bogthorn"],
+        ["sea_fire"],
+        ["drowned_husk"],
+        ["reefback"]
       ],
-      "near": [
-        "saltmere",
-        "lighthouse"
-      ]
+      "near": ["saltmere"]
     },
     {
-      "tiles": [
-        "grass",
-        "tallgrass",
-        "flowers",
-        "hill",
-        "sand",
-        "desert",
-        "snow"
-      ],
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [["inkgloop", "beaconbat"], ["beaconbat", "beaconbat"], ["blue_wisp", "lampmoth"]],
+      "near": ["lighthouse"]
+    },
+    {
+      "tiles": ["forest", "pine", "swamp"],
+      "rate": 0.08,
+      "backdrop": "forest",
+      "groups": [["kelpthorn", "inkgloop"], ["keeper_husk"], ["shellback"]],
+      "near": ["lighthouse"]
+    },
+    {
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
       "rate": 0.05,
       "backdrop": "field",
       "groups": [
-        [
-          "cragback",
-          "galebat"
-        ],
-        [
-          "rust_husk"
-        ],
-        [
-          "rust_husk",
-          "galebat"
-        ]
+        ["ashgloop", "smokewing"],
+        ["rust_husk"],
+        ["rust_husk", "smokewing"],
+        ["spark_wisp", "spark_wisp"],
+        ["dustmoth", "smokewing"]
       ],
-      "near": [
-        "emberholt",
-        "foundry"
-      ]
+      "near": ["emberholt"]
     },
     {
-      "tiles": [
-        "forest",
-        "pine",
-        "swamp"
-      ],
+      "tiles": ["forest", "pine", "swamp"],
       "rate": 0.08,
       "backdrop": "forest",
-      "groups": [
-        [
-          "bogthorn",
-          "rust_husk"
-        ],
-        [
-          "mournmoth",
-          "bogthorn",
-          "mournmoth"
-        ]
-      ],
-      "near": [
-        "emberholt",
-        "foundry"
-      ]
+      "groups": [["coalthorn", "ashgloop"], ["coalthorn", "rust_husk"], ["ridgeback"]],
+      "near": ["emberholt"]
     },
     {
-      "tiles": [
-        "grass",
-        "tallgrass",
-        "flowers",
-        "hill",
-        "sand",
-        "desert",
-        "snow"
-      ],
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
       "rate": 0.05,
       "backdrop": "field",
       "groups": [
-        [
-          "rust_husk",
-          "rust_husk"
-        ],
-        [
-          "cinderback",
-          "galebat"
-        ],
-        [
-          "rust_husk",
-          "blue_wisp"
-        ]
-      ]
+        ["iron_husk", "forgebat"],
+        ["moltgloop", "moltgloop"],
+        ["weld_wisp", "bellowmoth"],
+        ["cinderback"]
+      ],
+      "near": ["foundry"]
     },
     {
-      "tiles": [
-        "forest",
-        "pine",
-        "swamp"
+      "tiles": ["forest", "pine", "swamp"],
+      "rate": 0.08,
+      "backdrop": "forest",
+      "groups": [["wirethorn", "wirethorn"], ["wirethorn", "forgebat"], ["iron_husk"]],
+      "near": ["foundry"]
+    },
+    {
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [
+        ["sleetgloop", "snowbat"],
+        ["frost_wisp", "frost_wisp"],
+        ["drift_husk", "snowbat"],
+        ["hoarmoth", "hoarmoth"],
+        ["glacierback"]
       ],
+      "near": ["oathkeep"]
+    },
+    {
+      "tiles": ["forest", "pine", "swamp"],
       "rate": 0.08,
       "backdrop": "forest",
       "groups": [
-        [
-          "bogthorn",
-          "bogthorn",
-          "blue_wisp"
-        ],
-        [
-          "blue_wisp",
-          "blue_wisp"
-        ]
+        ["icethorn", "icethorn"],
+        ["icethorn", "frost_wisp"],
+        ["drift_husk", "hoarmoth"],
+        ["glacierback"]
+      ],
+      "near": ["oathkeep"]
+    },
+    {
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [
+        ["blotgloop", "pagewing"],
+        ["reading_light", "reading_light"],
+        ["hushguard", "pagewing"],
+        ["bookmoth", "bookmoth"]
+      ],
+      "near": ["library"]
+    },
+    {
+      "tiles": ["forest", "pine", "swamp"],
+      "rate": 0.08,
+      "backdrop": "forest",
+      "groups": [["spinethorn", "spinethorn"], ["spinethorn", "blotgloop"], ["shelfback"]],
+      "near": ["library"]
+    },
+    {
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [
+        ["duskgloop", "evenbat"],
+        ["snuffed_wisp", "snuffed_wisp"],
+        ["hollow_watch", "ashen_moth"],
+        ["stairback"]
+      ],
+      "near": ["spire"]
+    },
+    {
+      "tiles": ["forest", "pine", "swamp"],
+      "rate": 0.08,
+      "backdrop": "forest",
+      "groups": [["nightbriar", "nightbriar"], ["nightbriar", "evenbat"], ["ashen_moth", "ashen_moth"]],
+      "near": ["spire"]
+    },
+    {
+      "tiles": ["grass", "tallgrass", "flowers", "hill", "sand", "desert", "snow"],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [
+        ["glassgloop", "quillbat"],
+        ["proctor_husk", "quillbat"],
+        ["sealfire", "sealfire"],
+        ["silkmoth", "glassgloop"],
+        ["marbleback"]
       ]
+    },
+    {
+      "tiles": ["forest", "pine", "swamp"],
+      "rate": 0.08,
+      "backdrop": "forest",
+      "groups": [["inkthorn", "inkthorn"], ["inkthorn", "quillbat", "sealfire"], ["silkmoth", "silkmoth"]]
     }
   ],
   "rows": [

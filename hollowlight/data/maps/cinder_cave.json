@@ -37,7 +37,13 @@
       "tiles": ["cavefloor"],
       "rate": 0.06,
       "backdrop": "cave",
-      "groups": [["duskbat", "duskbat"], ["cinder_wisp"], ["cinder_wisp", "duskbat"]]
+      "groups": [
+        ["emberbat", "emberbat"],
+        ["cinder_wisp"],
+        ["sootgloop", "emberbat"],
+        ["cavethorn"],
+        ["sootgloop"]
+      ]
     }
   ]
 }

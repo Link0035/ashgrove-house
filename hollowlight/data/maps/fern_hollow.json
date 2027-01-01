@@ -46,7 +46,14 @@
       "tiles": ["grass", "tallgrass", "flowers"],
       "rate": 0.04,
       "backdrop": "forest",
-      "groups": [["thornling", "duskbat"], ["thornling", "thornling"], ["mournmoth"]]
+      "groups": [
+        ["hollybite", "fernwing"],
+        ["hollybite", "hollybite"],
+        ["leafmoth"],
+        ["mossgloop", "glade_wisp"],
+        ["bark_husk"],
+        ["mossback"]
+      ]
     }
   ]
 }

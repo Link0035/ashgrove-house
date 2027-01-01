@@ -7,7 +7,14 @@
       "tiles": ["flagstone"],
       "rate": 0.03,
       "backdrop": "tower",
-      "groups": [["blue_wisp", "blue_wisp"], ["mournmoth", "mournmoth", "mournmoth"], ["blue_wisp", "rust_husk"]]
+      "groups": [
+        ["reading_light", "reading_light"],
+        ["bookmoth", "bookmoth", "pagewing"],
+        ["reading_light", "hushguard"],
+        ["shelfback"],
+        ["blotgloop", "blotgloop"],
+        ["spinethorn"]
+      ]
     }
   ],
   "lantern": 54,

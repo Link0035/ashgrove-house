@@ -101,7 +101,11 @@ A dialogue node with `"ending": true` starts the ending. `data/ending.json` hold
 Every sprite is a letter grid: one letter is one pixel, coloured by an indexed palette of at most 15 colours. The start-up check rejects larger palettes, uneven rows and pure black.
 
 - **Characters** (`js/art/people.js`): 16x24 frames made of a head, a body and legs, plus battle stances. `data/sprites.json` picks the head, body and colours; give each colour set as shadow, middle, light, moving from cool to warm. Weapons are separate sprites with their own palette.
-- **Creatures and the airship** (`js/art/creatures.js`): 64 to 96 pixels wide for enemies. An entry may have several palettes, chosen by `colors` in `enemies.json`. The grids were laid out with `tools/draw-monsters.mjs`; edit letters by hand, or change the layout and run that script, which overwrites the file. A new enemy also needs its face position in `js/monsters.js`.
+- **Creatures and the airship** (`js/art/creatures.js`): 64 to 96 pixels wide for enemies. An entry may have several palettes, chosen by `colors` in `enemies.json`. The grids were laid out with `tools/draw-monsters.mjs`; edit letters by hand, or change the layout and run that script, which overwrites the file. Recoloured enemies take their palettes from `tools/recolours.mjs`, where one line names the colour ramps. A new design also needs its face position in `js/monsters.js`.
+
+## Enemies
+
+There are 100: 9 bosses and 91 regular ones. The regular ones are 7 designs in 13 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## The world map
 

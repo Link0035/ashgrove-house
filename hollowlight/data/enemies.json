@@ -82,6 +82,208 @@
     ],
     "drops": [{"item": "herb", "chance": 0.2}]
   },
+  "wickling": {
+    "name": "Wickling",
+    "art": "wisp",
+    "colors": "wick",
+    "stats": {"hp": 36, "str": 8, "mag": 13, "def": 3, "res": 6, "spd": 10},
+    "exp": 8,
+    "gold": 7,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Singe",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "fire"}]
+      },
+      {
+        "name": "Gutter",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
+          {"type": "delay", "amount": 0.4}
+        ]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.12}]
+  },
+  "straw_husk": {
+    "name": "Straw Husk",
+    "art": "husk",
+    "colors": "straw",
+    "stats": {"hp": 58, "str": 15, "mag": 5, "def": 6, "res": 4, "spd": 8},
+    "exp": 9,
+    "gold": 8,
+    "weak": ["fire"],
+    "resist": [],
+    "actions": [
+      {
+        "name": "Pitchfork",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Stand Stiff",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "bitterleaf", "chance": 0.15}]
+  },
+  "pebbleback": {
+    "name": "Pebbleback",
+    "art": "crag",
+    "colors": "pebble",
+    "stats": {"hp": 74, "str": 16, "mag": 4, "def": 8, "res": 2, "spd": 6},
+    "exp": 9,
+    "gold": 8,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Nip",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Tuck In",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.18}]
+  },
+  "candlemoth": {
+    "name": "Candlemoth",
+    "art": "moth",
+    "colors": "candle",
+    "stats": {"hp": 39, "str": 10, "mag": 13, "def": 3, "res": 5, "spd": 14},
+    "exp": 8,
+    "gold": 7,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Flutter",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Hot Wings",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "fire"}]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.12}]
+  },
+  "sootgloop": {
+    "name": "Sootgloop",
+    "art": "gloop",
+    "colors": "soot",
+    "stats": {"hp": 52, "str": 16, "mag": 10, "def": 6, "res": 6, "spd": 6},
+    "exp": 16,
+    "gold": 14,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Smear",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Hot Soot",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "fire"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "bitterleaf", "chance": 0.15}]
+  },
+  "emberbat": {
+    "name": "Emberbat",
+    "art": "bat",
+    "colors": "ember",
+    "stats": {"hp": 43, "str": 17, "mag": 8, "def": 5, "res": 6, "spd": 14},
+    "exp": 16,
+    "gold": 14,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Scorch Dive",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "fire"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.18}]
+  },
+  "cavethorn": {
+    "name": "Cavethorn",
+    "art": "thorn",
+    "colors": "cave",
+    "stats": {"hp": 72, "str": 18, "mag": 10, "def": 8, "res": 5, "spd": 7},
+    "exp": 20,
+    "gold": 18,
+    "weak": ["light"],
+    "resist": [],
+    "actions": [
+      {
+        "name": "Snap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Root Trip",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 7, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.4}
+        ]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.12}]
+  },
   "cinder_wisp": {
     "name": "Cinder Wisp",
     "art": "wisp",
@@ -162,7 +364,10 @@
         "name": "Boulder",
         "target": "enemy",
         "fx": "hurt",
-        "effects": [{"type": "damage", "power": 17, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}],
+        "effects": [
+          {"type": "damage", "power": 17, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.4}
+        ],
         "delay": 1.3
       }
     ],
@@ -200,84 +405,212 @@
     "float": true,
     "drops": [{"item": "lamp_oil", "chance": 0.2}, {"item": "moth_charm", "chance": 0.1}]
   },
-  "briar_queen": {
-    "name": "Briar Queen",
-    "art": "queen",
-    "stats": {"hp": 780, "str": 28, "mag": 21, "def": 10, "res": 9, "spd": 9},
-    "exp": 160,
-    "gold": 240,
+  "mossgloop": {
+    "name": "Mossgloop",
+    "art": "gloop",
+    "colors": "moss",
+    "stats": {"hp": 68, "str": 22, "mag": 14, "def": 8, "res": 8, "spd": 6},
+    "exp": 24,
+    "gold": 16,
     "weak": ["fire"],
-    "resist": [],
-    "actions": [],
-    "boss": true,
-    "immune": ["poison"],
-    "phases": [
+    "resist": ["ice"],
+    "actions": [
       {
-        "until": 0.5,
-        "actions": [
-          {
-            "name": "Root Lash",
-            "target": "enemy",
-            "fx": "slash",
-            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
-          },
-          {
-            "name": "Barbed Kiss",
-            "target": "enemy",
-            "fx": "hurt",
-            "effects": [
-              {"type": "damage", "power": 9, "stat": "str", "element": "none"},
-              {"type": "status", "status": "poison", "turns": 3, "chance": 0.8}
-            ]
-          },
-          {
-            "name": "Thorn Rain",
-            "target": "enemies",
-            "fx": "slash",
-            "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]
-          },
-          {"name": "Drink Warmth", "target": "self", "fx": "heal", "effects": [{"type": "heal", "amount": 30}], "delay": 0.8}
-        ],
-        "pattern": [0, 2, 1, 0, 3]
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
       },
       {
-        "until": 0,
-        "message": "The Briar Queen tears free of her roots!",
-        "stats": {"spd": 13, "str": 31},
-        "weak": ["fire", "ice"],
-        "actions": [
-          {
-            "name": "Root Lash",
-            "target": "enemy",
-            "fx": "slash",
-            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
-          },
-          {
-            "name": "Thorn Rain",
-            "target": "enemies",
-            "fx": "slash",
-            "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]
-          },
-          {
-            "name": "Gathers Heat",
-            "target": "self",
-            "fx": "guard",
-            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
-            "delay": 0.7,
-            "tell": "The Briar Queen is gathering heat. Brace!"
-          },
-          {
-            "name": "Full Bloom",
-            "target": "enemies",
-            "fx": "fire",
-            "effects": [{"type": "damage", "power": 17, "stat": "mag", "element": "fire"}],
-            "delay": 1.4
-          }
-        ],
-        "pattern": [0, 1, 2, 3, 0]
+        "name": "Grow Over",
+        "weight": 1,
+        "target": "self",
+        "fx": "heal",
+        "effects": [{"type": "heal", "power": 14, "stat": "mag"}]
       }
     ],
-    "drops": [{"item": "thorn_edge", "chance": 1}]
+    "drops": [{"item": "herb", "chance": 0.18}]
+  },
+  "fernwing": {
+    "name": "Fernwing",
+    "art": "bat",
+    "colors": "fern",
+    "stats": {"hp": 56, "str": 23, "mag": 12, "def": 6, "res": 8, "spd": 14},
+    "exp": 24,
+    "gold": 16,
+    "weak": ["fire"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Leaf Storm",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.12}]
+  },
+  "hollybite": {
+    "name": "Hollybite",
+    "art": "thorn",
+    "colors": "holly",
+    "stats": {"hp": 94, "str": 25, "mag": 13, "def": 10, "res": 6, "spd": 8},
+    "exp": 30,
+    "gold": 20,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Red Berry",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [
+          {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+        ]
+      }
+    ],
+    "drops": [{"item": "bitterleaf", "chance": 0.15}]
+  },
+  "glade_wisp": {
+    "name": "Glade Wisp",
+    "art": "wisp",
+    "colors": "glade",
+    "stats": {"hp": 61, "str": 13, "mag": 22, "def": 6, "res": 12, "spd": 10},
+    "exp": 25,
+    "gold": 17,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Green Flame",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "light",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}]
+      },
+      {
+        "name": "Lead Astray",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
+          {"type": "delay", "amount": 0.4}
+        ]
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.18}]
+  },
+  "bark_husk": {
+    "name": "Bark Husk",
+    "art": "husk",
+    "colors": "bark",
+    "stats": {"hp": 99, "str": 24, "mag": 9, "def": 11, "res": 7, "spd": 9},
+    "exp": 29,
+    "gold": 20,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Branch Swing",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Thick Bark",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.12}]
+  },
+  "mossback": {
+    "name": "Mossback",
+    "art": "crag",
+    "colors": "moss",
+    "stats": {"hp": 140, "str": 27, "mag": 7, "def": 17, "res": 4, "spd": 6},
+    "exp": 32,
+    "gold": 20,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Fallen Log",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "bitterleaf", "chance": 0.15}]
+  },
+  "leafmoth": {
+    "name": "Leafmoth",
+    "art": "moth",
+    "colors": "leaf",
+    "stats": {"hp": 67, "str": 16, "mag": 21, "def": 6, "res": 9, "spd": 14},
+    "exp": 26,
+    "gold": 17,
+    "weak": ["fire"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Pollen",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "mag", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.18}]
   },
   "saltgloop": {
     "name": "Saltgloop",
@@ -326,7 +659,10 @@
         "name": "Screech",
         "target": "enemies",
         "fx": "hurt",
-        "effects": [{"type": "damage", "power": 6, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
+        "effects": [
+          {"type": "damage", "power": 6, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
         "weight": 1
       }
     ],
@@ -364,6 +700,216 @@
     "colors": "bog",
     "drops": [{"item": "herb", "chance": 0.2}]
   },
+  "sea_fire": {
+    "name": "Sea Fire",
+    "art": "wisp",
+    "colors": "sea",
+    "stats": {"hp": 76, "str": 16, "mag": 29, "def": 7, "res": 14, "spd": 11},
+    "exp": 36,
+    "gold": 24,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Cold Spark",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "ice"}]
+      },
+      {
+        "name": "Swell",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "ice"}]
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.2}]
+  },
+  "drowned_husk": {
+    "name": "Drowned Husk",
+    "art": "husk",
+    "colors": "drowned",
+    "stats": {"hp": 122, "str": 31, "mag": 11, "def": 14, "res": 9, "spd": 9},
+    "exp": 41,
+    "gold": 28,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Rusty Spear",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Undertow",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.18}]
+  },
+  "reefback": {
+    "name": "Reefback",
+    "art": "crag",
+    "colors": "reef",
+    "stats": {"hp": 155, "str": 34, "mag": 10, "def": 18, "res": 5, "spd": 7},
+    "exp": 41,
+    "gold": 28,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Claw",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Coral Edge",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [
+          {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+        ]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.1}]
+  },
+  "spraymoth": {
+    "name": "Spraymoth",
+    "art": "moth",
+    "colors": "spray",
+    "stats": {"hp": 82, "str": 20, "mag": 27, "def": 7, "res": 11, "spd": 15},
+    "exp": 36,
+    "gold": 24,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Salt Spray",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "ice"}]
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.08}]
+  },
+  "inkgloop": {
+    "name": "Inkgloop",
+    "art": "gloop",
+    "colors": "ink",
+    "stats": {"hp": 93, "str": 32, "mag": 20, "def": 10, "res": 10, "spd": 7},
+    "exp": 42,
+    "gold": 29,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Black Water",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.18}]
+  },
+  "beaconbat": {
+    "name": "Beaconbat",
+    "art": "bat",
+    "colors": "beacon",
+    "stats": {"hp": 77, "str": 33, "mag": 16, "def": 8, "res": 10, "spd": 15},
+    "exp": 42,
+    "gold": 29,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Dazzle",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "light",
+        "effects": [
+          {"type": "damage", "power": 7, "stat": "str", "element": "light"},
+          {"type": "delay", "amount": 0.4}
+        ]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.1}]
+  },
+  "kelpthorn": {
+    "name": "Kelpthorn",
+    "art": "thorn",
+    "colors": "kelp",
+    "stats": {"hp": 128, "str": 35, "mag": 19, "def": 13, "res": 8, "spd": 9},
+    "exp": 52,
+    "gold": 36,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Drag Under",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.08}]
+  },
   "blue_wisp": {
     "name": "Blue Wisp",
     "art": "wisp",
@@ -391,6 +937,209 @@
     "colors": "blue",
     "float": true,
     "drops": [{"item": "lamp_oil", "chance": 0.2}]
+  },
+  "keeper_husk": {
+    "name": "Keeper Husk",
+    "art": "husk",
+    "colors": "keeper",
+    "stats": {"hp": 135, "str": 34, "mag": 12, "def": 15, "res": 10, "spd": 10},
+    "exp": 50,
+    "gold": 34,
+    "weak": ["light"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Boat Hook",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Night Shift",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.2}]
+  },
+  "shellback": {
+    "name": "Shellback",
+    "art": "crag",
+    "colors": "shell",
+    "stats": {"hp": 172, "str": 36, "mag": 10, "def": 20, "res": 6, "spd": 7},
+    "exp": 50,
+    "gold": 34,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Shut Tight",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.18}]
+  },
+  "lampmoth": {
+    "name": "Lampmoth",
+    "art": "moth",
+    "colors": "lamp",
+    "stats": {"hp": 91, "str": 22, "mag": 29, "def": 8, "res": 12, "spd": 15},
+    "exp": 44,
+    "gold": 30,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Glare",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "light",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "light"}]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.1}]
+  },
+  "ashgloop": {
+    "name": "Ashgloop",
+    "art": "gloop",
+    "colors": "ash",
+    "stats": {"hp": 104, "str": 34, "mag": 21, "def": 11, "res": 11, "spd": 8},
+    "exp": 50,
+    "gold": 34,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Ash Cough",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.1}]
+  },
+  "smokewing": {
+    "name": "Smokewing",
+    "art": "bat",
+    "colors": "smoke",
+    "stats": {"hp": 86, "str": 36, "mag": 18, "def": 9, "res": 11, "spd": 16},
+    "exp": 50,
+    "gold": 34,
+    "weak": ["light"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Smoke Screen",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.08}]
+  },
+  "coalthorn": {
+    "name": "Coalthorn",
+    "art": "thorn",
+    "colors": "coal",
+    "stats": {"hp": 144, "str": 38, "mag": 20, "def": 14, "res": 9, "spd": 9},
+    "exp": 62,
+    "gold": 42,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Burning Lash",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "fire"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.2}]
+  },
+  "spark_wisp": {
+    "name": "Spark Wisp",
+    "art": "wisp",
+    "colors": "spark",
+    "stats": {"hp": 96, "str": 19, "mag": 34, "def": 9, "res": 18, "spd": 12},
+    "exp": 52,
+    "gold": 36,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Spark",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "fire"}]
+      },
+      {
+        "name": "Shower",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "fire"}]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.18}]
   },
   "rust_husk": {
     "name": "Rust Husk",
@@ -430,6 +1179,210 @@
     "colors": "rust",
     "drops": [{"item": "spark_dust", "chance": 0.12}]
   },
+  "ridgeback": {
+    "name": "Ridgeback",
+    "art": "crag",
+    "colors": "ridge",
+    "stats": {"hp": 192, "str": 39, "mag": 11, "def": 22, "res": 7, "spd": 8},
+    "exp": 60,
+    "gold": 41,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Rockfall",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}],
+        "delay": 1.3
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.1}]
+  },
+  "dustmoth": {
+    "name": "Dustmoth",
+    "art": "moth",
+    "colors": "dust",
+    "stats": {"hp": 102, "str": 24, "mag": 32, "def": 9, "res": 14, "spd": 16},
+    "exp": 52,
+    "gold": 36,
+    "weak": ["ice"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Dust Devil",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "mag", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.08}]
+  },
+  "moltgloop": {
+    "name": "Moltgloop",
+    "art": "gloop",
+    "colors": "molten",
+    "stats": {"hp": 118, "str": 37, "mag": 23, "def": 12, "res": 12, "spd": 8},
+    "exp": 56,
+    "gold": 38,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Hot Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "fire"}]
+      },
+      {
+        "name": "Splash",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "fire"}]
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.08}]
+  },
+  "forgebat": {
+    "name": "Forgebat",
+    "art": "bat",
+    "colors": "forge",
+    "stats": {"hp": 98, "str": 39, "mag": 19, "def": 10, "res": 12, "spd": 16},
+    "exp": 56,
+    "gold": 38,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Tin Wing",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Red Hot Dive",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "fire"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.2}]
+  },
+  "wirethorn": {
+    "name": "Wirethorn",
+    "art": "thorn",
+    "colors": "wire",
+    "stats": {"hp": 163, "str": 41, "mag": 22, "def": 16, "res": 10, "spd": 10},
+    "exp": 70,
+    "gold": 48,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Snare",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.18}]
+  },
+  "weld_wisp": {
+    "name": "Weld Wisp",
+    "art": "wisp",
+    "colors": "weld",
+    "stats": {"hp": 106, "str": 21, "mag": 36, "def": 9, "res": 19, "spd": 12},
+    "exp": 59,
+    "gold": 40,
+    "weak": ["ice"],
+    "resist": ["fire", "light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Arc",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "light",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}]
+      },
+      {
+        "name": "White Heat",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 15, "stat": "mag", "element": "fire"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.1}]
+  },
+  "iron_husk": {
+    "name": "Iron Husk",
+    "art": "husk",
+    "colors": "iron",
+    "stats": {"hp": 171, "str": 40, "mag": 14, "def": 19, "res": 11, "spd": 11},
+    "exp": 67,
+    "gold": 46,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Hammer",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Lock Joints",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.08}]
+  },
   "cinderback": {
     "name": "Cinderback",
     "art": "crag",
@@ -464,6 +1417,1360 @@
     "drops": [{"item": "lamp_oil", "chance": 0.3}],
     "colors": "cinder"
   },
+  "bellowmoth": {
+    "name": "Bellowmoth",
+    "art": "moth",
+    "colors": "bellow",
+    "stats": {"hp": 116, "str": 26, "mag": 34, "def": 10, "res": 15, "spd": 16},
+    "exp": 59,
+    "gold": 40,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Hot Draught",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "fire"}]
+      }
+    ],
+    "drops": [{"item": "herb", "chance": 0.2}]
+  },
+  "glassgloop": {
+    "name": "Glassgloop",
+    "art": "gloop",
+    "colors": "glass",
+    "stats": {"hp": 136, "str": 41, "mag": 25, "def": 13, "res": 13, "spd": 9},
+    "exp": 62,
+    "gold": 42,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Lens",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "light",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "light"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "quillbat": {
+    "name": "Quillbat",
+    "art": "bat",
+    "colors": "quill",
+    "stats": {"hp": 113, "str": 43, "mag": 21, "def": 11, "res": 13, "spd": 17},
+    "exp": 62,
+    "gold": 42,
+    "weak": ["fire"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Jab",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Red Marks",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [
+          {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+        ]
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "inkthorn": {
+    "name": "Inkthorn",
+    "art": "thorn",
+    "colors": "ink",
+    "stats": {"hp": 188, "str": 45, "mag": 24, "def": 17, "res": 11, "spd": 10},
+    "exp": 78,
+    "gold": 53,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Blotted Lash",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [
+          {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+        ]
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "sealfire": {
+    "name": "Sealfire",
+    "art": "wisp",
+    "colors": "seal",
+    "stats": {"hp": 122, "str": 23, "mag": 40, "def": 10, "res": 21, "spd": 13},
+    "exp": 65,
+    "gold": 44,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Hot Wax",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "fire"}]
+      },
+      {
+        "name": "Sealed",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
+          {"type": "delay", "amount": 0.4}
+        ]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "proctor_husk": {
+    "name": "Proctor Husk",
+    "art": "husk",
+    "colors": "proctor",
+    "stats": {"hp": 197, "str": 44, "mag": 16, "def": 20, "res": 12, "spd": 11},
+    "exp": 74,
+    "gold": 51,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Pointer",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Time Is Up",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "marbleback": {
+    "name": "Marbleback",
+    "art": "crag",
+    "colors": "marble",
+    "stats": {"hp": 252, "str": 47, "mag": 13, "def": 26, "res": 8, "spd": 9},
+    "exp": 74,
+    "gold": 51,
+    "weak": ["light"],
+    "resist": ["fire", "ice"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Falling Bust",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "silkmoth": {
+    "name": "Silkmoth",
+    "art": "moth",
+    "colors": "silk",
+    "stats": {"hp": 133, "str": 29, "mag": 35, "def": 10, "res": 16, "spd": 17},
+    "exp": 65,
+    "gold": 44,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Mend Silk",
+        "weight": 1,
+        "target": "self",
+        "fx": "heal",
+        "effects": [{"type": "heal", "power": 14, "stat": "mag"}]
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "sleetgloop": {
+    "name": "Sleetgloop",
+    "art": "gloop",
+    "colors": "sleet",
+    "stats": {"hp": 154, "str": 44, "mag": 27, "def": 14, "res": 14, "spd": 9},
+    "exp": 69,
+    "gold": 47,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Sleet",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "ice"}]
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "snowbat": {
+    "name": "Snowbat",
+    "art": "bat",
+    "colors": "snow",
+    "stats": {"hp": 128, "str": 46, "mag": 23, "def": 12, "res": 14, "spd": 17},
+    "exp": 69,
+    "gold": 47,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "White Out",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "icethorn": {
+    "name": "Icethorn",
+    "art": "thorn",
+    "colors": "ice",
+    "stats": {"hp": 213, "str": 49, "mag": 26, "def": 18, "res": 12, "spd": 11},
+    "exp": 86,
+    "gold": 59,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Icicle",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "ice"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "frost_wisp": {
+    "name": "Frost Wisp",
+    "art": "wisp",
+    "colors": "frost",
+    "stats": {"hp": 139, "str": 25, "mag": 44, "def": 10, "res": 22, "spd": 13},
+    "exp": 72,
+    "gold": 49,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Chill",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "ice"}]
+      },
+      {
+        "name": "Deep Cold",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "ice"}]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "drift_husk": {
+    "name": "Drift Husk",
+    "art": "husk",
+    "colors": "drift",
+    "stats": {"hp": 223, "str": 47, "mag": 17, "def": 21, "res": 13, "spd": 12},
+    "exp": 83,
+    "gold": 56,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Spear Thrust",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Snow Wall",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "glacierback": {
+    "name": "Glacierback",
+    "art": "crag",
+    "colors": "glacier",
+    "stats": {"hp": 285, "str": 51, "mag": 15, "def": 28, "res": 8, "spd": 9},
+    "exp": 83,
+    "gold": 56,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Avalanche",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "ice"}],
+        "delay": 1.3
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "hoarmoth": {
+    "name": "Hoarmoth",
+    "art": "moth",
+    "colors": "hoar",
+    "stats": {"hp": 151, "str": 31, "mag": 41, "def": 11, "res": 18, "spd": 17},
+    "exp": 72,
+    "gold": 49,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Rime Dust",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "mag", "element": "ice"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "vowgloop": {
+    "name": "Vowgloop",
+    "art": "gloop",
+    "colors": "vow",
+    "stats": {"hp": 172, "str": 48, "mag": 29, "def": 15, "res": 15, "spd": 10},
+    "exp": 77,
+    "gold": 52,
+    "weak": ["light"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Candle Fat",
+        "weight": 1,
+        "target": "self",
+        "fx": "heal",
+        "effects": [{"type": "heal", "power": 14, "stat": "mag"}]
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "belfry_bat": {
+    "name": "Belfry Bat",
+    "art": "bat",
+    "colors": "belfry",
+    "stats": {"hp": 143, "str": 50, "mag": 24, "def": 13, "res": 15, "spd": 18},
+    "exp": 77,
+    "gold": 52,
+    "weak": ["light"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Toll",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "ironthorn": {
+    "name": "Ironthorn",
+    "art": "thorn",
+    "colors": "iron",
+    "stats": {"hp": 237, "str": 53, "mag": 28, "def": 20, "res": 13, "spd": 11},
+    "exp": 96,
+    "gold": 65,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Barbed Lash",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [
+          {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+        ]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "grave_candle": {
+    "name": "Grave Candle",
+    "art": "wisp",
+    "colors": "grave",
+    "stats": {"hp": 155, "str": 27, "mag": 47, "def": 11, "res": 24, "spd": 14},
+    "exp": 81,
+    "gold": 55,
+    "weak": ["light"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Low Flame",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "fire",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "fire"}]
+      },
+      {
+        "name": "Last Rites",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
+          {"type": "delay", "amount": 0.4}
+        ]
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "oathless": {
+    "name": "Oathless",
+    "art": "husk",
+    "colors": "oathless",
+    "stats": {"hp": 249, "str": 51, "mag": 19, "def": 22, "res": 14, "spd": 12},
+    "exp": 92,
+    "gold": 63,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Broken Sword",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Forsworn",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "tombback": {
+    "name": "Tombback",
+    "art": "crag",
+    "colors": "tomb",
+    "stats": {"hp": 318, "str": 55, "mag": 16, "def": 30, "res": 9, "spd": 10},
+    "exp": 92,
+    "gold": 63,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Headstone",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "shroudmoth": {
+    "name": "Shroudmoth",
+    "art": "moth",
+    "colors": "shroud",
+    "stats": {"hp": 169, "str": 33, "mag": 44, "def": 12, "res": 19, "spd": 18},
+    "exp": 81,
+    "gold": 55,
+    "weak": ["light", "fire"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Shroud",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "mag", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "blotgloop": {
+    "name": "Blotgloop",
+    "art": "gloop",
+    "colors": "blot",
+    "stats": {"hp": 188, "str": 50, "mag": 31, "def": 16, "res": 16, "spd": 10},
+    "exp": 86,
+    "gold": 65,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Spill",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "pagewing": {
+    "name": "Pagewing",
+    "art": "bat",
+    "colors": "page",
+    "stats": {"hp": 156, "str": 53, "mag": 26, "def": 14, "res": 16, "spd": 18},
+    "exp": 86,
+    "gold": 65,
+    "weak": ["fire"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Paper Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Loose Leaves",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "spinethorn": {
+    "name": "Spinethorn",
+    "art": "thorn",
+    "colors": "spine",
+    "stats": {"hp": 259, "str": 56, "mag": 30, "def": 21, "res": 14, "spd": 12},
+    "exp": 108,
+    "gold": 82,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Snap Shut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Small Print",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "reading_light": {
+    "name": "Reading Light",
+    "art": "wisp",
+    "colors": "reading",
+    "stats": {"hp": 169, "str": 29, "mag": 50, "def": 12, "res": 26, "spd": 14},
+    "exp": 90,
+    "gold": 69,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Glow",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "light",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}]
+      },
+      {
+        "name": "Lights Out",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "light",
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "light"}]
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "hushguard": {
+    "name": "Hushguard",
+    "art": "husk",
+    "colors": "hush",
+    "stats": {"hp": 273, "str": 54, "mag": 20, "def": 24, "res": 15, "spd": 12},
+    "exp": 103,
+    "gold": 78,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Ruler",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Silence",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "shelfback": {
+    "name": "Shelfback",
+    "art": "crag",
+    "colors": "shelf",
+    "stats": {"hp": 348, "str": 58, "mag": 17, "def": 32, "res": 10, "spd": 10},
+    "exp": 103,
+    "gold": 78,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Heavy Volume",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "bookmoth": {
+    "name": "Bookmoth",
+    "art": "moth",
+    "colors": "book",
+    "stats": {"hp": 184, "str": 35, "mag": 45, "def": 13, "res": 20, "spd": 18},
+    "exp": 90,
+    "gold": 69,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Nibble",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Lost Chapter",
+        "weight": 1,
+        "target": "self",
+        "fx": "heal",
+        "effects": [{"type": "heal", "power": 14, "stat": "mag"}]
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "duskgloop": {
+    "name": "Duskgloop",
+    "art": "gloop",
+    "colors": "dusk",
+    "stats": {"hp": 204, "str": 53, "mag": 33, "def": 17, "res": 17, "spd": 10},
+    "exp": 98,
+    "gold": 74,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Slap",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Evening Tide",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "ice"}]
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "evenbat": {
+    "name": "Evenbat",
+    "art": "bat",
+    "colors": "even",
+    "stats": {"hp": 169, "str": 56, "mag": 28, "def": 14, "res": 17, "spd": 18},
+    "exp": 98,
+    "gold": 74,
+    "weak": ["light"],
+    "resist": [],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Long Shadow",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "nightbriar": {
+    "name": "Nightbriar",
+    "art": "thorn",
+    "colors": "night",
+    "stats": {"hp": 282, "str": 59, "mag": 32, "def": 22, "res": 14, "spd": 12},
+    "exp": 122,
+    "gold": 93,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Sleep Thorn",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.3}
+        ],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "snuffed_wisp": {
+    "name": "Snuffed Wisp",
+    "art": "wisp",
+    "colors": "night",
+    "stats": {"hp": 186, "str": 26, "mag": 51, "def": 12, "res": 24, "spd": 17},
+    "exp": 100,
+    "gold": 80,
+    "weak": ["fire", "light"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Cold Smoke",
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}],
+        "weight": 3
+      },
+      {
+        "name": "Yawn",
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [{"type": "delay", "amount": 0.5}],
+        "weight": 1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "hollow_watch": {
+    "name": "Hollow Watch",
+    "art": "husk",
+    "colors": "night",
+    "stats": {"hp": 300, "str": 55, "mag": 21, "def": 23, "res": 14, "spd": 13},
+    "exp": 120,
+    "gold": 90,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Relieve of Duty",
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}],
+        "weight": 3
+      },
+      {
+        "name": "Stand Watch",
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "weight": 1,
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "stairback": {
+    "name": "Stairback",
+    "art": "crag",
+    "colors": "stair",
+    "stats": {"hp": 377, "str": 62, "mag": 18, "def": 34, "res": 10, "spd": 10},
+    "exp": 118,
+    "gold": 89,
+    "weak": ["light"],
+    "resist": ["fire"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Missing Step",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}],
+        "delay": 1.3
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "ashen_moth": {
+    "name": "Ashen Moth",
+    "art": "moth",
+    "colors": "night",
+    "stats": {"hp": 204, "str": 33, "mag": 48, "def": 13, "res": 20, "spd": 19},
+    "exp": 105,
+    "gold": 80,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Ash Fall",
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 6, "stat": "mag", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.3}
+        ],
+        "weight": 2
+      },
+      {
+        "name": "Soft Landing",
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "none"}],
+        "weight": 3
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.15}]
+  },
+  "lastgloop": {
+    "name": "Lastgloop",
+    "art": "gloop",
+    "colors": "last",
+    "stats": {"hp": 228, "str": 57, "mag": 35, "def": 18, "res": 18, "spd": 11},
+    "exp": 110,
+    "gold": 84,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Swallow",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Nothing Left",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "ice"}],
+        "delay": 1.2
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "midnight_bat": {
+    "name": "Midnight Bat",
+    "art": "bat",
+    "colors": "midnight",
+    "stats": {"hp": 189, "str": 60, "mag": 30, "def": 16, "res": 18, "spd": 19},
+    "exp": 110,
+    "gold": 84,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Swoop",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Twelfth Bell",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [
+          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+          {"type": "delay", "amount": 0.15}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "endthorn": {
+    "name": "Endthorn",
+    "art": "thorn",
+    "colors": "end",
+    "stats": {"hp": 315, "str": 64, "mag": 34, "def": 24, "res": 16, "spd": 12},
+    "exp": 138,
+    "gold": 104,
+    "weak": ["fire", "light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Bite",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Final Lash",
+        "weight": 1,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [
+          {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+        ]
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "dead_star": {
+    "name": "Dead Star",
+    "art": "wisp",
+    "colors": "dead",
+    "stats": {"hp": 205, "str": 32, "mag": 57, "def": 14, "res": 30, "spd": 15},
+    "exp": 116,
+    "gold": 88,
+    "weak": ["light"],
+    "resist": ["fire", "ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Cold Light",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "ice"}]
+      },
+      {
+        "name": "Collapse",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "ice"}],
+        "delay": 1.3
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.16}]
+  },
+  "lampless": {
+    "name": "Lampless",
+    "art": "husk",
+    "colors": "lampless",
+    "stats": {"hp": 331, "str": 61, "mag": 22, "def": 28, "res": 18, "spd": 13},
+    "exp": 132,
+    "gold": 100,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Empty Hand",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "No One Home",
+        "weight": 1,
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "bright_oil", "chance": 0.08}]
+  },
+  "hollowback": {
+    "name": "Hollowback",
+    "art": "crag",
+    "colors": "hollow",
+    "stats": {"hp": 422, "str": 66, "mag": 19, "def": 37, "res": 11, "spd": 11},
+    "exp": 132,
+    "gold": 100,
+    "weak": ["light"],
+    "resist": ["fire", "ice"],
+    "actions": [
+      {
+        "name": "Slam",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]
+      },
+      {
+        "name": "Fall Inward",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "hurt",
+        "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}],
+        "delay": 1.3
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "eclipse_moth": {
+    "name": "Eclipse Moth",
+    "art": "moth",
+    "colors": "eclipse",
+    "stats": {"hp": 223, "str": 40, "mag": 53, "def": 15, "res": 23, "spd": 19},
+    "exp": 116,
+    "gold": 88,
+    "weak": ["light"],
+    "resist": ["fire"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Wing Cut",
+        "weight": 3,
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+      },
+      {
+        "name": "Eclipse",
+        "weight": 1,
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 4, "stat": "mag", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}
+        ],
+        "delay": 1.1
+      }
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "briar_queen": {
+    "name": "Briar Queen",
+    "art": "queen",
+    "stats": {"hp": 780, "str": 28, "mag": 21, "def": 10, "res": 9, "spd": 9},
+    "exp": 160,
+    "gold": 240,
+    "weak": ["fire"],
+    "resist": [],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.5,
+        "actions": [
+          {
+            "name": "Root Lash",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Barbed Kiss",
+            "target": "enemy",
+            "fx": "hurt",
+            "effects": [
+              {"type": "damage", "power": 9, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.8}
+            ]
+          },
+          {
+            "name": "Thorn Rain",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Drink Warmth",
+            "target": "self",
+            "fx": "heal",
+            "effects": [{"type": "heal", "amount": 30}],
+            "delay": 0.8
+          }
+        ],
+        "pattern": [0, 2, 1, 0, 3]
+      },
+      {
+        "until": 0,
+        "message": "The Briar Queen tears free of her roots!",
+        "stats": {"spd": 13, "str": 31},
+        "weak": ["fire", "ice"],
+        "actions": [
+          {
+            "name": "Root Lash",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Thorn Rain",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Gathers Heat",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "The Briar Queen is gathering heat. Brace!"
+          },
+          {
+            "name": "Full Bloom",
+            "target": "enemies",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 17, "stat": "mag", "element": "fire"}],
+            "delay": 1.4
+          }
+        ],
+        "pattern": [0, 1, 2, 3, 0]
+      }
+    ],
+    "drops": [{"item": "thorn_edge", "chance": 1}]
+  },
   "lantern_angler": {
     "name": "Lantern Angler",
     "art": "angler",
@@ -485,7 +2792,13 @@
             "fx": "hurt",
             "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
           },
-          {"name": "Hypnotic Sway", "target": "enemy", "fx": "light", "effects": [{"type": "delay", "amount": 0.6}], "delay": 0.7},
+          {
+            "name": "Hypnotic Sway",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [{"type": "delay", "amount": 0.6}],
+            "delay": 0.7
+          },
           {
             "name": "Black Water",
             "target": "enemies",
@@ -558,7 +2871,10 @@
             "name": "Slag",
             "target": "enemy",
             "fx": "fire",
-            "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "fire"}, {"type": "delay", "amount": 0.3}]
+            "effects": [
+              {"type": "damage", "power": 12, "stat": "mag", "element": "fire"},
+              {"type": "delay", "amount": 0.3}
+            ]
           },
           {
             "name": "Bellows",
@@ -650,7 +2966,10 @@
             "name": "Undertow",
             "target": "enemies",
             "fx": "ice",
-            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.2}]
+            "effects": [
+              {"type": "damage", "power": 9, "stat": "mag", "element": "ice"},
+              {"type": "delay", "amount": 0.2}
+            ]
           },
           {
             "name": "Salt Pollen",
@@ -691,7 +3010,10 @@
             "name": "Undertow",
             "target": "enemies",
             "fx": "ice",
-            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.2}]
+            "effects": [
+              {"type": "damage", "power": 9, "stat": "mag", "element": "ice"},
+              {"type": "delay", "amount": 0.2}
+            ]
           }
         ],
         "pattern": [0, 3, 1, 2]
@@ -759,7 +3081,10 @@
             "name": "Heavy Eyes",
             "target": "enemy",
             "fx": "dust",
-            "effects": [{"type": "delay", "amount": 0.5}, {"type": "damage", "power": 5, "stat": "mag", "element": "none"}],
+            "effects": [
+              {"type": "delay", "amount": 0.5},
+              {"type": "damage", "power": 5, "stat": "mag", "element": "none"}
+            ],
             "delay": 0.8
           },
           {
@@ -1000,87 +3325,6 @@
       }
     ]
   },
-  "hollow_watch": {
-    "name": "Hollow Watch",
-    "art": "husk",
-    "colors": "night",
-    "stats": {"hp": 250, "str": 46, "mag": 18, "def": 23, "res": 14, "spd": 13},
-    "exp": 120,
-    "gold": 90,
-    "weak": ["light"],
-    "resist": ["ice"],
-    "actions": [
-      {
-        "name": "Relieve of Duty",
-        "target": "enemy",
-        "fx": "slash",
-        "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}],
-        "weight": 3
-      },
-      {
-        "name": "Stand Watch",
-        "target": "self",
-        "fx": "guard",
-        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
-        "weight": 1,
-        "delay": 0.7
-      }
-    ],
-    "drops": [{"item": "spark_dust", "chance": 0.12}]
-  },
-  "ashen_moth": {
-    "name": "Ashen Moth",
-    "art": "moth",
-    "colors": "night",
-    "stats": {"hp": 170, "str": 28, "mag": 40, "def": 13, "res": 20, "spd": 19},
-    "exp": 105,
-    "gold": 80,
-    "weak": ["fire"],
-    "resist": ["light"],
-    "float": true,
-    "actions": [
-      {
-        "name": "Ash Fall",
-        "target": "enemies",
-        "fx": "dust",
-        "effects": [
-          {"type": "damage", "power": 6, "stat": "mag", "element": "none"},
-          {"type": "status", "status": "poison", "turns": 3, "chance": 0.3}
-        ],
-        "weight": 2
-      },
-      {
-        "name": "Soft Landing",
-        "target": "enemy",
-        "fx": "dust",
-        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "none"}],
-        "weight": 3
-      }
-    ],
-    "drops": [{"item": "sunherb", "chance": 0.15}]
-  },
-  "snuffed_wisp": {
-    "name": "Snuffed Wisp",
-    "art": "wisp",
-    "colors": "night",
-    "stats": {"hp": 140, "str": 22, "mag": 43, "def": 12, "res": 24, "spd": 17},
-    "exp": 100,
-    "gold": 80,
-    "weak": ["fire", "light"],
-    "resist": ["ice"],
-    "float": true,
-    "actions": [
-      {
-        "name": "Cold Smoke",
-        "target": "enemy",
-        "fx": "ice",
-        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}],
-        "weight": 3
-      },
-      {"name": "Yawn", "target": "enemy", "fx": "dust", "effects": [{"type": "delay", "amount": 0.5}], "weight": 1}
-    ],
-    "drops": [{"item": "lamp_oil", "chance": 0.25}]
-  },
   "hollow": {
     "name": "The Dark",
     "art": "hollow",
@@ -1109,7 +3353,13 @@
             "fx": "dust",
             "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
           },
-          {"name": "Pinch Out", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 1}], "delay": 0.8}
+          {
+            "name": "Pinch Out",
+            "target": "self",
+            "fx": "dust",
+            "effects": [{"type": "snuff", "amount": 1}],
+            "delay": 0.8
+          }
         ],
         "pattern": [0, 2, 1, 2]
       },
@@ -1122,7 +3372,10 @@
             "name": "Come Here",
             "target": "enemy",
             "fx": "dust",
-            "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
+            "effects": [
+              {"type": "damage", "power": 13, "stat": "mag", "element": "none"},
+              {"type": "delay", "amount": 0.4}
+            ]
           },
           {
             "name": "Draw In the Dark",
@@ -1146,7 +3399,12 @@
             "fx": "dust",
             "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
           },
-          {"name": "Two at Once", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 2}]}
+          {
+            "name": "Two at Once",
+            "target": "self",
+            "fx": "dust",
+            "effects": [{"type": "snuff", "amount": 2}]
+          }
         ],
         "pattern": [0, 1, 2, 3, 4]
       },
@@ -1158,7 +3416,12 @@
         "lamps": 2,
         "stats": {"spd": 14},
         "actions": [
-          {"name": "Where Did You Go", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 1}]},
+          {
+            "name": "Where Did You Go",
+            "target": "self",
+            "fx": "dust",
+            "effects": [{"type": "snuff", "amount": 1}]
+          },
           {
             "name": "Cold Small Hands",
             "target": "enemy",
