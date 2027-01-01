@@ -29,7 +29,8 @@ function makeUnits(ids) {
   const seen = {}, spots = [[[84, 146]], [[50, 128], [120, 148]], [[36, 112], [140, 116], [88, 150]]][ids.length - 1];
   B.enemies = ids.map((id, i) => {
     const def = db.enemies[id], n = seen[id] = (seen[id] || 0) + 1, many = ids.filter(j => j === id).length > 1;
-    const e = { def, name: def.name + (many ? ' ' + 'ABC'[n - 1] : ''), stats: def.stats, hp: def.stats.hp, status: {}, beat: 0, x: spots[i][0], y: spots[i][1], dx: 0, oy: 0, gone: 0 };
+    const k = B.power || 1, stats = k === 1 ? def.stats : Object.fromEntries(Object.entries(def.stats).map(([s, v]) => [s, 'hp str mag'.includes(s) ? Math.round(v * k) : v]));
+    const e = { def, name: def.name + (many ? ' ' + 'ABC'[n - 1] : ''), stats, hp: stats.hp, status: {}, beat: 0, x: spots[i][0], y: spots[i][1], dx: 0, oy: 0, gone: 0 };
     rules.nextPhase(e); return e;
   });
 }
@@ -174,7 +175,7 @@ function* heroTurn(u) {
     if (r === 4) { u.status.guard = Math.max(1, u.status.guard || 0); B.menu = null; yield* toolkit.announce(`${u.name} braces.`, 'guard', u); return finish({}, DEFEND); }
     if (r === 5) {
       B.menu = null; const speed = l => alive(l).reduce((s, h) => s + h.stats.spd, 0) / alive(l).length;
-      const ok = Math.random() < .55 + (speed(B.heroes) - speed(B.enemies)) * .03 + B.fleeTries++ * .15;
+      const ok = Math.random() < .55 + (speed(B.heroes) - speed(B.enemies)) * .03 + B.fleeTries++ * .15 - (B.chase || 0);
       B.message = ok ? 'Got away!' : "Couldn't get away!"; sfx(ok ? 'stairs' : 'deny');
       yield* wait(44); B.message = null; finish({}); return ok ? 'fled' : null;
     }
@@ -221,7 +222,7 @@ const confirm = function* () { yield* wait(10); while (!input.pressed('a') && !i
 
 function* rewards() {
   music(null); sfx('victory');
-  const sum = k => B.enemies.reduce((s, e) => s + e.def[k], 0), exp = sum('exp'), gold = sum('gold');
+  const sum = k => B.enemies.reduce((s, e) => s + e.def[k], 0), exp = Math.round(sum('exp') * (B.lesson || 1)), gold = sum('gold');
   game.gold += gold; B.message = `${B.lamps ? 'Seven lamps burn.' : B.hold ? 'You held.' : 'Victory!'} ${exp} EXP, ${gold} gold.`; yield* confirm();
   for (const d of B.enemies.flatMap(e => e.def.drops || [])) if (Math.random() < d.chance) { addItem(d.item, 1); sfx('chest'); B.message = `Found ${itemDef(d.item).name}.`; yield* confirm(); }
   for (const h of B.heroes) {
@@ -243,7 +244,7 @@ function* run() {
 
 export const battle = {
   /**
-   * params: { enemies:[id...], backdrop, music? } and, for a hero's own trial,
+   * params: { enemies:[id...], backdrop, music?, power?, lesson?, chase? } (the last three multiply enemy strength and EXP, and make fleeing harder) and, for a hero's own trial,
    *   party: ["wren"]                     only these heroes fight, fully rested
    *   hold:  { turns, label, end }        won by lasting that many enemy turns
    *   doom:  { lines, label, end }        lost when the enemy has taken that many turns; Rewrite wins lines back
@@ -252,7 +253,7 @@ export const battle = {
    */
   enter(p) {
     if (p.party) restParty();
-    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0, party: p.party, hold: p.hold && { ...p.hold, done: 0 }, lamps: p.lamps && { ...p.lamps, lit: p.lamps.count, glow: 0 }, doom: p.doom && { ...p.doom, left: p.doom.lines } });
+    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0, power: p.power, lesson: p.lesson, chase: p.chase, party: p.party, hold: p.hold && { ...p.hold, done: 0 }, lamps: p.lamps && { ...p.lamps, lit: p.lamps.count, glow: 0 }, doom: p.doom && { ...p.doom, left: p.doom.lines } });
     makeUnits(p.enemies); B.script = run(); music(p.music || 'battle');
   },
   update() {

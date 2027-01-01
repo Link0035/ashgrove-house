@@ -143,7 +143,7 @@ function drawWorld(c) {
   const m = worldMap(), x0 = 8, y0 = 8, k = 240 / m.w, blink = stats.frame >> 4 & 1;
   win(c, 0, 0, W, 136); c.drawImage(worldPicture(m), x0, y0, 240, m.h * k);
   const dot = ([x, y], col, r) => { const a = Math.round(x0 + x * k), b = Math.round(y0 + y * k); c.fillStyle = '#181828'; c.fillRect(a - r - 1, b - r - 1, r * 2 + 3, r * 2 + 3); c.fillStyle = col; c.fillRect(a - r, b - r, r * 2 + 1, r * 2 + 1); };
-  for (const p of knownPlaces()) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : '#f8f8f8', p.goal ? 2 : 1);
+  for (const p of knownPlaces()) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : p.gloom ? '#d070f0' : '#f8f8f8', p.goal ? 2 : 1);
   if (game.flags.has_airship && game.ride !== 'air') dot(game.airship || m.airship, '#f89858', 1);
   const me = whereabouts(), at = knownPlaces()[mapAt]; if (me && blink) dot(me, '#60f0f8', 1);
   if (at) {                                                     // the chosen place: a frame round it and its name beside it

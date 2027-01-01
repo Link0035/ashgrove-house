@@ -107,6 +107,21 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 There are 100: 9 bosses and 91 regular ones. The regular ones are 7 designs in 13 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
+## The gloom
+
+Six patches of dead, violet ground on the world map are optional danger zones (`glooms` in `world.json`, code in `js/gloom.js`). Enemies come from areas further on and are stronger than their kind (`power`), running away is harder, and striders do not stop there. In return fights give `bonus` times the EXP up to `level` (the party's average); each level above takes .35 off, down to a fifth, so no patch can be farmed for ever.
+
+| Patch | Where | By | Level |
+| --- | --- | --- | --- |
+| Snuffed Field | south-east of Wickhollow | foot | 6 |
+| Weeping Fen | west of Fern Hollow | foot | 8 |
+| Drowned Meadow | south-west of Saltmere | strider | 10 |
+| Cold Hearth | south of Emberholt | strider | 12 |
+| Unlit Wood | east of the Conclave | airship | 14 |
+| Lamp's End | beside the Hollow Spire | airship | 20 |
+
+The strengths were set so that a well-played party of the right level wins about six fights in a row on one bag of supplies, and one three levels short wins one or two. To move a patch, change its `at` and run `node tools/build-world.mjs`, which paints the ground.
+
 ## The world map
 
 `node tools/build-world.mjs` grows the 512x256 world from its `SEED`: moving plates raise ranges and open seas, coasts are warped, wind from the west leaves rain shadows, and rivers run downhill to the sea. It then sets out the towns, roads and landmarks and updates every map that leads to them. It refuses a world where the story cannot be finished with the travel it has granted. `--search 1 200` lists seeds that work.

@@ -15,6 +15,7 @@ import { dialogue } from './dialogue.js';
 import { battle } from './battle.js';
 import { menu } from './menu.js';
 import { tale } from './story.js';
+import { gloomProblems } from './gloom.js';
 import { shopState } from './shop.js';
 import { flight } from './flight.js';
 import { ending } from './ending.js';
@@ -43,7 +44,7 @@ function paintTitle() {
 
 try {
   await loadData(read);
-  const problems = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
+  const problems = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS, glooms: gloomProblems() });
   if (problems.length) throw new Error(problems.join('\n'));
   buildSprites(db.sprites); paintTitle(); initInput($('pad'));
   $('new').onclick = () => begin(false); $('continue').onclick = () => begin(true);

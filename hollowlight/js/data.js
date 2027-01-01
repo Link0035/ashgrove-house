@@ -103,6 +103,7 @@ export function validate(art) {
     }
     for (const z of m.encounters) { z.tiles.forEach(t => has('tiles', t, W)); z.groups.flat().forEach(e => has('enemies', e, W)); need(art.backdrops.includes(z.backdrop), `${W}: unknown backdrop "${z.backdrop}"`); }
   }
+  (art.glooms || []).forEach(p => need(false, p));
   const places = Object.values(db.maps).find(m => m.overworld)?.places || [];
   for (const [id, t] of Object.entries(db.tales)) {
     const W = `tales.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))); has('characters', id, 'tales.json');

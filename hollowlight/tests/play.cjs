@@ -306,7 +306,7 @@ const SCENARIOS = {
     await g.start(); await g.idle(); const tired = () => g.p.evaluate(() => hollowlight.party.game.party.forEach(h => { h.hp = 3; h.mp = 0; })), full = () => g.p.evaluate(() => hollowlight.party.game.party.every(h => h.hp === h.stats.hp && h.mp === h.stats.mp)), gold = v => g.p.evaluate(v => (v === undefined ? hollowlight.party.game.gold : hollowlight.party.game.gold = v), v);
     await tired(); await g.place('wickhollow', [8, 15], 'up'); await g.tap('z'); await g.talk(); assert(!(await full()), 'the well should not restore MP');
     await g.walk(20, 17); assert.equal((await g.at()).map, 'wick_inn'); await g.walk(3, 5); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Not tonight.'); assert.equal(await gold(), 60);
-    await g.tap('z'); const sleep = async pick => { for (let i = 0; i < 60; i++) { const c = await g.p.evaluate(() => hollowlight.dialogue.peek().choices); if (c) { await g.shot('inn'); while (await g.p.evaluate(() => { const d = hollowlight.dialogue.peek(); return d.choices[d.cursor]; }) !== pick) await g.tap('ArrowDown'); await g.tap('z'); break; } await g.tap('z'); } for (let i = 0; i < 100 && await g.state() === 'DIALOGUE'; i++) { await g.tap('z'); await g.p.waitForFunction(() => hollowlight.fade.done); } assert.equal(await g.state(), 'OVERWORLD'); };
+    await g.tap('z'); const sleep = async pick => { for (let i = 0; i < 60; i++) { const c = await g.p.evaluate(() => hollowlight.dialogue.peek().choices); if (c) { await g.shot('inn'); while (await g.p.evaluate(() => { const d = hollowlight.dialogue.peek(); return d.choices[d.cursor]; }) !== pick) await g.tap('ArrowDown'); await g.tap('z'); break; } await g.tap('z'); } for (let i = 0; i < 100 && await g.state() === 'DIALOGUE'; i++) { await g.tap('z'); await g.p.waitForFunction(() => hollowlight.fade.done); await g.p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); } assert.equal(await g.state(), 'OVERWORLD'); };      // two frames, or a late press would greet the innkeeper again and pay twice
     await sleep('Stay the night (10 gold)'); assert.equal(await gold(), 50); assert(await full(), 'not rested');
     await gold(3); await tired(); await g.tap('z'); await sleep('We cannot pay.'); assert.equal(await gold(), 3); assert(await full());
     await g.p.evaluate(() => { hollowlight.party.game.party.forEach(h => { h.hp = 1; }); hollowlight.db.enemies.rust_husk.stats.str = 900; hollowlight.machine.push('BATTLE', { enemies: ['rust_husk', 'rust_husk'], backdrop: 'field' }); }); await g.fight(); await g.talk(); assert.equal((await g.at()).map, 'wick_inn', 'should wake at the inn');
@@ -334,6 +334,28 @@ const SCENARIOS = {
       for (;;) { const b = await peek(); if (/^Counter/.test(b.message || '')) { hit = true; break; } if (b.menu && b.active === 'Bram') break; if (b.menu) { await g.choose('Defend'); await rest(); } else await g.p.waitForTimeout(40); }
     }
     assert(hit, 'no counter-attack'); await g.p.waitForFunction(t => hollowlight.battle.peek().enemies.reduce((a, b) => a + b) < t, total);
+  },
+  async 'the gloom: warning, harder fights, more EXP, and no striders'(g) {
+    await g.start(); await g.idle(); await g.p.evaluate(() => { const f = hollowlight.party.game.flags; f.chapter1_done = f.has_strider = true; });
+    const [y, edge, far] = await g.p.evaluate(() => { const { rows, glooms } = hollowlight.db.maps.world, [x, y] = glooms[0].at; let i = x; while (rows[y][i - 1] === 'G') i--; return [y, i, x]; });
+    await g.p.evaluate(() => { Math.random = () => .99; });                                     // no fights until we ask for one
+    await g.place('world', [edge - 1, y], 'right'); await g.tap('z'); assert.equal((await g.at()).ride, 'bird');
+    await g.tap('ArrowRight'); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); assert((await g.flags()).seen_snuffed_field); while (await g.state() === 'DIALOGUE') await g.tap('z');
+    await g.p.evaluate(() => { Math.random = () => 0; }); await g.walk(far, y); assert.equal(await g.state(), 'OVERWORLD', 'a battle started while riding');
+    await g.tap('z'); while (await g.state() === 'DIALOGUE') await g.tap('z'); assert.equal((await g.at()).ride, 'bird', 'got down in the gloom');
+    await g.p.evaluate(() => { Math.random = () => .99; }); await g.walk(edge - 1, y); await g.tap('z'); assert.equal((await g.at()).ride, null);
+    await g.walk(edge + 2, y); await g.shot('gloom'); await g.tap('z'); while (await g.state() === 'DIALOGUE') await g.tap('z'); assert.equal((await g.at()).ride, null, 'a strider came into the gloom');
+    await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); assert(await g.p.evaluate(() => localStorage.length > 0), 'the overworld must allow saving, here too'); await g.tap('x');
+    // one fight: the enemies have the patch's strength, and the EXP its bonus, which fades for a strong party
+    const sums = await g.p.evaluate(async () => {
+      const { gloomBattle, lesson } = await import('./js/gloom.js'), { db, machine, party, battle } = hollowlight, q = db.maps.world.glooms[0]; Math.random = () => 0; const fight = gloomBattle(q); machine.push('BATTLE', fight);
+      for (const e of Object.values(db.enemies)) if (e.stats) Object.assign(e, { keep: e.stats.hp }); window.expBefore = party.game.party[0].exp;
+      return { hp: fight.enemies.map(e => Math.round(db.enemies[e].stats.hp * q.power)), exp: Math.round(fight.enemies.reduce((s, e) => s + db.enemies[e].exp, 0) * q.bonus), early: lesson(q, q.level), late: lesson(q, q.level + 2), never: lesson(q, 60) };
+    });
+    await g.p.waitForFunction(() => hollowlight.battle.peek().menu); assert.deepEqual(await g.p.evaluate(() => hollowlight.battle.peek().enemies), sums.hp);
+    assert(sums.early === 1.5 && sums.late < 1 && sums.never === .2, 'the bonus does not fade'); await g.shot('gloom_fight');
+    await g.p.evaluate(() => { for (const h of hollowlight.party.game.party) { h.stats.str = h.stats.mag = 9000; h.stats.hp = h.hp = 9000; } });
+    await g.fight(); const won = await g.p.evaluate(() => { const { game, expFor } = hollowlight.party, h = game.party[0]; let n = h.exp; for (let l = 1; l < h.level; l++) n += expFor(l); return n; }); assert.equal(won, sums.exp, 'EXP bonus');
   },
   async 'striders: earned after chapter 1, cross rivers, never fight'(g) {
     await g.start(); await g.idle(); const ride = async () => (await g.at()).ride, enter = (x, y) => g.p.evaluate(([x, y]) => hollowlight.overworld.canEnter(x, y), [x, y]);

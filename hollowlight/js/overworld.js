@@ -8,7 +8,8 @@ import { drawActor } from './sprites.js';
 import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask } from './tiles.js';
 import { drawBird, shipSide } from './vehicles.js';
 import { flight, landingSpot, worldPicture } from './flight.js';
-import { text, textWidth, win } from './ui.js';
+import { text, textWidth, win, COL } from './ui.js';
+import { gloomAt, gloomBattle, gloomNote } from './gloom.js';
 import { knownPlaces } from './story.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -16,7 +17,7 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
 const TROT = 4, GALLOP = 8;
 
-let map, hero, npcs, trail, staged = false, bumpWait = 0, banner = 0, safeSteps = 0, pending = null;
+let map, hero, npcs, trail, staged = false, bumpWait = 0, banner = 0, gloom = null, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
 
 // ---- moving things ----
@@ -58,7 +59,7 @@ export function enterMap(id, at, facing) {
   hero = makeActor(null, at, facing);
   trail = game.party.slice(1).map(() => makeActor(null, at, facing));
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
-  banner = 150; safeSteps = 4; remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
+  banner = 150; safeSteps = 4; gloom = gloomAt(map, ...at); remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
 }
 /** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
 export function stage({ map: id, at, cast = [] }) {
@@ -101,8 +102,14 @@ function arrive() {
     fade.start(() => enterMap(t.to.map, t.to.at, t.to.facing));
     return true;
   }
+  const was = gloom; gloom = gloomAt(map, hero.x, hero.y);
+  if (gloom && gloom !== was) {
+    banner = 150; sfx('fall'); const flag = `seen_${gloom.id}`;
+    if (!game.flags[flag]) { game.flags[flag] = true; if (!game.ride) safeSteps = 3; hero.phase = 0; machine.push(State.DIALOGUE, { lines: gloom.text }); return true; }
+  }
   if (game.ride) return false;                                 // nothing can catch a strider
   if (safeSteps > 0) { safeSteps--; return false; }
+  if (gloom) { if (Math.random() >= gloom.rate) return false; startBattle(gloomBattle(gloom)); return true; }
   const name = tileAt(map, hero.x, hero.y).name, zone = map.encounters.find(z => z.tiles.includes(name) && (!z.near || z.near.includes(nearestPlace())));
   if (zone && Math.random() < zone.rate) {
     const group = zone.groups[Math.floor(Math.random() * zone.groups.length)];
@@ -136,6 +143,7 @@ function interact() {
 // ---- getting about ----
 /** Call the striders, or get down. Both need open ground. */
 function whistle() {
+  if (gloom) { sfx('deny'); machine.push(State.DIALOGUE, { lines: [game.ride ? 'The striders will not stop here.' : 'You whistle. Nothing comes. The striders know better.'] }); return; }
   if (!tileAt(map, hero.x, hero.y).land) { sfx('deny'); return; }
   game.ride = game.ride ? null : 'bird'; sfx(game.ride ? 'whistle' : 'dismount');
   gather(); playMusic();
@@ -147,7 +155,7 @@ function touchDown(at) {
   fade.start(() => {
     game.airship = at; game.ride = null; const [x, y] = landingSpot(map, ...at);
     Object.assign(hero, { x, y, px: x * TILE, py: y * TILE, facing: y > at[1] ? 'up' : y < at[1] ? 'down' : x > at[0] ? 'left' : 'right', moving: false, phase: 0 });
-    gather(); safeSteps = 4; remember(); playMusic();
+    gather(); safeSteps = 4; gloom = null; remember(); playMusic();
   });
 }
 
@@ -213,7 +221,7 @@ function drawNearby(c) {
   const w = 64, h = 48, x = W - w - 6, y = H - h - 6, clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v))), ox = clamp(hero.px / TILE - w / 2, map.w - w), oy = clamp(hero.py / TILE - h / 2, map.h - h);
   c.fillStyle = '#181828'; c.fillRect(x - 2, y - 2, w + 4, h + 4); c.fillStyle = '#f8f8f8'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.drawImage(worldPicture(map), ox, oy, w, h, x, y, w, h);
   const dot = ([tx, ty], col) => { const a = tx - ox, b = ty - oy; if (a < 2 || b < 2 || a > w - 3 || b > h - 3) return; c.fillStyle = '#181828'; c.fillRect(x + a - 2, y + b - 2, 5, 5); c.fillStyle = col; c.fillRect(x + a - 1, y + b - 1, 3, 3); };
-  for (const p of knownPlaces()) dot(p.at, p.goal ? '#f8d860' : '#f8f8f8');
+  for (const p of knownPlaces()) dot(p.at, p.goal ? '#f8d860' : p.gloom ? '#d070f0' : '#f8f8f8');
   if (mooring()) dot(mooring(), '#f89858'); if (stats.frame >> 4 & 1) dot([hero.x, hero.y], '#60f0f8');
 }
 export const overworld = {
@@ -252,8 +260,8 @@ export const overworld = {
     if (game.ride === 'air') { flight.draw(c); return; }
     drawMap(c); if (map.overworld && !staged && machine.current === State.OVERWORLD) drawNearby(c);
     if (banner > 0 && machine.current === State.OVERWORLD) {
-      const w = textWidth(map.name) + 24, y = 10 - Math.max(0, 12 - Math.min(banner, 150 - banner)) * 3;
-      win(c, (W - w) >> 1, y, w, 20); text(c, map.name, W / 2, y + 6, undefined, 'center');
+      const name = gloom ? gloom.name : map.name, note = gloom && gloomNote(gloom), w = Math.max(textWidth(name), note ? textWidth(note) : 0) + 24, y = 10 - Math.max(0, 12 - Math.min(banner, 150 - banner)) * (note ? 4 : 3);
+      win(c, (W - w) >> 1, y, w, note ? 33 : 20); text(c, name, W / 2, y + 6, undefined, 'center'); if (note) text(c, note, W / 2, y + 19, COL.bad, 'center');
     }
   },
   canEnter,

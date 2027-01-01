@@ -12,7 +12,7 @@ const R = {                                                    // colour ramps, 
   wood: ['#402818', '#684020', '#986030', '#c89050', '#e8c080'], stone: ['#303040', '#505064', '#78788c', '#a0a0b0', '#d0d0d8'],
   moss: ['#1c3848', '#2c5c50', '#4c8858', '#94bc68'], violet: ['#2c1c50', '#503078', '#8050a0', '#c08cc0'], ochre: ['#583040', '#985038', '#cc8840', '#f0c870'],
   roof: ['#581828', '#902838', '#c04848', '#e87860'], blue: ['#203058', '#305088', '#4878b8', '#80b0e0'], plaster: ['#a89078', '#d0b898', '#f0e0c0'],
-  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], snow: ['#8898c0', '#c0cce4', '#e4ecf8', '#ffffff'], abyss: ['#183880', '#2050a0', '#2c64b4'], dune: ['#b88850', '#dcb070', '#f0d098'], stream: ['#3878c8', '#4890e0', '#68b0f0', '#c0e8f8'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
+  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], snow: ['#8898c0', '#c0cce4', '#e4ecf8', '#ffffff'], abyss: ['#183880', '#2050a0', '#2c64b4'], gloom: ['#281c40', '#3c2c54', '#503c68', '#80708c', '#b8d0e0'], dune: ['#b88850', '#dcb070', '#f0d098'], stream: ['#3878c8', '#4890e0', '#68b0f0', '#c0e8f8'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
 };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47;
@@ -55,6 +55,12 @@ const water = (k, v, f) => { const r = rand(v * 57 + 3); k.px(0, 0, R.water[1], 
 const stream = (k, v, f) => { const r = rand(v * 71 + 3); k.px(0, 0, R.stream[1], 16, 16); for (let i = 0; i < 5; i++) { const x = r() * 15 | 0, y = ((r() * 16 | 0) + f * 4) % 14; k.px(x, y, R.stream[i % 2 ? 2 : 3], 1, 3); k.px(x + 1, y + 1, R.stream[0], 1, 2); } };
 const dunes = (k, v) => { const r = rand(v * 131 + 11); k.px(0, 0, R.dune[1], 16, 16); for (let i = 0; i < 3; i++) { const x = r() * 6 | 0, y = 2 + i * 5 + (r() * 2 | 0); for (let j = 0; j < 9; j++) { const h = Math.round(Math.sin(j / 8 * Math.PI) * 1.6); k.px(x + j, y - h, R.dune[2]); k.px(x + j, y - h + 1, R.dune[0]); } } };
 const deepSea = (k, v, f) => { const r = rand(v * 37 + 5); k.px(0, 0, R.abyss[1], 16, 16); for (let i = 0; i < 3; i++) { const x = ((r() * 16 | 0) + f * 2) % 12, y = i * 5 + 2 + (r() * 2 | 0); k.px(x, y, R.abyss[2], 4, 1); k.px(x + 2, y + 1, R.abyss[0], 4, 1); } };
+const gloomy = (k, v) => {                                     // dead ground: violet earth, grey stalks, a pale bloom here and there
+  const r = rand(v * 211 + 3); k.px(0, 0, R.gloom[1], 16, 16);
+  for (let i = 0; i < 6; i++) { const x = r() * 13 | 0, y = r() * 15 | 0; k.px(x, y, R.gloom[i % 2 ? 0 : 2], 3, 1); }
+  for (let i = 0; i < 3; i++) { const x = 1 + r() * 13 | 0, y = 4 + r() * 11 | 0; k.px(x, y - 3, R.gloom[3], 1, 4); k.px(x + 1, y - 4, R.gloom[3]); k.px(x - 1, y - 1, R.gloom[0]); }
+  if (v === 2) { k.px(11, 4, R.gloom[4], 2, 1); k.px(11, 5, R.gloom[0], 2, 1); }
+};
 const planks = k => { for (let y = 0; y < 16; y += 4) { k.px(0, y, R.wood[3], 16, 4); k.px(0, y + 3, R.wood[2], 16, 1); k.px(y % 8 ? 4 : 12, y, R.wood[2], 1, 4); } };
 const caveFloor = (k, v) => { const r = rand(v * 91 + 7); k.px(0, 0, R.cave[2], 16, 16); for (let i = 0; i < 6; i++) { const x = r() * 13 | 0, y = r() * 14 | 0; k.px(x, y, R.cave[3], 3, 1); k.px(x, y + 1, R.cave[1], 3, 1); } };
 
@@ -102,6 +108,7 @@ const FLAT = {
   sand: blend(grass, speck(R.sand, 1), [R.sand[0]], 1),
   water: blend(grass, water, ['#e8f8f8', R.water[0]]),
   deep: blend(water, deepSea, [R.abyss[2], R.abyss[2]]),
+  gloom: blend(grass, gloomy, [R.gloom[0], R.gloom[2]]),
   desert: blend(grass, dunes, [R.dune[0], R.dune[1]]),
   rock: blend(grass, speck(R.rock, 2), [R.rock[1], R.rock[1]]),
   swamp: (k, v) => { grass(k, v); k.ball(5, 6, 5, 3, ['#305848', '#3c6c50', '#588860']); k.ball(11, 12, 5, 3, ['#305848', '#3c6c50', '#588860']); for (const [x, y] of [[3, 1], [12, 5], [7, 9]]) { k.px(x, y, '#28583c', 1, 5); k.px(x + 2, y + 1, '#80a050', 1, 4); } },
@@ -292,10 +299,10 @@ export function drawLights(c, ambient, lights, w, h) {
 }
 
 // ---- battle backdrops ----
-export const BACKDROPS = ['field', 'forest', 'cave', 'tower', 'snow', 'page', 'night'];
+export const BACKDROPS = ['field', 'forest', 'cave', 'tower', 'snow', 'page', 'night', 'gloom'];
 export const backdrop = name => memo('bg|' + name, () => {
-  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'], snow: ['#283058', '#405084', '#6880b0', '#a0b8d4'], page: ['#b8a8a8', '#d4c8b8', '#e8e0cc', '#f4f0e0'], night: ['#100c34', '#18144c', '#241c64', '#3c2c7c', '#604090'] }[name];
-  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : name === 'snow' ? R.snow : name === 'night' ? ['#1c1848', '#28245c', '#383074', '#4c4490'] : name === 'page' ? ['#c8bcb0', '#e0d8c8', '#f0ecdc', '#f8f4e8'] : R.grass, hz = 78, r = rand(12);
+  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'], snow: ['#283058', '#405084', '#6880b0', '#a0b8d4'], page: ['#b8a8a8', '#d4c8b8', '#e8e0cc', '#f4f0e0'], night: ['#100c34', '#18144c', '#241c64', '#3c2c7c', '#604090'], gloom: ['#1c1838', '#2c2450', '#483868', '#70587c', '#a88090'] }[name];
+  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : name === 'snow' ? R.snow : name === 'night' ? ['#1c1848', '#28245c', '#383074', '#4c4490'] : name === 'gloom' ? R.gloom.slice(0, 4) : name === 'page' ? ['#c8bcb0', '#e0d8c8', '#f0ecdc', '#f8f4e8'] : R.grass, hz = 78, r = rand(12);
   const band = (ramp, t, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length + dith(x, y))))];
   k.each((x, y) => y < hz ? band(sky, y / hz, x, y) : null);
   if (name === 'field') {
@@ -321,6 +328,14 @@ export const backdrop = name => memo('bg|' + name, () => {
     k.each((x, y) => { const h = 66 + Math.sin(x * .06) * 3 + Math.sin(x * .17) * 1.5; return y > h && y < hz + 3 ? (y < h + 1.5 ? '#302870' : '#141040') : null; });
     for (const [x, y] of [[14, 72], [52, 70], [87, 74], [126, 71], [163, 74], [201, 70], [239, 73]]) { k.px(x - 1, y, '#c87038', 3, 1); k.px(x, y - 1, '#c87038', 1, 3); k.px(x, y, '#f8e890'); }
     k.px(0, hz, '#605098', 256, 1); k.px(0, hz + 1, '#383074', 256, 2);
+  } else if (name === 'gloom') {                                 // dead trees against a light that is not coming back
+    k.each((x, y) => { const h = 62 + Math.sin(x * .045) * 5 + Math.sin(x * .15) * 1.5; return y > h && y < hz + 3 ? '#3c3058' : null; });
+    for (let i = 0; i < 9; i++) {
+      const x = 8 + i * 30 + r() * 10 | 0, top = 14 + r() * 22 | 0, near = i % 2, col = near ? '#1c1434' : '#302450';
+      k.each((a, b) => (Math.abs(a - x - Math.sin(b * .12 + i) * 2) < 1 + (b - top) * (near ? .07 : .045) ? col : null), x - 9, top, x + 10, hz + 3);
+      for (let j = 0; j < 5; j++) { const s = j % 2 ? 1 : -1, y = top + 6 + j * 8; for (let n = 0; n < 15 - j; n++) k.px(x + s * n | 0, y - n * .8 | 0, col, 2, n < 6 ? 2 : 1); }
+    }
+    for (let i = 0; i < 7; i++) { k.px(14 + i * 37, hz - 3 - i % 3, '#b8d0e0', 2, 1); }
   } else if (name === 'page') {                                  // lines of writing that fade towards the top
     for (let y = 8; y < hz; y += 9) { let x = 10 + r() * 8 | 0; while (x < 244) { const w = 5 + r() * 20 | 0; k.px(x, y, y < 30 ? '#c4b8b0' : y < 56 ? '#a898a4' : '#80708c', Math.min(w, 246 - x), 2); x += w + 5; } }
     k.px(24, 0, '#d89090', 1, hz + 2); k.px(0, hz, '#907c90', 256, 1); k.px(0, hz + 1, '#d4c8b8', 256, 2);

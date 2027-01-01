@@ -219,6 +219,13 @@ if (process.argv[2] === '--search') {                          // --search from 
   map.places.forEach((p, k) => { p.at = pt(r.places[p.id]); map.props[k].at = p.at; map.triggers[k].at = p.at; });
   const free = (x, y) => [[3, 2], [-3, 2], [4, 1], [-4, 1], [2, 3], [-2, 3], [0, 4], [3, 4]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => '.,*'.includes(r.rows[b][a]) && '.,*:'.includes(r.rows[b + 1][a]));
   map.airship = free(...pt(r.places.emberholt)); if (!map.airship) throw new Error('No room to moor the airship');
+  // the gloom: blots of dead ground with a ragged edge. They never cover a road, water or rock.
+  const { fbm } = makeNoise(SEED + 9);
+  for (const { id, at: [x, y], r: size } of map.glooms) {
+    let n = 0; const roads = [...map.props, { at: map.airship }].map(p => p.at);
+    for (let b = y - 12; b <= y + 12; b++) for (let a = x - 12; a <= x + 12; a++) if (inside(a, b) && Math.hypot(a - x, (b - y) * 1.15) < size + fbm(a, b, 5, 700, 2) * 2.5 && '.,*fnpmsoe'.includes(r.rows[b][a])) { r.rows[b] = r.rows[b].slice(0, a) + 'G' + r.rows[b].slice(a + 1); n++; if (roads.some(p => Math.hypot(p[0] - a, p[1] - b) < 3)) throw new Error(`${id} is too close to a place`); }
+    if (n < size * size * 2) throw new Error(`${id} has no room`);
+  }
   write('world.json', map, r.rows);
   for (const f of readdirSync(DATA)) if (f !== 'world.json') { const text = readFileSync(DATA + f, 'utf8'), id = map.places.find((p, k) => map.triggers[k].to?.map === f.replace('.json', ''))?.id; if (id) { const [x, y] = pt(r.places[id]); writeFileSync(DATA + f, text.replace(/("map": "world",\s*"at": )\[[^\]]*\]/g, `$1[${x}, ${y + 1}]`)); } }
   console.log(`world.json: ${W}x${H}, ${N - (r.count['~'] || 0) - (r.count.d || 0)} land tiles, ${r.count.w} river tiles, ${r.bridges} bridge tiles`);

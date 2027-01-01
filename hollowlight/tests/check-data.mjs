@@ -10,10 +10,11 @@ const { spriteProblems } = await import('../js/sprites.js');
 const { monsterNames, monsterColors, creatureProblems } = await import('../js/monsters.js');
 const { birdProblems } = await import('../js/vehicles.js');
 const { sceneryProblems } = await import('../js/art/scenery.js');
+const { gloomProblems } = await import('../js/gloom.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
 const { songNames, songProblems } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
-const bad = songProblems().concat(validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS }));
+const bad = songProblems().concat(validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS, glooms: gloomProblems() }));
 
 // Regular enemies: every one lives somewhere, and within a design each later colour is stronger than the one before.
 const regular = Object.entries(db.enemies).filter(([, e]) => e.stats && !e.boss), met = new Set(Object.values(db.maps).flatMap(m => m.encounters.flatMap(z => z.groups.flat()))), last = {}, looks = new Set();

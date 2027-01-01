@@ -22,5 +22,6 @@ export const whereabouts = () => game.where.map === worldMap().id ? game.where.a
 /** Places to mark on the world map: visited ones, plus wherever the current chapter leads. */
 export function knownPlaces() {
   const goals = [...chapter()?.places || [], ...game.party.map(h => tale(h.id)).filter(t => t.step && t.open).map(t => t.step.place)];
-  return worldMap().places.filter(p => game.flags[`seen_${p.id}`] || goals.includes(p.id)).map(p => ({ ...p, goal: goals.includes(p.id) }));
+  const dark = (worldMap().glooms || []).filter(g => game.flags[`seen_${g.id}`]).map(g => ({ id: g.id, name: g.name, at: g.at, goal: false, gloom: true }));
+  return worldMap().places.filter(p => game.flags[`seen_${p.id}`] || goals.includes(p.id)).map(p => ({ ...p, goal: goals.includes(p.id) })).concat(dark);
 }
