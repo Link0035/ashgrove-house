@@ -24,13 +24,23 @@
     {"type": "bed", "at": [12, 2]},
     {"type": "candles", "at": [9, 2]},
     {"type": "table", "at": [9, 6]},
-    {"type": "barrel", "at": [1, 8]}
+    {"type": "barrel", "at": [1, 8]},
+    {"type": "note", "at": [9, 6], "offset": [2, -14], "if": {"wren_1": true, "note_ember": false}}
   ],
   "npcs": [
     {"id": "ember_inn_keeper", "sprite": "woman", "at": [3, 3], "facing": "down", "dialogue": "shops#ember_inn"},
     {"id": "ember_guest", "sprite": "traveller", "at": [12, 7], "facing": "left", "dialogue": "shops#ember_guest"},
-    {"id": "ember_guest2", "sprite": "villager", "at": [6, 8], "facing": "up", "dialogue": "shops#ember_guest2"}
+    {"id": "ember_guest2", "sprite": "villager", "at": [6, 8], "facing": "up", "dialogue": "shops#ember_guest2"},
+    {
+      "id": "ilse",
+      "sprite": "ilse",
+      "at": [8, 7],
+      "facing": "down",
+      "dialogue": "bram#ilse2",
+      "if": {"bram_1": true, "bram_2": false}
+    }
   ],
   "rest": true,
-  "triggers": [{"kind": "door", "at": [4, 9], "to": {"map": "emberholt", "at": [5, 7], "facing": "down"}}]
+  "triggers": [{"kind": "door", "at": [4, 9], "to": {"map": "emberholt", "at": [5, 7], "facing": "down"}}],
+  "spots": [{"at": [9, 6], "dialogue": "wren#note_ember", "if": {"wren_1": true, "note_ember": false}}]
 }

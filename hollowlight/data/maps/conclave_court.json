@@ -1,0 +1,47 @@
+{
+  "id": "conclave_court",
+  "name": "The Court",
+  "music": "town",
+  "light": [{"if": {"chapter5_done": true}, "ambient": "#b0a8b8"}, {"ambient": "#70689c"}],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SgggggggggggggS",
+    "SSSSSSSgSSSSSSS"
+  ],
+  "props": [
+    {"type": "brazier", "at": [2, 3], "state": [{"if": {"chapter5_done": true}, "state": "lit"}]},
+    {"type": "font", "at": [12, 3], "state": [{"if": {"chapter5_done": true}, "state": "lit"}]},
+    {"type": "tomes", "at": [4, 2]},
+    {"type": "tomes", "at": [9, 2]},
+    {"type": "candles", "at": [3, 7]},
+    {"type": "candles", "at": [11, 7]}
+  ],
+  "npcs": [
+    {"id": "hale", "sprite": "provost", "at": [7, 3], "facing": "down", "dialogue": "sable#hale_any"},
+    {"id": "master_b", "sprite": "fire_mage", "at": [5, 4], "facing": "down", "dialogue": "sable#students_after"},
+    {"id": "master_w", "sprite": "glass_mage", "at": [9, 4], "facing": "down", "dialogue": "sable#students_after"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [7, 11], "to": {"map": "conclave_hall", "at": [8, 2], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [1, 7],
+      "size": [13, 1],
+      "if": {"examined": false},
+      "battle": {"enemies": ["examiner"], "backdrop": "tower", "music": "boss", "party": ["sable"]},
+      "before": "sable#hearing",
+      "after": "sable#verdict",
+      "flag": "examined",
+      "retry": {"at": [7, 9], "facing": "up", "dialogue": "sable#again"}
+    }
+  ]
+}

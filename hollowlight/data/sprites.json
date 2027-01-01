@@ -234,5 +234,63 @@
     "legs": "#544868",
     "boots": "#3c2438",
     "trim": "#a8603c"
+  },
+  "ilse": {
+    "head": "ponytail",
+    "body": "plate",
+    "hair": ["#34203c", "#8c4438", "#d88c58"],
+    "cloth": ["#3c4068", "#7c84a8", "#d4d4cc"],
+    "cape": ["#4c1c44", "#8c3050", "#d07868"],
+    "legs": "#5c5c84",
+    "boots": "#3c2c40",
+    "trim": "#b87848"
+  },
+  "frost_guard": {
+    "head": "short",
+    "body": "plate",
+    "hair": ["#5878b0", "#98c0dc", "#e8f8f4"],
+    "cloth": ["#4464a0", "#88b4d8", "#e4f8f8"],
+    "cape": ["#3c5490", "#6c98c8", "#b8e0ec"],
+    "legs": "#6c94c4",
+    "boots": "#4c6ca8",
+    "trim": "#c8ecf4",
+    "skin": ["#78a4cc", "#c4e4f0"]
+  },
+  "keep_guard": {
+    "head": "short",
+    "body": "plate",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#3c4068", "#7c84a8", "#d4d4cc"],
+    "cape": ["#4c1c44", "#8c3050", "#d07868"],
+    "legs": "#5c5c84",
+    "boots": "#3c2c40",
+    "trim": "#b87848"
+  },
+  "clerk": {
+    "head": "goggles",
+    "body": "coat",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#3c3450", "#686078", "#b0a4b0"],
+    "legs": "#4c3868",
+    "boots": "#3c2448",
+    "trim": "#f0d890"
+  },
+  "provost": {
+    "head": "elder",
+    "body": "robe",
+    "hair": ["#78789c", "#c4c4cc", "#f8f4e4"],
+    "cloth": ["#2c2048", "#584880", "#a890c0"],
+    "boots": "#3c2448",
+    "trim": "#f4cc58"
+  },
+  "librarian": {
+    "head": "long",
+    "body": "robe",
+    "hair": ["#9890a8", "#d4ccd0", "#fcf8ec"],
+    "cloth": ["#3c2c58", "#7c6498", "#c4a8c8"],
+    "legs": "#3c2c58",
+    "boots": "#4c2c58",
+    "trim": "#f4ecd0",
+    "skin": ["#a86860", "#ecc0a0"]
   }
 }

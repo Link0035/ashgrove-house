@@ -68,7 +68,13 @@
       "goto": "wick_item_bye"
     },
     "wick_item_bye": {"speaker": "Tilly", "portrait": "grocer", "text": ["Mind the step. And the dark."]},
-    "wick_magic": {"branch": [{"if": {"met_wick_magic": false}, "goto": "wick_magic_first"}, {"goto": "wick_magic_1"}]},
+    "wick_magic": {
+      "branch": [
+        {"if": {"met_wick_magic": false}, "goto": "wick_magic_first"},
+        {"if": {"chapter1_done": true, "sable_1": false}, "goto": "sable#letter1"},
+        {"goto": "wick_magic_1"}
+      ]
+    },
     "wick_magic_first": {
       "speaker": "Quill",
       "portrait": "hedge_mage",
@@ -141,6 +147,7 @@
     "fern_magic": {
       "branch": [
         {"if": {"met_fern_magic": false}, "goto": "fern_magic_first"},
+        {"if": {"has_strider": true, "maeve_1": false}, "goto": "maeve#wen"},
         {"if": {"has_strider": true}, "goto": "fern_magic_1"},
         {"goto": "fern_magic_2"}
       ]
@@ -231,7 +238,13 @@
       "goto": "salt_item_bye"
     },
     "salt_item_bye": {"speaker": "Mr. Ebb", "portrait": "chandler", "text": ["Sign here. No, nobody ever does."]},
-    "salt_magic": {"branch": [{"if": {"met_salt_magic": false}, "goto": "salt_magic_first"}, {"goto": "salt_magic_1"}]},
+    "salt_magic": {
+      "branch": [
+        {"if": {"met_salt_magic": false}, "goto": "salt_magic_first"},
+        {"if": {"chapter3_done": true, "sable_1": true, "sable_2": false}, "goto": "sable#letter2"},
+        {"goto": "salt_magic_1"}
+      ]
+    },
     "salt_magic_first": {
       "speaker": "Isolde",
       "portrait": "glass_mage",
@@ -301,6 +314,7 @@
     "ember_magic": {
       "branch": [
         {"if": {"met_ember_magic": false}, "goto": "ember_magic_first"},
+        {"if": {"maeve_1": true, "maeve_2": false}, "goto": "maeve#cole"},
         {"if": {"has_airship": true}, "goto": "ember_magic_1"},
         {"goto": "ember_magic_2"}
       ]
@@ -347,7 +361,7 @@
       "text": ["Up the hall, blankets in the chest. Sleep well."],
       "pay": 10,
       "rest": true,
-      "goto": "wick_inn_wake"
+      "goto": "wick_inn_night"
     },
     "wick_inn_wake": {"text": ["Morning, or what passes for it. Bram took the floor, and says he prefers it.", "HP and MP are full."]},
     "wick_inn_stable": {
@@ -355,7 +369,7 @@
       "portrait": "innkeeper",
       "text": ["Then sweep the hearth and we are even. Go on, up you go."],
       "rest": true,
-      "goto": "wick_inn_wake"
+      "goto": "wick_inn_night"
     },
     "wick_inn_no": {"speaker": "Marta", "portrait": "innkeeper", "text": ["The fire is free, at least."]},
     "fern_inn": {
@@ -374,7 +388,7 @@
       "text": ["Up the hall, blankets in the chest. Sleep well."],
       "pay": 18,
       "rest": true,
-      "goto": "fern_inn_wake"
+      "goto": "fern_inn_night"
     },
     "fern_inn_wake": {"text": ["The birds started at dawn.", "HP and MP are full."]},
     "fern_inn_stable": {
@@ -382,7 +396,7 @@
       "portrait": "host",
       "text": ["No money? You can sleep in the loft. The birds will not charge you."],
       "rest": true,
-      "goto": "fern_inn_wake"
+      "goto": "fern_inn_night"
     },
     "fern_inn_no": {"speaker": "Nan Osk", "portrait": "host", "text": ["The fire is free, at least."]},
     "salt_inn": {
@@ -401,7 +415,7 @@
       "text": ["Up the hall, blankets in the chest. Sleep well."],
       "pay": 28,
       "rest": true,
-      "goto": "salt_inn_wake"
+      "goto": "salt_inn_night"
     },
     "salt_inn_wake": {"text": ["The bell rang twice. Nobody mentions it at breakfast.", "HP and MP are full."]},
     "salt_inn_stable": {
@@ -409,7 +423,7 @@
       "portrait": "innkeeper",
       "text": ["Keep it. Half the town is out of work. There is soup, too."],
       "rest": true,
-      "goto": "salt_inn_wake"
+      "goto": "salt_inn_night"
     },
     "salt_inn_no": {"speaker": "Joss", "portrait": "innkeeper", "text": ["The fire is free, at least."]},
     "ember_inn": {
@@ -428,7 +442,7 @@
       "text": ["Up the hall, blankets in the chest. Sleep well."],
       "pay": 40,
       "rest": true,
-      "goto": "ember_inn_wake"
+      "goto": "ember_inn_night"
     },
     "ember_inn_wake": {"text": ["Everyone is warm for the first time in weeks. Sable has to be woken twice.", "HP and MP are full."]},
     "ember_inn_stable": {
@@ -436,7 +450,7 @@
       "portrait": "woman",
       "text": ["Put your purse away, there is nothing in it. Beds are warm anyway."],
       "rest": true,
-      "goto": "ember_inn_wake"
+      "goto": "ember_inn_night"
     },
     "ember_inn_no": {"speaker": "Greta", "portrait": "woman", "text": ["The fire is free, at least."]},
     "wick_guest": {"branch": [{"if": {"lamp_lit": true}, "goto": "wick_guest_2"}, {"goto": "wick_guest_1"}]},
@@ -448,6 +462,10 @@
     "salt_guest_1": {"text": ["\"The man in the coat had your chair. He sat all night with his back to the window.\""]},
     "salt_guest_2": {"text": ["\"I slept with the curtains open. First time in twelve nights.\""]},
     "ember_guest": {"text": ["\"I sell to every shop on the coast. They all pay half. If you find something you cannot use, take the half.\""]},
-    "ember_guest2": {"text": ["\"Something in the foundry knocks. Three knocks, then it waits. Nobody has knocked back.\""]}
+    "ember_guest2": {"text": ["\"Something in the foundry knocks. Three knocks, then it waits. Nobody has knocked back.\""]},
+    "wick_inn_night": {"branch": [{"if": {"chapter1_done": true, "night_wren": false}, "goto": "wren#night"}, {"goto": "wick_inn_wake"}]},
+    "fern_inn_night": {"branch": [{"if": {"has_strider": true, "night_bram": false}, "goto": "bram#night"}, {"goto": "fern_inn_wake"}]},
+    "salt_inn_night": {"branch": [{"if": {"chapter3_done": true, "night_sable": false}, "goto": "sable#night"}, {"goto": "salt_inn_wake"}]},
+    "ember_inn_night": {"branch": [{"if": {"met_ottoline": true, "night_maeve": false}, "goto": "maeve#night"}, {"goto": "ember_inn_wake"}]}
   }
 }

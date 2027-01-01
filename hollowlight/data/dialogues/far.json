@@ -1,29 +1,24 @@
 {
   "id": "far",
-  "start": [{"goto": "conclave"}],
+  "start": [{"goto": "spire"}],
   "nodes": {
-    "conclave": {
-      "text": [
-        "The Conclave. The great doors are sealed, and a card is pinned to them: \"The hearing of Sable has been postponed.\"",
-        "Sable reads it twice. \"They spelled my name right. That is worse.\""
-      ]
-    },
-    "oathkeep": {
-      "text": [
-        "Oathkeep. The gate is frozen shut. One post on the wall stands empty.",
-        "Bram looks at it for a long time, and says nothing."
-      ]
-    },
-    "library": {
-      "text": [
-        "The Unwritten Library. The doors have no handles on this side.",
-        "\"We are early,\" says Maeve. \"That has never happened before.\""
-      ]
-    },
     "spire": {
+      "branch": [
+        {"if": {"chapter5_done": true, "chapter6_done": true, "chapter7_done": true, "wren_done": true}, "goto": "spire_near"},
+        {"goto": "spire_far"}
+      ]
+    },
+    "spire_far": {
       "text": [
         "Hollow Spire. There is no door at all, only a lantern on the ground, still warm.",
         "Wren picks it up. The other lamps will have to come first."
+      ]
+    },
+    "spire_near": {
+      "text": [
+        "Hollow Spire. The lantern on the ground is hot now. Far up in the dark a window lights, and then another, lower down.",
+        "Something in there is building a stair. It is not finished yet.",
+        "\"He can hear us,\" says Wren. \"Good.\""
       ]
     }
   }

@@ -1,0 +1,33 @@
+{
+  "id": "lamp_top",
+  "name": "The Lamp Room",
+  "music": "cave",
+  "light": [{"if": {"wren_done": true}, "ambient": "#a898a8"}, {"ambient": "#5c5088"}],
+  "rows": [
+    "             ",
+    "  SSSSSSSSS  ",
+    " SSSSSSSSSSS ",
+    " SgggggggggS ",
+    "SgggggggggggS",
+    "SgggggggggggS",
+    "SgggggggggggS",
+    "SgggggggggggS",
+    " SgggggggggS ",
+    " SSSSSgSSSSS "
+  ],
+  "props": [{"type": "bigflame", "at": [5, 3], "state": [{"if": {"wren_done": true}, "state": "lit"}], "dialogue": "wren#flame", "if": {}}],
+  "triggers": [
+    {"kind": "stairs", "at": [6, 9], "to": {"map": "lamp_stair", "at": [5, 3], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [1, 6],
+      "size": [11, 1],
+      "if": {"shade_fought": false},
+      "battle": {"enemies": ["shade"], "backdrop": "tower", "music": "boss", "party": ["wren"]},
+      "before": "wren#before",
+      "after": "wren#after",
+      "flag": "shade_fought",
+      "retry": {"at": [6, 8], "facing": "up", "dialogue": "wren#again"}
+    }
+  ]
+}

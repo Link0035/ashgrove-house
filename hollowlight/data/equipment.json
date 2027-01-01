@@ -169,7 +169,8 @@
     "slot": "accessory",
     "for": ["wren", "sable", "bram", "maeve"],
     "stats": {"mag": 5, "res": 6, "mp": 12, "spd": 2},
-    "desc": "Salt never quite dries on it."
+    "desc": "Salt never quite dries on it.",
+    "unique": true
   },
   "duel_rapier": {
     "name": "Duelling Rapier",
@@ -359,5 +360,38 @@
     "stats": {"str": 4},
     "price": 520,
     "desc": "Too tight. That is how it works."
+  },
+  "lamplighters_flask": {
+    "name": "Lamplighter's Flask",
+    "slot": "accessory",
+    "for": ["wren"],
+    "stats": {"hp": 25, "str": 4, "spd": 3},
+    "unique": true,
+    "desc": "Still full. He must have been saving it."
+  },
+  "twin_seal": {
+    "name": "Twin Seal",
+    "slot": "accessory",
+    "for": ["sable"],
+    "stats": {"mp": 15, "str": 3, "mag": 5},
+    "unique": true,
+    "desc": "The Conclave's seal, with a second box scratched in."
+  },
+  "wardens_plate": {
+    "name": "Warden's Plate",
+    "slot": "accessory",
+    "for": ["bram"],
+    "stats": {"hp": 30, "def": 4, "res": 5},
+    "resist": ["ice"],
+    "unique": true,
+    "desc": "Blank brass, polished bright. Halves ice damage."
+  },
+  "blank_book": {
+    "name": "Blank Book",
+    "slot": "accessory",
+    "for": ["maeve"],
+    "stats": {"mp": 20, "mag": 5, "spd": 2},
+    "unique": true,
+    "desc": "Nothing in it at all. She is delighted."
   }
 }

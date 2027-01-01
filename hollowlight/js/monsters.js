@@ -3,7 +3,7 @@ import { CREATURES } from './art/creatures.js';
 import { Pixels, gridProblems, rows } from './art/grid.js';
 
 /** Which 16x16 patch of each enemy shows its face in the turn order: x, y, and pixels skipped (1 = none). */
-const FACES = { gloop: [32, 1, 2], bat: [31, 16, 1], thorn: [34, 8, 2], wisp: [27, 20, 1], husk: [32, 5, 1], crag: [47, 26, 1], moth: [43, 17, 1], queen: [41, 17, 1], angler: [57, 24, 2], golem: [48, 18, 1] };
+const FACES = { gloop: [32, 1, 2], bat: [31, 16, 1], thorn: [34, 8, 2], wisp: [27, 20, 1], husk: [32, 5, 1], crag: [47, 26, 1], moth: [43, 17, 1], queen: [41, 17, 1], angler: [57, 24, 2], golem: [48, 18, 1], shade: [36, 15, 1], examiner: [27, 11, 2], sentinel: [41, 12, 1], lastpage: [37, 21, 1] };
 export const monsterNames = () => Object.keys(FACES);
 /** Palette names an art entry offers, e.g. ['base', 'salt']. */
 export const monsterColors = art => Object.keys(CREATURES[art]?.colors || {});

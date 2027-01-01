@@ -1,0 +1,164 @@
+{
+  "$schema": "schema/tales.schema.json",
+  "wren": {
+    "title": "The Flame That Leaned",
+    "steps": [
+      {
+        "goal": "Look closely at the Great Lamp in Wickhollow.",
+        "done": ["wren_1"],
+        "place": "wickhollow",
+        "if": {"chapter1_done": true}
+      },
+      {
+        "goal": "Find what the lamplighter left at the inns of Fernreach, Saltmere and Emberholt.",
+        "done": ["note_fern", "note_salt", "note_ember"],
+        "place": "fernreach",
+        "if": {"has_strider": true}
+      },
+      {"goal": "Climb the Great Lamp in Wickhollow.", "done": ["wren_done"], "place": "wickhollow"}
+    ],
+    "paths": {
+      "kindle": {
+        "command": {
+          "name": "Lanternfall",
+          "desc": "Spend Momentum to strike every enemy. Three stacks also knock them back.",
+          "target": "enemies",
+          "power": [13, 20, 29]
+        },
+        "ending": "It was never her fault. Her shadow walks where shadows should.",
+        "story": "Keeper of the Great Lamp. On her way to have words with the last one."
+      },
+      "burn": {
+        "command": {
+          "name": "Wickburn",
+          "desc": "Spend Momentum on one fiery blow. Three stacks also knock the enemy back.",
+          "power": [19, 30, 44],
+          "element": "fire"
+        },
+        "ending": "It was never her fault. She burned the thought, and kept the heat.",
+        "story": "Keeper of the Great Lamp. She has a list of things to shout at the last one."
+      }
+    }
+  },
+  "sable": {
+    "title": "One Box Only",
+    "steps": [
+      {
+        "goal": "Quill, in Wickhollow's magic shop, has a letter for Sable.",
+        "done": ["sable_1"],
+        "place": "wickhollow",
+        "if": {"chapter1_done": true}
+      },
+      {
+        "goal": "Isolde, in Saltmere's magic shop, has another letter.",
+        "done": ["sable_2"],
+        "place": "saltmere",
+        "if": {"chapter3_done": true}
+      },
+      {
+        "goal": "Answer for two schools of magic at the Conclave.",
+        "done": ["chapter5_done"],
+        "place": "conclave",
+        "if": {"has_airship": true}
+      }
+    ],
+    "paths": {
+      "chair": {
+        "command": {
+          "name": "Both Hands",
+          "desc": "Cast two spells, the second free. Her next turn is hardly slower.",
+          "delay": 1.05
+        },
+        "ending": "She sits on the court that threw her out, and redraws its forms.",
+        "story": "Holds a chair at the Conclave, in both schools. Has not yet sat still in it."
+      },
+      "free": {
+        "command": {
+          "name": "Open Door",
+          "desc": "Cast two spells: one at half cost, one free. Her next turn is slower.",
+          "discount": 0.5
+        },
+        "ending": "She turned the chair down, and had the doors taken off.",
+        "story": "Turned down a chair at the Conclave. Teaches anyone it ever turned away."
+      }
+    }
+  },
+  "bram": {
+    "title": "The Empty Post",
+    "steps": [
+      {
+        "goal": "Somebody at the inn in Fernreach knows Bram's shield.",
+        "done": ["bram_1"],
+        "place": "fernreach",
+        "if": {"has_strider": true}
+      },
+      {"goal": "Meet Ilse again at the inn in Emberholt.", "done": ["bram_2"], "place": "emberholt"},
+      {
+        "goal": "Light the beacon of Oathkeep, and hold its gate.",
+        "done": ["chapter6_done"],
+        "place": "oathkeep",
+        "if": {"has_airship": true}
+      }
+    ],
+    "paths": {
+      "post": {
+        "command": {
+          "name": "Long Watch",
+          "desc": "Take single hits for the others, and strike back with great force.",
+          "counter": 20
+        },
+        "ending": "His name is back on the wall, and the gate has a new order: open.",
+        "story": "Warden of Oathkeep. The gate opens now. That is the order."
+      },
+      "gate": {
+        "command": {
+          "name": "Open Gate",
+          "desc": "Take single hits for the others, strike back, and guard everyone.",
+          "shelter": true
+        },
+        "ending": "The nail stays empty, for whoever has to go.",
+        "story": "Left Oathkeep once, and was right to. Made sure the next one can, too."
+      }
+    }
+  },
+  "maeve": {
+    "title": "The Last Page",
+    "steps": [
+      {
+        "goal": "Something on a shelf in Fernreach's magic shop is asking for Maeve.",
+        "done": ["maeve_1"],
+        "place": "fernreach",
+        "if": {"has_strider": true}
+      },
+      {"goal": "Cole, in Emberholt's magic shop, has a second copy of her book.", "done": ["maeve_2"], "place": "emberholt"},
+      {
+        "goal": "Find who is writing the end, at the Unwritten Library.",
+        "done": ["chapter7_done"],
+        "place": "library",
+        "if": {"has_airship": true}
+      }
+    ],
+    "paths": {
+      "torn": {
+        "command": {
+          "name": "Strike Out",
+          "desc": "Erase an enemy's next action and push it far back. Bosses resist.",
+          "mp": 4,
+          "push": 1
+        },
+        "ending": "She tore out the last page. She will read it when it happens.",
+        "story": "Used to know how this ends. Much prefers it this way."
+      },
+      "shared": {
+        "command": {
+          "name": "Four Hands",
+          "desc": "Erase every enemy's next action and push them back. Bosses resist.",
+          "target": "enemies",
+          "mp": 8
+        },
+        "ending": "The last page is blank, and there are four people holding the pen.",
+        "story": "Is writing the ending with three other people. The spelling is terrible."
+      }
+    }
+  }
+}

@@ -25,14 +25,20 @@ for (const n of db.game.data) {
 // Flood fill through the whole game, once per way of travelling. Story scenery counts as open,
 // so whatever is out of reach here is kept apart by the land itself.
 const next = (x, y) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]], world = Object.values(db.maps).find(m => m.overworld);
+/** Places a conversation can take the party to. */
+function leads(ref) {
+  const [f, node] = ref.split('#'), been = new Set(), out = [], walk = (d, n) => { if (n?.includes('#')) [d, n] = n.split('#'); const k = `${d}#${n}`, x = db.dialogues[d]?.nodes[n]; if (!x || been.has(k)) return; been.add(k); if (x.travel) out.push(x.travel); for (const g of [x.goto, ...(x.branch || []).map(b => b.goto), ...(x.choices || []).map(c => c.goto)]) if (g) walk(d, g); };
+  (node ? [node] : db.dialogues[f].start.map(s => s.goto)).forEach(n => walk(f, n)); return out;
+}
 function explore(ride) {
-  const seen = new Set(), queue = [[db.game.start.map, ...db.game.start.at]];
+  const rode = new Set(), seen = new Set(), queue = [[db.game.start.map, ...db.game.start.at]];
   if (ride === 'airship') for (let y = 0; y < world.h; y++) for (let x = 0; x < world.w; x++) if (tileAt(world, x, y).land) queue.push([world.id, x, y]);
   while (queue.length) {
     const [id, x, y] = queue.pop(), m = db.maps[id], k = `${id},${x},${y}`;
-    if (seen.has(k) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && n.at[0] === x && n.at[1] === y)) continue;
+    if (seen.has(k) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && !n.if && n.at[0] === x && n.at[1] === y)) continue;
     seen.add(k);
     const t = m.triggers.find(r => covers(r, x, y));
+    for (const o of [...m.npcs, ...m.spots, ...m.props]) if (o.dialogue && !rode.has(o)) { rode.add(o); leads(o.dialogue).forEach(t => queue.push([t.map, ...t.at])); }
     if (t?.to) queue.push([t.to.map, ...t.to.at]); else next(x, y).forEach(p => queue.push([id, ...p]));
   }
   return seen;
@@ -66,6 +72,6 @@ for (const t of ['wick', 'fern', 'salt', 'ember']) for (const k of ['gear', 'ite
   const id = `${t}_${k}`, room = db.maps[id];
   if (!room || !room.npcs.some(n => { const start = db.dialogues.shops.nodes[n.dialogue.split('#')[1]]; const seenNodes = new Set(), walk = x => { if (!x || seenNodes.has(x)) return false; seenNodes.add(x); return !!x.rest || x.shop === id || [x.goto, ...(x.branch || []).map(b => b.goto), ...(x.choices || []).map(c => c.goto)].some(g => walk(db.dialogues.shops.nodes[g])); }; return walk(start); })) bad.push(`${id}: no keeper offers this service`);
 }
-for (const [k, g] of Object.entries({ ...db.items, ...db.equipment })) if (!g.price && !g.key && k !== 'tide_crown') bad.push(`"${k}" has no price`);
+for (const [k, g] of Object.entries({ ...db.items, ...db.equipment })) if (!g.price && !g.key && !g.unique) bad.push(`"${k}" has no price`);
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 console.log(`Data OK: ${Object.keys(db.maps).length} maps, ${seen.size} reachable tiles, ${Object.keys(db.dialogues).length} dialogues.\nStory: airship after chapter ${shipAt} of ${story.length}. Reachable tiles on foot ${reach.foot.size}, by strider ${reach.bird.size}, by airship ${reach.airship.size}.`);

@@ -24,12 +24,22 @@
     {"type": "bed", "at": [1, 2]},
     {"type": "candles", "at": [4, 2]},
     {"type": "table", "at": [3, 6]},
-    {"type": "barrel", "at": [12, 8]}
+    {"type": "barrel", "at": [12, 8]},
+    {"type": "note", "at": [3, 6], "offset": [2, -14], "if": {"wren_1": true, "note_fern": false}}
   ],
   "npcs": [
     {"id": "fern_inn_keeper", "sprite": "host", "at": [10, 3], "facing": "down", "dialogue": "shops#fern_inn"},
-    {"id": "fern_guest", "sprite": "traveller", "at": [5, 7], "facing": "left", "dialogue": "shops#fern_guest"}
+    {"id": "fern_guest", "sprite": "traveller", "at": [5, 7], "facing": "left", "dialogue": "shops#fern_guest"},
+    {
+      "id": "ilse",
+      "sprite": "ilse",
+      "at": [5, 8],
+      "facing": "right",
+      "dialogue": "bram#ilse1",
+      "if": {"has_strider": true, "bram_1": false}
+    }
   ],
   "rest": true,
-  "triggers": [{"kind": "door", "at": [9, 9], "to": {"map": "fernreach", "at": [5, 8], "facing": "down"}}]
+  "triggers": [{"kind": "door", "at": [9, 9], "to": {"map": "fernreach", "at": [5, 8], "facing": "down"}}],
+  "spots": [{"at": [3, 6], "dialogue": "wren#note_fern", "if": {"wren_1": true, "note_fern": false}}]
 }

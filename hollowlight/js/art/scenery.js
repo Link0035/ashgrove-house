@@ -5,6 +5,114 @@ import { Pixels, gridProblems } from './grid.js';
 const P = { k: '#1c1230', a: '#482840', b: '#7c4844', c: '#b07850', d: '#e4b878', m: '#50507c', n: '#98a4c4', o: '#f4f4e4', r: '#a82c50', f: '#f08858', u: '#38509c', v: '#78b8e0', g: '#2c7868', h: '#98d080', y: '#f4cc58' };
 const line = (e, m, w) => e + m.repeat(w - 2) + e;
 const GRID = {
+  flagstone: ['nnnnnnnmnnnnnnnm', ...Array(6).fill('nmmmmmmanmmmmmma'), 'maaaaaaamaaaaaaa', 'nnnmnnnnnnnmnnnn', ...Array(6).fill('mmmanmmmmmmanmmm'), 'aaaamaaaaaaamaaa'],
+  flagstone2: ['nnnnnnnmnnnnnnnm', 'nmmammmanmmmmmma', 'nmmmammanmmmmmma', 'nmmaammanmmmmmma', 'nmmmmammnmmmmmma', 'nmmmmmaanmmnmmma', 'nmmmmmmanmmmmmma', 'maaaaaaamaaaaaaa', 'nnnmnnnnnnnmnnnn', 'mmmanmmmmmmanmmm', 'mmmanmmnmmmanmam', 'mmmanmmmmmmanamm', 'mmmanmmmmmmaanmm', 'mmmanmmmmmmanmmm', 'mmmanmmmmmmanmmm', 'aaaamaaaaaaamaaa'],
+  blankpage: [...Array(7).fill('oooooooooooooooo'), 'nonononononononn', ...Array(7).fill('oooooooooooooooo'), 'nonononononononn'],
+  blankpage2: ['oooooooooooooooo', 'oooooooooooooooo', 'ooommommmoooooo'+'o', 'oooooooooooooooo', 'oommmommomoooooo', 'oooooooooooooooo', 'oooooooooooooooo', 'nonononononononn', ...Array(7).fill('oooooooooooooooo'), 'nonononononononn'],
+  stonewall: [line('k', 'k', 16), line('n', 'n', 16), line('m', 'm', 16), 'nnnnnnmknnnnnnmk', ...Array(3).fill('nmmmmmmknmmmmmmk'), line('k', 'k', 16), 'nmknnnnnnmknnnnn', ...Array(3).fill('mmknmmmmmmknmmmm'), line('k', 'k', 16), 'mmmmmmakmmmmmmak', 'maaaaaakmaaaaaak', line('k', 'k', 16)],
+  walltop: [line('k', 'k', 16), ...Array(14).fill('kaaaaaaaaaaaaaak'), line('k', 'k', 16)],
+  note: `
+.kkkkkkkk.
+kooooooonk
+konnnnoonk
+koooooonk.
+konnnonk..
+kooooonk..
+konnoonk..
+.kkkkkk...`,
+  lectern: `
+.kkkkkk..kkkkkk.
+kooooonkkoooooak
+konnnonoonnnnonk
+kooooonookoooonk
+konnnnooonnnoonk
+koooooookooooonk
+knoooonkknoooonk
+.kkkkkkyykkkkkk.
+..kdccccccccbk..
+...kkkkkkkkkk...
+......kcbk......
+......kcbk......
+......kdbk......
+......kcbk......
+......kcbk......
+......kcbk......
+.....kdcbbk.....
+...kkdccbbakk...
+..kdccccbbbbak..
+..kkkkkkkkkkkk..`,
+  lectern_shut: `
+................
+................
+................
+..kkkkkkkkkkkk..
+.krfrrrrrrrrrrk.
+.kryrrrrrrryrrk.
+.krrrrrrrrrrrrk.
+.koooooooooooonk
+..kdccccccccbkk.
+...kkkkkkkkkk...
+......kcbk......
+......kcbk......
+......kdbk......
+......kcbk......
+......kcbk......
+......kcbk......
+.....kdcbbk.....
+...kkdccbbakk...
+..kdccccbbbbak..
+..kkkkkkkkkkkk..`,
+  bowl: `
+kkkkkkkkkkkkkk
+knnnmmmmmmmaak
+.kmnoommmmmak.
+..kmnmmmmmak..
+...kkmmmakk...
+.....knmk.....
+.....knmk.....
+.....knmk.....
+....konmak....
+...knnmmaak...
+..knnmmmmaak..
+..kkkkkkkkkk..`,
+  blaze: `
+.....r......
+..r..rr.....
+..rr.rfr..r.
+.rrf.rffr.r.
+.rfrrffyfrr.
+rrffrfyyffrr
+rfyffyyyfyfr
+rfyyfyooyyfr
+.rfyyoooyyfr
+.rrfyyooyfr.
+..rrffyyfrr.`,
+  shine: `
+.....v......
+..v..vv.....
+.....vov..v.
+.v.v.vov.vv.
+.vv.vvoov.v.
+.vovvooovvv.
+vvovoooovov.
+voovooooovvv
+.voooooooov.
+.vvooooovv..
+..vvvoovvv..`,
+  firewood: `
+......kkkk......
+.....kdccbk.....
+....kdcacbbk....
+....kcaacbbk....
+..kkkkccbkkkkk..
+.kdccbkkkdccbbk.
+kdcacbbkdcacbbbk
+kcacabbkcacabbbk
+kccacbakccacbbak
+.kccbakkkccbbak.
+..kkkk...kkkkk..
+................`,
+
   counter: [line('d', 'd', 16), line('d', 'd', 16), 'dcddddccddddddcd', line('c', 'c', 16), line('c', 'c', 16), line('b', 'b', 16), line('k', 'k', 16), 'bbbbbbbabbbbbbba', 'cccbccbaccbcccba', 'ccbcccbaccccbcba', 'cbccccbacbcccbba', 'ccccbcbaccccccba', 'bcccccbabcccbcba', 'bbbbbbbabbbbbbba', line('a', 'a', 16), line('k', 'k', 16)],
   shelf: [line('.', 'k', 32), line('k', 'd', 32), line('k', 'c', 32), ...Array(8).fill(line('k', 'a', 32)), line('k', 'd', 32), line('k', 'b', 32), ...Array(8).fill(line('k', 'a', 32)), line('k', 'd', 32), line('k', 'b', 32), line('k', 'b', 32), 'kaakkkkkkkkkkkkkkkkkkkkkkkkkkaak', 'kkk..........................kkk'],
   board: [line('k', 'k', 32), line('k', 'd', 32), ...Array.from({ length: 20 }, (_, i) => line('k', i % 5 === 4 ? 'a' : 'b', 32)), line('k', 'a', 32), line('k', 'k', 32)],
@@ -311,6 +419,7 @@ const BUILD = {
   tomes: [32, 28, ['shelf', 0, 0], ['books', 2, 4], ['books', 12, 4, { r: 'g', u: 'r' }], ['flask', 25, 4, BLUE], ['phial', 3, 15, GREEN], ['books', 9, 14, { u: 'g', y: 'b' }], ['books', 20, 14]],
   rack: [32, 24, ['board', 0, 0], ['sword', 3, 3], ['axe', 11, 4], ['spear', 23, 3]],
 };
+Object.assign(BUILD, { brazier: [16, 24, ['bowl', 1, 11]], brazier_lit: [16, 24, ['blaze', 2, 1], ['bowl', 1, 11]], font: [16, 24, ['bowl', 1, 11, { a: 'u', m: 'n', n: 'o' }]], font_lit: [16, 24, ['shine', 2, 1], ['bowl', 1, 11, { a: 'u', m: 'n', n: 'o' }]] });
 for (const kind of ['gear', 'item', 'magic', 'inn']) BUILD['sign_' + kind] = [16, 15, ['sign', 0, 0], ['icon_' + kind, 3, 5]];
 
 const cache = {};

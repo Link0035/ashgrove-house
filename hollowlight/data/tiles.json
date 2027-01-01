@@ -19,12 +19,15 @@
   "wall": {"char": "W", "solid": true, "blend": ["wall", "falsewall"]},
   "void": {"char": " ", "solid": true},
   "river": {"char": "w", "solid": true, "blend": ["river", "water", "deep", "bridge"], "animated": true, "pass": ["bird"]},
-  "snow": {"char": "o", "blend": ["snow", "pine", "water", "deep", "snowpeak"], "land": true},
+  "snow": {"char": "o", "blend": ["snow", "pine", "water", "deep", "snowpeak", "stonewall", "flagstone"], "land": true},
   "pine": {"char": "p", "base": "snow"},
   "deep": {"char": "d", "solid": true, "blend": ["deep"], "animated": true},
   "snowpeak": {"char": "!", "solid": true, "base": "rock", "blend": ["mountain", "snowpeak"]},
   "desert": {"char": "e", "blend": ["desert"], "land": true},
   "swamp": {"char": "m", "land": true},
   "falsewall": {"char": "$", "blend": ["wall", "falsewall"]},
-  "counter": {"char": "k", "solid": true, "counter": true}
+  "counter": {"char": "k", "solid": true, "counter": true},
+  "flagstone": {"char": "g"},
+  "stonewall": {"char": "S", "solid": true, "blend": ["stonewall"]},
+  "blankpage": {"char": "P"}
 }

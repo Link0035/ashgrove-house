@@ -1,0 +1,250 @@
+{
+  "id": "maeve",
+  "start": [{"goto": "wen"}],
+  "nodes": {
+    "wen": {
+      "speaker": "Wen",
+      "portrait": "moss_mage",
+      "text": ["The third shelf woke up. It has been asking for somebody by name.", "It is asking for you, Maeve."],
+      "goto": "wen_2"
+    },
+    "wen_2": {
+      "text": [
+        "Maeve opens her own book instead. It is the first time the others have seen inside.",
+        "It is all there. Osric, the cave, the birds, this room. All of it in the same small, neat handwriting."
+      ],
+      "goto": "wen_3"
+    },
+    "wen_3": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["Does it say how it ends?"],
+      "choices": [
+        {"text": "\"One of us does not come home.\"", "goto": "w_told", "set": {"maeve_told": true, "maeve_1": true}},
+        {"text": "\"It says it will rain.\"", "goto": "w_hid", "set": {"maeve_1": true}}
+      ]
+    },
+    "w_told": {"speaker": "Wren", "portrait": "wren", "text": ["Which one of us?"], "goto": "w_told_2"},
+    "w_told_2": {"speaker": "Maeve", "portrait": "maeve", "text": ["It does not say. The last page is very short."], "goto": "w_told_3"},
+    "w_told_3": {"speaker": "Bram", "portrait": "bram", "text": ["Then it is a badly written book, and we shall ignore it."], "goto": "w_end"},
+    "w_hid": {"text": ["It does not rain. Everyone notices, and nobody mentions it, and Maeve closes the book."], "goto": "w_end"},
+    "w_end": {
+      "speaker": "Wen",
+      "portrait": "moss_mage",
+      "text": [
+        "There is a second copy, I hear. A man called Cole has it, in Emberholt. Two copies of a thing that has not happened yet. I do not like that."
+      ],
+      "goto": "shops#fern_magic_1"
+    },
+    "cole": {
+      "speaker": "Cole",
+      "portrait": "fire_mage",
+      "text": ["Here it is. Same cover. Same hand. Your name is inside the front."],
+      "goto": "cole_2"
+    },
+    "cole_2": {
+      "text": [
+        "Maeve lays the two books side by side. They agree, word for word, up to tonight.",
+        "After tonight, his is blank. Hers is not."
+      ],
+      "goto": "cole_3"
+    },
+    "cole_3": {
+      "speaker": "Cole",
+      "portrait": "fire_mage",
+      "text": ["So one of them is the story, and one of them is what somebody is afraid of."],
+      "goto": "cole_4"
+    },
+    "cole_4": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["The handwriting. I have been trying not to notice the handwriting.", "It is mine."],
+      "goto": "cole_end"
+    },
+    "cole_end": {
+      "speaker": "Cole",
+      "portrait": "fire_mage",
+      "text": [
+        "The paper is from the Unwritten Library. It is in the desert, over the sea. They say it holds every book that nobody has dared to finish."
+      ],
+      "goto": "shops#ember_magic_2",
+      "set": {"maeve_2": true}
+    },
+    "sign": {"text": ["THE UNWRITTEN LIBRARY. Please return all endings to the desk."]},
+    "bk_wren": {
+      "text": [
+        "This one is about a girl who never left Wickhollow. She kept the lamp for sixty years, and never once asked where he went."
+      ],
+      "goto": "bk_wren_2"
+    },
+    "bk_wren_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["She sounds tired. She sounds like she is still waiting for somebody to tell her it was all right."],
+      "choices": [
+        {"text": "Close the book.", "goto": "bk_wren_shut", "set": {"bk_wren_shut": true}},
+        {"text": "Leave it open.", "goto": "bk_wren_open"}
+      ]
+    },
+    "bk_wren_shut": {"text": ["The cover shuts with a small, final sound. Somewhere a bolt slides back."], "sfx": "guard"},
+    "bk_wren_open": {"text": ["The page keeps writing itself, very slowly."]},
+    "bk_wren_done": {"text": ["Closed. It is not true, and now it does not have to be."]},
+    "bk_sable": {
+      "text": ["This one is about a woman who ticked a single box. She has a high chair in the Conclave, and a sister's grave."],
+      "goto": "bk_sable_2"
+    },
+    "bk_sable_2": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["No. No, I do not think I want to know how that one comes out."],
+      "choices": [
+        {"text": "Close the book.", "goto": "bk_sable_shut", "set": {"bk_sable_shut": true}},
+        {"text": "Leave it open.", "goto": "bk_sable_open"}
+      ]
+    },
+    "bk_sable_shut": {"text": ["The cover shuts with a small, final sound. Somewhere a bolt slides back."], "sfx": "guard"},
+    "bk_sable_open": {"text": ["The page keeps writing itself, very slowly."]},
+    "bk_sable_done": {"text": ["Closed. It is not true, and now it does not have to be."]},
+    "bk_bram": {
+      "text": ["This one is about a soldier who kept the gate shut. They gave him a medal. Forty-one names are written underneath it."],
+      "goto": "bk_bram_2"
+    },
+    "bk_bram_2": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["He followed his orders. You can see it on his face. Close it, please."],
+      "choices": [
+        {"text": "Close the book.", "goto": "bk_bram_shut", "set": {"bk_bram_shut": true}},
+        {"text": "Leave it open.", "goto": "bk_bram_open"}
+      ]
+    },
+    "bk_bram_shut": {"text": ["The cover shuts with a small, final sound. Somewhere a bolt slides back."], "sfx": "guard"},
+    "bk_bram_open": {"text": ["The page keeps writing itself, very slowly."]},
+    "bk_bram_done": {"text": ["Closed. It is not true, and now it does not have to be."]},
+    "door": {
+      "branch": [{"if": {"bk_wren_shut": true, "bk_sable_shut": true, "bk_bram_shut": true}, "goto": "door_open"}, {"goto": "door_shut"}]
+    },
+    "door_shut": {
+      "text": [
+        "A door with three bolts. Behind it, a pen is scratching. Three books lie open in the stacks, and each holds one bolt closed."
+      ]
+    },
+    "door_open": {"text": ["The last bolt slides back. The pen stops."], "travel": {"map": "library_page", "at": [7, 9], "facing": "up"}},
+    "before": {
+      "speaker": "Librarian",
+      "portrait": "librarian",
+      "text": ["There you are. Mind the ink. I have only just got to you coming in."],
+      "goto": "before_2"
+    },
+    "before_2": {"text": ["She has white hair and a purple robe. She has Maeve's face, forty years further on."], "goto": "before_3"},
+    "before_3": {
+      "speaker": "Librarian",
+      "portrait": "librarian",
+      "text": [
+        "I wrote it all down so that it would stop surprising me. I have done hundreds of drafts. Somebody always stays behind at the Spire.",
+        "It is always us, dear. We always volunteer. So I made the last page short, and as kind as I could."
+      ],
+      "goto": "before_4"
+    },
+    "before_4": {"branch": [{"if": {"maeve_told": true}, "goto": "before_told"}, {"goto": "before_hid"}]},
+    "before_told": {"speaker": "Wren", "portrait": "wren", "text": ["She told us. We decided it was badly written."], "goto": "before_5"},
+    "before_hid": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["I knew. I have known since Fernreach. I told you that it would rain."],
+      "goto": "before_hid_2"
+    },
+    "before_hid_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["We know, Maeve. We have been carrying an umbrella for you ever since."],
+      "goto": "before_5"
+    },
+    "before_5": {
+      "text": [
+        "The desk shakes. The last page tears itself out of the book and stands up.",
+        "It is writing as it comes. It has only a few lines left to go. Rewrite could strike some of them out."
+      ]
+    },
+    "again": {
+      "speaker": "Librarian",
+      "portrait": "librarian",
+      "text": [
+        "No, no. That was only a draft. Breathe. It can only end if it gets to the bottom of the page, and you have a pen as well."
+      ]
+    },
+    "after": {
+      "text": [
+        "The page settles to the floor. The last line is still wet. It says: \"And then\".",
+        "The old woman has put down her pen. She looks rather frightened, and about ten years younger."
+      ],
+      "goto": "after_2"
+    },
+    "after_2": {
+      "speaker": "Librarian",
+      "portrait": "librarian",
+      "text": ["I do not know what happens now. I have not not known for such a long time. What shall I do with it?"],
+      "choices": [
+        {"text": "\"Tear it out.\"", "goto": "torn", "set": {"maeve_path": "torn"}},
+        {"text": "\"We write it together.\"", "goto": "shared", "set": {"maeve_path": "shared"}}
+      ]
+    },
+    "torn": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": [
+        "Some things are better without a last page. I shall read it when it happens, like everybody else.",
+        "Rewrite becomes Strike Out. It costs less, and pushes the enemy back much further."
+      ],
+      "goto": "after_3"
+    },
+    "shared": {
+      "text": [
+        "Maeve holds out the pen. Bram writes one careful line. Sable corrects his spelling. Wren draws a bird.",
+        "Rewrite becomes Four Hands. It reaches every enemy at once."
+      ],
+      "goto": "after_3"
+    },
+    "after_3": {
+      "text": ["The seventh lamp is burning, over a desk, where a lamp ought to be."],
+      "set": {"chapter7_done": true},
+      "give": {"item": "blank_book", "count": 1}
+    },
+    "lib_after": {
+      "speaker": "Librarian",
+      "portrait": "librarian",
+      "text": ["I went outside today. There is a great deal of sky. Nobody had told me how it would look, and it was marvellous."]
+    },
+    "night": {
+      "text": ["The beds are warm. Maeve is reading by the glow from under the floor. She is going backwards, towards the beginning."],
+      "goto": "night_2",
+      "dark": true
+    },
+    "night_2": {"speaker": "Wren", "portrait": "wren", "text": ["Is it a good book?"], "goto": "night_3", "dark": true},
+    "night_3": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["The middle is. I keep coming back to the middle."],
+      "dark": true,
+      "choices": [
+        {"text": "\"Read us the best part.\"", "goto": "night_read", "set": {"night_maeve": "read"}},
+        {"text": "\"Put it down for one night.\"", "goto": "night_down", "set": {"night_maeve": "down"}}
+      ]
+    },
+    "night_read": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["\"They stopped for the night at an inn with warm beds. Wren asked her to read aloud.\" There. That is the best part."],
+      "goto": "shops#ember_inn_wake",
+      "dark": true
+    },
+    "night_down": {
+      "text": ["She does. In the morning it is still shut, and she looks as though she has slept."],
+      "goto": "shops#ember_inn_wake",
+      "dark": true
+    },
+    "bk_wren_any": {"branch": [{"if": {"bk_wren_shut": true}, "goto": "bk_wren_done"}, {"goto": "bk_wren"}]},
+    "bk_sable_any": {"branch": [{"if": {"bk_sable_shut": true}, "goto": "bk_sable_done"}, {"goto": "bk_sable"}]},
+    "bk_bram_any": {"branch": [{"if": {"bk_bram_shut": true}, "goto": "bk_bram_done"}, {"goto": "bk_bram"}]}
+  }
+}

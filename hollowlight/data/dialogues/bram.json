@@ -1,0 +1,223 @@
+{
+  "id": "bram",
+  "start": [{"goto": "ilse1"}],
+  "nodes": {
+    "ilse1": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["That is an Oathkeep shield. Somebody has painted over the crest. Badly."],
+      "choices": [
+        {"text": "\"I served there.\"", "goto": "i1_told", "set": {"bram_told": true, "bram_1": true}},
+        {"text": "\"You have the wrong man.\"", "goto": "i1_deny", "set": {"bram_1": true}}
+      ]
+    },
+    "i1_told": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "There was a storm. There were people outside the gate, and my orders were to keep it shut.",
+        "I opened it. Then I walked them down to the valley, and I did not go back up."
+      ],
+      "goto": "i1_told_2"
+    },
+    "i1_told_2": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["Forty-one people. I counted them out past me. I did not say anything."],
+      "goto": "i1_told_3"
+    },
+    "i1_told_3": {"speaker": "Bram", "portrait": "bram", "text": ["You held the door, Ilse."], "goto": "i1_told_4"},
+    "i1_told_4": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["I held it for a minute. You should hear what has happened up there since. Find me in Emberholt."]
+    },
+    "i1_deny": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["Of course. My mistake. The man I knew would have said so."],
+      "goto": "i1_deny_2"
+    },
+    "i1_deny_2": {"text": ["The other three become very interested in the menu."], "goto": "i1_deny_3"},
+    "i1_deny_3": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["I am going on to Emberholt. If you meet him, say that I have something of his."]
+    },
+    "ilse2": {"text": ["Ilse puts a small brass plate on the table. The nail holes are bent. It says BRAM."], "goto": "ilse2_2"},
+    "ilse2_2": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": [
+        "They take down the names of those who leave. Yours they took down, and then nobody would take your post. So there is a gap in the wall, and every winter it gets colder.",
+        "Now the beacon is out, and the whole garrison has frozen where it stands. Not one of them left. That was the order."
+      ],
+      "goto": "ilse2_3"
+    },
+    "ilse2_3": {"branch": [{"if": {"bram_told": true}, "goto": "ilse2_told"}, {"goto": "ilse2_deny"}]},
+    "ilse2_told": {"speaker": "Wren", "portrait": "wren", "text": ["So we go and light it."], "goto": "ilse2_told_2"},
+    "ilse2_told_2": {"speaker": "Bram", "portrait": "bram", "text": ["It is a long way up."], "goto": "ilse2_told_3"},
+    "ilse2_told_3": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["We have a very good view of you carrying everything. We will manage."],
+      "goto": "ilse2_end"
+    },
+    "ilse2_deny": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["It is mine. I am sorry, Ilse. I said you had the wrong man, and I have been saying it for six years."],
+      "goto": "ilse2_deny_2"
+    },
+    "ilse2_deny_2": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["I know. I just wanted to see how long you could keep it up."],
+      "goto": "ilse2_end"
+    },
+    "ilse2_end": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["Light the beacon. But it is slow to catch, and something walks the wall now. Somebody will have to stand in the gate."],
+      "set": {"bram_2": true},
+      "give": {"item": "bent_plate", "count": 1}
+    },
+    "frost1": {"text": ["A guard, frozen at attention. His eyes follow Bram."]},
+    "frost2": {"text": ["She is frozen with one hand out, as if she had been about to open something."]},
+    "frost3": {"text": ["The frost on this one is thinner around the mouth. He has been trying to say a name."]},
+    "thaw1": {"text": ["\"Is it still Tuesday? It feels like it has been Tuesday for some time.\""]},
+    "thaw2": {"text": ["\"I was going to open the gate. I had my hand out and everything.\""]},
+    "thaw3": {"text": ["\"Bram! I knew it! I have been trying to say it for SIX YEARS!\""]},
+    "names": {"branch": [{"if": {"chapter6_done": true}, "goto": "names_after"}, {"goto": "names_before"}]},
+    "names_before": {"text": ["The wall of names. Hundreds of brass plates, all polished but one place, where there is only a nail."]},
+    "names_after": {"branch": [{"if": {"bram_path": "post"}, "goto": "names_post"}, {"goto": "names_gate"}]},
+    "names_post": {"text": ["BRAM, says the plate. Somebody has already polished it."]},
+    "names_gate": {"text": ["Only a nail. Under it, in very small letters: \"For whoever has to go.\""]},
+    "wood": {"text": ["Split logs under the snow, still dry in the middle."], "set": {"wood_1": true}, "sfx": "chest"},
+    "wood2": {"text": ["A broken cart. It will burn."], "set": {"wood_2": true}, "sfx": "chest"},
+    "wood3": {"text": ["The guardroom benches. Nobody has sat on them for a long time."], "set": {"wood_3": true}, "sfx": "chest"},
+    "beacon": {
+      "branch": [
+        {"if": {"chapter6_done": true}, "goto": "beacon_after"},
+        {"if": {"beacon_laid": true}, "goto": "beacon_laid"},
+        {"if": {"wood_1": true, "wood_2": true, "wood_3": true}, "goto": "beacon_ready"},
+        {"goto": "beacon_cold"}
+      ]
+    },
+    "beacon_cold": {
+      "text": ["The beacon of Oathkeep. The basket is empty. It will take three good loads of wood, from wherever they can be found."]
+    },
+    "beacon_ready": {
+      "text": ["Three loads of wood go into the basket. Sable puts a flame to it, and it catches, grudgingly, at one corner."],
+      "goto": "beacon_2"
+    },
+    "beacon_2": {"speaker": "Sable", "portrait": "sable", "text": ["It is damp and it is old. I need time."], "goto": "beacon_2_2"},
+    "beacon_2_2": {"text": ["Down at the gate, something heavy takes a step. Then another."], "goto": "beacon_2_3"},
+    "beacon_2_3": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["Then I will go and stand in the way. I am told I am good at it."],
+      "set": {"beacon_laid": true}
+    },
+    "beacon_laid": {"text": ["Sable is swearing at the fire in two schools at once. She waves you off. Somebody has to hold the gate."]},
+    "beacon_after": {"text": ["The beacon roars. You could see it from the valley. You could see it from a good deal further than that."]},
+    "before": {
+      "text": [
+        "It comes up the road with the slow step of somebody who has never once been late. It is a suit of armour, full of winter.",
+        "On its shield is an empty name plate."
+      ],
+      "goto": "before_2"
+    },
+    "before_2": {"text": ["\"NOBODY LEAVES,\" it says. \"NOBODY ENTERS. THIS IS THE ORDER.\""], "goto": "before_3"},
+    "before_3": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["I know. I was there when they gave it.", "(It cannot be beaten. It only has to be held until the beacon burns.)"]
+    },
+    "again": {
+      "text": [
+        "Hands drag Bram back inside the gate. The fire has sunk to embers, and Sable is already building it up again.",
+        "Oath strikes back, but Defend and healing are what hold a door. Watch for the heavy blow after it plants its shield."
+      ]
+    },
+    "after": {
+      "text": [
+        "Behind Bram the beacon goes up with a roar, and the light comes down the wall like water.",
+        "The armour stops. Ice runs out of it. There was never anyone inside. It was only the order, still walking."
+      ],
+      "goto": "after_2"
+    },
+    "after_2": {
+      "text": [
+        "All along the wall, people are sitting down and rubbing their hands. Ilse is standing in the gate. She must have walked for a month."
+      ],
+      "goto": "after_3"
+    },
+    "after_3": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["There is still a nail up there. What shall I tell them to do with it?"],
+      "choices": [
+        {"text": "\"Put my name back up.\"", "goto": "post", "set": {"bram_path": "post"}},
+        {"text": "\"Leave it empty.\"", "goto": "gate", "set": {"bram_path": "gate"}}
+      ]
+    },
+    "post": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "And under it write that the gate opens. That is the order now. I will stand the watch on it myself, when this is done.",
+        "Oath becomes Long Watch. Bram's counter hits almost twice as hard."
+      ],
+      "goto": "after_4"
+    },
+    "gate": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "For whoever has to go. There should always be a way out of a place like this.",
+        "Oath becomes Open Gate. Everyone is guarded while Bram stands in front."
+      ],
+      "goto": "after_4"
+    },
+    "after_4": {
+      "text": ["The sixth lamp is burning. Bram scrapes the last of the bad paint off his shield with his thumb."],
+      "take": {"item": "bent_plate", "count": 1},
+      "set": {"chapter6_done": true},
+      "give": {"item": "wardens_plate", "count": 1}
+    },
+    "ilse_after": {
+      "speaker": "Ilse",
+      "portrait": "ilse",
+      "text": ["Eleven people came up the road last night. We asked them if they wanted soup."]
+    },
+    "night": {
+      "text": ["The birds outside have settled. Bram is sitting up against the door, in his armour."],
+      "goto": "night_2",
+      "dark": true
+    },
+    "night_2": {"speaker": "Wren", "portrait": "wren", "text": ["Do you ever actually sleep?"], "goto": "night_3", "dark": true},
+    "night_3": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["I sleep. I just like to know which way the door opens."],
+      "dark": true,
+      "choices": [
+        {"text": "Sit down beside him.", "goto": "night_sit", "set": {"night_bram": "sit"}},
+        {"text": "\"Nobody is coming, Bram.\"", "goto": "night_nobody", "set": {"night_bram": "nobody"}}
+      ]
+    },
+    "night_sit": {
+      "text": ["Nobody says anything else. It is a good quiet. In the morning there are four blankets by the door."],
+      "goto": "shops#fern_inn_wake",
+      "dark": true
+    },
+    "night_nobody": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["No. That is usually when they do."],
+      "goto": "shops#fern_inn_wake",
+      "dark": true
+    }
+  }
+}

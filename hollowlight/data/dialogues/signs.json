@@ -8,7 +8,15 @@
       "heal": "hp",
       "sfx": "heal"
     },
-    "lamp": {"branch": [{"if": {"lamp_lit": true}, "goto": "lamp_on"}, {"goto": "lamp_off"}]},
+    "lamp": {
+      "branch": [
+        {"if": {"wren_done": true}, "goto": "wren#lamp_after"},
+        {"if": {"note_fern": true, "note_salt": true, "note_ember": true}, "goto": "wren#hatch"},
+        {"if": {"chapter1_done": true, "wren_1": false}, "goto": "wren#lamp"},
+        {"if": {"lamp_lit": true}, "goto": "lamp_on"},
+        {"goto": "lamp_off"}
+      ]
+    },
     "lamp_off": {"text": ["The Great Lamp. The glass is cold, and leans very slightly to the north."]},
     "lamp_on": {"text": ["The Great Lamp burns low and steady. The dark keeps its distance."]},
     "shelf": {"text": ["\"On Wicks\", \"More On Wicks\", and a romance novel with the cover torn off."]},

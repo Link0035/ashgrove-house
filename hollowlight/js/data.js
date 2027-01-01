@@ -1,5 +1,5 @@
 // Loads every JSON file named in data/game.json and checks that they agree.
-export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, shops: {}, maps: {}, dialogues: {} };
+export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, tales: {}, shops: {}, maps: {}, dialogues: {} };
 
 /** read(path) returns parsed JSON. The page passes fetch, the tests pass the file system. */
 export async function loadData(read) {
@@ -45,6 +45,11 @@ export function validate(art) {
   const bagHas = (id, where) => need(db.items[id] || db.equipment[id], `${where}: unknown item "${id}"`);
   const flagsOnly = (cond, where) => { for (const k of Object.keys(cond || {})) if (k.startsWith('item:')) bagHas(k.slice(5), where); };
   const priced = (def, where) => need(def?.price >= 2, `${where} needs a price`);
+  const landing = (to, where) => {
+    const m = db.maps[to.map]; need(m, `${where} leads to unknown map "${to.map}"`); if (!m) return;
+    need(!isSolid(m, ...to.at, art.props), `${where} lands inside a wall on ${to.map} ${to.at}`);
+    need(!m.triggers.some(r => covers(r, ...to.at)), `${where} lands on another trigger on ${to.map} ${to.at}`);
+  };
   for (const [n, t] of Object.entries(db.tiles)) { need(art.tiles.has(n), `tiles.json: no painter for "${n}" in js/tiles.js`); need([...t.char].length === 1, `tiles.json: "${n}" needs a single character`); }
   need(Object.keys(db.tileByChar).length === Object.keys(db.tiles).length, 'tiles.json: two tiles share a character');
   bad.push(...art.spriteProblems(db.sprites), ...art.creatureProblems(), ...art.birdProblems(), ...art.sceneryProblems());
@@ -88,31 +93,37 @@ export function validate(art) {
       if (t.kind === 'battle') {
         need(t.flag, `${W}: battle at ${t.at} has no flag, so it would never end`); t.battle.enemies.forEach(e => has('enemies', e, W));
         need(art.backdrops.includes(t.battle.backdrop), `${W}: unknown backdrop "${t.battle.backdrop}"`); need(!t.battle.music || art.songs.includes(t.battle.music), `${W}: unknown music "${t.battle.music}"`);
-        for (const ref of [t.before, t.after]) if (ref) { const r = dialogueRef(ref); need(r.dialogue?.nodes[r.node], `${W}: unknown dialogue "${ref}"`); }
+        for (const p of t.battle.party || []) has('characters', p, W); if (t.retry) { need(!isSolid(m, ...t.retry.at, art.props) && !m.triggers.some(r => covers(r, ...t.retry.at)), `${W}: retry spot ${t.retry.at} is not free`); }
+        for (const ref of [t.before, t.after, t.retry?.dialogue]) if (ref) { const r = dialogueRef(ref); need(r.dialogue?.nodes[r.node], `${W}: unknown dialogue "${ref}"`); }
         continue;
       }
       if (t.kind === 'talk') { const r = dialogueRef(t.dialogue); need(r.dialogue?.nodes[r.node], `${W}: unknown dialogue "${t.dialogue}"`); continue; }
-      const to = db.maps[t.to.map]; need(to, `${W}: trigger at ${t.at} leads to unknown map "${t.to.map}"`); if (!to) continue;
-      need(!isSolid(to, ...t.to.at, art.props), `${W}: trigger at ${t.at} lands inside a wall on ${t.to.map} ${t.to.at}`);
-      need(!to.triggers.some(r => covers(r, ...t.to.at)), `${W}: trigger at ${t.at} lands on another trigger on ${t.to.map} ${t.to.at}`);
+      landing(t.to, `${W}: trigger at ${t.at}`);
     }
     for (const z of m.encounters) { z.tiles.forEach(t => has('tiles', t, W)); z.groups.flat().forEach(e => has('enemies', e, W)); need(art.backdrops.includes(z.backdrop), `${W}: unknown backdrop "${z.backdrop}"`); }
   }
   const places = Object.values(db.maps).find(m => m.overworld)?.places || [];
-  const texts = [...db.story.chapters.map(c => c.goal), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
+  for (const [id, t] of Object.entries(db.tales)) {
+    const W = `tales.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))); has('characters', id, 'tales.json');
+    for (const s of t.steps) { s.done.forEach(f => need(set(f), `${W}: nothing ever sets "${f}"`)); need(places.some(p => p.id === s.place), `${W}: "${s.place}" is not a place on the world map`); }
+    for (const [name, p] of Object.entries(t.paths)) need(Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => [n, ...(n.choices || [])].some(x => x.set?.[`${id}_path`] === name))), `${W}: no choice leads to the path "${name}"`);
+  }
+  need(db.game.party.every(p => db.tales[p]), 'tales.json: every hero needs a tale');
+  const texts = [...db.story.chapters.map(c => c.goal), ...Object.values(db.tales).flatMap(t => t.steps.map(s => s.goal)), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
   for (const s of texts) for (const [tag, a, b] of s.matchAll(/\{way:(\w*):(\w*)\}|\{/g)) need([a, b].every(id => places.some(p => p.id === id)), `Text "${s.slice(0, 40)}...": bad direction ${tag}`);
   for (const c of db.story.chapters) {
     c.places.forEach(p => need(places.some(q => q.id === p), `story.json ${c.id}: "${p}" is not a place on the world map`));
     need(['foot', 'bird', 'airship'].includes(c.travel), `story.json ${c.id}: unknown travel "${c.travel}"`);
   }
   for (const [id, d] of Object.entries(db.dialogues)) {
-    const W = `dialogues/${id}.json`, go = (n, from) => need(d.nodes[n], `${W}: ${from} goes to unknown node "${n}"`);
+    const W = `dialogues/${id}.json`, go = (n, from) => { const r = n?.includes('#') ? dialogueRef(n) : { dialogue: d, node: n }; need(r.dialogue?.nodes[r.node], `${W}: ${from} goes to unknown node "${n}"`); };
     d.start.forEach(s => { go(s.goto, 'start'); flagsOnly(s.if, W); });
     for (const [n, node] of Object.entries(d.nodes)) {
       need(node.text?.length || node.branch, `${W}: node "${n}" has no text`);
       if (node.goto) go(node.goto, n);
       for (const c of [...(node.choices || []), ...(node.branch || [])]) { go(c.goto, n); flagsOnly(c.if, `${W} ${n}`); }
       for (const g of [node.give, node.take]) if (g?.item) bagHas(g.item, `${W} ${n}`);
+      if (node.travel) landing(node.travel, `${W}: node "${n}"`);
       if (node.shop) has('shops', node.shop, `${W} ${n}`);
       if (node.pay) need([...Object.values(d.nodes)].flatMap(m => m.choices || []).filter(c => c.goto === n).every(c => c.if?.[`gold:${node.pay}`] === true), `${W}: node "${n}" costs ${node.pay}, so every choice leading to it needs the condition "gold:${node.pay}"`);
       if (node.portrait) has('sprites', node.portrait, `${W} ${n}`);

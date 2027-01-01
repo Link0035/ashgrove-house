@@ -1,0 +1,136 @@
+{
+  "id": "oathkeep",
+  "name": "Oathkeep",
+  "music": "cave",
+  "encounters": [
+    {
+      "tiles": ["snow"],
+      "rate": 0.05,
+      "backdrop": "snow",
+      "groups": [["rust_husk", "blue_wisp"], ["blue_wisp", "blue_wisp"], ["rust_husk", "rust_husk"]]
+    }
+  ],
+  "light": [{"if": {"chapter6_done": true}, "ambient": "#c8c0c8"}, {"ambient": "#7888b8"}],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SgggggggggggggggggggS",
+    "SgggggggggggggggggggS",
+    "SgggggggggggggggggggS",
+    "SgggggggggggggggggggS",
+    "SgggggggggggggggggggS",
+    "SSSSSSSSSgggSSSSSSSSS",
+    "!ooooooooooooooooooo!",
+    "!ooooooooooooooooooo!",
+    "!ooooooooooooooooooo!",
+    "!ooooooooooooooooooo!",
+    "!ooooooooooooooooooo!",
+    "!ooooooooooooooooooo!",
+    "!!!!!!!!!!o!!!!!!!!!!"
+  ],
+  "props": [
+    {"type": "beacon", "at": [9, 2], "state": [{"if": {"beacon_laid": true}, "state": "lit"}], "dialogue": "bram#beacon"},
+    {"type": "firewood", "at": [2, 12], "dialogue": "bram#wood", "if": {"wood_1": false}},
+    {"type": "firewood", "at": [18, 9], "dialogue": "bram#wood2", "if": {"wood_2": false}},
+    {"type": "firewood", "at": [18, 3], "dialogue": "bram#wood3", "if": {"wood_3": false}},
+    {"type": "rack", "at": [2, 2]},
+    {"type": "armor", "at": [1, 4]},
+    {"type": "barrel", "at": [19, 5]},
+    {"type": "chest", "at": [1, 13], "item": "spark_dust", "count": 2, "flag": "chest_keep"}
+  ],
+  "npcs": [
+    {
+      "id": "frost17",
+      "sprite": "frost_guard",
+      "at": [7, 6],
+      "facing": "down",
+      "dialogue": "bram#frost1",
+      "if": {"chapter6_done": false}
+    },
+    {
+      "id": "thaw17",
+      "sprite": "keep_guard",
+      "at": [7, 6],
+      "facing": "down",
+      "dialogue": "bram#thaw1",
+      "if": {"chapter6_done": true}
+    },
+    {
+      "id": "frost213",
+      "sprite": "frost_guard",
+      "at": [13, 6],
+      "facing": "down",
+      "dialogue": "bram#frost2",
+      "if": {"chapter6_done": false}
+    },
+    {
+      "id": "thaw213",
+      "sprite": "keep_guard",
+      "at": [13, 6],
+      "facing": "down",
+      "dialogue": "bram#thaw2",
+      "if": {"chapter6_done": true}
+    },
+    {
+      "id": "frost35",
+      "sprite": "frost_guard",
+      "at": [5, 4],
+      "facing": "right",
+      "dialogue": "bram#frost3",
+      "if": {"chapter6_done": false}
+    },
+    {
+      "id": "thaw35",
+      "sprite": "keep_guard",
+      "at": [5, 4],
+      "facing": "right",
+      "dialogue": "bram#thaw3",
+      "if": {"chapter6_done": true}
+    },
+    {
+      "id": "frost115",
+      "sprite": "frost_guard",
+      "at": [15, 4],
+      "facing": "left",
+      "dialogue": "bram#frost1",
+      "if": {"chapter6_done": false}
+    },
+    {
+      "id": "thaw115",
+      "sprite": "keep_guard",
+      "at": [15, 4],
+      "facing": "left",
+      "dialogue": "bram#thaw1",
+      "if": {"chapter6_done": true}
+    },
+    {
+      "id": "ilse",
+      "sprite": "ilse",
+      "at": [10, 5],
+      "facing": "down",
+      "dialogue": "bram#ilse_after",
+      "if": {"chapter6_done": true}
+    }
+  ],
+  "spots": [{"at": [12, 1], "size": [4, 1], "dialogue": "bram#names"}],
+  "triggers": [
+    {"kind": "edge", "at": [10, 14], "to": {"map": "world", "at": [403, 26], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [9, 7],
+      "size": [3, 1],
+      "if": {"beacon_laid": true, "gate_held": false},
+      "battle": {
+        "enemies": ["sentinel"],
+        "backdrop": "snow",
+        "music": "boss",
+        "party": ["bram"],
+        "hold": {"turns": 12, "label": "Beacon", "end": "Behind Bram, the beacon roars into life!"}
+      },
+      "before": "bram#before",
+      "after": "bram#after",
+      "flag": "gate_held",
+      "retry": {"at": [10, 5], "facing": "down", "dialogue": "bram#again"}
+    }
+  ]
+}

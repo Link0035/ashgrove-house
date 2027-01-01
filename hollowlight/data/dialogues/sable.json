@@ -1,0 +1,272 @@
+{
+  "id": "sable",
+  "start": [{"goto": "letter1"}],
+  "nodes": {
+    "letter1": {
+      "speaker": "Quill",
+      "portrait": "hedge_mage",
+      "text": ["Post for you, Sable. Something pushed it under my door, and it did not have hands."],
+      "goto": "letter1_2"
+    },
+    "letter1_2": {
+      "text": [
+        "\"The Conclave notes that you continue to cast from BOTH schools. Kindly tick one box, BLACK or WHITE, and return this slip.\""
+      ],
+      "goto": "letter1_3"
+    },
+    "letter1_3": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["Nine years, and they have only just found the paper."],
+      "choices": [
+        {"text": "Tick both boxes.", "goto": "l1_both", "set": {"sable_reply": "both", "sable_1": true}},
+        {"text": "Write a polite refusal.", "goto": "l1_polite", "set": {"sable_reply": "polite", "sable_1": true}},
+        {"text": "Set it on fire.", "goto": "l1_fire", "set": {"sable_reply": "fire", "sable_1": true}}
+      ]
+    },
+    "l1_both": {"speaker": "Sable", "portrait": "sable", "text": ["There. Neat, legible, and wrong."], "goto": "l1_end"},
+    "l1_polite": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["\"Dear sirs. No. Yours, Sable.\" I think that is rather warm, for me."],
+      "goto": "l1_end"
+    },
+    "l1_fire": {"text": ["The ash folds itself up, very tidily, and leaves under the door."], "goto": "l1_end"},
+    "l1_end": {
+      "speaker": "Quill",
+      "portrait": "hedge_mage",
+      "text": ["They will write again. They always write again."],
+      "goto": "shops#wick_magic_1"
+    },
+    "letter2": {
+      "speaker": "Isolde",
+      "portrait": "glass_mage",
+      "text": ["This came in a bottle. It is quite dry inside, and very cross."],
+      "goto": "letter2_2"
+    },
+    "letter2_2": {
+      "branch": [
+        {"if": {"sable_reply": "both"}, "goto": "l2_both"},
+        {"if": {"sable_reply": "polite"}, "goto": "l2_polite"},
+        {"goto": "l2_fire"}
+      ]
+    },
+    "l2_both": {"text": ["\"Your slip was filled in incorrectly. The Conclave has only the one pen, and is most upset.\""], "goto": "l2"},
+    "l2_polite": {"text": ["\"Your refusal has been received, and declined.\""], "goto": "l2"},
+    "l2_fire": {"text": ["\"We have received your ash. Ash must be submitted in triplicate.\""], "goto": "l2"},
+    "l2": {
+      "text": ["\"A HEARING is set. The Conclave's own lamp has gone out, and it is felt that this is probably your doing.\""],
+      "goto": "l2_why"
+    },
+    "l2_why": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["Why did you learn both? I have read that page. I would rather hear it."],
+      "choices": [
+        {"text": "\"My sister needed both.\"", "goto": "l2_sister", "set": {"sable_told": true, "sable_2": true}},
+        {"text": "\"They told me not to.\"", "goto": "l2_spite", "set": {"sable_2": true}}
+      ]
+    },
+    "l2_sister": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "She had a fever. White magic could mend her, but the fever grew back. Black magic could burn it out, but so was she.",
+        "It had to be both, at the same time. There is a rule against that. There is no rule about what you do instead."
+      ],
+      "goto": "l2_sister_2"
+    },
+    "l2_sister_2": {"speaker": "Bram", "portrait": "bram", "text": ["Did she live?"], "goto": "l2_sister_3"},
+    "l2_sister_3": {"speaker": "Sable", "portrait": "sable", "text": ["She keeps goats. I was expelled on the Tuesday."], "goto": "l2_end"},
+    "l2_spite": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["They said no. I have never been able to leave a no alone."],
+      "goto": "l2_spite_2"
+    },
+    "l2_spite_2": {"text": ["Maeve looks at her a moment longer than she needs to, and lets it go."], "goto": "l2_end"},
+    "l2_end": {
+      "speaker": "Isolde",
+      "portrait": "glass_mage",
+      "text": ["The Conclave is over the sea. You will want something that flies."],
+      "goto": "shops#salt_magic_1"
+    },
+    "clerk": {
+      "speaker": "Clerk",
+      "portrait": "clerk",
+      "text": [
+        "Name? Ah. Oh. You came. Nobody ever comes.",
+        "The court is through there. It opens when both schools are lit. They have not both been lit since... well. Since you left."
+      ]
+    },
+    "clerk_after": {
+      "speaker": "Clerk",
+      "portrait": "clerk",
+      "text": ["Both schools are sharing a kettle now. There have been words, but they were about biscuits."]
+    },
+    "black_student": {"text": ["\"The fire on our side will not catch. We have tried fire. We have tried MORE fire.\""]},
+    "white_student": {"text": ["\"Our font is frozen over. We have healed it and healed it. It is the healthiest ice you ever saw.\""]},
+    "students_after": {"text": ["\"We did one together today. Nobody exploded! Well. One person, a little, and then we fixed him.\""]},
+    "brazier": {
+      "text": ["The brazier of the Black School. The coals are not cold. They are hurt."],
+      "choices": [{"text": "Cast Fire on it.", "goto": "brazier_no"}, {"text": "Cast Mend on it.", "goto": "brazier_yes"}]
+    },
+    "brazier_no": {"text": ["The coals flinch. Somewhere behind a door, somebody tuts."]},
+    "brazier_yes": {"text": ["The coals close over like a healed cut, and then they catch."], "sfx": "fire", "set": {"seal_black": true}},
+    "font": {
+      "text": ["The font of the White School. The water is frozen right down to the stone."],
+      "choices": [{"text": "Cast Mend on it.", "goto": "font_no"}, {"text": "Cast Fire on it.", "goto": "font_yes"}]
+    },
+    "font_no": {"text": ["It is now extremely healthy ice."]},
+    "font_yes": {
+      "text": ["The ice lets go with a sound like a sigh. Light comes up from underneath it."],
+      "sfx": "light",
+      "set": {"seal_white": true}
+    },
+    "brazier_lit": {"text": ["It burns gently, and a little smugly."]},
+    "font_lit": {"text": ["The water is warm. It looks back at you with interest."]},
+    "door": {"branch": [{"if": {"seal_black": true, "seal_white": true}, "goto": "door_open"}, {"goto": "door_shut"}]},
+    "door_shut": {
+      "text": [
+        "The court doors: one half black, one half white, and an eye in the middle that is firmly closed. Both schools must be lit."
+      ]
+    },
+    "door_open": {
+      "text": ["The eye opens, looks at Sable, and rolls. The doors swing wide."],
+      "travel": {"map": "conclave_court", "at": [7, 9], "facing": "up"}
+    },
+    "hearing": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": [
+        "Sable. You are accused of practising two schools, and of putting out our lamp from four hundred miles away. How do you plead?"
+      ],
+      "choices": [
+        {"text": "\"Guilty of the first.\"", "goto": "h_guilty", "set": {"sable_plea": "guilty"}},
+        {"text": "\"Busy.\"", "goto": "h_busy", "set": {"sable_plea": "busy"}}
+      ]
+    },
+    "h_guilty": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": ["Hm! Nobody has pleaded that before. I shall have to find the form."],
+      "goto": "h2"
+    },
+    "h_busy": {"speaker": "Provost Hale", "portrait": "provost", "text": ["The record will show \"busy\"."], "goto": "h2"},
+    "h2": {"branch": [{"if": {"sable_told": true}, "goto": "h2_told"}, {"goto": "h2_plain"}]},
+    "h2_told": {"speaker": "Bram", "portrait": "bram", "text": ["Tell them about your sister."], "goto": "h2_told_2"},
+    "h2_told_2": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "I asked this court for help, and you were all very sorry. So I went and did it myself.",
+        "I would do it again. I would do it on a Monday, to save time."
+      ],
+      "goto": "h3"
+    },
+    "h2_plain": {"speaker": "Sable", "portrait": "sable", "text": ["Ask me anything you like. You will not enjoy it."], "goto": "h2_plain_2"},
+    "h2_plain_2": {"text": ["The others look at each other. There is something she is not telling them, either."], "goto": "h3"},
+    "h3": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": [
+        "Then the Examiner will decide. It has judged for two hundred years, and it remembers everything that is ever said to it.",
+        "That is how it wins. Nobody has ever managed to surprise it twice."
+      ]
+    },
+    "again": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": [
+        "Adjourned for tea. Accused, a hint, which I did not give you: it is never ready for the same thing twice in a row if you never do the same thing twice in a row."
+      ]
+    },
+    "verdict": {
+      "text": [
+        "The Examiner stops. Slowly its two faces turn, until for the first time in two hundred years they can see each other.",
+        "Overhead the lamp of the Conclave opens like an eye. Half of it is fire, and half of it is light."
+      ],
+      "goto": "verdict_2"
+    },
+    "verdict_2": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": [
+        "It needed both. All this time. One school to light it, and one to keep it lit.",
+        "There is an empty chair up here. It was my sister's. I think you had better have it."
+      ],
+      "choices": [
+        {"text": "\"Move over, then.\"", "goto": "chair", "set": {"sable_path": "chair"}},
+        {"text": "\"Keep it. Open the doors.\"", "goto": "free", "set": {"sable_path": "free"}}
+      ]
+    },
+    "chair": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "First ruling. The box on the form that says BOTH. Draw it in.",
+        "Dualcast becomes Both Hands. Sable's next turn comes much sooner after it."
+      ],
+      "goto": "verdict_3"
+    },
+    "free": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "Anyone who is turned away from now on gets sent to me. I will be wherever the trouble is.",
+        "Dualcast becomes Open Door. The first spell costs half, and the second is still free."
+      ],
+      "goto": "verdict_3"
+    },
+    "verdict_3": {
+      "text": ["The fifth lamp is burning. Far off, over the water, something in the dark turns its head."],
+      "set": {"chapter5_done": true},
+      "give": {"item": "twin_seal", "count": 1}
+    },
+    "hale_after": {"branch": [{"if": {"sable_path": "chair"}, "goto": "hale_chair"}, {"goto": "hale_free"}]},
+    "hale_chair": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": ["Your chair is just as you left it. There is a goat in it. Your sister visited."]
+    },
+    "hale_free": {
+      "speaker": "Provost Hale",
+      "portrait": "provost",
+      "text": ["We have taken the doors off. It is draughty, and there are so many students."]
+    },
+    "night": {
+      "text": ["The bell rings in the fog. Sable is writing by one small light, which she is holding in her hand."],
+      "goto": "night_2",
+      "dark": true
+    },
+    "night_2": {"speaker": "Bram", "portrait": "bram", "text": ["Another letter to the Conclave?"], "goto": "night_3", "dark": true},
+    "night_3": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["I write one every night. I send about one in forty."],
+      "dark": true,
+      "choices": [
+        {"text": "\"Read us tonight's.\"", "goto": "night_read", "set": {"night_sable": "read"}},
+        {"text": "\"Send this one.\"", "goto": "night_send", "set": {"night_sable": "send"}}
+      ]
+    },
+    "night_read": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["\"Dear sirs. It is foggy, and I have three friends, and you would hate all of them.\" That is as far as I got."],
+      "goto": "shops#salt_inn_wake",
+      "dark": true
+    },
+    "night_send": {
+      "text": ["She looks at it for a while. Then she folds it, and there is a small flash, and it is gone."],
+      "goto": "shops#salt_inn_wake",
+      "dark": true
+    },
+    "brazier_any": {"branch": [{"if": {"seal_black": true}, "goto": "brazier_lit"}, {"goto": "brazier"}]},
+    "font_any": {"branch": [{"if": {"seal_white": true}, "goto": "font_lit"}, {"goto": "font"}]},
+    "clerk_any": {"branch": [{"if": {"chapter5_done": true}, "goto": "clerk_after"}, {"goto": "clerk"}]},
+    "black_any": {"branch": [{"if": {"chapter5_done": true}, "goto": "students_after"}, {"goto": "black_student"}]},
+    "white_any": {"branch": [{"if": {"chapter5_done": true}, "goto": "students_after"}, {"goto": "white_student"}]},
+    "hale_any": {"branch": [{"if": {"chapter5_done": true}, "goto": "hale_after"}, {"goto": "hearing"}]}
+  }
+}

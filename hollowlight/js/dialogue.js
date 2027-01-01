@@ -11,9 +11,11 @@ import { win, text, wrap, textWidth, List, COL } from './ui.js';
 const BOX = { x: 6, y: H - 66, w: W - 12, h: 60 }, LINES = 3;
 let d, node, pages, page, shown, list;
 
+/** Ids may name another file: "bram#night". */
+function find(id) { if (id?.includes('#')) { const r = dialogueRef(id); d = r.dialogue; id = r.node; } return id && d.nodes[id]; }
 function goTo(id) {
-  node = id && d.nodes[id];
-  while (node?.branch) node = d.nodes[node.branch.find(b => check(b.if))?.goto];     // silent routing node
+  node = find(id);
+  while (node?.branch) node = find(node.branch.find(b => check(b.if))?.goto);         // silent routing node
   if (!node) { machine.pop(); return; }
   open(node);
 }
@@ -33,11 +35,16 @@ function open(n) {
 }
 /** The last page has been read: open the shop, sleep, or move on. */
 function finish() {
-  if (node.shop) machine.push(State.SHOP, { id: node.shop });                       // resume() carries on afterwards
+  if (node.travel) machine.pop({ travel: node.travel });                            // the overworld takes the party there
+  else if (node.shop) machine.push(State.SHOP, { id: node.shop });                       // resume() carries on afterwards
   else if (node.rest) { music(null); sfx('rest'); fade.start(() => { restParty(); goTo(node.goto); }, 'black', 80); } else goTo(node.goto);
 }
 const chunk = lines => { const out = []; for (let i = 0; i < lines.length; i += LINES) out.push(lines.slice(i, i + LINES)); return out; };
 const length = () => pages[page].lines.join('').length;
+
+/** Frames for which new choices ignore the buttons, so that tapping through the text cannot pick one by accident. */
+const SETTLE = 12;
+let settle = 0;
 
 function choices() { return (node.choices || []).filter(c => check(c.if)); }
 
@@ -52,6 +59,7 @@ export const dialogue = {
   resume() { goTo(node.goto); },
   update() {
     if (list) {
+      if (settle > 0) { settle--; return; }
       const i = list.update();
       if (i !== null && i >= 0) { const c = choices()[i]; if (c.set) Object.assign(game.flags, c.set); goTo(c.goto); }
       return;
@@ -62,7 +70,7 @@ export const dialogue = {
       if (stats.frame % 5 === 0) sfx('blip');
       if (input.pressed('a') && shown > 4) shown = length();
     } else if (page === pages.length - 1 && choices().length) {
-      list = new List(choices().map(c => ({ label: c.text }))); sfx('cursor');
+      list = new List(choices().map(c => ({ label: c.text }))); settle = SETTLE; sfx('cursor');
     } else if (input.pressed('a') || input.pressed('b')) {
       if (++page < pages.length) { shown = 0; if (pages[page].note) sfx('chest'); } else { page--; finish(); }
     }
@@ -70,6 +78,7 @@ export const dialogue = {
   draw(c = ctx) {
     if (!pages?.[page]) return;
     const { lines, n } = pages[page];
+    if (node.dark) { c.fillStyle = 'rgba(12,10,40,.72)'; c.fillRect(0, 0, W, H); }   // a scene at night
     win(c, BOX.x, BOX.y, BOX.w, BOX.h);
     let x = BOX.x + 10;
     if (n.portrait) { drawPortrait(c, n.portrait, BOX.x + 7, BOX.y + 13); x += 42; }
@@ -82,5 +91,6 @@ export const dialogue = {
       win(c, W - w - 6, BOX.y - h - 2, w, h); list.draw(c, W - w + 1, BOX.y - h + 5, w, 13);
     } else if (shown >= length() && (stats.frame >> 4) & 1) { c.fillStyle = '#f8f8f8'; for (let i = 0; i < 4; i++) c.fillRect(BOX.x + BOX.w - 16 + i, BOX.y + BOX.h - 10 + i, 7 - i * 2, 1); }
   },
-  peek: () => ({ choices: list && list.items.map(i => i.label), cursor: list?.i }),
+  /** `choices` are the ones that can be picked now; `asking` means that some are about to appear. */
+  peek: () => ({ asking: !!node && !!pages && page === pages.length - 1 && shown >= length() && choices().length > 0, choices: list && !settle && list.items.map(i => i.label), cursor: list?.i }),
 };

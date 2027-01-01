@@ -3,7 +3,7 @@ import { ctx, W, H, TILE, State, machine, fade, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { db, tileAt, covers, isSolid } from './data.js';
-import { game, check, addItem, itemDef } from './party.js';
+import { game, check, addItem, itemDef, restParty } from './party.js';
 import { drawActor } from './sprites.js';
 import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask } from './tiles.js';
 import { drawBird, shipSide } from './vehicles.js';
@@ -30,7 +30,9 @@ function slide(a, speed) {
   return false;
 }
 const found = (list, x, y, size) => list.find(r => check(r.if) && covers(r, x, y, size?.(r)));
-const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y);
+/** People come and go with the story, as scenery does. */
+const present = n => check(n.def.if);
+const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y && present(n));
 export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check, game.ride) && !npcAt(x, y) && !shipAt(x, y);
 /** The tile the airship is moored on, or null. */
 const mooring = () => (map.airship && game.flags.has_airship ? game.airship || map.airship : null);
@@ -144,7 +146,7 @@ function touchDown(at) {
 function wanderNpcs() {
   for (const n of npcs) {
     slide(n, 1);
-    if (!n.def.wander || n.moving || --n.wait > 0) continue;
+    if (!n.def.wander || !present(n) || n.moving || --n.wait > 0) continue;
     n.wait = 40 + Math.random() * 120 | 0; n.phase = 0;
     const d = Object.keys(DIRS)[Math.random() * 4 | 0], x = n.x + DIRS[d][0], y = n.y + DIRS[d][1];
     const party = [hero, ...trail].some(a => a.x === x && a.y === y);
@@ -186,7 +188,7 @@ function drawMap(c) {
     if (deep) { c.fillStyle = '#e8f8f8'; c.fillRect(x + 1 - (stats.frame >> 4 & 1), y + 14, 14 + (stats.frame >> 4 & 1) * 2, 1); }
   };
   const actor = (a, id, nudge) => sprites.push([a.py + 15 + nudge, () => { if (game.ride === 'bird') { rider(a, id, a.px - cam.x, a.py - cam.y); return; } c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(a.px - cam.x + 3, a.py - cam.y + 13, 10, 3); drawActor(c, id, a.facing, a.phase, a.px - cam.x, a.py - cam.y - 9); }]);
-  npcs.forEach(n => actor(n, n.sprite, 0));
+  npcs.filter(present).forEach(n => actor(n, n.sprite, 0));
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
   actor(hero, db.characters[game.party[0].id].sprite, 0);
   sprites.sort((a, b) => a[0] - b[0]).forEach(s => s[1]());
@@ -201,10 +203,15 @@ export const overworld = {
   /** params: { map, at, facing } */
   enter(p) { enterMap(p.map, p.at, p.facing); },
   resume(result) {
+    if (result?.travel) { const t = result.travel; sfx('stairs'); fade.start(() => enterMap(t.map, t.at, t.facing)); return; }
+    const tried = pending;
     if (pending) {                                             // before-talk -> battle -> after-talk
       if (result === undefined) { startBattle(pending.battle); return; }
       const t = pending; pending = null;
       if (result === 'victory') { game.flags[t.flag] = true; playMusic(); if (t.after) machine.push(State.DIALOGUE, { ref: t.after }); return; }
+    }
+    if (result === 'defeat' && tried?.retry) {                 // a hero's own trial may be tried again at once
+      restParty(); enterMap(map.id, tried.retry.at, tried.retry.facing); machine.push(State.DIALOGUE, { ref: tried.retry.dialogue }); return;
     }
     if (result === 'defeat') {                                 // no game over: wake in town, purse lighter
       game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; }); game.gold = Math.floor(game.gold / 2);

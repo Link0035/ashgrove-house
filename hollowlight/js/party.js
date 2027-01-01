@@ -30,6 +30,10 @@ export const learn = (h, id) => { if (!knownAbilities(h).includes(id)) h.learned
 /** A night at an inn. */
 export const restParty = () => game.party.forEach(h => { h.hp = h.stats.hp; h.mp = h.stats.mp; });
 export const charOf = h => db.characters[h.id];
+/** The path a hero chose at the end of their own tale (data/tales.json), or undefined. */
+export const pathOf = h => db.tales[h.id]?.paths[game.flags[`${h.id}_path`]];
+/** A hero's special command, as changed by that choice. */
+export const commandOf = h => ({ ...charOf(h).command, ...pathOf(h)?.command });
 
 function makeHero(id) { const c = db.characters[id], h = { id, level: c.level, exp: 0, learned: [], equipment: { ...c.equipment } }; computeStats(h); return h; }
 

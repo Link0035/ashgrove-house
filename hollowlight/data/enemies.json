@@ -697,5 +697,307 @@
         "pattern": [0, 3, 1, 2]
       }
     ]
+  },
+  "shade": {
+    "name": "Wren's Shadow",
+    "art": "shade",
+    "stats": {"hp": 900, "str": 38, "mag": 30, "def": 18, "res": 16, "spd": 16},
+    "exp": 520,
+    "gold": 0,
+    "weak": ["light", "fire"],
+    "resist": [],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.5,
+        "actions": [
+          {
+            "name": "Your Own Cut",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Cold Wick",
+            "target": "enemy",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "none"}]
+          },
+          {
+            "name": "Draw Breath",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "It draws a long breath. The flame leans in."
+          },
+          {
+            "name": "Snuff",
+            "target": "enemy",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 22, "stat": "str", "element": "none"}],
+            "breakable": true,
+            "delay": 1.2
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      },
+      {
+        "until": 0,
+        "message": "\"You slept,\" it says. \"I did not get to.\"",
+        "stats": {"spd": 19},
+        "actions": [
+          {
+            "name": "Your Own Cut",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Heavy Eyes",
+            "target": "enemy",
+            "fx": "dust",
+            "effects": [{"type": "delay", "amount": 0.5}, {"type": "damage", "power": 5, "stat": "mag", "element": "none"}],
+            "delay": 0.8
+          },
+          {
+            "name": "Draw Breath",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "It draws a long breath. The flame leans in."
+          },
+          {
+            "name": "Snuff",
+            "target": "enemy",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 22, "stat": "str", "element": "none"}],
+            "breakable": true,
+            "delay": 1.2
+          }
+        ],
+        "pattern": [0, 2, 3, 1, 0]
+      }
+    ]
+  },
+  "examiner": {
+    "name": "The Examiner",
+    "art": "examiner",
+    "stats": {"hp": 860, "str": 30, "mag": 50, "def": 16, "res": 22, "spd": 15},
+    "exp": 520,
+    "gold": 0,
+    "weak": ["light"],
+    "resist": [],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "float": true,
+    "studies": true,
+    "phases": [
+      {
+        "until": 0.5,
+        "actions": [
+          {
+            "name": "Objection",
+            "target": "enemy",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "fire"}]
+          },
+          {
+            "name": "Sustained",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Consult the Record",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.6,
+            "tell": "It leafs through everything you have said so far."
+          }
+        ],
+        "pattern": [0, 1, 2]
+      },
+      {
+        "until": 0,
+        "message": "Both faces speak at once. They do not agree.",
+        "stats": {"spd": 17},
+        "actions": [
+          {
+            "name": "Objection",
+            "target": "enemy",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "fire"}]
+          },
+          {
+            "name": "Sustained",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Both Sides",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [
+              {"type": "damage", "power": 9, "stat": "mag", "element": "fire"},
+              {"type": "damage", "power": 9, "stat": "mag", "element": "ice"}
+            ],
+            "delay": 1.2
+          },
+          {
+            "name": "Consult the Record",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.6,
+            "tell": "It leafs through everything you have said so far."
+          }
+        ],
+        "pattern": [2, 0, 3, 1]
+      }
+    ]
+  },
+  "sentinel": {
+    "name": "The Old Order",
+    "art": "sentinel",
+    "stats": {"hp": 99999, "str": 62, "mag": 44, "def": 60, "res": 60, "spd": 13},
+    "exp": 560,
+    "gold": 0,
+    "weak": [],
+    "resist": ["ice", "none", "fire", "light"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.5,
+        "actions": [
+          {
+            "name": "Nobody Leaves",
+            "target": "enemy",
+            "fx": "hurt",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Winter Order",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Plant the Shield",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "It plants its shield, and raises the spear."
+          },
+          {
+            "name": "Nobody Enters",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 24, "stat": "str", "element": "none"}],
+            "delay": 1.2
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      },
+      {
+        "until": 0,
+        "actions": [
+          {
+            "name": "Nobody Leaves",
+            "target": "enemy",
+            "fx": "hurt",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0]
+      }
+    ]
+  },
+  "lastpage": {
+    "name": "The Last Page",
+    "art": "lastpage",
+    "stats": {"hp": 2500, "str": 50, "mag": 40, "def": 18, "res": 20, "spd": 14},
+    "exp": 980,
+    "gold": 0,
+    "weak": ["fire"],
+    "resist": [],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "float": true,
+    "phases": [
+      {
+        "until": 0.5,
+        "actions": [
+          {
+            "name": "Blot",
+            "target": "enemies",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
+          },
+          {
+            "name": "Underline",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Footnote",
+            "target": "enemy",
+            "fx": "dust",
+            "effects": [
+              {"type": "damage", "power": 8, "stat": "mag", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.7}
+            ]
+          }
+        ],
+        "pattern": [0, 1, 2, 1]
+      },
+      {
+        "until": 0,
+        "message": "\"And then,\" writes the page. \"And then. And then.\"",
+        "stats": {"spd": 16},
+        "actions": [
+          {
+            "name": "Blot",
+            "target": "enemies",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
+          },
+          {
+            "name": "Underline",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Turn the Page",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "The page turns itself. The next paragraph looks bad."
+          },
+          {
+            "name": "Foregone Conclusion",
+            "target": "enemies",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "none"}],
+            "breakable": true,
+            "delay": 1.2
+          }
+        ],
+        "pattern": [1, 2, 3, 0]
+      }
+    ]
   }
 }

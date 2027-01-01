@@ -104,8 +104,10 @@ export function drawBattle(c, B, { passive }) {
   c.restore();
   for (const e of B.enemies) if (e.hp > 0) {
     drawStatuses(c, e, e.x - 8, e.y);
-    if (e.def.boss) gauge(c, e.x - 45, PANEL - 6, 90, e.hp / e.def.stats.hp, COL.bad);
+    if (e.def.boss && !B.hold) gauge(c, e.x - 45, PANEL - 6, 90, e.hp / e.def.stats.hp, COL.bad);
   }
+  const count = B.hold ? `${B.hold.label} ${B.hold.done}/${B.hold.turns}` : B.doom && `${B.doom.label} ${B.doom.left}`;
+  if (count && !B.ending) { const w = textWidth(count) + 8; c.fillStyle = 'rgba(24,16,48,.86)'; c.fillRect(134, PANEL - 13, w, 11); text(c, count, 138, PANEL - 11, B.doom?.left <= 3 ? COL.bad : COL.gold); }
   const described = B.menu?.list.items[B.menu.list.i]?.desc;   // a description banner needs that space
   if (!B.message && !B.fx && !B.ending && !described && !B.menu?.root && !B.targets && B.foresight) for (const e of B.enemies) if (e.hp > 0 && e.act) drawIntent(c, e);
   if (B.targets && (B.targets.length === 1 || blink(3))) for (const t of B.targets) hand(c, t.x - (t.hero ? 34 : t.def.boss ? 56 : 34) + blink(4), t.y - (t.hero ? 16 : 32));

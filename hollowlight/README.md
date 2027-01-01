@@ -16,7 +16,7 @@ Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** open
 
 Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
-The story has eight chapters, listed under **Map** in the menu; the first four are built, and the places of the last four can be visited. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
+The story has eight chapters, listed under **Map** in the menu; the first seven are built, and the last place, Hollow Spire, can be visited. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
 
 ## How it fits together
 
@@ -28,7 +28,7 @@ The story has eight chapters, listed under **Map** in the menu; the first four a
 | `js/battle.js` | `BATTLE`: the flow of a fight, player choices, rewards |
 | `js/battle-rules.js` | Turn order, damage, statuses, enemy and boss decisions |
 | `js/battle-view.js` | Draws the battle and the turn-order strip |
-| `js/menu.js` | `MENU`: party, equipment, items, magic, map, save, sound |
+| `js/menu.js` | `MENU`: party, equipment, items, magic, map, tales, save, sound |
 | `js/shop.js` | `SHOP`: buying, selling and learning spells |
 | `js/mechanics.js` | Each hero's passive and special command |
 | `js/data.js` | Loads and checks all JSON |
@@ -67,6 +67,21 @@ Every town has four buildings, marked by the sign beside the door: equipment, it
 - **Magic shops** teach an ability to one hero. `for` lists who can learn it, and the save keeps it in `learned`. Healing spells also work from the menu.
 - **Inns** restore HP and MP, and the party wakes there after a defeat. A party that cannot pay is let in free. Wells restore HP only.
 - **Counters.** A tile with `"counter": true` lets the player talk to whoever stands behind it.
+
+## The heroes' tales
+
+Each hero has a story of their own, tracked under **Tales** in the menu and listed in `data/tales.json`: three `steps` (a `goal`, the flags that finish it, a `place` for the map, and an `if` for when it opens) and two `paths`. The dialogue is in `data/dialogues/` under the hero's name. The last choice sets `<hero>_path`, and that path changes the hero's special command for good. Sable's, Bram's and Maeve's tales finish chapters 5, 6 and 7.
+
+Every tale ends in a fight with its own rule, set on the `battle` trigger of the map or on the enemy:
+
+| Tale | Rule | Where |
+| --- | --- | --- |
+| Wren | `"party": ["wren"]`: she fights alone. Pushing the turn back breaks a `breakable` action | trigger, enemy action |
+| Sable | `"studies": true`: the same action twice in a row does a fifth of the damage | enemy |
+| Bram | `"hold": { "turns": 12, ... }`: won by lasting that many enemy turns | trigger |
+| Maeve | `"doom": { "lines": 9, ... }`: lost when the enemy has taken that many turns; Rewrite wins two back | trigger |
+
+`retry` on a battle trigger puts the party back at a given spot after a defeat, rested and with their gold.
 
 ## Sprites
 
@@ -120,7 +135,7 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 }
 ```
 
-Nodes may also use `take`, `give: {"gold": 40}`, `heal: true` (or `"hp"`), `pay: 20`, `rest: true` (a night's sleep), `shop: "wick_item"` (opens it, then follows `goto`), `sfx`, and `branch` (a silent list of `if`/`goto`). An `if` compares story flags; `"item:herb": true` asks about the bag and `"gold:20": true` about the purse. A choice with `"gold": true` shows the party's gold.
+Nodes may also use `take`, `give: {"gold": 40}`, `heal: true` (or `"hp"`), `pay: 20`, `rest: true` (a night's sleep), `shop: "wick_item"` (opens it, then follows `goto`), `travel: {"map", "at", "facing"}`, `dark: true` (a night scene), `sfx`, and `branch` (a silent list of `if`/`goto`). A `goto` may name another file, as in `"bram#night"`. Props, people, spots and triggers can all carry an `if`. An `if` compares story flags; `"item:herb": true` asks about the bag and `"gold:20": true` about the purse. A choice with `"gold": true` shows the party's gold.
 
 **Abilities, items, equipment, enemies, sprites** are one JSON entry each; copy a neighbour. New class mechanics go in `js/mechanics.js`; new passives and commands also need their name in `characters.schema.json`. New tiles need an entry in `tiles.json` plus a painter in `js/tiles.js`.
 

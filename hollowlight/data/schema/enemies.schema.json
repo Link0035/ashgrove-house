@@ -73,7 +73,8 @@
           },
           "minItems": 2
         },
-        "colors": {"type": "string", "description": "Alternative palette of the art, from js/art/creatures.js"}
+        "colors": {"type": "string", "description": "Alternative palette of the art, from js/art/creatures.js"},
+        "studies": {"type": "boolean", "description": "Takes a fifth of the damage from an action used twice in a row"}
       },
       "additionalProperties": false
     }
@@ -103,7 +104,8 @@
         "effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}, "minItems": 1},
         "weight": {"type": "number", "exclusiveMinimum": 0, "description": "Random choice weight, default 1; ignored with a pattern"},
         "delay": {"type": "number", "exclusiveMinimum": 0, "description": "Turn length, 1 is normal"},
-        "tell": {"type": "string", "description": "Shown when used, to warn the player"}
+        "tell": {"type": "string", "description": "Shown when used, to warn the player"},
+        "breakable": {"type": "boolean", "description": "Lost if the enemy's turn is pushed back before it is used"}
       },
       "additionalProperties": false
     },

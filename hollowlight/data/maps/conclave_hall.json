@@ -1,0 +1,39 @@
+{
+  "id": "conclave_hall",
+  "name": "The Conclave",
+  "music": "town",
+  "light": [{"if": {"chapter5_done": true}, "ambient": "#a8a0b8"}, {"ambient": "#7c78a8"}],
+  "rows": [
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS",
+    "SgggSgggggggSgggS",
+    "SgggSgggggggSgggS",
+    "SgggSgggggggSgggS",
+    "SgggSgggggggSgggS",
+    "SgggggggggggggggS",
+    "SgggggggggggggggS",
+    "SgggSgggggggSgggS",
+    "SgggSgggggggSgggS",
+    "SgggSgggggggSgggS",
+    "SSSSSSSSgSSSSSSSS"
+  ],
+  "props": [
+    {"type": "sealdoor", "at": [7, 1], "dialogue": "sable#door", "offset": [0, 0]},
+    {"type": "brazier", "at": [2, 3], "state": [{"if": {"seal_black": true}, "state": "lit"}], "dialogue": "sable#brazier_any"},
+    {"type": "font", "at": [14, 3], "state": [{"if": {"seal_white": true}, "state": "lit"}], "dialogue": "sable#font_any"},
+    {"type": "tomes", "at": [1, 8]},
+    {"type": "tomes", "at": [14, 8]},
+    {"type": "tomes", "at": [5, 2]},
+    {"type": "tomes", "at": [10, 2]},
+    {"type": "orb", "at": [5, 9]},
+    {"type": "orb", "at": [11, 9]},
+    {"type": "candles", "at": [6, 5]},
+    {"type": "candles", "at": [10, 5]}
+  ],
+  "npcs": [
+    {"id": "clerk", "sprite": "clerk", "at": [9, 4], "facing": "down", "dialogue": "sable#clerk_any"},
+    {"id": "black_student", "sprite": "hedge_mage", "at": [3, 5], "facing": "left", "dialogue": "sable#black_any"},
+    {"id": "white_student", "sprite": "glass_mage", "at": [13, 5], "facing": "right", "dialogue": "sable#white_any"}
+  ],
+  "triggers": [{"kind": "edge", "at": [8, 11], "to": {"map": "world", "at": [302, 49], "facing": "down"}}]
+}

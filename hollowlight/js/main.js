@@ -14,6 +14,7 @@ import { overworld } from './overworld.js';
 import { dialogue } from './dialogue.js';
 import { battle } from './battle.js';
 import { menu } from './menu.js';
+import { tale } from './story.js';
 import { shopState } from './shop.js';
 import { flight } from './flight.js';
 
@@ -51,4 +52,4 @@ try {
   $('error').hidden = false; $('error').textContent = location.protocol === 'file:' ? 'Open this folder through a web server, for example: npx serve' : e.message; console.error(e);
 }
 // Console access for debugging, and what the tests drive.
-window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, shop: shopState };
+window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, shop: shopState, tale };

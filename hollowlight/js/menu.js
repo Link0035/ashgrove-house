@@ -3,9 +3,9 @@ import { ctx, W, H, machine, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, setMuted, audio } from './audio.js';
 import { db } from './data.js';
-import { game, charOf, expFor, saveGame, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, STATS, SLOTS } from './party.js';
+import { game, charOf, expFor, saveGame, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, commandOf, pathOf, STATS, SLOTS } from './party.js';
 import { PASSIVES } from './mechanics.js';
-import { chapter, chapters, worldMap, knownPlaces, withDirections } from './story.js';
+import { chapter, chapters, worldMap, knownPlaces, tale, withDirections } from './story.js';
 import { worldPicture } from './flight.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, gauge, hand, List, COL } from './ui.js';
@@ -18,7 +18,7 @@ const helps = it => ['heal', 'restore_mp', 'revive'].includes(it.effects?.[0].ty
 const effectOf = it => it.effects.find(e => e.type !== 'cure');
 const items = () => Object.keys(game.items);
 const itemList = () => new List(items().map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !helps(itemDef(id)) })), { rows: 11 });
-const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
+const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Tales' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
 const spells = () => knownAbilities(game.party[caster]).map(id => db.abilities[id]), spell = () => spells()[sub.i];
 const spellList = () => new List(spells().map(a => ({ label: a.name, right: a.mp, disabled: !helps(a) || a.mp > game.party[caster].mp || game.party[caster].hp <= 0 })), { rows: 9 });
 const slotList = () => new List(SLOTS.map(s => ({ label: SLOT_NAME[s] })));
@@ -50,10 +50,12 @@ const views = {
     if (r === 2) { if (items().length) { view = 'items'; sub = itemList(); } else say('The bag is empty.'); }
     if (r === 3) { view = 'mage'; pick = 0; }
     if (r === 4) view = 'map';
-    if (r === 5) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
-    if (r === 6) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
+    if (r === 5) view = 'tales';
+    if (r === 6) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
+    if (r === 7) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
   },
   map() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); view = 'root'; } },
+  tales() { views.map(); },
   party() { const r = pickHero(); if (r === -1) view = 'root'; else if (r !== null) { sfx('confirm'); view = 'hero'; } },
   hero() {
     if (input.pressed('b') || input.pressed('a')) { sfx('cancel'); view = 'party'; }
@@ -112,7 +114,7 @@ function drawHero(c) {
   const known = knownAbilities(h), rows = known.length > 5 ? 4 : 5; known.slice(0, rows).forEach((id, i) => { const a = db.abilities[id]; text(c, a.name, 120, 52 + i * 12); text(c, `${a.mp} MP`, 240, 52 + i * 12, COL.dim, 'right'); });
   if (known.length > rows) text(c, `and ${known.length - rows} more, under Magic`, 120, 100, COL.dim);
   const para = (title, s, y, col) => { if (title) { text(c, title, 14, y, COL.gold); y += 11; } wrap(s, 230).forEach((l, i) => text(c, l, 14, y + i * 11, col)); };
-  para(m.name, m.desc, 116); para(ch.command.name, ch.command.desc, 153); para('', ch.story, 191, COL.dim);
+  para(m.name, m.desc, 116); const cmd = commandOf(h); para(cmd.name, cmd.desc, 153); para('', pathOf(h)?.story || ch.story, 191, COL.dim);
 }
 /** Slots on top, choices below, and how every stat would change. */
 function drawEquip(c) {
@@ -145,6 +147,15 @@ function drawWorld(c) {
   text(c, 'You', 24, 208, COL.dim); c.fillStyle = '#60f0f8'; c.fillRect(13, 210, 5, 5); text(c, 'Next', 66, 208, COL.dim); c.fillStyle = '#f8d860'; c.fillRect(55, 210, 5, 5);
   if (game.flags.has_airship) { text(c, 'Airship', 114, 208, COL.dim); c.fillStyle = '#f89858'; c.fillRect(103, 210, 5, 5); }
 }
+/** Each hero's own story: how far it has come and where it goes next. */
+function drawTales(c) {
+  game.party.forEach((h, i) => {
+    const t = tale(h.id), y = i * 56; win(c, 0, y, W, 56); drawPortrait(c, charOf(h).sprite, 9, y + 10);
+    text(c, t.title, 52, y + 8, COL.gold); for (let k = 0; k < t.of; k++) { c.fillStyle = '#181828'; c.fillRect(224 + k * 8, y + 8, 7, 7); c.fillStyle = k < t.n ? '#f8d860' : '#505080'; c.fillRect(225 + k * 8, y + 9, 5, 5); }
+    const s = !t.step ? pathOf(h).ending : t.open ? withDirections(t.step.goal) : 'Not yet. Something has to happen first.';
+    wrap(s, 192).slice(0, 2).forEach((l, j) => text(c, l, 52, y + 23 + j * 12, t.open ? COL.text : COL.dim));
+  });
+}
 const drawNote = c => { win(c, 38, 98, 180, 26); text(c, note, W / 2, 107, undefined, 'center'); };
 export const menu = {
   enter() { root = rootList(); view = 'root'; pick = 0; noteT = 0; },
@@ -154,8 +165,9 @@ export const menu = {
     if (view === 'hero') { drawHero(c); return; }
     if (view === 'slots' || view === 'gear') { drawEquip(c); if (noteT) drawNote(c); return; }
     if (view === 'map') { drawWorld(c); return; }
+    if (view === 'tales') { drawTales(c); return; }
     drawParty(c, view === 'party' || view === 'use' || view === 'who' || view === 'mage' || view === 'cast');
-    win(c, 0, 0, 76, 106); root.draw(c, 6, 9, 64, 13, view === 'root');
+    win(c, 0, 0, 76, 119); root.draw(c, 6, 9, 64, 13, view === 'root');
     win(c, 0, H - 46, 76, 46); text(c, 'Gold', 8, H - 38, COL.dim); text(c, game.gold, 68, H - 38, undefined, 'right');
     const s = Math.floor(game.frames / 60); text(c, 'Time', 8, H - 24, COL.dim); text(c, `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`, 68, H - 24, undefined, 'right');
     if (view === 'items') { win(c, 76, 0, W - 76, H - 46); sub.draw(c, 84, 10, 158, 14); win(c, 76, H - 46, W - 76, 46); wrap(itemDef(items()[sub.i]).desc, 156).forEach((l, i) => text(c, l, 86, H - 36 + i * 12)); }

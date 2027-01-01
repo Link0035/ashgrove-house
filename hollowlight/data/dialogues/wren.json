@@ -1,0 +1,216 @@
+{
+  "id": "wren",
+  "start": [{"goto": "lamp"}],
+  "nodes": {
+    "lamp": {
+      "text": ["The brass is warm again. Wren stands in front of it with her hands in her sleeves, and does not touch it."],
+      "goto": "lamp_2"
+    },
+    "lamp_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["It was my watch. That night."],
+      "choices": [
+        {"text": "Tell them the rest.", "goto": "told", "set": {"wren_told": true, "wren_1": true}},
+        {"text": "Say nothing more.", "goto": "hidden", "set": {"wren_1": true}}
+      ]
+    },
+    "told": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "He sent me to trim the wick. I sat down for one minute.",
+        "When I woke up it was dark, and he was gone. I have not told Osric."
+      ],
+      "goto": "told_2"
+    },
+    "told_2": {"speaker": "Bram", "portrait": "bram", "text": ["I know something about one minute. Ask me some time."], "goto": "told_3"},
+    "told_3": {
+      "text": ["Maeve turns a page. \"He slept at inns on his way north,\" she says. \"People who sleep at inns leave things behind.\""]
+    },
+    "hidden": {"text": ["Sable looks at the lamp, then at Wren, and for once has no remark to make."], "goto": "hidden_2"},
+    "hidden_2": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["He slept at inns on his way north. People who sleep at inns leave things behind."]
+    },
+    "note_fern": {
+      "text": [
+        "A page in the lamplighter's square handwriting, weighed down with a horseshoe.",
+        "\"W. If you are reading this, you followed me. I hoped you would not, so naturally I have left directions.\"",
+        "\"The flame did not go out. It leaned. Away from me.\""
+      ],
+      "goto": "notes",
+      "set": {"note_fern": true}
+    },
+    "note_salt": {
+      "text": [
+        "A page folded into a paper boat. It is his handwriting.",
+        "\"W. The dark is not wicked. It is lonely, and it wants to be looked at. I looked.\"",
+        "\"Do not look. I mean it, and you know how seldom I mean things.\""
+      ],
+      "goto": "notes",
+      "set": {"note_salt": true}
+    },
+    "note_ember": {
+      "text": [
+        "A page, a little scorched, tucked under the candles. It is his handwriting.",
+        "\"W. You did not fall asleep. I put poppy in your tea.\"",
+        "\"It was hunting for whoever kept the lamp. I wanted that to be me.\""
+      ],
+      "goto": "note_ember_2",
+      "set": {"note_ember": true}
+    },
+    "note_ember_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["He let me think it was my fault."],
+      "choices": [
+        {"text": "He was protecting you.", "goto": "ember_kind", "set": {"wren_mood": "kind"}},
+        {"text": "He should have told you.", "goto": "ember_cross", "set": {"wren_mood": "cross"}}
+      ]
+    },
+    "ember_kind": {"speaker": "Wren", "portrait": "wren", "text": ["I know. I would just like to have been asked."], "goto": "notes"},
+    "ember_cross": {"speaker": "Wren", "portrait": "wren", "text": ["Yes! Thank you! He should have!"], "goto": "notes"},
+    "notes": {"branch": [{"if": {"note_fern": true, "note_salt": true, "note_ember": true}, "goto": "notes_all"}, {"goto": "notes_more"}]},
+    "notes_more": {"text": ["Wren folds the page very small and puts it in her boot. There may be more, at the other inns along his road."]},
+    "notes_all": {
+      "text": [
+        "On the back of this one: \"The rest is at the top of our lamp, where I always said you were too short to reach.\"",
+        "Three pages. Wren has read them all twice before anyone else has sat down."
+      ]
+    },
+    "hatch": {
+      "text": ["There is a hatch in the base of the Great Lamp. Wren has walked past it every day for six years."],
+      "choices": [{"text": "Climb.", "goto": "climb"}, {"text": "Not yet.", "goto": "wait"}]
+    },
+    "climb": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["I am not too short any more."],
+      "travel": {"map": "lamp_stair", "at": [5, 9], "facing": "up"}
+    },
+    "wait": {"speaker": "Wren", "portrait": "wren", "text": ["It is not going anywhere. That is the whole point of a lamp."]},
+    "mug": {
+      "text": [
+        "Two mugs on the shelf. One has a W scratched into the glaze.",
+        "There is a brown ring in the bottom of it. It smells of poppies."
+      ]
+    },
+    "bed": {"text": ["His bed is made. He never made his bed."]},
+    "before": {
+      "text": [
+        "The flame is the size of a horse. It is leaning, hard, away from the hatch. Away from Wren.",
+        "The hatch drops shut behind her. The others are still on the ladder."
+      ],
+      "goto": "before_2"
+    },
+    "before_2": {"branch": [{"if": {"wren_told": true}, "goto": "before_told"}, {"goto": "before_hidden"}]},
+    "before_told": {"text": ["\"Wren?\" says Bram, through the wood. \"Take your minute.\""], "goto": "before_3"},
+    "before_hidden": {"text": ["Someone is knocking on the wood. She never told them what this is. There is no time now."], "goto": "before_3"},
+    "before_3": {
+      "text": [
+        "Her shadow lies on the floor, pointing toward the light. Shadows do not do that.",
+        "It gets up. It is holding a lantern, and the lantern is out.",
+        "\"You slept,\" it says, in her voice."
+      ]
+    },
+    "again": {
+      "text": [
+        "Wren opens her eyes at the bottom of the ladder. Everyone is pretending they did not carry her.",
+        "Up there, the shadow takes a breath before its worst blow. Three hits of Momentum and a Finisher would break it. So would Hamstring."
+      ]
+    },
+    "after": {
+      "text": [
+        "The shadow sits down, all at once, like somebody who has been on watch for a very long time.",
+        "It looks at Wren. It is not angry. It is only tired."
+      ],
+      "goto": "after_2"
+    },
+    "after_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["I carried you up every hill between here and Emberholt. You were never mine."],
+      "choices": [
+        {"text": "\"Come in. Sit by the fire.\"", "goto": "kindle", "set": {"wren_path": "kindle"}},
+        {"text": "\"Then burn with me.\"", "goto": "burn", "set": {"wren_path": "burn"}}
+      ]
+    },
+    "kindle": {
+      "text": [
+        "The shadow steps back into her feet, where shadows go. The flame straightens up, and the whole room turns gold.",
+        "Wren's Finisher becomes Lanternfall. It strikes every enemy."
+      ],
+      "goto": "page",
+      "sfx": "light"
+    },
+    "burn": {
+      "text": [
+        "Wren holds out her sword. The shadow takes the other end of it, and goes up like paper.",
+        "Wren's Finisher becomes Wickburn. It is stronger, and it burns."
+      ],
+      "goto": "page",
+      "sfx": "fire"
+    },
+    "page": {
+      "text": [
+        "Behind the glass is one last page.",
+        "\"I have gone up the Spire to look at it for as long as I can. While it is looking at me, it is not looking at you.\"",
+        "\"Light the others. Then come and shout at me in person.\""
+      ],
+      "goto": "page_2"
+    },
+    "page_2": {"branch": [{"if": {"wren_mood": "cross"}, "goto": "page_cross"}, {"goto": "page_kind"}]},
+    "page_cross": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["Oh, I have a list."],
+      "set": {"wren_done": true},
+      "give": {"item": "lamplighters_flask", "count": 1}
+    },
+    "page_kind": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["Keep looking, then. I am coming."],
+      "set": {"wren_done": true},
+      "give": {"item": "lamplighters_flask", "count": 1}
+    },
+    "flame": {
+      "text": ["The flame stands up straight. From here you can see every roof in Wickhollow, and nobody awake under any of them."]
+    },
+    "lamp_after": {
+      "text": ["The Great Lamp burns tall and steady. Somebody has scratched a small W into the brass, as high up as they could reach."]
+    },
+    "night": {
+      "text": ["In the night Wren is at the window. The lamp throws her shadow right across the ceiling."],
+      "goto": "night_2",
+      "dark": true
+    },
+    "night_2": {"speaker": "Sable", "portrait": "sable", "text": ["It is lit. You can stop checking."], "goto": "night_3", "dark": true},
+    "night_3": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["What if it only stays lit while I look?"],
+      "dark": true,
+      "choices": [
+        {"text": "\"Then we take turns.\"", "goto": "night_turns", "set": {"night_wren": "turns"}},
+        {"text": "\"Go to bed, Wren.\"", "goto": "night_bed", "set": {"night_wren": "bed"}}
+      ]
+    },
+    "night_turns": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["You have until two. Then it is me, then Bram. Maeve can have dawn, she is up anyway."],
+      "goto": "shops#wick_inn_wake",
+      "dark": true
+    },
+    "night_bed": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["Fine. Fine! But if it goes out I am waking you first."],
+      "goto": "shops#wick_inn_wake",
+      "dark": true
+    }
+  }
+}

@@ -24,12 +24,14 @@
     {"type": "bed", "at": [1, 2]},
     {"type": "candles", "at": [4, 2]},
     {"type": "table", "at": [3, 6]},
-    {"type": "barrel", "at": [12, 8]}
+    {"type": "barrel", "at": [12, 8]},
+    {"type": "note", "at": [3, 6], "offset": [2, -14], "if": {"wren_1": true, "note_salt": false}}
   ],
   "npcs": [
     {"id": "salt_inn_keeper", "sprite": "innkeeper", "at": [10, 3], "facing": "down", "dialogue": "shops#salt_inn"},
     {"id": "salt_guest", "sprite": "villager", "at": [1, 6], "facing": "right", "dialogue": "shops#salt_guest"}
   ],
   "rest": true,
-  "triggers": [{"kind": "door", "at": [9, 9], "to": {"map": "saltmere", "at": [4, 8], "facing": "down"}}]
+  "triggers": [{"kind": "door", "at": [9, 9], "to": {"map": "saltmere", "at": [4, 8], "facing": "down"}}],
+  "spots": [{"at": [3, 6], "dialogue": "wren#note_salt", "if": {"wren_1": true, "note_salt": false}}]
 }

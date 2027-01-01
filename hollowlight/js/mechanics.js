@@ -34,11 +34,11 @@ export const COMMANDS = {
   finisher: {
     ready: u => u.momentum > 0,
     *use(b, u, cmd) {
-      const t = yield* b.chooseTargets('enemy', u); if (!t) return null;
+      const to = cmd.target || 'enemy', t = yield* b.chooseTargets(to, u); if (!t) return null;
       b.hideMenu();
-      const n = u.momentum, effects = [{ type: 'damage', stat: 'str', power: cmd.power[n - 1], element: b.attackElement(u) }];
+      const n = u.momentum, effects = [{ type: 'damage', stat: 'str', power: cmd.power[n - 1], element: cmd.element || b.attackElement(u) }];
       if (n === 3) effects.push({ type: 'delay', amount: cmd.stagger });
-      yield* b.perform(u, { name: cmd.name, target: 'enemy', fx: 'slash', effects, raw: true }, t);
+      yield* b.perform(u, { name: cmd.name, target: to, fx: 'slash', effects, raw: true }, t);
       return {};                                               // not "offensive", so Momentum resets
     },
   },
@@ -50,24 +50,24 @@ export const COMMANDS = {
       const other = spells.filter(a => a.school === (first.school === 'black' ? 'white' : 'black')).map(a => ({ ...a, mp: 0 }));
       const second = yield* b.chooseSpell(u, other); if (!second) return null;
       const t2 = yield* b.chooseTargets(second.target, u); if (!t2) return null;
-      u.mp -= b.costOf(u, first); b.hideMenu();
+      u.mp -= Math.ceil(b.costOf(u, first) * (cmd.discount ?? 1)); b.hideMenu();
       yield* b.perform(u, first, t1);
       yield* b.perform(u, second, b.stillValid(second, t2));
       u.primed = null; return {};
     },
   },
   oath: {
-    *use(b, u) { u.status.oath = 1; u.status.guard = 1; b.hideMenu(); yield* b.announce(`${u.name} swears to stand first.`, 'guard', u); return {}; },
+    *use(b, u, cmd) { u.status.oath = 1; u.status.guard = 1; if (cmd.shelter) b.allies().forEach(h => { h.status.guard = Math.max(1, h.status.guard || 0); }); b.hideMenu(); yield* b.announce(`${u.name} swears to stand first.`, 'guard', u); return {}; },
     intercepts: u => !!u.status.oath,
     /** Hit back after taking a blow for someone. */
     counter: (u, cmd) => ({ name: 'Counter', target: 'enemy', fx: 'light', effects: [{ type: 'damage', stat: 'str', power: cmd.counter, element: 'light' }] }),
   },
   rewrite: {
     *use(b, u, cmd) {
-      const t = yield* b.chooseTargets('enemy', u); if (!t) return null;
-      b.hideMenu(); const e = t[0]; pushBack(e, cmd.push);
-      if (!e.def.boss) e.act = { name: 'Hesitates', target: 'self', fx: null, effects: [] };
-      yield* b.announce(e.def.boss ? `${e.name} shrugs off the words, but slows.` : `${e.name} forgets what it was doing.`, 'light', e);
+      const t = yield* b.chooseTargets(cmd.target || 'enemy', u); if (!t) return null;
+      b.hideMenu(); const e = t[0], struck = b.strikeLine(cmd.lines || 2);
+      for (const x of t) { pushBack(x, cmd.push); if (!x.def.boss) x.act = { name: 'Hesitates', target: 'self', fx: null, effects: [] }; }
+      yield* b.announce(struck ? `${u.name} strikes out ${struck} line${struck > 1 ? 's' : ''}!` : e.def.boss ? `${e.name} shrugs off the words, but slows.` : t.length > 1 ? 'They all forget what they were doing.' : `${e.name} forgets what it was doing.`, 'light', e);
       return {};
     },
   },

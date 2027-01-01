@@ -409,6 +409,196 @@ kkkkkkkkkkkkk.`);
   return e.finish();
 } };
 
+// ---- the four bosses of the heroes' own tales ----
+art.shade = { colors: { base: pal('a:180c38 b:302060 c:543888 d:8c5cb0 e:c89cd0 f:201448 g:3c3474 h:6c6ca8 i:a8b8d8 l:2c1030 m:703048 n:c86058 o:f8b878 p:98f0e0 q:f0fff0') }, draw() {
+  const e = new Easel(80, 94);
+  // smoke trailing behind, blown away from the light
+  e.poly([[30, 22], [20, 14], [9, 16], [1, 8], [5, 22], [0, 30], [10, 32], [4, 42], [14, 44], [6, 56], [16, 58], [8, 72], [20, 70], [14, 86], [28, 80], [36, 50]], A, { glow: true, round: 12, dither: .32, tex: 'folds', size: 14 });
+  // far arm raises a dead lantern
+  e.limb([[46, 36], [57, 32], [64, 22]], 5, 3.4, B, { tex: 'folds', size: 6 });
+  e.limb([[64, 20], [67, 15], [70, 19]], 1, .8, 'lm');
+  e.poly([[62, 20], [76, 20], [74, 24], [64, 24]], 'lmno', { round: 3 }).poly([[64, 24], [75, 24], [76, 37], [63, 37]], 'fgh', { round: 5 }).poly([[62, 37], [77, 37], [75, 41], [64, 41]], 'lmno', { round: 3 });
+  e.stamp(66, 26, `
+..p...p
+.pqp.p.
+pqqqp..
+.pqqp.p
+p.pp...
+...p..p
+.p...p.`).limb([[69.5, 24], [69.5, 37]], .6, .6, 'lm', { line: false });
+  // long coat, leaning forward
+  e.form([[27, 36], [38, 29], [50, 33], [52, 46], [56, 60], [66, 78], [63, 91], [53, 85], [47, 92], [39, 84], [31, 93], [23, 86], [16, 90], [20, 70], [25, 54]], B, { round: 13, tex: 'folds', size: 11 });
+  e.poly([[40, 34], [47, 36], [49, 54], [54, 84], [47, 88], [41, 58]], 'abc', { round: 5, tex: 'folds', size: 7, lift: -.08 });
+  e.limb([[41, 36], [43, 56], [48, 86]], .9, .8, 'hi', { line: false }).limb([[48, 37], [51, 56], [57, 82]], .9, .8, 'gh', { line: false });
+  e.poly([[25, 54], [52, 51], [53, 56], [25, 59]], 'lmno', { round: 3 }).stamp(42, 51, `
+.ooo.
+onnmo
+onkmo
+onmmo
+.ooo.`);
+  // torn cape collar
+  e.form([[22, 40], [25, 29], [37, 25], [51, 30], [54, 40], [46, 37], [42, 44], [35, 38], [29, 46]], A, { round: 6, tex: 'folds', size: 8, lift: .05 });
+  // near arm, sword of cold flame
+  e.poly([[30, 66], [36, 64], [60, 70], [79, 64], [64, 75], [36, 71]], 'dpq', { glow: true, round: 3 });
+  e.limb([[28, 41], [22, 52], [30, 64]], 5.6, 3.8, B, { tex: 'folds', size: 6 }).poly([[33, 60], [37, 61], [36, 75], [32, 74]], 'lmno', { round: 2 });
+  e.form([[27, 63], [32, 61], [36, 65], [34, 70], [28, 69]], 'cde', { round: 3 });
+  // head: Wren's own spiky hair, made of smoke
+  e.form([[33, 17], [39, 13], [48, 15], [51, 21], [49, 29], [42, 32], [35, 29]], 'abcd', { round: 6 });
+  e.poly([[30, 27], [24, 22], [29, 19], [22, 12], [30, 12], [28, 3], [37, 8], [42, 0], [45, 8], [54, 5], [51, 12], [56, 16], [48, 18], [42, 17], [38, 21], [36, 29]], A, { round: 7, tex: 'folds', size: 7, lift: .08 });
+  e.stamp(39, 20, `
+aaa...aaa.
+.pqqa.pqqa
+..qpa..qp.`).stamp(41, 26, `
+kakkakak
+.pppppp.
+.kakkak.`);
+  e.dots([[13, 24], [8, 50], [18, 78], [24, 8]], `
+.e.
+ede
+.e.`).dots([[3, 36], [12, 66], [60, 11]], 'p');
+  return e.finish().map(r => r.replace(/l/g, 'a'));       // one shadow tone fewer, to stay within 15 colours
+} };
+
+art.examiner = { colors: { base: pal('a:201c44 b:3c3870 c:6c6ca0 d:a8acc8 e:f0ecdc f:281438 g:4c2854 h:804868 i:c0808c l:583048 m:a06838 n:e8b040 o:f8e898 p:58c8d8 q:f07848') }, draw() {
+  const e = new Easel(88, 96), half = (x, y) => (x < 43 + Math.sin(y / 9) * 2 ? 'fghi' : 'bcde');
+  // halo of an astrolabe
+  for (const [r, w] of [[25, 1.8], [19, 1]]) e.limb(Array.from({ length: 25 }, (_, i) => [43 + Math.cos(i * Math.PI / 12) * r, 27 + Math.sin(i * Math.PI / 12) * r]), w, w, 'lmno', { round: 2 });
+  for (let i = 0; i < 12; i++) e.stamp(Math.round(42 + Math.cos(i * Math.PI / 6) * 25), Math.round(26 + Math.sin(i * Math.PI / 6) * 25), i % 3 ? `
+no
+mn` : `
+.oo.
+onno
+.mm.`);
+  // arms spread, a flame on one palm and frost on the other
+  e.limb([[30, 44], [18, 48], [11, 40]], 6, 4.5, 'fghi', { tex: 'folds', size: 6 }).limb([[56, 44], [68, 49], [76, 41]], 6, 4.5, 'bcde', { tex: 'folds', size: 6 });
+  e.poly([[22, 44], [13, 46], [8, 62], [14, 58], [17, 68], [22, 58], [28, 62], [29, 50]], 'fghi', { round: 6, tex: 'folds', size: 6 }).poly([[63, 45], [74, 47], [80, 62], [74, 59], [71, 69], [65, 58], [59, 62], [57, 50]], 'bcde', { round: 6, tex: 'folds', size: 6 });
+  e.form([[6, 37], [10, 33], [16, 35], [16, 41], [10, 43]], 'lmno', { round: 3 }).form([[71, 36], [77, 34], [82, 38], [78, 43], [72, 42]], 'lmno', { round: 3 });
+  e.stamp(5, 18, `
+....q....
+...qq....
+..qoq..q.
+.qqooq.q.
+.qooeoqq.
+qqoeeooq.
+.qoeeoqq.
+..qooqq..
+...qqq...`).stamp(73, 19, `
+....p....
+.p..e..p.
+..ppepp..
+..pepep..
+peeeeeeep
+..pepep..
+..ppepp..
+.p..e..p.
+....p....`);
+  // robe in two halves, over nothing at all
+  e.form([[29, 42], [43, 36], [57, 42], [61, 60], [67, 82], [58, 90], [52, 84], [43, 95], [35, 84], [28, 90], [19, 82], [25, 60]], 'bcde', { round: 15, tex: 'folds', size: 10, pick: half });
+  e.poly([[39, 44], [47, 44], [48, 78], [43, 86], [38, 78]], 'lmno', { round: 4, tex: 'rings', size: 7 });
+  for (const y of [50, 60, 70]) e.stamp(41, y, `
+.kk.
+kook
+knnk
+.kk.`);
+  e.form([[24, 46], [27, 38], [37, 35], [43, 41], [49, 35], [59, 38], [62, 46], [52, 49], [43, 46], [34, 49]], 'lmno', { round: 5, tex: 'scales', size: 6 });
+  // two masks, back to back
+  e.form([[43, 12], [33, 11], [26, 19], [27, 30], [34, 38], [43, 37]], 'fgh', { round: 8 }).form([[43, 12], [53, 11], [60, 19], [59, 30], [52, 38], [43, 37]], 'cde', { round: 8, lift: .1 });
+  e.poly([[28, 15], [26, 4], [35, 10], [43, 0], [51, 10], [60, 4], [58, 15], [43, 18]], 'lmno', { round: 5 }).stamp(41, 7, `
+.pp.
+peep
+peep
+.pp.`);
+  e.stamp(29, 21, `
+kkkkkk......
+.kqoqkk.....
+..kkkk......`).stamp(46, 21, `
+......aaaaaa
+.....aapepa.
+......aaaa..`).stamp(31, 31, `
+k........
+.kk...kkk
+...kkk...`).stamp(46, 30, `
+...aaa...
+aaa...aa.
+........a`).limb([[43, 17], [43, 38]], .8, .8, 'mn', { line: false });
+  e.dots([[36, 27], [33, 27]], 'i').dots([[52, 28], [55, 28]], 'p');
+  return e.finish().map(r => r.replace(/l/g, 'g'));       // one shadow tone fewer, to stay within 15 colours
+} };
+
+art.sentinel = { colors: { base: pal('a:1c2450 b:34508c c:5c8cb8 d:a0d0dc e:f4fcf0 f:2c2444 g:504c6c h:88889c i:d0ccc4 l:3c1c38 m:78304c n:b85c58 o:e8b070 p:68f0f0 q:f8f0b0') }, draw() {
+  const e = new Easel(92, 96);
+  // torn banner on the spear behind
+  e.limb([[76, 4], [73, 50], [71, 94]], 1.5, 1.5, 'lmno'); e.poly([[76, 12], [66, 10], [55, 15], [44, 10], [47, 20], [41, 26], [52, 31], [64, 27], [75, 31]], 'lmno', { round: 7, tex: 'folds', size: 10 });
+  e.poly([[77, 0], [82, 9], [77, 17], [72, 9]], B, { round: 4 });
+  // cloak, stiff with ice
+  e.poly([[30, 30], [56, 30], [67, 60], [70, 88], [61, 83], [55, 92], [45, 84], [32, 93], [25, 84], [14, 90], [18, 62]], 'lmn', { round: 12, tex: 'folds', size: 11 });
+  // legs
+  e.form([[32, 64], [43, 64], [42, 78], [43, 88], [30, 88], [31, 77]], B, { round: 6 }).form([[47, 63], [59, 63], [61, 77], [62, 88], [49, 88], [49, 77]], B, { round: 6, lift: -.06 });
+  e.poly([[28, 86], [43, 86], [48, 92], [48, 95], [27, 95]], B, { round: 4 }).poly([[48, 86], [62, 86], [69, 92], [69, 95], [48, 95]], B, { round: 4 });
+  e.form([[32, 72], [37, 69], [43, 72], [41, 79], [34, 79]], 'ghi', { round: 4 }).form([[49, 72], [55, 69], [60, 72], [58, 79], [51, 79]], 'ghi', { round: 4 });
+  // spear arm
+  e.limb([[58, 38], [68, 46], [73, 54]], 7, 5, B, { tex: 'rings', size: 6 }).form([[68, 52], [74, 49], [79, 53], [78, 60], [70, 60]], 'fghi', { round: 4 });
+  // body: plate, mail skirt
+  e.form([[29, 36], [39, 30], [52, 30], [61, 36], [61, 50], [56, 62], [34, 62], [28, 50]], B, { round: 11 });
+  e.poly([[32, 60], [58, 60], [62, 73], [54, 70], [46, 76], [38, 70], [28, 73]], 'fgh', { round: 5, tex: 'scales', size: 5 }).poly([[31, 57], [59, 57], [59, 62], [31, 62]], 'lmno', { round: 3 });
+  e.limb([[45, 33], [46, 56]], .8, .8, 'fg', { line: false }).limb([[34, 46], [45, 50], [58, 45]], .7, .7, 'gf', { line: false });
+  // pauldrons
+  e.form([[51, 36], [55, 27], [65, 27], [71, 35], [68, 43], [57, 43]], B, { round: 7, tex: 'rings', size: 5 }).form([[17, 37], [22, 27], [33, 26], [39, 34], [36, 43], [22, 45]], B, { round: 7, tex: 'rings', size: 5, lift: .05 });
+  // helm with a dark slit
+  e.form([[35, 24], [36, 12], [45, 6], [55, 11], [58, 20], [55, 31], [46, 35], [38, 31]], B, { round: 8, lift: .04 });
+  e.poly([[39, 18], [59, 16], [59, 23], [40, 24]], 'kka', { flat: true }).stamp(45, 18, `
+.ppp...ppp
+pqqp..pqqp
+.pp....pp.`);
+  e.poly([[46, 24], [50, 24], [50, 34], [47, 34]], 'ghi', { round: 2 }); for (const x of [41, 53]) for (const y of [27, 30]) e.stamp(x, y, 'kk');
+  e.poly([[45, 9], [34, 1], [22, 3], [14, 11], [25, 10], [22, 18], [33, 13], [42, 15]], 'lmno', { round: 5, tex: 'folds', size: 6 });
+  // tower shield in front, split down the middle, with a blank name plate
+  e.form([[4, 42], [19, 37], [35, 42], [36, 66], [30, 82], [19, 91], [9, 82], [3, 66]], B, { round: 8 }).form([[8, 46], [19, 42], [31, 46], [32, 65], [27, 78], [19, 85], [12, 78], [7, 65]], 'abcd', { round: 9, tex: 'rock', size: 11 });
+  e.limb([[19, 43], [17, 55], [21, 66], [19, 84]], .8, .7, 'ka', { line: false, flat: true });
+  e.poly([[11, 56], [28, 56], [28, 64], [11, 64]], 'lmno', { round: 3 }).stamp(13, 59, `
+kkk.kk..kkk.k
+.............
+k.kkk..kk.kkk`);
+  // ice: icicles, crust, frost light
+  for (const [x, y, n] of [[21, 44, 9], [27, 44, 6], [55, 43, 8], [62, 43, 11], [66, 41, 6], [30, 72, 7], [53, 71, 8], [8, 82, 7], [28, 82, 8]]) e.poly([[x, y], [x + 4, y], [x + 1.5, y + n]], 'cde', { round: 2, lift: .15 });
+  e.poly([[18, 32], [24, 25], [33, 25], [38, 31], [32, 29], [27, 33], [23, 30]], 'cde', { round: 3, lift: .2 }).poly([[38, 12], [45, 5], [54, 10], [49, 12], [44, 10]], 'cde', { round: 3, lift: .2 });
+  e.dots([[24, 50], [12, 70], [64, 32], [41, 40]], `
+.e.
+ede
+.e.`).dots([[87, 30], [3, 28], [84, 66], [10, 20]], 'p');
+  return e.finish().map(r => r.replace(/l/g, 'f'));       // one shadow tone fewer, to stay within 15 colours
+} };
+
+art.lastpage = { colors: { base: pal('a:3c2850 b:80607c c:c0a090 d:ecd8b0 e:fcf8e0 f:301038 g:601c48 h:a03450 i:e07860 l:482c40 m:986030 n:d8a040 o:f8e088 p:6048b0 q:b8a0f8') }, draw() {
+  const e = new Easel(88, 96), sheet = (p, o) => e.poly(p, A, { round: 6, tex: 'folds', size: 15, ...o });
+  // loose pages swirling behind
+  for (const p of [[[6, 20], [17, 15], [21, 27], [10, 32]], [[72, 12], [82, 17], [77, 29], [67, 24]], [[1, 46], [11, 43], [13, 55], [4, 58]], [[78, 40], [87, 44], [83, 55], [75, 50]], [[24, 4], [33, 1], [35, 11], [27, 13]]]) { e.poly(p, 'bcde', { round: 4 }); const cx = p.reduce((s, q) => s + q[0], 0) / 4, cy = p.reduce((s, q) => s + q[1], 0) / 4; for (const d of [-3, 0, 3]) e.limb([[cx - 3, cy + d], [cx + 3, cy + d - 1]], .5, .5, 'b', { line: false, flat: true }); }
+  // cover, lying open
+  e.poly([[3, 80], [43, 86], [85, 78], [87, 86], [45, 95], [2, 88]], 'fghi', { round: 5 }); for (const [x, y] of [[2, 80], [80, 79]]) e.poly([[x, y], [x + 7, y + 1], [x + 6, y + 9], [x, y + 8]], 'lmno', { round: 3 });
+  e.poly([[6, 77], [24, 72], [43, 80], [43, 89], [24, 83], [7, 85]], A, { round: 5, tex: 'rings', size: 3 }).poly([[43, 80], [62, 71], [82, 76], [82, 83], [63, 82], [43, 89]], A, { round: 5, tex: 'rings', size: 3 });
+  // paper body, rising out of the spine in folded layers
+  sheet([[22, 77], [26, 58], [33, 46], [55, 45], [62, 58], [68, 76], [56, 72], [45, 82], [33, 73]], { round: 12, lift: -.06 });
+  sheet([[28, 62], [30, 46], [40, 38], [51, 39], [59, 48], [61, 62], [52, 58], [45, 66], [37, 58]], { round: 9 });
+  for (const [x, y, n] of [[33, 50, 10], [34, 53, 8], [47, 49, 9], [47, 52, 10], [48, 55, 6], [30, 67, 9], [31, 70, 7], [51, 64, 10], [52, 67, 8]]) e.limb([[x, y], [x + n, y - 1]], .5, .5, 'ab', { line: false, flat: true });
+  e.poly([[42, 40], [48, 40], [47, 90], [51, 96], [45, 93], [41, 96], [42, 88]], 'fghi', { round: 3, tex: 'folds', size: 9 });   // ribbon marker
+  // far arm of rolled paper ends in claws of torn page
+  sheet([[56, 47], [66, 44], [75, 52], [77, 62], [70, 57], [62, 56]]); for (const [x, y, t] of [[70, 57, 72], [74, 59, 74], [78, 58, 70]]) e.poly([[x, y], [x + 4, y], [x + 4, t]], 'cde', { round: 2 });
+  // near arm holds a quill like a spear
+  e.limb([[66, 34], [47, 52], [22, 74]], .9, .7, 'lmn').poly([[62, 41], [64, 28], [75, 18], [85, 14], [83, 25], [76, 35], [67, 40]], 'pqe', { round: 6, tex: 'folds', size: 6 }).limb([[62, 41], [72, 29], [83, 16]], .6, .5, 'e', { line: false });
+  sheet([[31, 46], [22, 46], [14, 55], [20, 66], [30, 69], [36, 64], [28, 60], [25, 55], [34, 53]], { lift: .06 }).form([[30, 62], [36, 60], [40, 64], [37, 69], [31, 69]], 'cde', { round: 3 }).poly([[22, 73], [25, 76], [14, 82]], 'kfg', { round: 2 });
+  // hood folded from a single sheet, nothing inside but ink
+  sheet([[27, 34], [31, 17], [46, 7], [59, 18], [62, 33], [56, 43], [45, 46], [33, 43]], { round: 10, lift: .05 });
+  e.form([[35, 32], [39, 21], [48, 18], [56, 25], [56, 35], [49, 41], [39, 40]], 'kkf', { round: 7 }).poly([[46, 6], [51, 15], [47, 19], [42, 15]], 'bcd', { round: 3 });
+  e.stamp(40, 27, `
+.qq....qq.
+qeqq..qeqq
+.qq....qq.`).stamp(41, 34, `
+q.q.q.q.q
+.p.p.p.p.`);
+  e.dots([[15, 88], [20, 91], [11, 84], [9, 93]], 'k');
+  return e.finish().map(r => r.replace(/l/g, 'a'));       // one shadow tone fewer, to stay within 15 colours
+} };
+
 const SHIP = pal('a:481848 b:903050 c:d85848 d:f8a878 f:6c4060 g:c08c70 h:f0d098 i:fcf4d0 l:3c2040 m:704038 n:b07040 o:e8b868 q:f8e088');
 const SILK = 'abcd', CREAM = 'fghi', WOOD = 'lmno';
 const gores = (cx, w, turn = 0) => (x, y, x0, x1, y0, y1) => { const v = (y + .5 - (y0 + y1) / 2) / ((y1 - y0 + 2) / 2), u = (x + .5 - cx) / (Math.sqrt(Math.max(.02, 1 - v * v)) * w); return Math.floor(Math.asin(Math.max(-1, Math.min(1, u))) * 2.55 + turn + 50.5) & 1 ? CREAM : SILK; };
@@ -440,7 +630,36 @@ lqil`).form(oval(39, 35, 1.6, 5), 'mno', { round: 2 });
   return e.finish();
 } };
 
-let out = '// Creature and airship pixel art: one letter per pixel, coloured by the palettes beside it.\n// Edit pixels here by hand, or redraw a layout in tools/draw-monsters.mjs and run it (that rewrites this file).\nexport const CREATURES = {\n';
+// ---- large scenery for the same tales ----
+const STONE = 'abcde', FIRE = 'fghi', fireAt = (e, x, y, s, lean = 0) => e.poly([[-9, 0], [-11, -8], [-7, -14], [-6, -21], [-1, -16], [2, -28], [5, -17], [10, -20], [9, -11], [12, -6], [8, 0]].map(([a, b]) => [x + (a - b * lean) * s, y + b * s]), FIRE, { glow: true, round: 8 * s, dither: .3 }).poly([[-4, -1], [-5, -7], [0, -14], [4, -8], [4, -1]].map(([a, b]) => [x + (a - b * lean) * s, y + b * s]), 'hij', { glow: true, round: 5 * s, line: false });
+const SCENE = pal('a:282848 b:4c4c70 c:80809c d:b8b4b8 e:ecdfc8 f:681c40 g:c83838 h:f88838 i:f8d060 j:fcf8d8 l:3c2440 m:74443c n:b07848 o:e0b878');
+for (const lit of [0, 1]) {
+  art['beacon' + lit] = { colors: { base: SCENE }, draw() {
+    const e = new Easel(32, 44);
+    e.poly([[8, 26], [24, 26], [26, 39], [6, 39]], STONE, { round: 6, tex: 'rock', size: 6 }).poly([[3, 38], [29, 38], [30, 43], [2, 43]], STONE, { round: 3 });
+    for (const [x0, y0, x1, y1] of [[7, 20, 25, 14], [7, 14, 25, 20], [10, 11, 22, 21]]) e.limb([[x0, y0], [x1, y1]], 1.8, 1.6, 'lmno', { round: 2 });
+    if (lit) fireAt(e, 16, 23, .8);
+    e.poly([[3, 19], [6, 17], [26, 17], [29, 19], [25, 27], [7, 27]], STONE, { round: 3, lift: -.15 }); for (const x of [8, 13, 18, 23]) e.limb([[x, 18], [x + (16 - x) * .15, 26]], .8, .8, 'ab');
+    return e.finish();
+  } };
+  art['flame' + lit] = { colors: { base: SCENE }, draw() {
+    const e = new Easel(32, 44);
+    e.poly([[7, 36], [25, 36], [29, 43], [3, 43]], STONE, { round: 4 }); fireAt(e, lit ? 15 : 12, 34, .92, lit ? 0 : .38);
+    e.form([[5, 32], [16, 30], [27, 32], [24, 38], [8, 38]], 'lmno', { round: 3 }); e.poly([[9, 3], [16, 0], [23, 3], [27, 7], [5, 7]], 'lmno', { round: 3 }); for (const x of [6, 26]) e.limb([[x, 6], [x, 33]], .9, .9, 'lmno', { round: 1 });
+    return e.finish();
+  } };
+}
+art.sealdoor = { colors: { base: pal('a:282848 b:4c4c70 c:80809c d:b8b4b8 e:ecdfc8 f:4c2448 g:804868 i:c0808c n:e8b040 o:f8e898 p:58c8d8 q:f07848') }, draw() {
+  const e = new Easel(32, 32);
+  e.poly([[0, 31], [0, 8], [7, 1], [25, 1], [32, 8], [32, 31]], STONE, { round: 4, tex: 'rock', size: 7 }).poly([[4, 31], [4, 10], [9, 5], [16, 5], [16, 31]], 'fgi', { round: 5, lift: -.1 }).poly([[16, 31], [16, 5], [23, 5], [28, 10], [28, 31]], 'bcde', { round: 5 });
+  for (const y of [12, 26]) e.limb([[5, y], [27, y]], 1, 1, 'gno', { line: false }); e.form([[11, 18], [16, 13], [21, 18], [16, 23]], 'gno', { round: 3 }).stamp(13, 17, `
+qqpp
+qoep
+qqpp`);
+  return e.finish();
+} };
+
+let out = '// Creature, airship and scenery pixel art: one letter per pixel, coloured by the palettes beside it.\n// Edit pixels here by hand, or redraw a layout in tools/draw-monsters.mjs and run it (that rewrites this file).\nexport const CREATURES = {\n';
 for (const [n, a] of Object.entries(art)) {
   const g = a.draw(), used = new Set(g.join('')); used.delete('.'); const lost = [...used].filter(l => !a.colors.base[l]); if (lost.length) console.log(n, 'has no colour for', lost.join(' '));
   if (used.size > 15) console.log(n, 'uses', used.size, 'colours');

@@ -1,0 +1,71 @@
+{
+  "id": "library",
+  "name": "The Unwritten Library",
+  "music": "cave",
+  "encounters": [
+    {
+      "tiles": ["flagstone"],
+      "rate": 0.03,
+      "backdrop": "tower",
+      "groups": [["blue_wisp", "blue_wisp"], ["mournmoth", "mournmoth", "mournmoth"], ["blue_wisp", "rust_husk"]]
+    }
+  ],
+  "lantern": 54,
+  "light": [{"if": {"chapter7_done": true}, "ambient": "#a89cb0"}, {"ambient": "#605888"}],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SgggggggggggggggggS",
+    "SSSSSSSSSgSSSSSSSSS"
+  ],
+  "props": [
+    {"type": "sealdoor", "at": [8, 1], "dialogue": "maeve#door"},
+    {"type": "tomes", "at": [2, 4]},
+    {"type": "tomes", "at": [4, 4]},
+    {"type": "tomes", "at": [6, 4]},
+    {"type": "tomes", "at": [11, 4]},
+    {"type": "tomes", "at": [13, 4]},
+    {"type": "tomes", "at": [15, 4]},
+    {"type": "tomes", "at": [2, 7]},
+    {"type": "tomes", "at": [4, 7]},
+    {"type": "tomes", "at": [11, 7]},
+    {"type": "tomes", "at": [13, 7]},
+    {"type": "tomes", "at": [15, 7]},
+    {"type": "tomes", "at": [2, 10]},
+    {"type": "tomes", "at": [4, 10]},
+    {"type": "tomes", "at": [6, 10]},
+    {"type": "tomes", "at": [13, 10]},
+    {"type": "tomes", "at": [15, 10]},
+    {"type": "lectern", "at": [3, 5], "state": [{"if": {"bk_wren_shut": true}, "state": "shut"}], "dialogue": "maeve#bk_wren_any"},
+    {
+      "type": "lectern",
+      "at": [16, 8],
+      "state": [{"if": {"bk_sable_shut": true}, "state": "shut"}],
+      "dialogue": "maeve#bk_sable_any"
+    },
+    {
+      "type": "lectern",
+      "at": [5, 11],
+      "state": [{"if": {"bk_bram_shut": true}, "state": "shut"}],
+      "dialogue": "maeve#bk_bram_any"
+    },
+    {"type": "candles", "at": [7, 3]},
+    {"type": "candles", "at": [11, 3]},
+    {"type": "orb", "at": [1, 13]},
+    {"type": "chest", "at": [17, 2], "item": "bright_oil", "count": 2, "flag": "chest_library"},
+    {"type": "sign", "at": [11, 13], "dialogue": "maeve#sign"}
+  ],
+  "triggers": [{"kind": "edge", "at": [9, 15], "to": {"map": "world", "at": [421, 131], "facing": "down"}}]
+}

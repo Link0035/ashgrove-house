@@ -177,134 +177,22 @@
     }
   ],
   "triggers": [
-    {
-      "kind": "edge",
-      "at": [33, 168],
-      "to": {
-        "map": "wickhollow",
-        "at": [12, 21],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "cave",
-      "at": [58, 127],
-      "to": {
-        "map": "cinder_cave",
-        "at": [10, 13],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "edge",
-      "at": [86, 84],
-      "to": {
-        "map": "fernreach",
-        "at": [11, 19],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "edge",
-      "at": [74, 71],
-      "to": {
-        "map": "fern_hollow",
-        "at": [8, 13],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "edge",
-      "at": [130, 48],
-      "to": {
-        "map": "saltmere",
-        "at": [2, 10],
-        "facing": "right"
-      }
-    },
-    {
-      "kind": "door",
-      "at": [145, 45],
-      "to": {
-        "map": "light_1",
-        "at": [6, 10],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "edge",
-      "at": [208, 75],
-      "to": {
-        "map": "emberholt",
-        "at": [10, 17],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "cave",
-      "at": [223, 58],
-      "to": {
-        "map": "foundry_1",
-        "at": [8, 11],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "talk",
-      "at": [302, 48],
-      "dialogue": "far#conclave"
-    },
-    {
-      "kind": "talk",
-      "at": [403, 25],
-      "dialogue": "far#oathkeep"
-    },
-    {
-      "kind": "talk",
-      "at": [421, 130],
-      "dialogue": "far#library"
-    },
-    {
-      "kind": "talk",
-      "at": [425, 82],
-      "dialogue": "far#spire"
-    },
-    {
-      "kind": "cave",
-      "at": [96, 74],
-      "to": {
-        "map": "reed_isle",
-        "at": [6, 7],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "cave",
-      "at": [122, 217],
-      "to": {
-        "map": "sealed_valley",
-        "at": [6, 7],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "cave",
-      "at": [323, 19],
-      "to": {
-        "map": "glass_isle",
-        "at": [6, 7],
-        "facing": "up"
-      }
-    },
-    {
-      "kind": "edge",
-      "at": [231, 224],
-      "to": {
-        "map": "lone_isle",
-        "at": [6, 7],
-        "facing": "up"
-      }
-    }
+    {"kind": "edge", "at": [33, 168], "to": {"map": "wickhollow", "at": [12, 21], "facing": "up"}},
+    {"kind": "cave", "at": [58, 127], "to": {"map": "cinder_cave", "at": [10, 13], "facing": "up"}},
+    {"kind": "edge", "at": [86, 84], "to": {"map": "fernreach", "at": [11, 19], "facing": "up"}},
+    {"kind": "edge", "at": [74, 71], "to": {"map": "fern_hollow", "at": [8, 13], "facing": "up"}},
+    {"kind": "edge", "at": [130, 48], "to": {"map": "saltmere", "at": [2, 10], "facing": "right"}},
+    {"kind": "door", "at": [145, 45], "to": {"map": "light_1", "at": [6, 10], "facing": "up"}},
+    {"kind": "edge", "at": [208, 75], "to": {"map": "emberholt", "at": [10, 17], "facing": "up"}},
+    {"kind": "cave", "at": [223, 58], "to": {"map": "foundry_1", "at": [8, 11], "facing": "up"}},
+    {"kind": "door", "at": [302, 48], "to": {"map": "conclave_hall", "at": [8, 10], "facing": "up"}},
+    {"kind": "door", "at": [403, 25], "to": {"map": "oathkeep", "at": [10, 13], "facing": "up"}},
+    {"kind": "door", "at": [421, 130], "to": {"map": "library", "at": [9, 14], "facing": "up"}},
+    {"kind": "talk", "at": [425, 82], "dialogue": "far#spire"},
+    {"kind": "cave", "at": [96, 74], "to": {"map": "reed_isle", "at": [6, 7], "facing": "up"}},
+    {"kind": "cave", "at": [122, 217], "to": {"map": "sealed_valley", "at": [6, 7], "facing": "up"}},
+    {"kind": "cave", "at": [323, 19], "to": {"map": "glass_isle", "at": [6, 7], "facing": "up"}},
+    {"kind": "edge", "at": [231, 224], "to": {"map": "lone_isle", "at": [6, 7], "facing": "up"}}
   ],
   "encounters": [
     {

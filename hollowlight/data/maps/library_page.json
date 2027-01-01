@@ -1,0 +1,45 @@
+{
+  "id": "library_page",
+  "name": "The Last Page",
+  "music": "cave",
+  "rows": [
+    "               ",
+    "               ",
+    "  PPPPPPPPPPP  ",
+    " PPPPPPPPPPPPP ",
+    " PPPPPPPPPPPPP ",
+    " PPPPPPPPPPPPP ",
+    " PPPPPPPPPPPPP ",
+    " PPPPPPPPPPPPP ",
+    " PPPPPPPPPPPPP ",
+    " PPPPPPPPPPPPP ",
+    "  PPPPPPPPPPP  ",
+    "       P       "
+  ],
+  "props": [
+    {"type": "table", "at": [6, 4]},
+    {"type": "candles", "at": [9, 4]},
+    {"type": "lectern", "at": [3, 3]},
+    {"type": "lectern", "at": [11, 3], "state": [{"if": {}, "state": "shut"}]}
+  ],
+  "npcs": [{"id": "librarian", "sprite": "librarian", "at": [7, 3], "facing": "down", "dialogue": "maeve#lib_after"}],
+  "triggers": [
+    {"kind": "door", "at": [7, 11], "to": {"map": "library", "at": [9, 2], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [1, 7],
+      "size": [13, 1],
+      "if": {"page_fought": false},
+      "battle": {
+        "enemies": ["lastpage"],
+        "backdrop": "page",
+        "music": "boss",
+        "doom": {"lines": 9, "label": "Lines left", "end": "\"...and that was the end,\" writes the page."}
+      },
+      "before": "maeve#before",
+      "after": "maeve#after",
+      "flag": "page_fought",
+      "retry": {"at": [7, 9], "facing": "up", "dialogue": "maeve#again"}
+    }
+  ]
+}

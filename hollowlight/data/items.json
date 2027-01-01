@@ -50,5 +50,6 @@
   "ember_shard": {"name": "Ember Shard", "key": true, "desc": "Still warm. A piece of the old flame."},
   "strider_whistle": {"name": "Strider Whistle", "key": true, "desc": "Press Z on open ground outside to call them."},
   "great_lens": {"name": "Great Lens", "key": true, "desc": "As big as a cartwheel. Everything looks further away."},
-  "heart_coil": {"name": "Heart Coil", "key": true, "desc": "It hums louder when somebody lies."}
+  "heart_coil": {"name": "Heart Coil", "key": true, "desc": "It hums louder when somebody lies."},
+  "bent_plate": {"name": "Bent Name Plate", "key": true, "desc": "Brass, with bent nail holes. It says BRAM."}
 }

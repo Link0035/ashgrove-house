@@ -1,0 +1,32 @@
+{
+  "id": "lamp_stair",
+  "name": "Inside the Great Lamp",
+  "music": "town",
+  "light": [{"ambient": "#8878a0"}],
+  "rows": [
+    "SSSSSSSSSSS",
+    "SSSSSSSSSSS",
+    "SgggggggggS",
+    "SgggggggggS",
+    "SgggggggggS",
+    "SgggrrrgggS",
+    "SgggrrrgggS",
+    "SgggrrrgggS",
+    "SgggggggggS",
+    "SgggggggggS",
+    "SSSSSgSSSSS"
+  ],
+  "props": [
+    {"type": "bed", "at": [1, 2]},
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "stairsup", "at": [5, 2]},
+    {"type": "candles", "at": [3, 2]},
+    {"type": "barrel", "at": [9, 8]},
+    {"type": "crate", "at": [9, 9]}
+  ],
+  "spots": [{"at": [7, 2], "size": [2, 1], "dialogue": "wren#mug"}, {"at": [1, 2], "size": [1, 2], "dialogue": "wren#bed"}],
+  "triggers": [
+    {"kind": "door", "at": [5, 10], "to": {"map": "wickhollow", "at": [12, 13], "facing": "down"}},
+    {"kind": "stairs", "at": [5, 2], "to": {"map": "lamp_top", "at": [6, 8], "facing": "up"}}
+  ]
+}

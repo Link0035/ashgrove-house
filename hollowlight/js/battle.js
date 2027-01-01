@@ -4,7 +4,7 @@ import { ctx, machine, fade } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { db } from './data.js';
-import { game, charOf, gainExp, applySupport, addItem, itemDef, knownAbilities } from './party.js';
+import { game, charOf, gainExp, applySupport, addItem, itemDef, knownAbilities, commandOf, restParty } from './party.js';
 import { backdrop } from './tiles.js';
 import { PASSIVES, COMMANDS } from './mechanics.js';
 import * as rules from './battle-rules.js';
@@ -16,16 +16,16 @@ const { alive } = rules;
 const B = {};
 const units = () => [...B.heroes, ...B.enemies];
 const passive = u => (u.hero ? PASSIVES[charOf(u.hero).passive] : {});
-const command = u => (u.hero ? charOf(u.hero).command : null);
+const command = u => (u.hero ? commandOf(u.hero) : null);
 const costOf = (u, a) => passive(u).cost?.(u, a) ?? a.mp;
 const wait = function* (n) { while (n-- > 0) yield; };
 const DEFEND = .6, ITEM = .8;                                  // turn lengths of the basic commands
 
 function makeUnits(ids) {
   B.heroes = game.party.map((hero, i) => ({
-    hero, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, status: {}, x: i % 2 ? 230 : 198 + i, y: 78 + i * 22, dx: 0, oy: 0,
+    hero, slot: i, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, status: {}, x: i % 2 ? 230 : 198 + i, y: 78 + i * 22, dx: 0, oy: 0,
     get hp() { return hero.hp; }, set hp(v) { hero.hp = v; }, get mp() { return hero.mp; }, set mp(v) { hero.mp = v; },
-  }));
+  })).filter(u => !B.party || B.party.includes(u.hero.id));
   const seen = {}, spots = [[[84, 146]], [[50, 128], [120, 148]], [[36, 112], [140, 116], [88, 150]]][ids.length - 1];
   B.enemies = ids.map((id, i) => {
     const def = db.enemies[id], n = seen[id] = (seen[id] || 0) + 1, many = ids.filter(j => j === id).length > 1;
@@ -40,13 +40,17 @@ const FX_SOUND = { dust: 'fall' };
 function applyEffect(u, act, e, t) {
   if (e.type === 'damage') {
     if (t.hp <= 0) return;
-    const { n, tag } = rules.damage(u, t, e, act.raw ? 1 : passive(u).power?.(u));
+    let { n, tag } = rules.damage(u, t, e, act.raw ? 1 : passive(u).power?.(u));
+    if (t.def?.studies) { if (t.studied === act.name) { n = Math.max(1, Math.round(n * .2)); tag = 'Expected'; } t.learns = act.name; }
     t.hp = Math.max(0, t.hp - n); t.flash = 12; pop(t, n, COL.text); if (tag) pop(t, tag, tag === 'Weak!' ? COL.gold : COL.dim, 14);
     if (t.hero) { B.shake = 8; sfx('hurt'); }
     if (t.hp <= 0) t.status = {};
   } else if (t.hp <= 0 && e.type !== 'revive') { return; } else if (e.type === 'status') {
     if (rules.inflict(t, e)) pop(t, { poison: 'Poison', guard: 'Guarded' }[e.status] || '', e.status === 'poison' ? '#c890f0' : COL.mp, act.effects.length > 1 ? 20 : 0);
-  } else if (e.type === 'delay') { rules.pushBack(t, e.amount); pop(t, 'Pushed back', COL.gold, 24); } else if (e.type === 'hasten') { if (t === u) u.hurry = e.amount; else rules.pullForward(t, e.amount); pop(t, 'Hurried', COL.gold); } else if (e.type === 'cure') { if (t.status.poison) pop(t, 'Cured', COL.hp); delete t.status.poison; } else {
+  } else if (e.type === 'delay') {
+    rules.pushBack(t, e.amount); const broken = t.act?.breakable;
+    if (broken) t.act = { name: 'Falters', target: 'self', fx: null, effects: [] }; pop(t, broken ? 'Broken!' : 'Pushed back', COL.gold, 24);
+  } else if (e.type === 'hasten') { if (t === u) u.hurry = e.amount; else rules.pullForward(t, e.amount); pop(t, 'Hurried', COL.gold); } else if (e.type === 'cure') { if (t.status.poison) pop(t, 'Cured', COL.hp); delete t.status.poison; } else {
     const n = applySupport(e, t.hero || t, u.stats.mag);
     if (n != null && e.type === 'revive') { t.status = {}; rules.endTurn(t); }
     if (n != null || act.effects.length === 1) pop(t, n ?? 'No effect', n == null ? COL.dim : e.type === 'restore_mp' ? COL.mp : COL.hp);
@@ -71,6 +75,7 @@ function* perform(u, act, list) {
   for (; B.fx.t < FX_LEN; B.fx.t++) yield;
   B.fx = null;
   for (const e of act.effects) for (const t of list) applyEffect(u, act, e, t);
+  for (const t of list) if (t.learns) { t.studied = t.learns; t.learns = null; }
   yield* wait(28);
   for (const t of list) if (t.hp <= 0 && !t.hero && !t.gone) { sfx('fall'); while (t.gone < 20) { t.gone++; yield; } }
   u.pose = null; B.message = null;
@@ -112,6 +117,9 @@ function* chooseSpell(u, spells) {
 
 /** The toolkit handed to special commands in mechanics.js. */
 const toolkit = {
+  allies: () => alive(B.heroes),
+  /** Fights against an ending: take lines off what has been written. Returns how many. */
+  strikeLine(n) { if (!B.doom) return 0; const k = Math.min(n, B.doom.lines - B.doom.left); B.doom.left += k; return k; },
   chooseTargets, chooseSpell, perform, costOf, attackElement: rules.attackElement,
   hideMenu() { B.menu = null; },
   *announce(message, fx, u) { B.message = message; sfx(fx); B.fx = { kind: fx, list: [u], t: 0 }; for (; B.fx.t < FX_LEN; B.fx.t++) yield; B.fx = null; yield* wait(18); B.message = null; },
@@ -121,7 +129,7 @@ const toolkit = {
 
 /** One hero turn. Returns 'fled' if the party got away. */
 function* heroTurn(u) {
-  const ch = charOf(u.hero), cmd = ch.command, special = COMMANDS[cmd.type], spells = knownAbilities(u.hero).map(id => db.abilities[id]);
+  const cmd = commandOf(u.hero), special = COMMANDS[cmd.type], spells = knownAbilities(u.hero).map(id => db.abilities[id]);
   let cursor = 0;
   const finish = (act, delay = 1) => { B.menu = null; passive(u).after?.(u, act); rules.endTurn(u, Math.max(.2, delay - (u.hurry || 0))); u.hurry = 0; return null; };
   for (;;) {
@@ -163,6 +171,11 @@ function* heroTurn(u) {
 function* enemyTurn(e) {
   const act = e.act; rules.retarget(e, B.heroes);
   yield* perform(e, act, act.target === 'enemies' ? alive(B.heroes) : act.target === 'self' ? [e] : [e.aim]);
+  if (B.hold) B.hold.done++;
+  if (B.doom && e.hp > 0 && --B.doom.left <= 0) {
+    sfx('encounter'); B.shake = 40; B.message = B.doom.end; yield* wait(110); B.message = null;
+    alive(B.heroes).forEach(h => { h.hp = 0; h.status = {}; }); yield* wait(40); return;
+  }
   e.aim = null; rules.plan(e, B.heroes); rules.endTurn(e, act.delay);
 }
 
@@ -178,6 +191,7 @@ function* fight() {
     B.active = null;
     if (!alive(B.enemies).length) return 'victory';
     if (!alive(B.heroes).length) return 'defeat';
+    if (B.hold && B.hold.done >= B.hold.turns) { sfx('light'); B.message = B.hold.end; yield* wait(110); B.message = null; return 'victory'; }
     for (const e of alive(B.enemies)) {
       rules.retarget(e, B.heroes);
       const phase = rules.nextPhase(e);                        // a boss may change its ways
@@ -190,7 +204,7 @@ const confirm = function* () { yield* wait(10); while (!input.pressed('a') && !i
 function* rewards() {
   music(null); sfx('victory');
   const sum = k => B.enemies.reduce((s, e) => s + e.def[k], 0), exp = sum('exp'), gold = sum('gold');
-  game.gold += gold; B.message = `Victory! ${exp} EXP, ${gold} gold.`; yield* confirm();
+  game.gold += gold; B.message = `${B.hold ? 'You held.' : 'Victory!'} ${exp} EXP, ${gold} gold.`; yield* confirm();
   for (const d of B.enemies.flatMap(e => e.def.drops || [])) if (Math.random() < d.chance) { addItem(d.item, 1); sfx('chest'); B.message = `Found ${itemDef(d.item).name}.`; yield* confirm(); }
   for (const h of B.heroes) {
     if (h.hp <= 0) { h.hp = 1; continue; }                     // the fallen limp home, without EXP
@@ -210,9 +224,15 @@ function* run() {
 }
 
 export const battle = {
-  /** params: { enemies:[id...], backdrop, music?, boss? } */
+  /**
+   * params: { enemies:[id...], backdrop, music? } and, for a hero's own trial,
+   *   party: ["wren"]                     only these heroes fight, fully rested
+   *   hold:  { turns, label, end }        won by lasting that many enemy turns
+   *   doom:  { lines, label, end }        lost when the enemy has taken that many turns; Rewrite wins lines back
+   */
   enter(p) {
-    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0 });
+    if (p.party) restParty();
+    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0, party: p.party, hold: p.hold && { ...p.hold, done: 0 }, doom: p.doom && { ...p.doom, left: p.doom.lines } });
     makeUnits(p.enemies); B.script = run(); music(p.music || 'battle');
   },
   update() {
@@ -224,6 +244,7 @@ export const battle = {
   draw(c = ctx) { drawBattle(c, B, { passive }); },
   /** Read-only view for tests. */
   peek: () => ({
+    hold: B.hold?.done, doom: B.doom?.left, mp: B.heroes.map(h => h.mp),
     enemies: B.enemies.map(e => e.hp), names: B.enemies.map(e => e.name), heroes: B.heroes.map(h => h.hp), active: B.active?.name, acts: B.enemies.map(e => e.act?.name), message: B.message, ending: B.ending,
     menu: B.menu?.list.items.map(i => i.label), off: B.menu?.list.items.map(i => !!i.disabled), cursor: B.menu?.list.i, sub: !!B.menu?.root, targets: B.targets?.map(t => t.name) || null, order: B.active && !B.ending ? rules.forecast(units(), B.active, 1, 8).map(u => u.name) : [], statuses: units().map(u => ({ ...u.status })),
   }),

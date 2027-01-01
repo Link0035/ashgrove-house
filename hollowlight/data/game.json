@@ -39,8 +39,15 @@
     "wick_inn",
     "fern_inn",
     "salt_inn",
-    "ember_inn"
+    "ember_inn",
+    "lamp_stair",
+    "lamp_top",
+    "conclave_hall",
+    "conclave_court",
+    "oathkeep",
+    "library",
+    "library_page"
   ],
-  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far", "shops"],
-  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story", "shops"]
+  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far", "shops", "wren", "sable", "bram", "maeve"],
+  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story", "shops", "tales"]
 }

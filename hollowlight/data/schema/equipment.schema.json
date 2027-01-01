@@ -34,7 +34,8 @@
         "resist": {"type": "array", "items": {"enum": ["none", "fire", "ice", "light"]}},
         "immune": {"type": "array", "items": {"enum": ["poison"]}},
         "desc": {"type": "string", "minLength": 1},
-        "price": {"type": "integer", "minimum": 2, "description": "Shop price; sells for half. Without one it cannot be sold."}
+        "price": {"type": "integer", "minimum": 2, "description": "Shop price; sells for half. Without one it cannot be sold."},
+        "unique": {"type": "boolean", "description": "One of a kind: has no price and cannot be sold"}
       },
       "additionalProperties": false
     }

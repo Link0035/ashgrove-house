@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The heroes' own tales",
+  "description": "One per hero. Dialogue sets the flags; \"<hero>_path\" picks the path.",
+  "type": "object",
+  "properties": {"$schema": {"type": "string"}},
+  "patternProperties": {
+    "^[a-z][a-z0-9_]*$": {
+      "type": "object",
+      "required": ["title", "steps", "paths"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["goal", "done", "place"],
+            "properties": {
+              "goal": {"type": "string", "minLength": 1},
+              "done": {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "Flags that must all be set"},
+              "place": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "if": {"type": "object", "description": "Flags needed before this step can be done"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "paths": {
+          "type": "object",
+          "minProperties": 2,
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "type": "object",
+              "required": ["command", "ending", "story"],
+              "properties": {
+                "command": {
+                  "type": "object",
+                  "required": ["name", "desc"],
+                  "description": "Replaces these fields of the hero's command in characters.json",
+                  "properties": {
+                    "name": {"type": "string", "minLength": 1},
+                    "desc": {"type": "string", "minLength": 1},
+                    "mp": {"type": "number", "minimum": 0, "description": "MP cost"},
+                    "delay": {"type": "number", "minimum": 0, "description": "Turn length, 1 is normal"},
+                    "target": {"enum": ["enemy", "enemies"], "description": "finisher and rewrite"},
+                    "element": {"enum": ["none", "fire", "ice", "light"]},
+                    "power": {
+                      "type": "array",
+                      "items": {"type": "number", "minimum": 1},
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "description": "finisher: power at 1, 2 and 3 Momentum"
+                    },
+                    "counter": {"type": "number", "minimum": 0, "description": "oath: power of the counter"},
+                    "shelter": {"type": "boolean", "description": "oath: guard the whole party"},
+                    "push": {"type": "number", "minimum": 0, "description": "rewrite: turns pushed back"},
+                    "discount": {"type": "number", "minimum": 0, "description": "dualcast: share of the first spell's cost that is paid"}
+                  },
+                  "additionalProperties": false
+                },
+                "ending": {"type": "string", "minLength": 1, "description": "Shown under Tales when the story is over"},
+                "story": {"type": "string", "minLength": 1, "description": "Shown on the hero page"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
