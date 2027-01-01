@@ -795,5 +795,14 @@
   "ribbon_rapier": {"name": "Ribbon Rapier", "slot": "weapon", "for": ["sable"], "stats": {"str": 11, "mag": 12}, "unique": true, "desc": "It always opens at the page you stopped at."},
   "bookmark": {"name": "Pressed Flower", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"mp": 15, "res": 4}, "unique": true, "desc": "Kept flat for a hundred years, between two sad chapters."},
   "unfinished_staff": {"name": "Unfinished Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 13, "mp": 16}, "unique": true, "desc": "It has no top. It is better at listening that way."},
-  "paper_robe": {"name": "Paper Robe", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 8, "res": 13, "mp": 8}, "unique": true, "desc": "Every fold of it has been read."}
+  "paper_robe": {"name": "Paper Robe", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 8, "res": 13, "mp": 8}, "unique": true, "desc": "Every fold of it has been read."},
+  "nightwatch_blade": {"name": "Nightwatch Blade", "slot": "weapon", "for": ["wren"], "stats": {"str": 18, "spd": 3}, "unique": true, "desc": "It does not like to be put away."},
+  "spare_scarf": {"name": "His Spare Scarf", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 35, "res": 6}, "unique": true, "desc": "It still smells of lamp oil, and a little of tea."},
+  "wick_mantle": {"name": "Wick Mantle", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 15, "res": 10}, "unique": true, "desc": "Woven out of the ends of ten thousand candles."},
+  "two_fires": {"name": "Two Fires", "slot": "weapon", "for": ["sable"], "stats": {"str": 13, "mag": 14}, "unique": true, "desc": "One edge is hot. The other one disagrees."},
+  "gatepost_maul": {"name": "Gatepost Maul", "slot": "weapon", "for": ["bram"], "stats": {"str": 18, "def": 3}, "unique": true, "desc": "He did not take it off the gate. It came with him."},
+  "blank_staff": {"name": "Blank Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 16, "mp": 20}, "unique": true, "desc": "Nothing is written on it. She checked twice."},
+  "starless_gown": {"name": "Starless Gown", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 10, "res": 15, "mp": 10}, "unique": true, "desc": "Very dark blue. If you look for long enough, it is not starless."},
+  "lighters_mitten": {"name": "Lamplighter's Mitten", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"str": 5, "mag": 5, "spd": 3}, "unique": true, "desc": "There is only the one. Wren has got the other."},
+  "stonebound_plate": {"name": "Stonebound Plate", "slot": "armor", "for": ["bram"], "stats": {"def": 18, "res": 9}, "unique": true, "desc": "It has been a very good step."}
 }

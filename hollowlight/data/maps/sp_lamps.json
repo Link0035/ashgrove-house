@@ -1,0 +1,217 @@
+{
+  "id": "sp_lamps",
+  "name": "What Sable Argued",
+  "music": "spire",
+  "light": [
+    {
+      "ambient": "#5c549c"
+    }
+  ],
+  "lantern": 64,
+  "alone": "sable",
+  "props": [
+    {
+      "type": "twolamp",
+      "at": [7, 14],
+      "state": [
+        {
+          "if": {
+            "sl_0": true
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sl0"
+    },
+    {
+      "type": "twolamp",
+      "at": [10, 14],
+      "state": [
+        {
+          "if": {
+            "sl_1": false
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sl1"
+    },
+    {
+      "type": "twolamp",
+      "at": [13, 14],
+      "state": [
+        {
+          "if": {
+            "sl_2": false
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sl2"
+    },
+    {
+      "type": "twolamp",
+      "at": [10, 6],
+      "state": [
+        {
+          "if": {
+            "sr_0": false
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sr0"
+    },
+    {
+      "type": "twolamp",
+      "at": [15, 7],
+      "state": [
+        {
+          "if": {
+            "sr_1": false
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sr1"
+    },
+    {
+      "type": "twolamp",
+      "at": [13, 9],
+      "state": [
+        {
+          "if": {
+            "sr_2": false
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sr2"
+    },
+    {
+      "type": "twolamp",
+      "at": [7, 9],
+      "state": [
+        {
+          "if": {
+            "sr_3": true
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sr3"
+    },
+    {
+      "type": "twolamp",
+      "at": [5, 7],
+      "state": [
+        {
+          "if": {
+            "sr_4": false
+          },
+          "state": "hot"
+        }
+      ],
+      "dialogue": "crown#sr4"
+    },
+    {
+      "type": "grate",
+      "at": [10, 12],
+      "dialogue": "crown#grate",
+      "if": {
+        "sp_l1": false
+      }
+    },
+    {
+      "type": "grate",
+      "at": [10, 4],
+      "dialogue": "crown#grate",
+      "if": {
+        "sp_l2": false
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [3, 17]
+    },
+    {
+      "type": "stairsup",
+      "at": [10, 3]
+    },
+    {
+      "type": "sign",
+      "at": [5, 15],
+      "dialogue": "crown#lamp_sign"
+    },
+    {
+      "type": "tallmirror",
+      "at": [17, 13],
+      "dialogue": "crown#mirror"
+    },
+    {
+      "type": "chest",
+      "at": [2, 10],
+      "item": "two_fires",
+      "count": 1,
+      "flag": "chest_sl1"
+    },
+    {
+      "type": "chest",
+      "at": [18, 10],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_sl2"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [3, 17],
+      "to": {
+        "map": "sp_village",
+        "at": [23, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [10, 3],
+      "to": {
+        "map": "sp_gate",
+        "at": [3, 18],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [4, 16],
+      "size": [1, 1],
+      "if": {
+        "sp_s3": false
+      },
+      "dialogue": "crown#s_intro"
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

@@ -53,6 +53,6 @@
   ],
   "triggers": [
     {"kind": "stairs", "at": [8, 13], "to": {"map": "spire_1", "at": [8, 3], "facing": "down"}},
-    {"kind": "stairs", "at": [8, 2], "if": {"sp_libr": true}, "to": {"map": "spire_3", "at": [7, 8], "facing": "up"}}
+    {"kind": "stairs", "at": [8, 2], "if": {"sp_libr": true}, "to": {"map": "sp_watch_1", "at": [5, 18], "facing": "up"}}
   ]
 }

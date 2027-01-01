@@ -28,7 +28,7 @@
   ],
   "spots": [{"at": [9, 1], "size": [3, 1], "dialogue": "spire#marks"}, {"at": [3, 3], "size": [1, 2], "dialogue": "spire#bed"}],
   "triggers": [
-    {"kind": "stairs", "at": [7, 9], "to": {"map": "spire_2", "at": [8, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [7, 9], "to": {"map": "sp_long", "at": [31, 3], "facing": "down"}},
     {"kind": "stairs", "at": [7, 2], "to": {"map": "spire_top", "at": [7, 10], "facing": "up"}}
   ]
 }

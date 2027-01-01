@@ -93,4 +93,52 @@ export const masters = {
     for (const [x, y, h] of [[24, 62, 13], [31, 57, 20], [38, 62, 11], [88, 57, 18], [95, 60, 12], [102, 58, 9], [54, 80, 10], [72, 80, 14]]) e.limb([[x, y - 5], [x, y + h]], 1.1, .8, 'kk', { line: false }); for (const [x, y] of [[31, 78], [88, 76], [72, 95], [24, 76]]) e.stamp(x - 1, y, 'kkk\nkkk\n.k.');
     return e.finish();
   } },
+  // the Spire: whatever put out the lamps, and it kept the candles
+  snuffer: { colors: { base: pal('a:201028 b:483848 c:807068 d:c0b098 e:f0e8d0 f:281818 g:684028 h:b07838 i:f0c868 k:080410 l:481028 m:a02038 o:70e0f0 q:f8f8f8 r:181028') }, draw() {
+    const e = new Easel(112, 120), W = 'abcde', M = 'fghi';
+    // arms with one joint too many, and two fingers each, for pinching
+    for (const s of [-1, 1]) { const X = v => 56 + s * v; e.limb([[X(13), 46], [X(33), 34], [X(37), 56]], 4.6, 3, 'rabc', { round: 3, tex: 'folds', size: 4 }); e.limb([[X(37), 56], [X(48), 68], [X(38), 84]], 3, 2.2, 'abcd', { round: 3, tex: 'rings', size: 3 }); e.form([[X(37) - 4, 56], [X(37), 51], [X(37) + 4, 56], [X(37), 61]], 'bcde', { round: 3 }); for (const d of [0, 1]) e.limb([[X(38), 83], [X(d ? 46 : 31), 92], [X(40 - (d ? -2 : 1)), 103]], 2.5, 1, 'bcde', { round: 2 }); e.form([[X(38), 101], [X(41), 105], [X(39), 109], [X(36), 105]], 'imq', { glow: true, round: 2 }); }
+    // the body: everybody's candles, run together
+    e.form([[46, 40], [66, 40], [72, 58], [80, 80], [92, 112], [80, 109], [72, 118], [60, 111], [48, 119], [38, 110], [22, 114], [33, 80], [40, 58]], W, { round: 20, tex: 'folds', size: 7 });
+    // and everybody
+    const face = (x, y, s, t) => { e.form([[x - s, y - s * .8], [x - s * .4, y - s * 1.2], [x + s * .5, y - s * 1.15], [x + s, y - s * .6], [x + s * .8, y + s * .7], [x + t, y + s * 1.9], [x - s * .7, y + s * .8]], 'bcde', { round: s }); for (const u of [-.42, .42]) { e.form([[x + (u - .28) * s, y - s * .35], [x + u * s, y - s * .6], [x + (u + .28) * s, y - s * .3], [x + u * s, y + s * .35]], 'kk', { flat: true, line: false }); e.limb([[x + u * s, y + s * .2], [x + u * s, y + s * .9]], .6, .5, 'b', { line: false }); } e.form([[x - s * .3, y + s * .55], [x + s * .35, y + s * .5], [x + s * .3 + t * .4, y + s * 1.35], [x - s * .15 + t * .4, y + s * 1.4]], 'kkl', { flat: true, line: false }); e.limb([[x, y - s * 1.1], [x + 1, y - s * 1.1 - 4]], .9, .7, 'kr', { round: 1 }); };
+    face(46, 66, 6.5, -2); face(66, 72, 7, 2); face(50, 90, 7.5, 1); face(71, 96, 6.5, -1); face(35, 101, 6, 2);
+    // the smoke still coming off them
+    for (const [x, y] of [[48, 54], [68, 60], [37, 90]]) e.limb([[x, y], [x + 3, y - 4], [x, y - 8], [x + 2, y - 11]], .7, .4, 'c', { line: false });
+    // where a head ought to be, there is the thing they use
+    e.limb([[56, 42], [56, 34]], 5, 4, 'abcd', { round: 3, tex: 'rings', size: 3 });
+    e.form([[30, 36], [36, 24], [44, 12], [52, 4], [60, 4], [68, 12], [76, 24], [82, 36], [70, 40], [56, 42], [42, 40]], M, { round: 14, tex: 'rock', size: 8 }); e.limb([[56, 5], [56, 0]], 2.2, 3, M, { round: 2 }); e.limb([[38, 22], [56, 26], [74, 22]], 1, 1, 'fhi', { round: 1 });
+    e.form([[32, 35], [44, 31], [56, 30], [68, 31], [80, 35], [70, 40], [56, 42], [42, 40]], 'kkl', { flat: true }); e.limb([[31, 36], [43, 31], [56, 30], [69, 31], [81, 36]], 1, 1, 'ghi', { round: 1 });
+    // it is not empty
+    for (const [x, y, r] of [[46, 36, 3], [56, 35, 4], [66, 36, 3]]) { e.form([[x - r, y], [x, y - r * .8], [x + r, y], [x, y + r * .8]], 'ooq', { glow: true, round: 2, line: false }); e.stamp(x, y - 1, 'k\nk\nk'); }
+    teeth(e, [[36, 38], [56, 42], [76, 38]], 0, 6, 2.6, 'cde');
+    drip(e, [[40, 40, 7], [72, 40, 9], [56, 43, 6]], 'kr', 1.1);
+    return e.finish();
+  } },
+  // it has been building a stair, out of whatever it could find
+  wright: { colors: { base: pal('a:181428 b:383450 c:605c78 d:9890a0 e:d8d0c8 f:201828 g:503c50 h:907480 i:d0b8b0 k:080410 l:501020 m:b02830 n:f08040 o:f8e080 q:f8f8f8') }, draw() {
+    const e = new Easel(128, 120), S = 'abcde', F = 'fghi';
+    // the stair goes up out of its back, and has people in it
+    for (let i = 0; i < 7; i++) { const x = 72 + i * 7, y = 52 - i * 7.6; e.form([[x - 4, y], [x + 15, y - 3], [x + 16, y + 5], [x - 3, y + 9]], S, { round: 4, tex: 'rock', size: 5 }); e.limb([[x - 4, y], [x + 15, y - 3]], .8, .8, 'de', { line: false }); } for (const [x, y] of [[92, 42], [108, 24]]) { e.limb([[x, y], [x + 4, y + 9], [x + 1, y + 16]], 2, 1.4, F, { round: 2 }); claw(e, x + 1, y + 16, 1.7, 6, F, 'de', { n: 4, r: 1, spread: 1.4, curl: .4 }); }
+    // arms, and then more arms
+    const arm = (p, a, r = 5.4) => { e.limb(p, r, r * .6, F, { round: 4 }); claw(e, p[2][0], p[2][1], a, 11, F, 'cde', { n: 5, r: 1.7, spread: 1.6, curl: .3 }); };
+    arm([[72, 58], [98, 62], [104, 84]], 1.4); arm([[70, 72], [92, 84], [96, 102]], 1.6, 4.6); arm([[34, 72], [16, 82], [10, 101]], 1.7, 4.6);
+    // the legs are the first two steps
+    for (const [x, y, w] of [[30, 104, 24], [58, 106, 26]]) { e.form([[x - 2, y - 14], [x + w - 4, y - 14], [x + w, y + 13], [x - 5, y + 13]], S, { round: 7, tex: 'rock', size: 6 }); e.limb([[x - 4, y], [x + w - 1, y]], .7, .7, 'a', { line: false }); }
+    // the back is a wall that did not work out
+    e.form([[30, 44], [44, 30], [64, 32], [80, 46], [84, 70], [78, 96], [54, 102], [32, 98], [24, 72]], F, { round: 18 });
+    for (const v of [[[72, 42], [78, 56], [74, 74]], [[62, 36], [66, 46], [64, 54]], [[30, 66], [34, 74], [30, 88]]]) e.limb(v, .7, .5, 'l', { line: false });
+    for (const [x, y, w] of [[32, 78, 14], [48, 82, 15], [64, 78, 14], [38, 89, 15], [55, 92, 15], [66, 52, 12], [70, 63, 11]]) { e.form([[x, y], [x + w, y], [x + w, y + 8], [x, y + 8]], S, { round: 3, tex: 'rock', size: 4 }); }
+    // open in the middle, and mortared with teeth
+    e.form([[36, 56], [50, 52], [62, 58], [58, 70], [46, 74], [36, 68]], 'kkl', { flat: true }); teeth(e, [[37, 57], [50, 53], [61, 59]], 0, 6, 3, 'cde'); teeth(e, [[38, 68], [47, 73], [57, 69]], 0, -6, 3, 'cde'); e.form([[43, 62], [50, 59], [56, 63], [50, 67]], 'mno', { glow: true, round: 3, line: false });
+    // head: lowered, a level where its brow ought to be
+    e.form([[28, 22], [34, 10], [48, 6], [60, 12], [62, 26], [56, 38], [46, 46], [34, 42], [28, 32]], F, { round: 11 });
+    for (const [x, y] of [[38, 24], [53, 24]]) { e.form([[x - 6, y], [x, y - 5], [x + 6, y], [x, y + 5]], 'kk', { flat: true }); e.form([[x - 2.6, y], [x, y - 2.6], [x + 2.6, y], [x, y + 2.6]], 'noq', { glow: true, round: 2, line: false }); }
+    e.form([[24, 14], [64, 11], [65, 18], [25, 21]], S, { round: 3, tex: 'rock', size: 5 }); e.form([[40, 14], [50, 13], [50, 17], [40, 18]], 'noq', { glow: true, round: 2 }); e.stamp(45, 14, 'k\nk\nk');
+    e.form([[34, 33], [45, 31], [56, 33], [52, 44], [45, 50], [37, 44]], 'kkl', { flat: true }); teeth(e, [[34, 33], [45, 32], [56, 33]], 0, 5, 2.6, 'cde'); teeth(e, [[38, 44], [45, 49], [52, 44]], 0, -4, 2.3, 'cde');
+    // the trowel arm comes across in front
+    arm([[32, 54], [10, 50], [16, 72]], 1.2, 6); e.limb([[14, 80], [20, 74], [24, 70]], 1.8, 1.8, 'bcd', { round: 1 }); e.form([[16, 78], [20, 92], [9, 104], [1, 90], [6, 78]], 'bcdeq', { round: 4 }); e.form([[5, 86], [13, 90], [9, 102]], 'lmm', { round: 2, line: false });
+    drip(e, [[9, 104, 9], [45, 50, 8], [50, 72, 7]], 'lm', 1.1);
+    return e.finish();
+  } },
 };

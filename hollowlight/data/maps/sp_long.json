@@ -1,0 +1,251 @@
+{
+  "id": "sp_long",
+  "name": "The Stair Still Being Built",
+  "music": "spire",
+  "light": [
+    {
+      "ambient": "#504898"
+    }
+  ],
+  "lantern": 62,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [2, 29]
+    },
+    {
+      "type": "savelamp",
+      "at": [19, 12],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsup",
+      "at": [31, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [20, 2],
+      "if": {
+        "wright_down": true
+      }
+    },
+    {
+      "type": "sign",
+      "at": [5, 27],
+      "dialogue": "crown#works_sign"
+    },
+    {
+      "type": "crate",
+      "at": [7, 17]
+    },
+    {
+      "type": "crate",
+      "at": [16, 24]
+    },
+    {
+      "type": "crate",
+      "at": [26, 16]
+    },
+    {
+      "type": "crate",
+      "at": [34, 20]
+    },
+    {
+      "type": "crate",
+      "at": [9, 10]
+    },
+    {
+      "type": "barrel",
+      "at": [15, 13]
+    },
+    {
+      "type": "barrel",
+      "at": [33, 12]
+    },
+    {
+      "type": "barrel",
+      "at": [23, 27]
+    },
+    {
+      "type": "bucket",
+      "at": [10, 27]
+    },
+    {
+      "type": "bucket",
+      "at": [25, 20]
+    },
+    {
+      "type": "watcher",
+      "at": [12, 17],
+      "dialogue": "crown#step"
+    },
+    {
+      "type": "watcher",
+      "at": [31, 20],
+      "dialogue": "crown#step"
+    },
+    {
+      "type": "candles",
+      "at": [19, 6]
+    },
+    {
+      "type": "candles",
+      "at": [32, 6]
+    },
+    {
+      "type": "chest",
+      "at": [2, 3],
+      "item": "lighters_mitten",
+      "count": 1,
+      "flag": "chest_st1"
+    },
+    {
+      "type": "chest",
+      "at": [30, 28],
+      "item": "goldherb",
+      "count": 4,
+      "flag": "chest_st2"
+    },
+    {
+      "type": "chest",
+      "at": [35, 27],
+      "item": "stonebound_plate",
+      "count": 1,
+      "flag": "chest_st3"
+    },
+    {
+      "type": "chest",
+      "at": [35, 11],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_st4"
+    },
+    {
+      "type": "chest",
+      "at": [24, 24],
+      "item": "bright_oil",
+      "count": 4,
+      "flag": "chest_st5"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 29],
+      "to": {
+        "map": "sp_page",
+        "at": [7, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [31, 2],
+      "to": {
+        "map": "spire_3",
+        "at": [7, 8],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [20, 2],
+      "if": {
+        "wright_down": true
+      },
+      "to": {
+        "map": "spire_1",
+        "at": [14, 6],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [24, 7],
+      "size": [3, 1],
+      "if": {
+        "wright_down": false
+      },
+      "before": "crown#wr_before",
+      "after": "crown#wr_after",
+      "flag": "wright_down",
+      "battle": {
+        "enemies": [
+          "wright"
+        ],
+        "backdrop": "night",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "night",
+      "groups": [
+        [
+          "lampless",
+          "dead_star"
+        ],
+        [
+          "eclipse_moth",
+          "eclipse_moth"
+        ],
+        [
+          "hollowback"
+        ],
+        [
+          "lastgloop",
+          "lastgloop",
+          "midnight_bat"
+        ],
+        [
+          "endthorn",
+          "midnight_bat"
+        ],
+        [
+          "lampless",
+          "lampless"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNggggggggggggggNNNNN",
+    "NNggggggggggNNNNNNNggggggggggggggNNNNN",
+    "NNggggggggggNNNNNNNggggggggggggggNNNNN",
+    "NNggggggggggNNNNNNNggggggggggggggNNNNN",
+    "NNNNNNNNggggNNNNNNNggggggggggggggNNNNN",
+    "NNNNNNNNggggNNNNNNNNNNNNgggNNNNNNNNNNN",
+    "NNNNNNNNggggNNNNNNNNNNNNgggNNNNNNNNNNN",
+    "NNNNNNNNggggggggggNNNNNNgggNNNNNNNNNNN",
+    "NNNNNNNNggggggggggNNNNNNgggNNNNNNNNNNN",
+    "NNNNNNNNggggggggggNNNNNNgggNNNggggggNN",
+    "NNNNNNNNNNNNNNggggggggggggggggggggggNN",
+    "NNNNNNNNNNNNNNggggggggggggggggggggggNN",
+    "NNNNNNNNNNNNNNggggggggggggggggggggggNN",
+    "NNNNNNNNNNNNNNggggNNNNNNggggNNNgggNNNN",
+    "NNNNggggggggggggggNNNNNNggggNNNgggNNNN",
+    "NNNNggggggggggggggNNNNNNggggNNNgggNNNN",
+    "NNNNggggggggggggggNNNNNNggggNNNgggNNNN",
+    "NNNNgggNNNNNNNggggNNNNNNggggggggggggNN",
+    "NNNNgggNNNNNNNggggNNNNNNggggggggggggNN",
+    "NNNNgggNNNNNNNggggNNNNNNggggggggggggNN",
+    "NNNNgggNNNNNNNggggNNNNNNNNNNNNNNggggNN",
+    "NNNNgggNNNNNNNgggggggggggNNNNNNNggggNN",
+    "NNNNgggNNNNNNNgggggggggggNNNNNNNggggNN",
+    "NNNNgggNNNNNNNgggggggggggNNNNNNNggggNN",
+    "NNgggggggggNNNNNNNNNNggggNNNNNNNggggNN",
+    "NNgggggggggNNNNNNNNNNggggNNNNNNNggggNN",
+    "NNgggggggggNNNNNNNNNNggggggggggNNNNNNN",
+    "NNgggggggggNNNNNNNNNNggggggggggNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  ]
+}

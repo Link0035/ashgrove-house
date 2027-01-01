@@ -79,6 +79,10 @@ const boss = async g => { while (await g.state() === 'DIALOGUE') await g.tap('z'
 const steps = async (g, path) => { for (const c of path) { const key = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }[c], { x, y } = await g.at(); await g.p.keyboard.down(key); await g.p.waitForFunction(([x, y]) => { const s = hollowlight.overworld.peek(); return s.x !== x || s.y !== y; }, [x, y]); await g.p.keyboard.up(key); await g.p.waitForFunction(() => !hollowlight.overworld.peek().moving); } };
 /** One push in each direction, waiting for the ice to finish with them. */
 const slip = async (g, path) => { for (const c of path) { await steps(g, c); await g.p.waitForFunction(() => { const s = hollowlight.overworld.peek(); window.still = s.moving ? 0 : (window.still || 0) + 1; return window.still > 4; }); await g.p.evaluate(() => { window.still = 0; }); } };
+/** A step at a time, reading whatever turns up on the way. */
+const follow = async (g, path) => { for (const c of path) { await steps(g, c); if (await g.state() === 'DIALOGUE') { await g.talk(); await g.idle(); } } };
+/** The last step onto a stair. */
+const leave = async (g, map, d = 'U') => { const key = { U: 'ArrowUp', L: 'ArrowLeft', R: 'ArrowRight' }[d]; await g.p.keyboard.down(key); await g.p.waitForFunction(m => hollowlight.overworld.peek().map === m, map); await g.p.keyboard.up(key); await g.idle(); };
 /** Through the belt halls: "9r" rides right into room 9, "pull" works the lever in this room. Rooms are 5 by 4, in rows of four. */
 const ride = async (g, plan) => {
   for (const s of plan.split(' ')) {
@@ -331,9 +335,45 @@ const SCENARIOS = {
     await light('spire_1', 2, 4); await light('spire_1', 14, 4); await light('spire_1', 2, 9, 'down'); assert(!(await g.p.evaluate(() => hollowlight.party.check({ sp_ember: true })))); await light('spire_1', 14, 9, 'down');
     await g.walk(8, 2); assert.equal((await g.at()).map, 'spire_2');
     await light('spire_2', 14, 7, 'down'); await light('spire_2', 2, 7, 'down'); assert(!(await g.flags()).sp_conc, 'the wrong order should put the lamps out');
-    await light('spire_2', 14, 7, 'down'); await light('spire_2', 8, 7); await light('spire_2', 2, 7, 'down'); await g.shot('spire'); await g.walk(8, 2); assert.equal((await g.at()).map, 'spire_3');
+    await light('spire_2', 14, 7, 'down'); await light('spire_2', 8, 7); await light('spire_2', 2, 7, 'down'); await g.shot('spire'); await g.walk(8, 2); assert.equal((await g.at()).map, 'sp_watch_1');
     await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 3; }); await g.place('spire_3', [6, 6], 'up'); await g.tap('z'); await g.talkTo('OVERWORLD', 'Rest here a while.', '"Nobody stays behind."'); assert((await g.flags()).spire_night); assert(await g.p.evaluate(() => hollowlight.party.game.party[0].hp > 50));
     await g.walk(7, 2); assert.equal((await g.at()).map, 'spire_top');
+  },
+  async 'finale: they only move when she is not looking'(g) {
+    await calm(g); const eyes = () => g.p.evaluate(() => hollowlight.overworld.peek().watchers), start = map => g.p.evaluate(m => hollowlight.db.maps[m].watch.start, map);
+    // pacing up and down in front of them ends one way, and after three times one of them loses interest
+    await g.place('sp_watch_1', await start('sp_watch_1'), 'up'); await follow(g, 'U'); assert.equal((await eyes()).length, 2); const first = await eyes(); await follow(g, 'UUL'); assert.notDeepEqual(await eyes(), first, 'nothing moved');
+    for (let n = 0; n < 3; n++) { let c = 0; while (await g.p.evaluate(() => hollowlight.overworld.peek().y) < 15) { await g.p.keyboard.down(c++ % 2 ? 'ArrowLeft' : 'ArrowRight'); await g.p.waitForTimeout(250); await g.p.keyboard.up('ArrowLeft'); await g.p.keyboard.up('ArrowRight'); await g.idle(); if (await g.state() === 'DIALOGUE') await g.talk(); assert(c < 90, 'nobody caught her'); } if (n < 2) await follow(g, 'UUUL'); }
+    assert.equal((await eyes()).length, 1);
+  },
+  async 'finale: what Wren did not see'(g) {
+    await calm(g); for (const [map, path, next, flag] of [['sp_watch_1', 'UUULUULLLLRLRRURURUUULLLDDDLDDRRURURUUURRRRU', 'sp_watch_2', 'sp_w1'], ['sp_watch_2', 'UUULLDLLUULRUURRRDRRRURURRDDRLLLUURRUUULLULLLDLLLULULU', 'sp_village', 'sp_w2']]) {
+      await g.place(map, await g.p.evaluate(m => hollowlight.db.maps[m].watch.start, map), 'up'); for (const [i, c] of [...path].entries()) { await follow(g, c); if (i === 20) await g.shot(map); } assert((await g.flags())[flag], `${map}: did not get through`);
+      await g.walk(...await g.p.evaluate(n => { const [x, y] = hollowlight.db.maps[hollowlight.overworld.peek().map].triggers.find(t => t.to?.map === n).at; return [x, y + 1]; }, next)); await leave(g, next); await g.idle(); assert.deepEqual(await g.p.evaluate(() => hollowlight.overworld.peek().watchers.length), await g.p.evaluate(() => hollowlight.db.maps[hollowlight.overworld.peek().map].watch?.at.length || 0));
+    }
+  },
+  async 'finale: the street from memory'(g) {
+    await calm(g, 'snuffer'); await g.place('sp_village', [17, 10], 'up'); await g.walk(17, 6, async () => await g.state() !== 'OVERWORLD'); await boss(g); assert((await g.flags()).snuffer_down); await g.shot('street');
+    await g.walk(12, 3); await leave(g, 'spire_1'); await g.walk(2, 6); await leave(g, 'sp_village', 'L'); await g.walk(23, 3); await leave(g, 'sp_lamps');
+  },
+  async 'finale: what Sable argued'(g) {
+    await calm(g); await g.p.evaluate(() => { hollowlight.party.game.flags.sp_s3 = true; }); const turn = async (x, y) => { await g.walk(x, y + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); };
+    await g.place('sp_lamps', [10, 16], 'up'); await turn(7, 14); assert(!(await g.flags()).sp_l1); await turn(7, 14); await turn(10, 14); await turn(13, 14); assert((await g.flags()).sp_l1, 'the first grate stayed shut');
+    await g.walk(10, 10); await turn(10, 6); await turn(15, 7); assert(!(await g.flags()).sp_l2); await turn(7, 9); assert((await g.flags()).sp_l2, 'the ring did not agree'); await g.walk(10, 5); await g.walk(10, 4); await leave(g, 'sp_gate');
+  },
+  async 'finale: what Bram carried'(g) {
+    await calm(g); await g.p.evaluate(() => { hollowlight.party.game.flags.sp_s4 = true; }); const use = user(g), at = () => g.p.evaluate(() => hollowlight.overworld.peek().blocks), from = await g.p.evaluate(() => hollowlight.db.dialogues.crown.nodes.again_yes.travel.at);
+    await g.place('sp_gate', from, 'up'); const before = await at(); await slip(g, 'UURUULURDRUU'); assert.notDeepEqual(await at(), before, 'no shield moved'); await g.shot('shields'); await g.tap('z'); await g.talkTo('OVERWORLD', '"Once more, from the start!"'); await g.idle(); assert.deepEqual(await at(), before);
+    await slip(g, 'UURUULURDRUULURDRDLLULU'); if (await g.state() === 'DIALOGUE') await g.talk(); const f = await g.flags(); assert(f.sp_g, 'the gate stayed shut'); await g.idle(); if ((await g.at()).y > 4) await slip(g, 'U'); if (await g.state() === 'DIALOGUE') await g.talk(); assert((await g.flags()).sp_s5);
+    await g.walk(6, 3); await leave(g, 'sp_page'); await g.place('sp_gate', from, 'up'); await g.walk(4, 16); await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(() => hollowlight.machine.top === 'DIALOGUE' || hollowlight.overworld.peek().y <= 15 && !hollowlight.overworld.peek().moving); await g.p.keyboard.up('ArrowUp'); await g.talkTo('OVERWORLD', 'Take the rope.'); await g.idle(); assert((await g.at()).y < 5);
+  },
+  async 'finale: what Maeve knew'(g) {
+    await calm(g); await g.p.evaluate(() => { hollowlight.party.game.flags.sp_s6 = true; }); await g.place('sp_page', [7, 14], 'up'); await follow(g, 'UUUUR'); await g.idle(); assert.deepEqual([(await g.at()).x, (await g.at()).y], [7, 14], 'the wrong copy should not hold');
+    await follow(g, 'UUUULLLLUUURRRRRRULLUUUU'); assert((await g.flags()).sp_page); await g.shot('page'); await g.walk(7, 2); await leave(g, 'sp_long');
+  },
+  async 'finale: the stair still being built'(g) {
+    await calm(g, 'wright'); await g.place('sp_long', [3, 28], 'up'); await g.walk(24, 13); await g.walk(25, 7, async () => await g.state() !== 'OVERWORLD'); await boss(g); assert((await g.flags()).wright_down);
+    await g.walk(20, 3); await leave(g, 'spire_1'); await g.walk(14, 6); await leave(g, 'sp_long', 'R'); await g.walk(31, 3); await leave(g, 'spire_3'); assert.deepEqual([(await g.at()).x, (await g.at()).y], [7, 8]);
   },
   async 'finale: defeat, and another try'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, wren_done: true, wren_path: 'kindle', wren_mood: 'cross', sable_path: 'free', bram_path: 'post', maeve_path: 'shared' });

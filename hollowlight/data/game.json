@@ -49,6 +49,13 @@
     "library_page",
     "spire_1",
     "spire_2",
+    "sp_watch_1",
+    "sp_watch_2",
+    "sp_village",
+    "sp_lamps",
+    "sp_gate",
+    "sp_page",
+    "sp_long",
     "spire_3",
     "spire_top",
     "glassford",
@@ -156,7 +163,8 @@
     "mill",
     "deep",
     "works",
-    "cold"
+    "cold",
+    "crown"
   ],
   "data": [
     "tiles",

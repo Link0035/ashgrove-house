@@ -1,0 +1,253 @@
+{
+  "id": "sp_page",
+  "name": "What Maeve Knew",
+  "music": "spire",
+  "light": null,
+  "alone": "maeve",
+  "spots": [
+    {
+      "at": [7, 17],
+      "size": [1, 1],
+      "dialogue": "crown#page_sign"
+    }
+  ],
+  "props": [
+    {
+      "type": "lectern",
+      "at": [4, 16],
+      "dialogue": "crown#book_a"
+    },
+    {
+      "type": "lectern",
+      "at": [10, 16],
+      "dialogue": "crown#book_b"
+    },
+    {
+      "type": "note",
+      "at": [7, 17]
+    },
+    {
+      "type": "stairsdown",
+      "at": [2, 19]
+    },
+    {
+      "type": "stairsup",
+      "at": [7, 1]
+    },
+    {
+      "type": "candles",
+      "at": [2, 15]
+    },
+    {
+      "type": "candles",
+      "at": [12, 15]
+    },
+    {
+      "type": "chest",
+      "at": [12, 19],
+      "item": "blank_staff",
+      "count": 1,
+      "flag": "chest_sp1"
+    },
+    {
+      "type": "chest",
+      "at": [2, 4],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_sp2"
+    },
+    {
+      "type": "chest",
+      "at": [12, 4],
+      "item": "starless_gown",
+      "count": 1,
+      "flag": "chest_sp3"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 19],
+      "to": {
+        "map": "sp_gate",
+        "at": [6, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 1],
+      "to": {
+        "map": "sp_long",
+        "at": [3, 28],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [7, 3],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#m_out"
+    },
+    {
+      "kind": "talk",
+      "at": [7, 18],
+      "if": {
+        "sp_s6": false
+      },
+      "dialogue": "crown#m_intro"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 6],
+      "size": [5, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [10, 6],
+      "size": [3, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 7],
+      "size": [1, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [10, 7],
+      "size": [3, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 8],
+      "size": [1, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [4, 8],
+      "size": [9, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 9],
+      "size": [1, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [4, 9],
+      "size": [9, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 10],
+      "size": [1, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [8, 10],
+      "size": [5, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 11],
+      "size": [5, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [8, 11],
+      "size": [5, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 12],
+      "size": [5, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    },
+    {
+      "kind": "talk",
+      "at": [8, 12],
+      "size": [5, 1],
+      "if": {
+        "sp_page": false
+      },
+      "dialogue": "crown#fell"
+    }
+  ],
+  "rows": [
+    "               ",
+    "      PPP      ",
+    "      PPP      ",
+    "       P       ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "       P       ",
+    "       P       ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "  PPPPPPPPPPP  ",
+    "               ",
+    "               "
+  ]
+}

@@ -17,7 +17,7 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
 const TROT = 4, GALLOP = 8;
 
-let map, hero, npcs, trail, twin = null, blocks = [], staged = false, bumpWait = 0, banner = 0, gloom = null, safeSteps = 0, pending = null;
+let map, hero, npcs, trail, twin = null, blocks = [], watchers = [], caught = false, staged = false, bumpWait = 0, banner = 0, gloom = null, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
 
 // ---- moving things ----
@@ -58,15 +58,16 @@ export function enterMap(id, at, facing) {
   at = openTile(map, at);
   if (map.rest) game.home = { map: id, at: [...at], facing };
   hero = makeActor(null, at, facing);
-  trail = game.party.slice(1).map(() => makeActor(null, at, facing));
+  trail = map.alone ? [] : game.party.slice(1).map(() => makeActor(null, at, facing));
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
   twin = map.twin ? makeActor(null, map.twin.at, map.twin.axis === 'xy' ? MIRRORED[facing] || facing : facing) : null;
   blocks = map.push && !game.flags[map.push.flag] ? map.push.at.map(at => makeActor(null, at, 'down')) : [];                 // solved rooms have been tidied
+  callWatchers();
   banner = 150; safeSteps = 4; gloom = gloomAt(map, ...at); remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
 }
 /** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
 export function stage({ map: id, at, cast = [] }) {
-  staged = true; twin = null; blocks = []; map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
+  staged = true; twin = null; blocks = []; watchers = []; map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
   npcs = [...map.npcs.filter(n => !cast.some(c => c[0] === n.sprite)).map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n })), ...cast.map(([who, x, y, facing = 'down']) => Object.assign(makeActor(who, [x, y], facing), { def: {} }))];
 }
 function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: hero.facing }; }
@@ -84,6 +85,33 @@ function shove(b, dir) {
   if (game.flags[flag] || !canEnter(x, y) || map.triggers.some(t => covers(t, x, y))) return;
   step(b, dir); sfx('bump'); if (plates.every(([i, j]) => blockAt(i, j))) { game.flags[flag] = true; sfx('chest'); }
 }
+/** On ice, a thing that has been pushed keeps going, as the party does. */
+function glide(b) { if (onIce(b.x, b.y)) shove(b, b.facing); }
+/** The one who leads here: some floors are walked alone. */
+const leader = () => map.alone || game.party[0].id;
+/** Watchers take a step for every step of the party's, but only while they are behind or beside it. Whoever they reach starts the room again; every third time, one of them loses interest. */
+const caughtIn = {};
+const inside = (x, y) => covers(map.watch.area, x, y);
+function callWatchers() {
+  caught = false; const w = map.watch;
+  watchers = w && !game.flags[w.flag] ? w.at.slice(0, Math.max(1, w.at.length - Math.floor((caughtIn[map.id] || 0) / 3))).map(at => makeActor(null, at, 'down')) : [];
+}
+function stalk(dir) {
+  if (!inside(hero.x, hero.y)) { if (watchers.some(a => a.moving || a.x !== a.px / TILE)) return; callWatchers(); return; }
+  if (!inside(hero.x - DIRS[dir][0], hero.y - DIRS[dir][1])) return;
+  const [fx, fy] = DIRS[dir];
+  for (const a of watchers) {
+    const dx = hero.x - a.x, dy = hero.y - a.y; if (-dx * fx - dy * fy > 0) continue;      // in front of the party: it is being looked at
+    const h = dx && (dx > 0 ? 'right' : 'left'), v = dy && (dy > 0 ? 'down' : 'up');
+    for (const d of Math.abs(dx) >= Math.abs(dy) ? [h, v] : [v, h]) {
+      if (!d) continue; const x = a.x + DIRS[d][0], y = a.y + DIRS[d][1];
+      if (x === hero.x && y === hero.y) { step(a, d); caught = true; return; }
+      if (!inside(x, y) || !canEnter(x, y) || map.watch.keep.some(k => k[0] === x && k[1] === y) || watchers.some(b => b.x === x && b.y === y)) continue;
+      step(a, d); break;
+    }
+  }
+}
+function takeBack() { caught = false; caughtIn[map.id] = (caughtIn[map.id] || 0) + 1; hero.phase = 0; sfx('fall'); fade.start(() => { enterMap(map.id, map.watch.start, 'up'); machine.push(State.DIALOGUE, { ref: map.watch.dialogue }); }); }
 /** A mirror room: the reflection takes every step the other way round (left for right, and with "axis": "xy" also up for down). */
 const MIRRORED = { left: 'right', right: 'left', up: 'down', down: 'up' };
 function reflect(dir) {
@@ -95,12 +123,13 @@ function reflect(dir) {
 function moveHero() {
   const fast = input.held('b'), speed = game.ride === 'bird' ? (fast ? GALLOP : TROT) : fast ? RUN : WALK;
   if (slide(hero, speed) && arrive()) return;
-  trail.forEach(t => slide(t, speed)); if (twin) slide(twin, speed); blocks.forEach(b => slide(b, speed)); if (onIce(hero.x, hero.y)) hero.phase = 0;
+  trail.forEach(t => slide(t, speed)); if (twin) slide(twin, speed); watchers.forEach(w => slide(w, speed)); blocks.forEach(b => { if (slide(b, speed)) glide(b); }); if (onIce(hero.x, hero.y)) hero.phase = 0;
   if (hero.moving) return;
   const belt = carriedBy(hero.x, hero.y), pushed = belt && canEnter(hero.x + DIRS[belt][0], hero.y + DIRS[belt][1]), dir = pushed ? belt : input.dir();
   if (!dir) { hero.phase = 0; trail.forEach(t => { t.phase = 0; }); bumpWait = 0; return; }
   hero.facing = dir;
   const [dx, dy] = DIRS[dir];
+  if (watchers.some(w => w.x === hero.x + dx && w.y === hero.y + dy)) { takeBack(); return; }
   if (blockAt(hero.x + dx, hero.y + dy)) shove(blockAt(hero.x + dx, hero.y + dy), dir);
   if (!canEnter(hero.x + dx, hero.y + dy)) { hero.phase = 0; if (--bumpWait <= 0) { sfx('bump'); bumpWait = 24; } return; }
   // followers step into the tile the one ahead is leaving
@@ -110,14 +139,14 @@ function moveHero() {
     if (d) step(t, d);
     ahead = old;
   }
-  step(hero, dir); if (twin) reflect(dir);
+  step(hero, dir); if (twin) reflect(dir); if (watchers.length) stalk(dir);
 }
 
 /** The world map sets its monsters by the closest known landmark. */
 const nearestPlace = () => map.places?.filter(p => !p.secret).reduce((a, b) => (Math.hypot(b.at[0] - hero.x, b.at[1] - hero.y) < Math.hypot(a.at[0] - hero.x, a.at[1] - hero.y) ? b : a)).id;
 /** Called once per finished step. Returns true if it started something. */
 function arrive() {
-  remember();
+  remember(); if (caught) { takeBack(); return true; }
   const t = found(map.triggers, hero.x, hero.y);
   if (t?.kind === 'battle') { pending = t; hero.phase = 0; if (t.before) machine.push(State.DIALOGUE, { ref: t.before }); else startBattle(t.battle); return true; }
   const place = map.places?.find(p => p.at[0] === hero.x && p.at[1] === hero.y); if (place) game.flags[`seen_${place.id}`] = true;
@@ -163,6 +192,7 @@ function interact() {
   const thing = found([...map.props, ...map.spots].filter(p => p.dialogue), x, y, p => p.size || PROPS[p.type]?.solid);
   if (thing) { machine.push(State.DIALOGUE, { ref: thing.dialogue }); return; }
   if (shipAt(x, y)) { board(); return; }
+  if (map.push?.dialogue) { machine.push(State.DIALOGUE, { ref: map.push.dialogue }); return; }
   if (map.overworld && game.flags.has_strider) whistle();
 }
 
@@ -235,7 +265,8 @@ function drawMap(c) {
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
   for (const b of blocks) { const cv = propCanvas({ type: map.push.type }); sprites.push([b.py + 14.5, () => c.drawImage(cv, b.px - cam.x + ((TILE - cv.width) >> 1), b.py - cam.y + TILE - cv.height)]); }
   if (twin) sprites.push([twin.py + 15, () => { c.globalAlpha = .75; drawActor(c, db.characters[game.party[0].id].sprite, twin.facing, twin.phase, twin.px - cam.x, twin.py - cam.y - 9); c.globalAlpha = 1; }]);
-  if (!staged) actor(hero, db.characters[game.party[0].id].sprite, 0);
+  for (const w of watchers) { const cv = propCanvas({ type: 'watcher' }); lights.push({ x: w.px - cam.x + 8, y: w.py - cam.y - 12, r: 15, color: 'cool' }); sprites.push([w.py + 14.5, () => c.drawImage(cv, w.px - cam.x + ((TILE - cv.width) >> 1), w.py - cam.y + TILE - cv.height)]); }
+  if (!staged) actor(hero, db.characters[leader()].sprite, 0);
   sprites.sort((a, b) => a[0] - b[0]).forEach(s => s[1]());
   const amb = map.light?.find(l => check(l.if))?.ambient;
   if (amb) {
@@ -296,5 +327,5 @@ export const overworld = {
   },
   canEnter,
   /** Read-only view for tests and debugging. */
-  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), mooring: mooring() }),
+  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), watchers: watchers.map(w => [w.x, w.y]), mooring: mooring() }),
 };

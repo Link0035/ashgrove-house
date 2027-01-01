@@ -1,0 +1,137 @@
+{
+  "id": "sp_watch_2",
+  "name": "What Wren Did Not See",
+  "music": "spire",
+  "light": [
+    {
+      "ambient": "#383468"
+    }
+  ],
+  "lantern": 58,
+  "alone": "wren",
+  "watch": {
+    "at": [
+      [14, 8],
+      [1, 13],
+      [7, 13]
+    ],
+    "flag": "sp_w2",
+    "start": [8, 18],
+    "area": {
+      "at": [1, 6],
+      "size": [15, 11]
+    },
+    "keep": [
+      [8, 16],
+      [3, 6]
+    ],
+    "dialogue": "crown#caught"
+  },
+  "props": [
+    {
+      "type": "chest",
+      "at": [15, 11],
+      "item": "spare_scarf",
+      "count": 1,
+      "flag": "chest_sw3"
+    },
+    {
+      "type": "chest",
+      "at": [2, 15],
+      "item": "bright_oil",
+      "count": 4,
+      "flag": "chest_sw4"
+    },
+    {
+      "type": "grate",
+      "at": [3, 6],
+      "dialogue": "crown#grate",
+      "if": {
+        "sp_c2": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [6, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [6, 20]
+    },
+    {
+      "type": "seal",
+      "at": [9, 7],
+      "if": {
+        "sp_c2": false
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [6, 20],
+      "to": {
+        "map": "sp_watch_1",
+        "at": [11, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [6, 2],
+      "to": {
+        "map": "sp_village",
+        "at": [3, 25],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [9, 7],
+      "if": {
+        "sp_c2": false
+      },
+      "dialogue": "crown#plate_sp_w2"
+    },
+    {
+      "kind": "talk",
+      "at": [3, 5],
+      "if": {
+        "sp_w2": false
+      },
+      "dialogue": "crown#past_sp_w2"
+    },
+    {
+      "kind": "talk",
+      "at": [8, 17],
+      "if": {
+        "sp_s2": false
+      },
+      "dialogue": "crown#w_intro2"
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS",
+    "SggggggSSSSSSSSSS",
+    "SggggggSSSSSSSSSS",
+    "SggggggSSSSSSSSSS",
+    "SSSgSSSSSSSSSSSSS",
+    "SSgggSggggSgggggS",
+    "SgggggSgggggSSggS",
+    "SggggggggSSgggggS",
+    "SggSSgSgSggSggggS",
+    "SgggggggSgggSgggS",
+    "SgggSggSggSgggggS",
+    "SgggggggSSggSgggS",
+    "SggSggSggggggggSS",
+    "SggggSSgggggggSgS",
+    "SggggSgggSSSgggSS",
+    "SggggggSgggSggggS",
+    "SSSSSSSSgSSSSSSSS",
+    "SSSSSSggggggSSSSS",
+    "SSSSSSggggggSSSSS",
+    "SSSSSSggggggSSSSS",
+    "SSSSSSSSSSSSSSSSS"
+  ]
+}

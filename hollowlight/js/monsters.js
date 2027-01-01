@@ -6,7 +6,7 @@ import { Pixels, gridProblems, rows } from './art/grid.js';
 const FACES = { gloop: [32, 1, 2], bat: [31, 16, 1], thorn: [34, 8, 2], wisp: [27, 20, 1], husk: [32, 5, 1], crag: [47, 26, 1], moth: [43, 17, 1], queen: [41, 17, 1], angler: [57, 24, 2], golem: [48, 18, 1], shade: [36, 15, 1], examiner: [27, 11, 2], sentinel: [41, 12, 1], lastpage: [37, 21, 1], hollow: [42, 20, 1], dusk: [26, 22, 2],
   mossjaw: [70, 43, 1], thistle: [58, 14, 1], tollman: [56, 52, 1], saltwidow: [58, 19, 1], kilnheart: [34, 38, 2], moonjaw: [62, 22, 1], nobody: [58, 19, 1], marshal: [58, 19, 1], draft: [50, 22, 2], verdigris: [56, 12, 2], glassqueen: [56, 18, 1], firstshadow: [38, 34, 2],
   ashhound: [70, 10, 1], urnmaw: [24, 32, 2], palecap: [36, 4, 1], weaver: [56, 30, 1], ribcrawler: [64, 16, 1], gravekite: [70, 11, 1], slagmaw: [49, 17, 2], scorchtail: [62, 46, 1], merelamprey: [42, 12, 2], graspling: [36, 42, 1], nightmare: [68, 9, 1], knell: [32, 12, 2],
-  glassblower: [56, 8, 2], reflection: [72, 8, 2], seamstress: [58, 9, 1], undertow: [77, 12, 1], foreman: [41, 11, 1], chorister: [49, 8, 2], oldkeeper: [46, 15, 1], founder: [47, 22, 1], invigilator: [45, 20, 1], muster: [51, 18, 1], unbound: [49, 36, 1] };
+  glassblower: [56, 8, 2], reflection: [72, 8, 2], seamstress: [58, 9, 1], undertow: [77, 12, 1], foreman: [41, 11, 1], chorister: [49, 8, 2], oldkeeper: [46, 15, 1], founder: [47, 22, 1], invigilator: [45, 20, 1], muster: [51, 18, 1], unbound: [49, 36, 1], snuffer: [44, 14, 1], wright: [44, 16, 1] };
 export const monsterNames = () => Object.keys(FACES);
 /** Palette names an art entry offers, e.g. ['base', 'salt']. */
 export const monsterColors = art => Object.keys(CREATURES[art]?.colors || {});

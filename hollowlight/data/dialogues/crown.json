@@ -1,0 +1,1708 @@
+{
+ "id": "crown",
+ "start": [
+  {
+   "goto": "start"
+  }
+ ],
+ "nodes": {
+  "sl0_00": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_0": true,
+    "sl_1": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl0_01": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_0": true,
+    "sl_1": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl0_10": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_0": false,
+    "sl_1": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl0_11": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_0": false,
+    "sl_1": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl0": {
+   "branch": [
+    {
+     "if": {
+      "sp_l1": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sl_0": false,
+      "sl_1": false
+     },
+     "goto": "sl0_00"
+    },
+    {
+     "if": {
+      "sl_0": false,
+      "sl_1": true
+     },
+     "goto": "sl0_01"
+    },
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": false
+     },
+     "goto": "sl0_10"
+    },
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": true
+     },
+     "goto": "sl0_11"
+    }
+   ]
+  },
+  "sl1_000": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": true,
+    "sl_1": true,
+    "sl_2": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_001": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": true,
+    "sl_1": true,
+    "sl_2": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_010": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": true,
+    "sl_1": false,
+    "sl_2": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_011": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": true,
+    "sl_1": false,
+    "sl_2": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_100": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": false,
+    "sl_1": true,
+    "sl_2": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_101": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": false,
+    "sl_1": true,
+    "sl_2": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_110": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": false,
+    "sl_1": false,
+    "sl_2": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1_111": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sl_0": false,
+    "sl_1": false,
+    "sl_2": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl1": {
+   "branch": [
+    {
+     "if": {
+      "sp_l1": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sl_0": false,
+      "sl_1": false,
+      "sl_2": false
+     },
+     "goto": "sl1_000"
+    },
+    {
+     "if": {
+      "sl_0": false,
+      "sl_1": false,
+      "sl_2": true
+     },
+     "goto": "sl1_001"
+    },
+    {
+     "if": {
+      "sl_0": false,
+      "sl_1": true,
+      "sl_2": false
+     },
+     "goto": "sl1_010"
+    },
+    {
+     "if": {
+      "sl_0": false,
+      "sl_1": true,
+      "sl_2": true
+     },
+     "goto": "sl1_011"
+    },
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": false,
+      "sl_2": false
+     },
+     "goto": "sl1_100"
+    },
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": false,
+      "sl_2": true
+     },
+     "goto": "sl1_101"
+    },
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": true,
+      "sl_2": false
+     },
+     "goto": "sl1_110"
+    },
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": true,
+      "sl_2": true
+     },
+     "goto": "sl1_111"
+    }
+   ]
+  },
+  "sl2_00": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_1": true,
+    "sl_2": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl2_01": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_1": true,
+    "sl_2": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl2_10": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_1": false,
+    "sl_2": true
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl2_11": {
+   "text": [
+    "The flame turns over, and so does its neighbour."
+   ],
+   "set": {
+    "sl_1": false,
+    "sl_2": false
+   },
+   "sfx": "fire",
+   "goto": "sl_check"
+  },
+  "sl2": {
+   "branch": [
+    {
+     "if": {
+      "sp_l1": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sl_1": false,
+      "sl_2": false
+     },
+     "goto": "sl2_00"
+    },
+    {
+     "if": {
+      "sl_1": false,
+      "sl_2": true
+     },
+     "goto": "sl2_01"
+    },
+    {
+     "if": {
+      "sl_1": true,
+      "sl_2": false
+     },
+     "goto": "sl2_10"
+    },
+    {
+     "if": {
+      "sl_1": true,
+      "sl_2": true
+     },
+     "goto": "sl2_11"
+    }
+   ]
+  },
+  "sl_check": {
+   "branch": [
+    {
+     "if": {
+      "sl_0": true,
+      "sl_1": false,
+      "sl_2": false
+     },
+     "goto": "sl_open"
+    },
+    {
+     "goto": "sl_shut"
+    }
+   ]
+  },
+  "sr0_000": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": true,
+    "sr_0": true,
+    "sr_1": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_001": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": true,
+    "sr_0": true,
+    "sr_1": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_010": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": true,
+    "sr_0": false,
+    "sr_1": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_011": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": true,
+    "sr_0": false,
+    "sr_1": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_100": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": false,
+    "sr_0": true,
+    "sr_1": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_101": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": false,
+    "sr_0": true,
+    "sr_1": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_110": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": false,
+    "sr_0": false,
+    "sr_1": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0_111": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_4": false,
+    "sr_0": false,
+    "sr_1": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr0": {
+   "branch": [
+    {
+     "if": {
+      "sp_l2": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sr_4": false,
+      "sr_0": false,
+      "sr_1": false
+     },
+     "goto": "sr0_000"
+    },
+    {
+     "if": {
+      "sr_4": false,
+      "sr_0": false,
+      "sr_1": true
+     },
+     "goto": "sr0_001"
+    },
+    {
+     "if": {
+      "sr_4": false,
+      "sr_0": true,
+      "sr_1": false
+     },
+     "goto": "sr0_010"
+    },
+    {
+     "if": {
+      "sr_4": false,
+      "sr_0": true,
+      "sr_1": true
+     },
+     "goto": "sr0_011"
+    },
+    {
+     "if": {
+      "sr_4": true,
+      "sr_0": false,
+      "sr_1": false
+     },
+     "goto": "sr0_100"
+    },
+    {
+     "if": {
+      "sr_4": true,
+      "sr_0": false,
+      "sr_1": true
+     },
+     "goto": "sr0_101"
+    },
+    {
+     "if": {
+      "sr_4": true,
+      "sr_0": true,
+      "sr_1": false
+     },
+     "goto": "sr0_110"
+    },
+    {
+     "if": {
+      "sr_4": true,
+      "sr_0": true,
+      "sr_1": true
+     },
+     "goto": "sr0_111"
+    }
+   ]
+  },
+  "sr1_000": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": true,
+    "sr_1": true,
+    "sr_2": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_001": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": true,
+    "sr_1": true,
+    "sr_2": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_010": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": true,
+    "sr_1": false,
+    "sr_2": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_011": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": true,
+    "sr_1": false,
+    "sr_2": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_100": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": false,
+    "sr_1": true,
+    "sr_2": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_101": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": false,
+    "sr_1": true,
+    "sr_2": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_110": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": false,
+    "sr_1": false,
+    "sr_2": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1_111": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_0": false,
+    "sr_1": false,
+    "sr_2": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr1": {
+   "branch": [
+    {
+     "if": {
+      "sp_l2": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sr_0": false,
+      "sr_1": false,
+      "sr_2": false
+     },
+     "goto": "sr1_000"
+    },
+    {
+     "if": {
+      "sr_0": false,
+      "sr_1": false,
+      "sr_2": true
+     },
+     "goto": "sr1_001"
+    },
+    {
+     "if": {
+      "sr_0": false,
+      "sr_1": true,
+      "sr_2": false
+     },
+     "goto": "sr1_010"
+    },
+    {
+     "if": {
+      "sr_0": false,
+      "sr_1": true,
+      "sr_2": true
+     },
+     "goto": "sr1_011"
+    },
+    {
+     "if": {
+      "sr_0": true,
+      "sr_1": false,
+      "sr_2": false
+     },
+     "goto": "sr1_100"
+    },
+    {
+     "if": {
+      "sr_0": true,
+      "sr_1": false,
+      "sr_2": true
+     },
+     "goto": "sr1_101"
+    },
+    {
+     "if": {
+      "sr_0": true,
+      "sr_1": true,
+      "sr_2": false
+     },
+     "goto": "sr1_110"
+    },
+    {
+     "if": {
+      "sr_0": true,
+      "sr_1": true,
+      "sr_2": true
+     },
+     "goto": "sr1_111"
+    }
+   ]
+  },
+  "sr2_000": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": true,
+    "sr_2": true,
+    "sr_3": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_001": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": true,
+    "sr_2": true,
+    "sr_3": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_010": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": true,
+    "sr_2": false,
+    "sr_3": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_011": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": true,
+    "sr_2": false,
+    "sr_3": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_100": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": false,
+    "sr_2": true,
+    "sr_3": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_101": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": false,
+    "sr_2": true,
+    "sr_3": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_110": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": false,
+    "sr_2": false,
+    "sr_3": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2_111": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_1": false,
+    "sr_2": false,
+    "sr_3": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr2": {
+   "branch": [
+    {
+     "if": {
+      "sp_l2": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sr_1": false,
+      "sr_2": false,
+      "sr_3": false
+     },
+     "goto": "sr2_000"
+    },
+    {
+     "if": {
+      "sr_1": false,
+      "sr_2": false,
+      "sr_3": true
+     },
+     "goto": "sr2_001"
+    },
+    {
+     "if": {
+      "sr_1": false,
+      "sr_2": true,
+      "sr_3": false
+     },
+     "goto": "sr2_010"
+    },
+    {
+     "if": {
+      "sr_1": false,
+      "sr_2": true,
+      "sr_3": true
+     },
+     "goto": "sr2_011"
+    },
+    {
+     "if": {
+      "sr_1": true,
+      "sr_2": false,
+      "sr_3": false
+     },
+     "goto": "sr2_100"
+    },
+    {
+     "if": {
+      "sr_1": true,
+      "sr_2": false,
+      "sr_3": true
+     },
+     "goto": "sr2_101"
+    },
+    {
+     "if": {
+      "sr_1": true,
+      "sr_2": true,
+      "sr_3": false
+     },
+     "goto": "sr2_110"
+    },
+    {
+     "if": {
+      "sr_1": true,
+      "sr_2": true,
+      "sr_3": true
+     },
+     "goto": "sr2_111"
+    }
+   ]
+  },
+  "sr3_000": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": true,
+    "sr_3": true,
+    "sr_4": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_001": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": true,
+    "sr_3": true,
+    "sr_4": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_010": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": true,
+    "sr_3": false,
+    "sr_4": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_011": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": true,
+    "sr_3": false,
+    "sr_4": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_100": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": false,
+    "sr_3": true,
+    "sr_4": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_101": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": false,
+    "sr_3": true,
+    "sr_4": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_110": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": false,
+    "sr_3": false,
+    "sr_4": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3_111": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_2": false,
+    "sr_3": false,
+    "sr_4": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr3": {
+   "branch": [
+    {
+     "if": {
+      "sp_l2": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sr_2": false,
+      "sr_3": false,
+      "sr_4": false
+     },
+     "goto": "sr3_000"
+    },
+    {
+     "if": {
+      "sr_2": false,
+      "sr_3": false,
+      "sr_4": true
+     },
+     "goto": "sr3_001"
+    },
+    {
+     "if": {
+      "sr_2": false,
+      "sr_3": true,
+      "sr_4": false
+     },
+     "goto": "sr3_010"
+    },
+    {
+     "if": {
+      "sr_2": false,
+      "sr_3": true,
+      "sr_4": true
+     },
+     "goto": "sr3_011"
+    },
+    {
+     "if": {
+      "sr_2": true,
+      "sr_3": false,
+      "sr_4": false
+     },
+     "goto": "sr3_100"
+    },
+    {
+     "if": {
+      "sr_2": true,
+      "sr_3": false,
+      "sr_4": true
+     },
+     "goto": "sr3_101"
+    },
+    {
+     "if": {
+      "sr_2": true,
+      "sr_3": true,
+      "sr_4": false
+     },
+     "goto": "sr3_110"
+    },
+    {
+     "if": {
+      "sr_2": true,
+      "sr_3": true,
+      "sr_4": true
+     },
+     "goto": "sr3_111"
+    }
+   ]
+  },
+  "sr4_000": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": true,
+    "sr_4": true,
+    "sr_0": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_001": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": true,
+    "sr_4": true,
+    "sr_0": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_010": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": true,
+    "sr_4": false,
+    "sr_0": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_011": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": true,
+    "sr_4": false,
+    "sr_0": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_100": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": false,
+    "sr_4": true,
+    "sr_0": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_101": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": false,
+    "sr_4": true,
+    "sr_0": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_110": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": false,
+    "sr_4": false,
+    "sr_0": true
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4_111": {
+   "text": [
+    "The flame turns over. So does the one on either side."
+   ],
+   "set": {
+    "sr_3": false,
+    "sr_4": false,
+    "sr_0": false
+   },
+   "sfx": "fire",
+   "goto": "sr_check"
+  },
+  "sr4": {
+   "branch": [
+    {
+     "if": {
+      "sp_l2": true
+     },
+     "goto": "lamp_done"
+    },
+    {
+     "if": {
+      "sr_3": false,
+      "sr_4": false,
+      "sr_0": false
+     },
+     "goto": "sr4_000"
+    },
+    {
+     "if": {
+      "sr_3": false,
+      "sr_4": false,
+      "sr_0": true
+     },
+     "goto": "sr4_001"
+    },
+    {
+     "if": {
+      "sr_3": false,
+      "sr_4": true,
+      "sr_0": false
+     },
+     "goto": "sr4_010"
+    },
+    {
+     "if": {
+      "sr_3": false,
+      "sr_4": true,
+      "sr_0": true
+     },
+     "goto": "sr4_011"
+    },
+    {
+     "if": {
+      "sr_3": true,
+      "sr_4": false,
+      "sr_0": false
+     },
+     "goto": "sr4_100"
+    },
+    {
+     "if": {
+      "sr_3": true,
+      "sr_4": false,
+      "sr_0": true
+     },
+     "goto": "sr4_101"
+    },
+    {
+     "if": {
+      "sr_3": true,
+      "sr_4": true,
+      "sr_0": false
+     },
+     "goto": "sr4_110"
+    },
+    {
+     "if": {
+      "sr_3": true,
+      "sr_4": true,
+      "sr_0": true
+     },
+     "goto": "sr4_111"
+    }
+   ]
+  },
+  "sr_check": {
+   "branch": [
+    {
+     "if": {
+      "sr_0": false,
+      "sr_1": false,
+      "sr_2": false,
+      "sr_3": true,
+      "sr_4": false
+     },
+     "goto": "sr_open"
+    },
+    {
+     "goto": "sr_shut"
+    }
+   ]
+  },
+  "sl_open": {
+   "text": [
+    "Three warm lamps. The grate goes up, rather as if it had been waiting for somebody to win."
+   ],
+   "set": {
+    "sp_l1": true
+   },
+   "sfx": "chest"
+  },
+  "sr_open": {
+   "text": [
+    "Five warm lamps, and nobody left to disagree."
+   ],
+   "goto": "sr_open2",
+   "set": {
+    "sp_l2": true
+   },
+   "sfx": "chest"
+  },
+  "sr_open2": {
+   "speaker": "Sable",
+   "portrait": "sable",
+   "text": [
+    "There. Everybody was right. It only took me thirty years."
+   ]
+  },
+  "sl_shut": {
+   "text": [
+    "The grate does not move."
+   ]
+  },
+  "sr_shut": {
+   "text": [
+    "The grate does not move."
+   ]
+  },
+  "lamp_done": {
+   "text": [
+    "It is burning warm, and has nothing to add."
+   ]
+  },
+  "start": {
+   "text": [
+    "It is very quiet."
+   ]
+  },
+  "grate": {
+   "text": [
+    "A grate. There is no lock on it. It looks as though it is waiting to be impressed."
+   ]
+  },
+  "w_intro": {
+   "text": [
+    "The stair narrows until it is only wide enough for one. Behind Wren, the others' lights go small, and stay where they are."
+   ],
+   "goto": "w_i2",
+   "set": {
+    "sp_s1": true
+   }
+  },
+  "w_i2": {
+   "text": [
+    "There is somebody in the room. They are very tall, and they are standing quite still.",
+    "Scratched beside the door, in handwriting that she knows: \"THEY ONLY MOVE WHEN YOU ARE NOT LOOKING. I LOOKED FOR AS LONG AS I COULD. W., IF YOU EVER READ THIS, KEEP THEM IN FRONT OF YOU.\""
+   ],
+   "goto": "w_i3"
+  },
+  "w_i3": {
+   "speaker": "Wren",
+   "portrait": "wren",
+   "text": [
+    "I am looking. I am looking at ALL of you."
+   ]
+  },
+  "w_intro2": {
+   "text": [
+    "There are three, this time. One of them is wearing something very like his coat."
+   ],
+   "set": {
+    "sp_s2": true
+   }
+  },
+  "caught": {
+   "text": [
+    "A hand comes down over the lantern, quite gently, from behind.",
+    "When Wren has lit it again, she is back at the door."
+   ]
+  },
+  "plate_sp_w1": {
+   "text": [
+    "A plate sinks under her foot. Somewhere to the right, a grate goes up. Nobody in the room has moved. She is nearly sure of it."
+   ],
+   "set": {
+    "sp_c1": true
+   },
+   "sfx": "chest"
+  },
+  "plate_sp_w2": {
+   "text": [
+    "The plate goes down. A grate goes up, a long way back to the left. There is breathing."
+   ],
+   "set": {
+    "sp_c2": true
+   },
+   "sfx": "chest"
+  },
+  "past_sp_w1": {
+   "text": [
+    "Wren backs through the gap, still looking. The tall thing lifts one hand, and holds it there. It might be a wave."
+   ],
+   "set": {
+    "sp_w1": true
+   }
+  },
+  "past_sp_w2": {
+   "speaker": "Wren",
+   "portrait": "wren",
+   "text": [
+    "I was asleep. I was nine, and there was poppy in my tea, and I was asleep. That is all it ever was."
+   ],
+   "goto": "past_2",
+   "set": {
+    "sp_w2": true
+   }
+  },
+  "past_2": {
+   "text": [
+    "She turns her back on them, on purpose, and walks up the stairs. Nothing follows her."
+   ]
+  },
+  "street_sign": {
+   "text": [
+    "WICKHOLOW. ALL OF THE DOORS ARE PAINTED ON. PLEASE DO COME IN."
+   ]
+  },
+  "well": {
+   "text": [
+    "The well has no water in it. If you lean over, you can see the top of your own head, a long way down, leaning over."
+   ]
+  },
+  "still": {
+   "text": [
+    "It is standing where somebody ought to be standing. It has got the height nearly right."
+   ]
+  },
+  "still2": {
+   "text": [
+    "\"GOOD MORNING,\" it says, in the voice of every person in Wickhollow. \"GOOD MORNING. MIND THE LAMP.\""
+   ]
+  },
+  "snuf_before": {
+   "text": [
+    "There is a street lamp at the end of the street, and something is bending down over it.",
+    "It straightens up. It goes on straightening up. Where its head should be there is a great brass bell on a stalk, like the thing that you put out candles with."
+   ],
+   "goto": "snuf_2"
+  },
+  "snuf_2": {
+   "text": [
+    "The rest of it is wax. The wax has faces in it. They used to have wicks."
+   ],
+   "goto": "snuf_3"
+  },
+  "snuf_3": {
+   "speaker": "Sable",
+   "portrait": "sable",
+   "text": [
+    "I should like it noted that I am extremely flammable."
+   ]
+  },
+  "snuf_after": {
+   "text": [
+    "It folds up like a tent, and the wax goes running away down the street in every direction. Each little trickle has a spark in it."
+   ],
+   "goto": "snuf_4"
+  },
+  "snuf_4": {
+   "text": [
+    "One after another, all down the painted windows, lights come on. Somebody inside laughs. Then the street is only a floor again.",
+    "Behind you, a stair has opened that goes all the way down to the bottom."
+   ]
+  },
+  "s_intro": {
+   "text": [
+    "Only one of them fits on the stair. Sable looks at it, and hands Bram her hat to hold, and then thinks better of it and takes it back."
+   ],
+   "goto": "s_i2",
+   "set": {
+    "sp_s3": true
+   }
+  },
+  "s_i2": {
+   "speaker": "Sable",
+   "portrait": "sable",
+   "text": [
+    "Two-sided lamps. How subtle. Hot, cold. Fire, ice. Yes, I HAVE noticed, thank you."
+   ]
+  },
+  "lamp_sign": {
+   "text": [
+    "\"When one of them changes its mind, so do the ones beside it. Get them all to agree that it is warm in here.\"",
+    "Underneath, in another hand: \"In the second room they stand in a ring, so EVERYBODY is beside somebody.\""
+   ]
+  },
+  "mirror": {
+   "text": [
+    "There are two Sables in it. Both of them are about to say something clever."
+   ]
+  },
+  "gate_sign": {
+   "text": [
+    "THE SHIELDS GO ON THE PLATES. They are heavy, and it is ice, so they will go until something stops them. So will you.",
+    "If it all goes wrong, just stop where you are and call out. Somebody will put them back."
+   ]
+  },
+  "b_intro": {
+   "text": [
+    "It is snowing on the stairs. Bram goes up by himself. He asked to."
+   ],
+   "goto": "b_i2",
+   "set": {
+    "sp_s4": true
+   }
+  },
+  "b_i2": {
+   "text": [
+    "A courtyard, all ice, with a gate at the far end. Two tower shields are standing out in the middle of it, with nobody behind them."
+   ],
+   "goto": "b_i3"
+  },
+  "b_i3": {
+   "speaker": "Bram",
+   "portrait": "bram",
+   "text": [
+    "That was my post. That one was Ilse's. All right, then. Let us get you both in out of the cold."
+   ]
+  },
+  "again": {
+   "branch": [
+    {
+     "if": {
+      "sp_g": true
+     },
+     "goto": "called"
+    },
+    {
+     "goto": "again_ask"
+    }
+   ]
+  },
+  "called": {
+   "text": [
+    "Bram calls out. A rope comes skimming across the ice, and somebody holds the other end of it."
+   ],
+   "choices": [
+    {
+     "text": "To the gate.",
+     "goto": "to_gate"
+    },
+    {
+     "text": "To the foot of the stairs.",
+     "goto": "to_foot"
+    },
+    {
+     "text": "\"Never mind!\"",
+     "goto": "again_no"
+    }
+   ]
+  },
+  "to_gate": {
+   "text": [
+    "It is a short, fast, undignified trip."
+   ],
+   "travel": {
+    "map": "sp_gate",
+    "at": [
+     6,
+     3
+    ],
+    "facing": "up"
+   }
+  },
+  "to_foot": {
+   "text": [
+    "It is a short, fast, undignified trip."
+   ],
+   "travel": {
+    "map": "sp_gate",
+    "at": [
+     3,
+     18
+    ],
+    "facing": "down"
+   }
+  },
+  "cross_up": {
+   "text": [
+    "There is a rope across the ice now."
+   ],
+   "choices": [
+    {
+     "text": "Take the rope.",
+     "goto": "to_gate"
+    },
+    {
+     "text": "Slide.",
+     "goto": "slide"
+    }
+   ]
+  },
+  "cross_down": {
+   "text": [
+    "There is a rope across the ice now."
+   ],
+   "choices": [
+    {
+     "text": "Take the rope.",
+     "goto": "to_foot"
+    },
+    {
+     "text": "Slide.",
+     "goto": "slide"
+    }
+   ]
+  },
+  "slide": {
+   "text": [
+    "He takes a run at it."
+   ]
+  },
+  "again_ask": {
+   "text": [
+    "Bram cups his hands, and calls out across the ice."
+   ],
+   "choices": [
+    {
+     "text": "\"Once more, from the start!\"",
+     "goto": "again_yes"
+    },
+    {
+     "text": "\"Never mind!\"",
+     "goto": "again_no"
+    }
+   ]
+  },
+  "again_yes": {
+   "text": [
+    "Somebody calls back. He cannot see who. There is a great scraping of iron."
+   ],
+   "sfx": "guard",
+   "travel": {
+    "map": "sp_gate",
+    "at": [
+     3,
+     18
+    ],
+    "facing": "up"
+   }
+  },
+  "again_no": {
+   "text": [
+    "\"Never mind,\" says the echo, rather kindly."
+   ]
+  },
+  "b_out": {
+   "text": [
+    "Behind him two shields stand side by side in front of the gate, and the gate is open. He salutes them. It seems only polite."
+   ],
+   "set": {
+    "sp_s5": true
+   }
+  },
+  "m_intro": {
+   "text": [
+    "There is no wall here, and no roof. There is only paper. Maeve has taken off her shoes, so as not to mark it."
+   ],
+   "goto": "m_i2",
+   "set": {
+    "sp_s6": true
+   }
+  },
+  "m_i2": {
+   "speaker": "Maeve",
+   "portrait": "maeve",
+   "text": [
+    "Oh dear. I know this page. I have known it since I was a girl. I do wish that I knew it a little less."
+   ]
+  },
+  "page_sign": {
+   "text": [
+    "\"Two copies. One is what happens. One is only what somebody was afraid of. They begin in the same way, so do read to the end.\"",
+    "\"Start from the FIRST line, the one at the bottom. Put a foot wrong, and it will have to be written again.\""
+   ]
+  },
+  "book_a": {
+   "text": [
+    "\"From the first line, she went up two lines, and to the left four words.",
+    "\"She went up three lines, and to the right six words.",
+    "\"She went up one line, and to the left two words. And after that...\"",
+    "After that, the page is blank. Anything might happen."
+   ]
+  },
+  "book_b": {
+   "text": [
+    "\"From the first line, she went up two lines, and to the right three words.",
+    "\"She went up four lines, and to the left five words.",
+    "\"And there she stopped, and sent the others on without her, as she had always known that she would. The end.\"",
+    "The ink on \"The end\" has run, as if somebody had cried on it."
+   ]
+  },
+  "fell": {
+   "text": [
+    "The word gives way under her. \"She fell,\" writes the page, in a hurry.",
+    "\"No,\" says Maeve. \"No, I do not think that she did.\" She turns back to the start."
+   ],
+   "sfx": "fall",
+   "travel": {
+    "map": "sp_page",
+    "at": [
+     7,
+     14
+    ],
+    "facing": "up"
+   }
+  },
+  "m_out": {
+   "speaker": "Maeve",
+   "portrait": "maeve",
+   "text": [
+    "And after that, it is blank. Well. I had better go and see, then, like everybody else."
+   ],
+   "goto": "m_out2",
+   "set": {
+    "sp_page": true
+   }
+  },
+  "m_out2": {
+   "text": [
+    "The others are waiting at the top. Nobody asks. Wren gives her back her shoes."
+   ]
+  },
+  "works_sign": {
+   "text": [
+    "MIND THE GAP. MIND THE STEP. MIND THE PERSON IN THE STEP."
+   ]
+  },
+  "step": {
+   "text": [
+    "It is holding very still. There is a chalk mark round its feet, with a number, and the word \"STEP\"."
+   ]
+  },
+  "wr_before": {
+   "text": [
+    "Somebody is whistling, and there is the scrape of a trowel.",
+    "It has a great many arms, and all of them are busy. It is laying the stair with one pair, and feeding the stair with another."
+   ],
+   "goto": "wr_2"
+  },
+  "wr_2": {
+   "text": [
+    "\"NEVER FINISHED,\" says one mouth. \"NEVER HIGH ENOUGH,\" says the other. It puts a level against Wren, and squints along it, and looks pleased."
+   ]
+  },
+  "wr_after": {
+   "text": [
+    "The last thing that it does is set down its trowel, very straight, on the top step. Then it sits down on its own stair, and is only stone."
+   ],
+   "goto": "wr_3"
+  },
+  "wr_3": {
+   "speaker": "Bram",
+   "portrait": "bram",
+   "text": [
+    "It is good work, that stair. It only needed somebody to tell it to stop."
+   ],
+   "goto": "wr_4"
+  },
+  "wr_4": {
+   "text": [
+    "Another stair has opened in the corner. It goes straight down to the front door."
+   ]
+  }
+ }
+}

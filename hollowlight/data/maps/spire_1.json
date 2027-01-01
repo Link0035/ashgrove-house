@@ -35,6 +35,8 @@
     "SSSSSSSSgSSSSSSSS"
   ],
   "props": [
+    {"type": "stairsup", "at": [1, 6], "if": {"snuffer_down": true}},
+    {"type": "stairsup", "at": [15, 6], "if": {"wright_down": true}},
     {"type": "stairsup", "at": [8, 2], "if": {"sp_wick": true, "sp_fern": true, "sp_salt": true, "sp_ember": true}},
     {"type": "brazier", "at": [2, 3], "state": [{"if": {"sp_wick": true}, "state": "lit"}], "dialogue": "spire#wick"},
     {"type": "brazier", "at": [14, 3], "state": [{"if": {"sp_fern": true}, "state": "lit"}], "dialogue": "spire#fern"},
@@ -43,6 +45,8 @@
     {"type": "chest", "at": [15, 7], "item": "sunherb", "count": 3, "flag": "chest_spire1"}
   ],
   "triggers": [
+    {"kind": "stairs", "at": [1, 6], "if": {"snuffer_down": true}, "to": {"map": "sp_village", "at": [12, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [15, 6], "if": {"wright_down": true}, "to": {"map": "sp_long", "at": [20, 3], "facing": "down"}},
     {"kind": "edge", "at": [8, 12], "to": {"map": "world", "at": [425, 83], "facing": "down"}},
     {
       "kind": "stairs",

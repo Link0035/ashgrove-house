@@ -1,0 +1,265 @@
+{
+  "id": "sp_village",
+  "name": "A Street, From Memory",
+  "music": "spire",
+  "light": [
+    {
+      "ambient": "#504c98"
+    }
+  ],
+  "lantern": 62,
+  "props": [
+    {
+      "type": "house",
+      "at": [4, 10],
+      "roof": "ochre"
+    },
+    {
+      "type": "house",
+      "at": [11, 10],
+      "roof": "ochre"
+    },
+    {
+      "type": "house",
+      "at": [21, 10],
+      "roof": "ochre"
+    },
+    {
+      "type": "house",
+      "at": [28, 10],
+      "roof": "ochre"
+    },
+    {
+      "type": "house",
+      "at": [5, 19],
+      "roof": "violet"
+    },
+    {
+      "type": "house",
+      "at": [26, 20],
+      "roof": "ochre"
+    },
+    {
+      "type": "well",
+      "at": [17, 16],
+      "dialogue": "crown#well"
+    },
+    {
+      "type": "stairsdown",
+      "at": [2, 26]
+    },
+    {
+      "type": "sign",
+      "at": [5, 24],
+      "dialogue": "crown#street_sign"
+    },
+    {
+      "type": "savelamp",
+      "at": [16, 9],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsup",
+      "at": [23, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [12, 2],
+      "if": {
+        "snuffer_down": true
+      }
+    },
+    {
+      "type": "watcher",
+      "at": [13, 15],
+      "dialogue": "crown#still"
+    },
+    {
+      "type": "watcher",
+      "at": [23, 17],
+      "dialogue": "crown#still2"
+    },
+    {
+      "type": "watcher",
+      "at": [32, 17],
+      "dialogue": "crown#still"
+    },
+    {
+      "type": "watcher",
+      "at": [11, 23],
+      "dialogue": "crown#still2"
+    },
+    {
+      "type": "bucket",
+      "at": [16, 24]
+    },
+    {
+      "type": "lamp",
+      "at": [20, 8]
+    },
+    {
+      "type": "lamp",
+      "at": [10, 17]
+    },
+    {
+      "type": "lamp",
+      "at": [25, 16]
+    },
+    {
+      "type": "candles",
+      "at": [11, 4]
+    },
+    {
+      "type": "candles",
+      "at": [24, 4]
+    },
+    {
+      "type": "chest",
+      "at": [2, 8],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_sv1"
+    },
+    {
+      "type": "chest",
+      "at": [33, 8],
+      "item": "wick_mantle",
+      "count": 1,
+      "flag": "chest_sv2"
+    },
+    {
+      "type": "chest",
+      "at": [33, 26],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_sv3"
+    },
+    {
+      "type": "chest",
+      "at": [20, 26],
+      "item": "sunherb",
+      "count": 6,
+      "flag": "chest_sv4"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 26],
+      "to": {
+        "map": "sp_watch_2",
+        "at": [6, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [23, 2],
+      "to": {
+        "map": "sp_lamps",
+        "at": [4, 17],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 2],
+      "if": {
+        "snuffer_down": true
+      },
+      "to": {
+        "map": "spire_1",
+        "at": [2, 6],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [16, 6],
+      "size": [4, 1],
+      "if": {
+        "snuffer_down": false
+      },
+      "before": "crown#snuf_before",
+      "after": "crown#snuf_after",
+      "flag": "snuffer_down",
+      "battle": {
+        "enemies": [
+          "snuffer"
+        ],
+        "backdrop": "night",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "nightfloor"
+      ],
+      "rate": 0.03,
+      "backdrop": "night",
+      "groups": [
+        [
+          "hollow_watch",
+          "snuffed_wisp"
+        ],
+        [
+          "ashen_moth",
+          "ashen_moth",
+          "evenbat"
+        ],
+        [
+          "snuffed_wisp",
+          "ashen_moth",
+          "evenbat"
+        ],
+        [
+          "stairback",
+          "snuffed_wisp"
+        ],
+        [
+          "duskgloop",
+          "duskgloop"
+        ],
+        [
+          "nightbriar",
+          "evenbat"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNQQQQQQQQQQQQQQNNNNNNNNNNN",
+    "NNNNNNNNNNNQQQQQQQQQQQQQQNNNNNNNNNNN",
+    "NNNNNNNNNNNQQQQQQQQQQQQQQNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNQQQQNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNQQQQNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNQQQQNNNNNNNNNNNNNNNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"
+  ]
+}
