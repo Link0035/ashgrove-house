@@ -1,7 +1,7 @@
 {
   "id": "ember_gear",
   "name": "Rivet and Sons",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#b09898"}],
   "rows": [
     "             ",

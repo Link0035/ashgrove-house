@@ -96,7 +96,7 @@ export class List {
       const r = Math.floor(i / this.cols) - this.top;
       if (r < 0 || r >= this.rows) return;
       const px = x + (i % this.cols) * colW, py = y + r * lineH;
-      text(c, it.label, px + 12, py, it.disabled ? COL.dim : COL.text);
+      text(c, it.label, px + 12, py, it.disabled || it.dim ? COL.dim : COL.text);
       if (it.right != null) text(c, it.right, px + colW - 6, py, it.disabled ? COL.dim : COL.text, 'right');
       if (active && i === this.i) hand(c, px, py);
     });

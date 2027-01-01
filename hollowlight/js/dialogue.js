@@ -3,7 +3,7 @@ import { ctx, W, H, State, machine, fade, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { dialogueRef } from './data.js';
-import { game, check, addItem, itemDef, restParty } from './party.js';
+import { game, check, addItem, itemDef, restParty, saveGame } from './party.js';
 import { withDirections } from './story.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, textWidth, List, COL } from './ui.js';
@@ -24,12 +24,12 @@ function open(n) {
   if (n.set) Object.assign(game.flags, n.set);
   if (n.heal === 'hp') game.party.forEach(h => { h.hp = h.stats.hp; }); else if (n.heal) restParty();
   if (n.pay) { game.gold -= n.pay; sfx('coin'); }
-  const notes = [];
+  const notes = [], saved = n.save && saveGame(); if (n.save) sfx(saved ? 'save' : 'deny');
   if (n.take) addItem(n.take.item, -n.take.count);
   if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${itemDef(n.give.item).name} x${n.give.count}.`); }
   if (n.give?.gold) { game.gold += n.give.gold; notes.push(`Received ${n.give.gold} gold.`); }
   const width = BOX.w - 24 - (n.portrait ? 42 : 0);
-  pages = n.text.flatMap(t => chunk(wrap(withDirections(t), width)).map(lines => ({ lines, n })));
+  pages = (n.save && !saved ? ['This browser is blocking saves.'] : n.text).flatMap(t => chunk(wrap(withDirections(t), width)).map(lines => ({ lines, n })));
   notes.forEach(t => pages.push({ lines: [t], n: {}, note: true }));
   page = 0; shown = 0; list = null; if (n.sfx) sfx(n.sfx);
 }

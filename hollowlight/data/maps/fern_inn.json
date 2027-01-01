@@ -1,7 +1,7 @@
 {
   "id": "fern_inn",
   "name": "The Perch",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#a090a8"}],
   "rows": [
     "              ",

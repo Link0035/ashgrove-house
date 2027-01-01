@@ -393,6 +393,26 @@ kyyyk.yk.kyyyk
 ....kkyykk....
 ...kyyyyyyk...
 ...kkkkkkkk...`,
+  savelamp: `
+....kkkk....
+...kyyyyk...
+..kkkkkkkk..
+.kmnnnnnnmk.
+..kvoovvuk..
+..kvooovuk..
+..kvoooouk..
+..kvvoovuk..
+..kuvvvuuk..
+.kmnnnnnnmk.
+..kkkkkkkk..
+....knmk....
+....knmk....
+....knmk....
+.kkkknmkkkk.
+.kooonooonk.
+.koaaoooaak.
+.kddddddddk.
+..kkkkkkkk..`,
   candles: `
 ...y.....
 ..kyk.y..

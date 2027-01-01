@@ -1,7 +1,7 @@
 {
   "id": "saltmere",
   "name": "Saltmere",
-  "music": "town",
+  "music": "town", "save": true,
   "rest": true,
   "light": [{"if": {"chapter3_done": true}, "ambient": "#d0c8c8"}, {"ambient": "#6070a0"}],
   "rows": [
@@ -27,6 +27,7 @@
     "~~~~~~~~~~~~~~~~~~~~~~~~~~"
   ],
   "props": [
+    {"type": "savelamp", "at": [13, 8], "dialogue": "signs#save"},
     {"type": "house", "at": [2, 5], "roof": "blue", "sign": "inn"},
     {"type": "house", "at": [8, 5], "roof": "moss", "sign": "item"},
     {"type": "house", "at": [13, 5], "sign": "gear"},

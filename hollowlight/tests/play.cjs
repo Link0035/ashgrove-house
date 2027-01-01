@@ -114,6 +114,18 @@ const SCENARIOS = {
     await g.place('wickhollow', [13, 15], 'up'); await g.tap('z'); await g.talk();
     const f = await g.flags(); assert(f.lamp_lit && f.chapter1_done); assert(!(await g.p.evaluate(() => hollowlight.party.game.items.ember_shard))); await g.p.waitForTimeout(150); await g.shot('lit');
   },
+  async 'saving: towns, overworld and save lamps'(g) {
+    await g.start(); await g.idle(); await g.p.evaluate(() => { Math.random = () => .9; });
+    const KEY = 'hollowlight.save', wipe = () => g.p.evaluate(k => localStorage.removeItem(k), KEY), where = () => g.p.evaluate(k => JSON.parse(localStorage[k] || 'null')?.where, KEY);
+    const menuSave = async shot => { await wipe(); await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); if (shot) await g.shot(shot); await g.tap('x'); await g.idle(); assert.equal(await g.state(), 'OVERWORLD'); return where(); };
+    const [x, y] = await g.spot('wickhollow', 0, 1);
+    for (const [map, at] of [['wickhollow', [12, 16]], ['fernreach', [11, 11]], ['saltmere', [12, 10]], ['emberholt', [10, 12]], ['wick_inn', [3, 5]], ['world', [x, y]]]) { await g.place(map, at, 'down'); assert.equal((await menuSave())?.map, map, `could not save in ${map}`); }
+    await g.place('spire_3', [10, 8], 'up'); assert.equal(await menuSave('save_no'), undefined, 'a dungeon should need a save lamp');
+    await g.tap('z'); await g.talk('Not now.'); assert.equal(await where(), undefined); await g.tap('z'); await g.talk('Save.'); assert.equal((await where()).map, 'spire_3'); await g.shot('save_lamp');
+    await g.start('#continue'); await g.idle(); assert.deepEqual([(await g.at()).map, (await g.at()).x, (await g.at()).y], ['spire_3', 10, 8]);
+    // every lamp can be walked up to
+    for (const [map, [lx, ly]] of await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => (m.props || []).filter(p => p.type === 'savelamp').map(p => [m.id, p.at])))) { await g.place(map, [lx, ly + 1], 'up'); await g.tap('z'); assert.equal(await g.state(), 'DIALOGUE', `no lamp in ${map}`); await g.talk('Save.'); assert.equal((await where()).map, map); }
+  },
   async 'a quick second press on a slow frame counts'(g) {
     await g.start(); await g.idle();
     const n = await g.p.evaluate(async () => { const { input, pollInput } = await import('/hollowlight/js/input.js'); hollowlight.machine.update = () => {}; input.clear(); let n = 0; const poll = () => { pollInput(); if (input.pressed('down')) n++; }; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })); poll(); poll(); document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })); poll(); poll(); document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); return n; });

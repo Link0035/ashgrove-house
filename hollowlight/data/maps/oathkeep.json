@@ -29,6 +29,7 @@
     "!!!!!!!!!!o!!!!!!!!!!"
   ],
   "props": [
+    {"type": "savelamp", "at": [4, 3], "dialogue": "signs#save"},
     {"type": "beacon", "at": [9, 2], "state": [{"if": {"beacon_laid": true}, "state": "lit"}], "dialogue": "bram#beacon"},
     {"type": "firewood", "at": [2, 12], "dialogue": "bram#wood", "if": {"wood_1": false}},
     {"type": "firewood", "at": [18, 9], "dialogue": "bram#wood2", "if": {"wood_2": false}},

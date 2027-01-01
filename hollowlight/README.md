@@ -83,6 +83,10 @@ Every tale ends in a fight with its own rule, set on the `battle` trigger of the
 
 `retry` on a battle trigger puts the party back at a given spot after a defeat, rested and with their gold.
 
+## Saving
+
+Maps with `"save": true` (every town with its houses, and the overworld) let the party save from the menu at any time, also while riding or flying. Everywhere else it takes a save lamp: a `savelamp` prop with `"dialogue": "signs#save"`. There is one in each town square and one before each big dungeon fight. In dialogue, a node with `"save": true` writes the save file.
+
 ## The finale
 
 Hollow Spire opens once Wren's tale and chapters 5 to 7 are done. Its four floors are the maps `spire_1` to `spire_top`, its words are `data/dialogues/spire.json`, and the last fight uses two more rules:

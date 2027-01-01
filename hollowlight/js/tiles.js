@@ -242,6 +242,7 @@ export const PROPS = {
   firewood: { w: 16, h: 12, solid: [1, 1], paint: k => k.c.drawImage(scenery('firewood'), 0, 0) },
   beacon: { w: 32, h: 44, solid: [2, 1], states: ['', 'lit'], lit: { r: 130, y: 12, color: 'fire' }, paint: (k, o, st) => k.c.drawImage(creature(st ? 'beacon1' : 'beacon0'), 0, 0) },
   bigflame: { w: 32, h: 44, solid: [2, 1], light: { r: 110, y: 16, color: 'warm' }, lit: { r: 130, y: 16, color: 'warm' }, paint: (k, o, st) => k.c.drawImage(creature(st ? 'flame1' : 'flame0'), 0, 0) },
+  savelamp: { w: 12, h: 19, solid: [1, 1], light: { r: 44, y: 6, color: 'cool' }, paint: k => k.c.drawImage(scenery('savelamp'), 0, 0) },
   candles: { w: 9, h: 10, solid: [1, 1], light: { r: 40, y: 3, color: 'warm' }, paint: k => k.c.drawImage(scenery('candles'), 0, 0) },
   town: { w: 32, h: 30, solid: [0, 0], paint: k => { for (const [x, y, r] of [[1, 4, R.roof], [16, 2, R.blue], [8, 13, R.roof]]) { k.px(x + 1, y + 7, R.wood[0], 13, 9); k.px(x + 2, y + 7, R.plaster[2], 11, 8); k.px(x + 4, y + 10, '#f8c848', 2, 3); k.px(x + 8, y + 10, R.wood[1], 3, 5); for (let i = 0; i < 8; i++) k.px(x + Math.max(0, 5 - i), y + i, i === 7 ? r[0] : r[i % 3 ? 2 : 3], 15 - Math.max(0, 5 - i) * 2, 1); } } },
   cavemouth: { w: 16, h: 22, solid: [0, 0], paint: k => { k.ball(8, 13, 8, 12, R.rock, { rim: R.rock[0], tex: .12 }); k.ball(8, 17, 5, 7, ['#080810']); k.px(4, 20, '#080810', 8, 2); } },

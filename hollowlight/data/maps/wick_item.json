@@ -1,7 +1,7 @@
 {
   "id": "wick_item",
   "name": "Tilly's Sundries",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#a898a8"}],
   "rows": ["           ", "WWWWWWWWWWW", "W---------W", "W---------W", "WkkkkkkkkkW", "W---------W", "W---------W", "WWWWW-WWWWW"],
   "props": [

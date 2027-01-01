@@ -1,7 +1,7 @@
 {
   "id": "salt_inn",
   "name": "The Fog Bell",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#a090a8"}],
   "rows": [
     "              ",

@@ -1,7 +1,7 @@
 {
   "id": "osric_house",
   "name": "Osric's House",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#9888a0"}],
   "rows": [
     "           ",

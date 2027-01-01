@@ -43,6 +43,8 @@ export function newGame() {
     ride: null,                                                  // null on foot, 'bird' or 'air'
     home: null, airship: null };                                 // last town rested in; tile the ship is moored on
 }
+/** Saving is free in towns and on the overworld (maps with "save": true). Elsewhere it takes a save lamp. */
+export const canSave = () => !!db.maps[game.where.map].save;
 export function saveGame() {
   try { localStorage.setItem(KEY, JSON.stringify({ ...game, version: VERSION, party: game.party.map(({ stats, ...h }) => h) })); return true; } catch { return false; }
 }

@@ -2,6 +2,12 @@
   "id": "signs",
   "start": [{"goto": "gate"}],
   "nodes": {
+    "save": {
+      "text": ["A small blue lamp, and a book for travellers to sign. Write your names in it?"],
+      "choices": [{"text": "Save.", "goto": "save_yes"}, {"text": "Not now.", "goto": "save_no"}]
+    },
+    "save_yes": {"save": true, "text": ["Four names, one under the other. Game saved."]},
+    "save_no": {"text": ["The lamp does not mind. It will be here."]},
     "gate": {"text": ["WICKHOLLOW. Please do not feed the lamp."]},
     "well": {
       "text": ["The water is cold and clear. Everyone drinks, and feels stronger.", "HP is full. Magic needs a proper night's sleep."],

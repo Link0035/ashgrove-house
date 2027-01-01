@@ -1,7 +1,7 @@
 {
   "id": "lamp_stair",
   "name": "Inside the Great Lamp",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#8878a0"}],
   "rows": [
     "SSSSSSSSSSS",

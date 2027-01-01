@@ -1,7 +1,7 @@
 {
   "id": "salt_gear",
   "name": "The Keel",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#a898a8"}],
   "rows": ["            ", "WWWWWWWWWWWW", "W----------W", "W----------W", "WkkkkkkkkkkW", "W----------W", "W----------W", "WWWWW-WWWWWW"],
   "props": [

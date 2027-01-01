@@ -1,7 +1,7 @@
 {
   "id": "world",
   "name": "The Lantern Coast",
-  "music": "world",
+  "music": "world", "save": true,
   "overworld": true,
   "airship": [211, 77],
   "places": [

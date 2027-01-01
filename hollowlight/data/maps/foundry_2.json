@@ -21,6 +21,7 @@
     "##################"
   ],
   "props": [
+    {"type": "savelamp", "at": [11, 7], "dialogue": "signs#save"},
     {"type": "stairsup", "at": [14, 12]},
     {"type": "furnace", "at": [7, 2], "if": {"golem_down": false}},
     {"type": "chest", "at": [9, 1], "item": "heart_coil", "count": 1, "flag": "chest_coil"},

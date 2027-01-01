@@ -81,6 +81,7 @@ export function validate(art) {
   for (const [id, m] of Object.entries(db.maps)) {
     const W = `maps/${id}.json`;
     need(m.id === id, `${W}: id should be "${id}"`);
+    need(m.save || !m.rest && !m.overworld, `${W}: towns and the overworld must allow saving ("save": true)`);
     m.rows.forEach((r, y) => {
       need(r.length === m.w, `${W}: row ${y} is ${r.length} wide, expected ${m.w}`);
       for (const ch of new Set(r)) need(db.tileByChar[ch], `${W}: row ${y} uses unknown tile "${ch}"`);

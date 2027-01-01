@@ -1,7 +1,7 @@
 {
   "id": "wickhollow",
   "name": "Wickhollow",
-  "music": "town",
+  "music": "town", "save": true,
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -30,6 +30,7 @@
   ],
   "light": [{"if": {"lamp_lit": true}, "ambient": "#c8b8c0"}, {"ambient": "#7078a8"}],
   "props": [
+    {"type": "savelamp", "at": [16, 12], "dialogue": "signs#save"},
     {"type": "house", "at": [3, 5], "roof": "ochre", "sign": "gear"},
     {"type": "house", "at": [10, 4], "roof": "moss", "sign": "item"},
     {"type": "house", "at": [18, 5], "roof": "blue"},

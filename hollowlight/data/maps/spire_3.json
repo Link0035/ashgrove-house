@@ -16,6 +16,7 @@
     "SSSSSSSgSSSSSSS"
   ],
   "props": [
+    {"type": "savelamp", "at": [10, 7], "dialogue": "signs#save"},
     {"type": "stairsup", "at": [7, 2]},
     {"type": "stairsdown", "at": [7, 9]},
     {"type": "bed", "at": [3, 3], "dialogue": "spire#bed"},

@@ -135,6 +135,6 @@
     {"head": "Thank you for playing."}
   ],
   "last": "The End",
-  "after": "Press Z to go home. Save from the menu there if you want to keep this ending.",
+  "after": "Press Z to go home. Save there if you want to keep this ending.",
   "home": {"map": "wickhollow", "at": [12, 16], "facing": "up"}
 }

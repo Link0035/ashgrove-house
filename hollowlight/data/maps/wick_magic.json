@@ -1,7 +1,7 @@
 {
   "id": "wick_magic",
   "name": "The Back Room",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#6860a0"}],
   "rows": ["         ", "WWWWWWWWW", "W-------W", "W-------W", "WkkkkkkkW", "W-------W", "W--rrr--W", "W--rrr--W", "WWWW-WWWW"],
   "props": [

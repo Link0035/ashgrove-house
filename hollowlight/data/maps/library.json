@@ -31,6 +31,7 @@
     "SSSSSSSSSgSSSSSSSSS"
   ],
   "props": [
+    {"type": "savelamp", "at": [12, 9], "dialogue": "signs#save"},
     {"type": "sealdoor", "at": [8, 1], "dialogue": "maeve#door"},
     {"type": "tomes", "at": [2, 4]},
     {"type": "tomes", "at": [4, 4]},

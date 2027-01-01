@@ -1,7 +1,7 @@
 {
   "id": "conclave_hall",
   "name": "The Conclave",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"if": {"chapter5_done": true}, "ambient": "#a8a0b8"}, {"ambient": "#7c78a8"}],
   "rows": [
     "SSSSSSSSSSSSSSSSS",

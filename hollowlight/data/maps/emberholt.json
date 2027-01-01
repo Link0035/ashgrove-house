@@ -1,7 +1,7 @@
 {
   "id": "emberholt",
   "name": "Emberholt",
-  "music": "town",
+  "music": "town", "save": true,
   "rest": true,
   "light": [{"ambient": "#b0a0b8"}],
   "rows": [
@@ -27,6 +27,7 @@
     "^^^^^^^^^:::^^^^^^^^^^"
   ],
   "props": [
+    {"type": "savelamp", "at": [14, 10], "dialogue": "signs#save"},
     {"type": "house", "at": [3, 4], "roof": "blue", "sign": "inn"},
     {"type": "house", "at": [8, 4], "roof": "ochre", "sign": "item"},
     {"type": "house", "at": [14, 4], "sign": "gear"},

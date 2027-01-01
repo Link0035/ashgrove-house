@@ -3,7 +3,7 @@ import { ctx, W, H, machine, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, setMuted, audio } from './audio.js';
 import { db } from './data.js';
-import { game, charOf, expFor, saveGame, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, commandOf, pathOf, STATS, SLOTS } from './party.js';
+import { game, charOf, expFor, saveGame, canSave, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, commandOf, pathOf, STATS, SLOTS } from './party.js';
 import { PASSIVES } from './mechanics.js';
 import { chapter, chapters, worldMap, knownPlaces, tale, withDirections } from './story.js';
 import { worldPicture } from './flight.js';
@@ -18,7 +18,7 @@ const helps = it => ['heal', 'restore_mp', 'revive'].includes(it.effects?.[0].ty
 const effectOf = it => it.effects.find(e => e.type !== 'cure');
 const items = () => Object.keys(game.items);
 const itemList = () => new List(items().map(id => ({ label: itemDef(id).name, right: 'x' + game.items[id], disabled: !helps(itemDef(id)) })), { rows: 11 });
-const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Tales' }, { label: 'Save' }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
+const rootList = () => new List([{ label: 'Party' }, { label: 'Equip' }, { label: 'Items' }, { label: 'Magic' }, { label: 'Map' }, { label: 'Tales' }, { label: 'Save', dim: !canSave() }, { label: audio.muted ? 'Sound off' : 'Sound on' }]);
 const spells = () => knownAbilities(game.party[caster]).map(id => db.abilities[id]), spell = () => spells()[sub.i];
 const spellList = () => new List(spells().map(a => ({ label: a.name, right: a.mp, disabled: !helps(a) || a.mp > game.party[caster].mp || game.party[caster].hp <= 0 })), { rows: 9 });
 const slotList = () => new List(SLOTS.map(s => ({ label: SLOT_NAME[s] })));
@@ -51,7 +51,8 @@ const views = {
     if (r === 3) { view = 'mage'; pick = 0; }
     if (r === 4) view = 'map';
     if (r === 5) view = 'tales';
-    if (r === 6) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
+    if (r === 6 && !canSave()) { sfx('deny'); say('Look for a blue save lamp.'); }
+    else if (r === 6) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
     if (r === 7) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
   },
   map() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); view = 'root'; } },

@@ -18,6 +18,7 @@
     "WWWWWWWWWWWWWW"
   ],
   "props": [
+    {"type": "savelamp", "at": [8, 2], "dialogue": "signs#save"},
     {"type": "stairsdown", "at": [12, 2]},
     {"type": "stairsup", "at": [1, 2]},
     {"type": "chest", "at": [12, 9], "item": "gale_sabre", "count": 1, "flag": "chest_gale"},

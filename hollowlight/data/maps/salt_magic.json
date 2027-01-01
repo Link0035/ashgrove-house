@@ -1,7 +1,7 @@
 {
   "id": "salt_magic",
   "name": "The Glass Net",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#7088b0"}],
   "rows": [
     "           ",

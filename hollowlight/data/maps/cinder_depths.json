@@ -23,6 +23,7 @@
     "####################"
   ],
   "props": [
+    {"type": "savelamp", "at": [12, 7], "dialogue": "signs#save"},
     {"type": "stairsup", "at": [5, 14]},
     {"type": "briar", "at": [8, 2], "if": {"queen_down": false}},
     {"type": "chest", "at": [9, 1], "item": "ember_shard", "count": 1, "flag": "chest_ember"},

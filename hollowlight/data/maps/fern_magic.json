@@ -1,7 +1,7 @@
 {
   "id": "fern_magic",
   "name": "Moss and Letters",
-  "music": "town",
+  "music": "town", "save": true,
   "light": [{"ambient": "#7898a0"}],
   "rows": ["          ", "WWWWWWWWWW", "W--------W", "W--------W", "WkkkkkkkkW", "W--------W", "W---rrr--W", "W---rrr--W", "WWWWW-WWWW"],
   "props": [

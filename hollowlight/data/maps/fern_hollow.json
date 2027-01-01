@@ -23,6 +23,7 @@
     "TTTTTTT.::.TTTTTTT"
   ],
   "props": [
+    {"type": "savelamp", "at": [10, 8], "dialogue": "signs#save"},
     {"type": "strider", "at": [8, 3], "facing": "down", "if": {"biscuit_found": false}},
     {"type": "chest", "at": [3, 3], "item": "ember_rapier", "count": 1, "flag": "chest_rapier"},
     {"type": "chest", "at": [14, 3], "item": "herb", "count": 3, "flag": "chest_hollow"}

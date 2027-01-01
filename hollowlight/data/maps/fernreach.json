@@ -1,7 +1,7 @@
 {
   "id": "fernreach",
   "name": "Fernreach",
-  "music": "town",
+  "music": "town", "save": true,
   "rest": true,
   "light": [{"ambient": "#c0b8d0"}],
   "rows": [
@@ -29,6 +29,7 @@
     "TTTTTTTTTT:::TTTTTTTTTTT"
   ],
   "props": [
+    {"type": "savelamp", "at": [14, 11], "dialogue": "signs#save"},
     {"type": "house", "at": [3, 5], "roof": "blue", "sign": "inn"},
     {"type": "house", "at": [9, 4], "roof": "ochre", "sign": "item"},
     {"type": "house", "at": [16, 5], "sign": "gear"},
