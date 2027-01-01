@@ -110,11 +110,6 @@ export function drawBattle(c, B, { passive }) {
   }
   const count = B.hold ? `${B.hold.label} ${B.hold.done}/${B.hold.turns}` : B.doom && `${B.doom.label} ${B.doom.left}`;
   if (count && !B.ending) { const w = textWidth(count) + 8; c.fillStyle = 'rgba(24,16,48,.86)'; c.fillRect(134, PANEL - 13, w, 11); text(c, count, 138, PANEL - 11, B.doom?.left <= 3 ? COL.bad : COL.gold); }
-  if (B.lamps && !B.ending) for (let i = 0; i < B.lamps.count; i++) {       // the seven lamps
-    const x = 134 + i * 9, y = PANEL - 14, on = i < B.lamps.lit, fresh = B.lamps.glow && i === B.lamps.lit - 1 && blink(2);
-    c.fillStyle = 'rgba(24,16,48,.86)'; c.fillRect(x, y, 9, 13); c.fillStyle = '#a86830'; c.fillRect(x + 2, y + 1, 5, 1); c.fillRect(x + 2, y + 10, 5, 1);
-    c.fillStyle = on ? '#f8b040' : '#3c3468'; c.fillRect(x + 2, y + 3, 5, 6); if (on) { c.fillStyle = fresh ? '#ffffff' : '#f8f0a8'; c.fillRect(x + 3, y + 4, 3, 4); }
-  }
   const described = B.menu?.list.items[B.menu.list.i]?.desc;   // a description banner needs that space
   if (!B.message && !B.fx && !B.ending && !described && !B.menu?.root && !B.targets && B.foresight) for (const e of B.enemies) if (e.hp > 0 && e.act) drawIntent(c, e);
   if (B.targets && (B.targets.length === 1 || blink(3))) for (const t of B.targets) hand(c, t.x - (t.hero ? 34 : t.def.boss ? 56 : 34) + blink(4), t.y - (t.hero ? 16 : 32));

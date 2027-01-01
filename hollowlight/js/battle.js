@@ -44,14 +44,9 @@ function applyEffect(u, act, e, t) {
     if (t.phase?.mend) { pop(t, 'It flinches', COL.dim); return; }
     let { n, tag } = rules.damage(u, t, e, act.raw ? 1 : passive(u).power?.(u));
     if (t.def?.studies) { if (t.studied === act.name) { n = Math.max(1, Math.round(n * .2)); tag = 'Expected'; } t.learns = act.name; }
-    if (B.lamps) {                                              // the fewer lamps burn, the stronger the dark
-      const dark = 1 - B.lamps.lit / B.lamps.count; n = Math.max(1, Math.round(n * (t.hero ? 1 + dark * .5 : 1 - dark * .6))); if (!t.hero && dark > .5) tag ||= 'Too dark';
-    }
     t.hp = Math.max(t.def && rules.lastStand(t) ? 1 : 0, t.hp - n); t.flash = 12; pop(t, n, COL.text); if (tag) pop(t, tag, tag === 'Weak!' ? COL.gold : COL.dim, 14);
     if (t.hero) { B.shake = 8; sfx('hurt'); }
     if (t.hp <= 0) t.status = {};
-  } else if (e.type === 'snuff') {
-    if (!B.lamps) return; const k = Math.min(e.amount, B.lamps.lit - (u.phase?.mend ? 1 : 0)); B.lamps.lit -= k; if (k) pop(t, `${k} lamp${k > 1 ? 's' : ''} out`, '#b8a8f8');
   } else if (t.hp <= 0 && e.type !== 'revive') { return; } else if (e.type === 'status') {
     if (rules.inflict(t, e)) pop(t, { poison: 'Poison', guard: 'Guarded' }[e.status] || '', e.status === 'poison' ? '#c890f0' : COL.mp, act.effects.length > 1 ? 20 : 0);
   } else if (e.type === 'delay') {
@@ -127,11 +122,6 @@ const toolkit = {
   allies: () => alive(B.heroes),
   /** Fights against an ending: take lines off what has been written. Returns how many. */
   strikeLine(n) { if (!B.doom) return 0; const k = Math.min(n, B.doom.lines - B.doom.left); B.doom.left += k; return k; },
-  /** In the last fight every hero's own command calls a lamp back. */
-  *relight(u) {
-    if (!B.lamps || B.lamps.lit >= B.lamps.count) return;
-    B.lamps.lit++; B.lamps.glow = 30; B.message = `A lamp answers ${u.name}.`; sfx('light'); yield* wait(34); B.message = null;
-  },
   chooseTargets, chooseSpell, perform, costOf, attackElement: rules.attackElement,
   hideMenu() { B.menu = null; },
   *announce(message, fx, u) { B.message = message; sfx(fx); B.fx = { kind: fx, list: [u], t: 0 }; for (; B.fx.t < FX_LEN; B.fx.t++) yield; B.fx = null; yield* wait(18); B.message = null; },
@@ -153,13 +143,13 @@ function* heroTurn(u) {
     root.i = cursor; B.menu = { list: root }; yield;
     let r; while ((r = root.update()) === null || r === -1) yield;
     cursor = r;
-    if (r === 0 && calm) { B.menu = null; yield* toolkit.announce(`${u.name} looks at it.`, 'light', u); yield* toolkit.relight(u); return finish({}); }
+    if (r === 0 && calm) { B.menu = null; yield* toolkit.announce(`${u.name} looks at it.`, 'light', u); B.looks++; return finish({}); }
     if (r === 0) {
       const t = yield* chooseTargets('enemy', u); if (!t) continue;
       B.menu = null; yield* perform(u, { name: 'Attack', target: 'enemy', fx: 'slash', effects: [{ type: 'damage', stat: 'str', power: 12, element: rules.attackElement(u) }] }, t);
       return finish({ offensive: true });
     }
-    if (r === 1) { const act = yield* special.use(toolkit, u, cmd, spells); if (act) { u.mp -= cmd.mp; if (alive(B.enemies).length) yield* toolkit.relight(u); return finish(act, cmd.delay); } }
+    if (r === 1) { const act = yield* special.use(toolkit, u, cmd, spells); if (act) { u.mp -= cmd.mp; return finish(act, cmd.delay); } }
     if (r === 2) {
       const a = yield* chooseSpell(u, spells); if (!a) continue;
       const t = yield* chooseTargets(a.target, u); if (!t) continue;
@@ -185,10 +175,6 @@ function* heroTurn(u) {
 function* enemyTurn(e) {
   const act = e.act; rules.retarget(e, B.heroes);
   yield* perform(e, act, act.target === 'enemies' ? alive(B.heroes) : act.target === 'self' ? [e] : [e.aim]);
-  if (B.lamps && B.lamps.lit <= 0 && e.hp > 0) {
-    sfx('encounter'); B.shake = 40; B.message = B.lamps.end; yield* wait(110); B.message = null;
-    alive(B.heroes).forEach(h => { h.hp = 0; h.status = {}; }); yield* wait(40); return;
-  }
   if (B.hold) B.hold.done++;
   if (B.doom && e.hp > 0 && --B.doom.left <= 0) {
     sfx('encounter'); B.shake = 40; B.message = B.doom.end; yield* wait(110); B.message = null;
@@ -209,12 +195,12 @@ function* fight() {
     B.active = null;
     if (!alive(B.enemies).length) return 'victory';
     if (!alive(B.heroes).length) return 'defeat';
-    if (B.lamps?.lit >= B.lamps?.count && alive(B.enemies).some(e => e.phase?.mend)) { B.message = B.lamps.won; yield* wait(150); B.message = null; return 'victory'; }
+    const seen = alive(B.enemies).find(e => e.phase?.mend && B.looks >= e.phase.looks); if (seen) { B.message = seen.phase.won; yield* wait(150); B.message = null; return 'victory'; }
     if (B.hold && B.hold.done >= B.hold.turns) { sfx('light'); B.message = B.hold.end; yield* wait(110); B.message = null; return 'victory'; }
     for (const e of alive(B.enemies)) {
       rules.retarget(e, B.heroes);
       const phase = rules.nextPhase(e);                        // a boss may change its ways
-      if (phase) { sfx('encounter'); B.shake = 30; B.message = phase.message; e.act = null; rules.plan(e, B.heroes); if (phase.mend && B.lamps) { B.lamps.lit = Math.min(B.lamps.lit, phase.lamps ?? 2); e.status = {}; } yield* wait(phase.mend ? 150 : 80); B.message = null; }
+      if (phase) { sfx('encounter'); B.shake = 30; B.message = phase.message; e.act = null; rules.plan(e, B.heroes); if (phase.mend) e.status = {}; yield* wait(phase.mend ? 150 : 80); B.message = null; }
     }
   }
 }
@@ -223,7 +209,7 @@ const confirm = function* () { yield* wait(10); while (!input.pressed('a') && !i
 function* rewards() {
   music(null); sfx('victory');
   const sum = k => B.enemies.reduce((s, e) => s + e.def[k], 0), exp = Math.round(sum('exp') * (B.lesson || 1)), gold = sum('gold');
-  game.gold += gold; B.message = `${B.lamps ? 'Seven lamps burn.' : B.hold ? 'You held.' : 'Victory!'} ${exp} EXP, ${gold} gold.`; yield* confirm();
+  game.gold += gold; B.message = `${B.looks ? 'It looked back.' : B.hold ? 'You held.' : 'Victory!'} ${exp} EXP, ${gold} gold.`; yield* confirm();
   for (const d of B.enemies.flatMap(e => e.def.drops || [])) if (Math.random() < d.chance) { addItem(d.item, 1); sfx('chest'); B.message = `Found ${itemDef(d.item).name}.`; yield* confirm(); }
   for (const h of B.heroes) {
     if (h.hp <= 0) { h.hp = 1; continue; }                     // the fallen limp home, without EXP
@@ -248,17 +234,14 @@ export const battle = {
    *   party: ["wren"]                     only these heroes fight, fully rested
    *   hold:  { turns, label, end }        won by lasting that many enemy turns
    *   doom:  { lines, label, end }        lost when the enemy has taken that many turns; Rewrite wins lines back
-   *   lamps: { count, label, end, won }    lamps the enemy snuffs out; each hero's own command relights one. The fewer burn, the stronger it is;
-   *                                       lost when none do. A phase with "mend" ends once all of them burn again
    */
   enter(p) {
     if (p.party) restParty();
-    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0, power: p.power, lesson: p.lesson, chase: p.chase, party: p.party, hold: p.hold && { ...p.hold, done: 0 }, lamps: p.lamps && { ...p.lamps, lit: p.lamps.count, glow: 0 }, doom: p.doom && { ...p.doom, left: p.doom.lines } });
+    Object.assign(B, { bg: backdrop(p.backdrop), pops: [], message: null, fx: null, menu: null, targets: null, active: null, ending: null, shake: 0, fleeTries: 0, power: p.power, lesson: p.lesson, chase: p.chase, party: p.party, hold: p.hold && { ...p.hold, done: 0 }, looks: 0, doom: p.doom && { ...p.doom, left: p.doom.lines } });
     makeUnits(p.enemies); B.script = run(); music(p.music || 'battle');
   },
   update() {
     B.pops = B.pops.filter(p => ++p.t < 46); if (B.shake) B.shake--;
-    if (B.lamps?.glow) B.lamps.glow--;
     for (const u of units()) if (u.flash) u.flash--;
     B.foresight = B.heroes.some(h => h.hp > 0 && passive(h).reveals);
     B.script.next();
@@ -266,7 +249,7 @@ export const battle = {
   draw(c = ctx) { drawBattle(c, B, { passive }); },
   /** Read-only view for tests. */
   peek: () => ({
-    hold: B.hold?.done, lamps: B.lamps?.lit, doom: B.doom?.left, mp: B.heroes.map(h => h.mp),
+    hold: B.hold?.done, looks: B.looks, doom: B.doom?.left, mp: B.heroes.map(h => h.mp),
     enemies: B.enemies.map(e => e.hp), names: B.enemies.map(e => e.name), heroes: B.heroes.map(h => h.hp), active: B.active?.name, acts: B.enemies.map(e => e.act?.name), message: B.message, ending: B.ending,
     menu: B.menu?.list.items.map(i => i.label), off: B.menu?.list.items.map(i => !!i.disabled), cursor: B.menu?.list.i, sub: !!B.menu?.root, targets: B.targets?.map(t => t.name) || null, order: B.active && !B.ending ? rules.forecast(units(), B.active, 1, 8).map(u => u.name) : [], statuses: units().map(u => ({ ...u.status })),
   }),

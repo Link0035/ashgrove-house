@@ -46,13 +46,7 @@
       "battle": {
         "enemies": ["hollow"],
         "backdrop": "night",
-        "music": "final",
-        "lamps": {
-          "count": 7,
-          "label": "Lamps",
-          "end": "The last lamp goes out.",
-          "won": "All seven lamps are burning. It stops shaking, and looks up."
-        }
+        "music": "final"
       },
       "retry": {"at": [7, 9], "facing": "up", "dialogue": "spire#again"}
     }

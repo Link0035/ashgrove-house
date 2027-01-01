@@ -290,25 +290,23 @@ const SCENARIOS = {
     await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 3; }); await g.place('spire_3', [6, 6], 'up'); await g.tap('z'); await g.talkTo('OVERWORLD', 'Rest here a while.', '"Nobody stays behind."'); assert((await g.flags()).spire_night); assert(await g.p.evaluate(() => hollowlight.party.game.party[0].hp > 50));
     await g.walk(7, 2); assert.equal((await g.at()).map, 'spire_top');
   },
-  async 'finale: out of lamps, and another try'(g) {
+  async 'finale: defeat, and another try'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, wren_done: true, wren_path: 'kindle', wren_mood: 'cross', sable_path: 'free', bram_path: 'post', maeve_path: 'shared' });
     await g.place('spire_top', [7, 9], 'up'); const tune = o => g.p.evaluate(o => Object.assign(hollowlight.db.enemies.hollow.stats, o), o), up = () => g.walk(7, 7, async () => await g.state() !== 'OVERWORLD');
-    // out of lamps: everyone falls, and may try again
-    await tune({ str: 1, mag: 1, spd: 400 }); await g.p.evaluate(() => { hollowlight.db.maps.spire_top.triggers.find(t => t.battle).battle.lamps.count = 2; }); await up(); await g.talkTo('BATTLE', '"Turn round and look at me."');
+    // everyone falls, and may try again
+    await tune({ str: 9000, mag: 9000, spd: 400 }); await up(); await g.talkTo('BATTLE', '"Turn round and look at me."');
     await g.p.waitForFunction(() => hollowlight.battle.peek().ending === 'defeat', null, { timeout: 15000 }); await g.fight(); await g.talk(); assert.deepEqual([(await g.at()).map, (await g.at()).y], ['spire_top', 9]);
   },
-  async 'finale: seven lamps, and the ending'(g) {
+  async 'finale: the last fight, and the ending'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, wren_done: true, wren_path: 'kindle', wren_mood: 'cross', sable_path: 'free', bram_path: 'post', maeve_path: 'shared' });
     await g.place('spire_top', [7, 9], 'up'); const peek = () => g.p.evaluate(() => hollowlight.battle.peek()), tune = o => g.p.evaluate(o => Object.assign(hollowlight.db.enemies.hollow.stats, o), o), up = () => g.walk(7, 7, async () => await g.state() !== 'OVERWORLD');
-    // a command calls a lamp back, no blow can finish it, and only looking ends the fight
-    await tune({ hp: 400, str: 1, mag: 1, spd: 30 }); await up(); await g.talkTo('BATTLE', 'Turn the bucket round.');
-    await g.p.waitForFunction(() => hollowlight.battle.peek().lamps === 7); for (let i = 0; i < 20 && (await peek()).lamps > 6; i++) { await g.p.waitForFunction(() => hollowlight.battle.peek().menu || hollowlight.battle.peek().lamps < 7); if ((await peek()).menu) { await g.choose('Defend'); await g.p.waitForFunction(() => !hollowlight.battle.peek().menu); } }
-    await g.turnOf('Bram'); const n = (await peek()).lamps; await g.choose('Long Watch'); await g.p.waitForFunction(n => hollowlight.battle.peek().lamps > n, n); await g.shot('lamps');
+    // no blow can finish it, and four looks end the fight, whatever the lamps do
+    await tune({ hp: 400, str: 1, mag: 1, spd: 30 }); await up(); await g.talkTo('BATTLE', 'Turn the bucket round.'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); assert.equal((await peek()).lamps, undefined); await g.shot('final');
     await g.p.evaluate(() => { hollowlight.party.game.party.forEach(h => { h.stats.str = 900; h.stats.spd = 60; }); });
     for (let i = 0; i < 12; i++) { await g.p.waitForFunction(() => hollowlight.battle.peek().menu); const m = (await peek()).menu; if (m[0] === 'Look') break; await g.choose('Attack'); await g.choose('The Dark'); await g.p.waitForFunction(() => !hollowlight.battle.peek().menu); }
     assert.equal((await peek()).menu[0], 'Look', 'the dark should not fall to a blow'); assert.deepEqual((await peek()).enemies, [1]); await g.shot('look');
     for (let i = 0; i < 30 && !(await peek()).ending; i++) { await g.p.waitForFunction(() => hollowlight.battle.peek().menu || hollowlight.battle.peek().ending); if ((await peek()).ending) break; await g.choose('Look'); await g.p.waitForFunction(() => !hollowlight.battle.peek().menu); }
-    assert.equal((await peek()).ending, 'victory'); await g.fight(); await g.talkTo('ENDING', '"Take my lantern. Come and see."'); assert((await g.flags()).chapter8_done);
+    assert.equal((await peek()).ending, 'victory'); assert.equal((await peek()).looks, 4); await g.fight(); await g.talkTo('ENDING', '"Take my lantern. Come and see."'); assert((await g.flags()).chapter8_done);
   },
   async 'finale: epilogue, credits and home'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, chapter8_done: true, beacon_laid: true, sable_path: 'chair', bram_path: 'gate', maeve_path: 'torn', ending: 'turns', has_strider: true, has_airship: true });

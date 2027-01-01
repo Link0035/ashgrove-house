@@ -3247,7 +3247,7 @@
   "hollow": {
     "name": "The Dark",
     "art": "hollow",
-    "stats": {"hp": 9000, "str": 112, "mag": 102, "def": 24, "res": 24, "spd": 25},
+    "stats": {"hp": 9000, "str": 92, "mag": 84, "def": 24, "res": 24, "spd": 25},
     "exp": 2400,
     "gold": 0,
     "weak": ["light"],
@@ -3272,13 +3272,7 @@
             "fx": "dust",
             "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
           },
-          {
-            "name": "Pinch Out",
-            "target": "self",
-            "fx": "dust",
-            "effects": [{"type": "snuff", "amount": 1}],
-            "delay": 0.8
-          }
+          {"name": "Pinch", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}]}
         ],
         "pattern": [0, 2, 1, 2]
       },
@@ -3299,23 +3293,16 @@
             "fx": "guard",
             "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
             "delay": 0.7,
-            "tell": "It breathes in. Every flame bends towards it."
+            "tell": "It breathes in, and goes on breathing in. Brace, or knock it off its stride!"
           },
-          {
-            "name": "Everything Out",
-            "target": "self",
-            "fx": "dust",
-            "effects": [{"type": "snuff", "amount": 4}],
-            "breakable": true,
-            "delay": 1.2
-          },
+          {"name": "Everything at Once", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 16, "stat": "mag", "element": "none"}], "breakable": true, "delay": 1.2},
           {
             "name": "Nightfall",
             "target": "enemies",
             "fx": "dust",
             "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
           },
-          {"name": "Two at Once", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 2}]}
+          {"name": "Both Hands", "target": "enemies", "fx": "slash", "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}]}
         ],
         "pattern": [0, 1, 2, 3, 4]
       },
@@ -3324,10 +3311,11 @@
         "message": "The mantle tears open. There is something very small inside. It does not need another blow.",
         "art": "dusk",
         "mend": true,
-        "lamps": 2,
+        "looks": 4,
+        "won": "It stops shaking, and looks up.",
         "stats": {"spd": 22},
         "actions": [
-          {"name": "Where Did You Go", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 1}]},
+          {"name": "Where Did You Go", "target": "enemy", "fx": "dust", "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.3}]},
           {
             "name": "Cold Small Hands",
             "target": "enemy",

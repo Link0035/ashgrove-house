@@ -49,9 +49,10 @@
               "art": {"type": "string", "description": "Another sprite for this phase"},
               "mend": {
                 "type": "boolean",
-                "description": "Cannot be hurt any more: the fight ends when every lamp burns (battle option \"lamps\")"
+                "description": "Cannot be hurt any more: Attack becomes Look, and the fight ends after \"looks\" of them"
               },
-              "lamps": {"type": "integer", "minimum": 1, "description": "Lamps still burning when a mend phase begins"},
+              "looks": {"type": "integer", "minimum": 1, "description": "How many times a mend phase must be looked at"},
+              "won": {"type": "string", "minLength": 1, "description": "Shown when a mend phase has been looked at enough"},
               "stats": {
                 "type": "object",
                 "properties": {
@@ -167,15 +168,6 @@
           "type": "object",
           "required": ["type", "amount"],
           "properties": {"type": {"const": "delay"}, "amount": {"type": "number", "minimum": 0}},
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": ["type", "amount"],
-          "properties": {
-            "type": {"const": "snuff"},
-            "amount": {"type": "integer", "minimum": 1, "description": "Lamps put out, in a battle with \"lamps\""}
-          },
           "additionalProperties": false
         }
       ]
