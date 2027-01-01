@@ -277,6 +277,20 @@
     },
     "dust_1": {"branch": [{"if": {"verdigris_down": true}, "goto": "dust_1_done"}, {"goto": "dust_1_open"}]},
     "dust_1_open": {"text": ["VERDIGRIS. Level 36. Last seen {way:dustwell:lair_verdigris} of Dustwell."]},
-    "dust_1_done": {"text": ["VERDIGRIS. Somebody has drawn a line through this one, and a small, happy face."]}
+    "dust_1_done": {"text": ["VERDIGRIS. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_wax": {"text": ["WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."], "goto": "wax_0"},
+    "wax_0": {"branch": [{"if": {"moonjaw_down": true}, "goto": "wax_0_done"}, {"goto": "wax_0_open"}]},
+    "wax_0_open": {"text": ["MOONJAW. Level 24. Last seen {way:waxcombe:lair_moonjaw} of Waxcombe."], "goto": "wax_1"},
+    "wax_0_done": {"text": ["MOONJAW. Somebody has drawn a line through this one, and a small, happy face."], "goto": "wax_1"},
+    "wax_1": {"branch": [{"if": {"kiln_heart_down": true}, "goto": "wax_1_done"}, {"goto": "wax_1_open"}]},
+    "wax_1_open": {"text": ["KILN HEART. Level 22. Last seen {way:waxcombe:lair_kiln_heart} of Waxcombe."]},
+    "wax_1_done": {"text": ["KILN HEART. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_mot": {"text": ["WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."], "goto": "mot_0"},
+    "mot_0": {"branch": [{"if": {"winter_marshal_down": true}, "goto": "mot_0_done"}, {"goto": "mot_0_open"}]},
+    "mot_0_open": {"text": ["THE WINTER MARSHAL. Level 30. Last seen {way:motley:lair_winter_marshal} of Motley."], "goto": "mot_1"},
+    "mot_0_done": {"text": ["THE WINTER MARSHAL. Somebody has drawn a line through this one, and a small, happy face."], "goto": "mot_1"},
+    "mot_1": {"branch": [{"if": {"queen_glass_down": true}, "goto": "mot_1_done"}, {"goto": "mot_1_open"}]},
+    "mot_1_open": {"text": ["THE GLASS QUEEN. Level 40. Last seen {way:motley:lair_queen_glass} of Motley."]},
+    "mot_1_done": {"text": ["THE GLASS QUEEN. Somebody has drawn a line through this one, and a small, happy face."]}
   }
 }

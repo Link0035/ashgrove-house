@@ -1,0 +1,165 @@
+{
+  "id": "ps_stage",
+  "name": "Act Three",
+  "music": "show",
+  "light": [
+    {
+      "if": {
+        "prompter_down": true
+      },
+      "ambient": "#e8d0c0"
+    },
+    {
+      "ambient": "#9880a8"
+    }
+  ],
+  "lantern": 90,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [11, 15]
+    },
+    {
+      "type": "footlights",
+      "at": [3, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [5, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [7, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [9, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [13, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [15, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [17, 2]
+    },
+    {
+      "type": "footlights",
+      "at": [19, 2]
+    },
+    {
+      "type": "spotlight",
+      "at": [6, 6]
+    },
+    {
+      "type": "spotlight",
+      "at": [11, 5]
+    },
+    {
+      "type": "spotlight",
+      "at": [16, 6]
+    },
+    {
+      "type": "flatwall",
+      "at": [2, 5]
+    },
+    {
+      "type": "flatwall",
+      "at": [20, 5]
+    },
+    {
+      "type": "flattree",
+      "at": [2, 8]
+    },
+    {
+      "type": "flattree",
+      "at": [20, 8]
+    },
+    {
+      "type": "savelamp",
+      "at": [8, 13],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [11, 3],
+      "item": "prompt_book",
+      "count": 1,
+      "flag": "chest_ps12",
+      "if": {
+        "prompter_down": true
+      }
+    },
+    {
+      "type": "chest",
+      "at": [13, 3],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_ps13",
+      "if": {
+        "prompter_down": true
+      }
+    },
+    {
+      "type": "table",
+      "at": [5, 10],
+      "dialogue": "shows#ps_box",
+      "if": {
+        "prompter_down": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [11, 15],
+      "to": {
+        "map": "ps_wings",
+        "at": [11, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 11],
+      "size": [7, 1],
+      "if": {
+        "prompter_down": false
+      },
+      "before": "shows#prompter_before",
+      "after": "shows#prompter_after",
+      "flag": "prompter_down",
+      "battle": {
+        "enemies": [
+          "prompter"
+        ],
+        "backdrop": "stage",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "VVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVRRRRRRRRRRRRRRRRRRRVV",
+    "VVVVVVVVRRRRRRRVVVVVVVV",
+    "VVVVVVVVRRRRRRRVVVVVVVV",
+    "VVVVVVVVRRRRRRRVVVVVVVV",
+    "VVVVVVVVVRRRRRVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVV"
+  ]
+}

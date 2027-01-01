@@ -401,5 +401,18 @@
   "nell": {"head": "short", "body": "coat", "hair": ["#48202c", "#a04830", "#e89858"], "cloth": ["#183060", "#3060a0", "#78a8d8"], "boots": "#483028", "trim": "#d84850"},
   "tobb": {"head": "sailor", "body": "shirt", "hair": ["#383048", "#706878", "#b8b0b0"], "cloth": ["#303848", "#586c80", "#98b0b8"], "legs": "#485060", "boots": "#302838", "trim": "#d8c8a0"},
   "bex": {"head": "spiky", "body": "tunic", "hair": ["#202848", "#3868a0", "#88c8e0"], "cloth": ["#70281c", "#d06830", "#f8c868"], "legs": "#584058", "boots": "#3c2438", "trim": "#f8f0d0"},
-  "dagny": {"head": "hood", "body": "coat", "hair": ["#48202c", "#904838", "#d09068"], "cloth": ["#182c38", "#38604c", "#88a870"], "legs": "#584850", "boots": "#302028", "trim": "#d8b060"}
+  "dagny": {"head": "hood", "body": "coat", "hair": ["#48202c", "#904838", "#d09068"], "cloth": ["#182c38", "#38604c", "#88a870"], "legs": "#584850", "boots": "#302028", "trim": "#d8b060"},
+  "linnet": {"head": "hood", "body": "tunic", "hair": ["#482028", "#a85838", "#e8a868"], "cloth": ["#785018", "#c89030", "#f0d878"], "legs": "#605060", "boots": "#402838", "trim": "#f8f0d8"},
+  "aldous": {"head": "elder", "body": "coat", "hair": ["#585060", "#a098a0", "#e0d8d8"], "cloth": ["#504858", "#88807c", "#c8c0a8"], "legs": "#484050", "boots": "#302430", "trim": "#d8a040"},
+  "ottilie": {"head": "bun", "body": "apron", "hair": ["#303048", "#686888", "#a8a8c0"], "cloth": ["#802840", "#c05060", "#e89890"], "legs": "#584858", "boots": "#382430", "trim": "#f8f0d0"},
+  "wax_smith": {"head": "spiky", "body": "apron", "hair": ["#402018", "#985028", "#e0a050"], "cloth": ["#303838", "#586860", "#98a888"], "legs": "#504048", "boots": "#302028", "trim": "#f0c858"},
+  "mead_seller": {"head": "long", "body": "shirt", "hair": ["#502818", "#b06030", "#f0b060"], "cloth": ["#a06018", "#d89830", "#f8d870"], "legs": "#605068", "boots": "#402830", "trim": "#f8f8e0"},
+  "hum_mage": {"head": "circlet", "body": "robe", "hair": ["#282838", "#585870", "#9898b0"], "cloth": ["#503068", "#8858a0", "#c8a0d0"], "legs": "#483858", "boots": "#302038", "trim": "#f0c850"},
+  "fenella": {"head": "ponytail", "body": "coat", "hair": ["#201830", "#483060", "#8868a8"], "cloth": ["#284048", "#487878", "#88b8a8"], "legs": "#504058", "boots": "#302030", "trim": "#f8f0d8"},
+  "auberon": {"head": "plumed", "body": "coat", "hair": ["#403020", "#886038", "#d0a868"], "cloth": ["#701838", "#b83050", "#f08878"], "legs": "#402848", "boots": "#281828", "trim": "#f8d868"},
+  "tuppence": {"head": "pigtails", "body": "shirt", "hair": ["#601828", "#c04030", "#f09060"], "cloth": ["#283868", "#4870b0", "#90b8e8"], "legs": "#705070", "boots": "#402838", "trim": "#f8f0a0"},
+  "props_master": {"head": "goggles", "body": "apron", "hair": ["#383040", "#706878", "#b0a8b0"], "cloth": ["#284830", "#508058", "#98b880"], "legs": "#504048", "boots": "#302028", "trim": "#e0c070"},
+  "interval_man": {"head": "short", "body": "coat", "hair": ["#281820", "#583038", "#a06858"], "cloth": ["#a82838", "#d85048", "#f8a880"], "legs": "#303040", "boots": "#201828", "trim": "#f8f0d8"},
+  "smoke_mage": {"head": "hood", "body": "robe", "hair": ["#201838", "#403068", "#8070b0"], "cloth": ["#181838", "#383878", "#7878c8"], "legs": "#302848", "boots": "#201830", "trim": "#f8a0c0"},
+  "green_host": {"head": "long", "body": "robe", "hair": ["#402838", "#905068", "#d898a0"], "cloth": ["#205040", "#489070", "#98d0a0"], "legs": "#484050", "boots": "#302830", "trim": "#f8e8b0"}
 }

@@ -1,0 +1,104 @@
+{
+  "id": "ps_under",
+  "name": "Under the Stage",
+  "music": "show",
+  "light": [
+    {
+      "ambient": "#9088b0"
+    }
+  ],
+  "twin": {
+    "at": [3, 3],
+    "axis": "xy",
+    "flag": "ps_marks",
+    "seals": [
+      [10, 10],
+      [9, 6]
+    ]
+  },
+  "spots": [
+    {
+      "at": [6, 11],
+      "size": [1, 1],
+      "dialogue": "shows#ps_twin_note"
+    },
+    {
+      "at": [8, 11],
+      "size": [1, 1],
+      "dialogue": "shows#ps_twin_note"
+    }
+  ],
+  "props": [
+    {
+      "type": "seal",
+      "at": [10, 10]
+    },
+    {
+      "type": "seal",
+      "at": [9, 6]
+    },
+    {
+      "type": "grate",
+      "at": [11, 2],
+      "dialogue": "shows#ps_twin_gate",
+      "if": {
+        "ps_marks": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [11, 2],
+      "if": {
+        "ps_marks": true
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [7, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [11, 2],
+      "to": {
+        "map": "ps_gallery",
+        "at": [8, 16],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 12],
+      "to": {
+        "map": "ps_flats",
+        "at": [22, 5],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [7, 10],
+      "dialogue": "shows#ps_twin",
+      "if": {
+        "ps_strung": false
+      }
+    }
+  ],
+  "rows": [
+    "VVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVRVVV",
+    "VVVRRRVVRRRRVVV",
+    "VVVRRRRVRVRRVVV",
+    "VVVRRVVRRRVVVVV",
+    "VVVVRRRRRRRRVVV",
+    "VVVRRVRRRRRVVVV",
+    "VVVRRRRRRVVRVVV",
+    "VVVVRVRRVRRRVVV",
+    "VVVRRRVRRRRRVVV",
+    "VVVVVVVRVVVVVVV",
+    "VVVVVVVRVVVVVVV",
+    "VVVVVVVVVVVVVVV"
+  ]
+}

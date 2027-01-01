@@ -1,0 +1,35 @@
+{
+  "id": "wax_magic",
+  "name": "Smoke and Hum",
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#d8c0a0"}
+  ],
+  "props": [
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "cauldron", "at": [5, 2]},
+    {"type": "orb", "at": [1, 5]},
+    {"type": "tomes", "at": [7, 6]},
+    {"type": "candles", "at": [2, 4], "offset": [0, -8]},
+    {"type": "skep", "at": [1, 6]}
+  ],
+  "npcs": [
+    {"id": "wax_magic_keeper", "sprite": "hum_mage", "at": [4, 3], "facing": "down", "dialogue": "shops#wax_magic"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [4, 8], "to": {"map": "waxcombe", "at": [28, 15], "facing": "down"}}
+  ],
+  "rows": [
+    "          ",
+    "WWWWWWWWWW",
+    "W--------W",
+    "W--------W",
+    "WkkkkkkkkW",
+    "W--------W",
+    "W--rrr---W",
+    "W--rrr---W",
+    "WWWW-WWWWW"
+  ]
+}

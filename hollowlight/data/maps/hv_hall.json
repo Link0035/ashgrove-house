@@ -1,0 +1,175 @@
+{
+  "id": "hv_hall",
+  "name": "The Hall of Smoke",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "queen_down": true
+      },
+      "ambient": "#e0b890"
+    },
+    {
+      "ambient": "#6c70a0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [7, 16],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsup",
+      "at": [9, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [9, 18]
+    },
+    {
+      "type": "chest",
+      "at": [2, 6],
+      "item": "smokers_hat",
+      "count": 1,
+      "flag": "chest_hv9"
+    },
+    {
+      "type": "chest",
+      "at": [16, 6],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_hv10"
+    },
+    {
+      "type": "honeycell",
+      "at": [2, 13],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "honeycell",
+      "at": [16, 13],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "honeycell",
+      "at": [7, 3],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "honeycell",
+      "at": [11, 3],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "cocoon",
+      "at": [2, 9],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [16, 9],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [9, 18],
+      "to": {
+        "map": "hv_nursery",
+        "at": [13, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [9, 2],
+      "to": {
+        "map": "hv_throne",
+        "at": [11, 15],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 5],
+      "size": [3, 1],
+      "if": {
+        "smoker_down": false
+      },
+      "before": "shows#smoker_before",
+      "after": "shows#smoker_after",
+      "flag": "smoker_down",
+      "battle": {
+        "enemies": [
+          "smoker"
+        ],
+        "backdrop": "hive",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "comb"
+      ],
+      "rate": 0.035,
+      "backdrop": "hive",
+      "groups": [
+        [
+          "frost_drone",
+          "frost_drone",
+          "frost_drone"
+        ],
+        [
+          "wax_man",
+          "nurse_drone"
+        ],
+        [
+          "black_wax",
+          "frost_drone"
+        ],
+        [
+          "wax_man",
+          "wax_man"
+        ],
+        [
+          "black_wax",
+          "combback"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "XXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXCCCCCXXXXXXX",
+    "XXXXXXXCCCCCXXXXXXX",
+    "XXXXXXXXCCCXXXXXXXX",
+    "XXXXXXXXCCCXXXXXXXX",
+    "XXCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCXX",
+    "XXCCXCCCCCCCCCXCCXX",
+    "XXCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCXX",
+    "XXCCXCCCCCCCCCXCCXX",
+    "XXCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCXX",
+    "XXXXXXXXCCCXXXXXXXX",
+    "XXXXXXCCCCCCCXXXXXX",
+    "XXXXXXCCCCCCCXXXXXX",
+    "XXXXXXCCCCCCCXXXXXX",
+    "XXXXXXXCCCCCXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXX"
+  ]
+}

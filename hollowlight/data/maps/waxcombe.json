@@ -1,0 +1,81 @@
+{
+  "id": "waxcombe",
+  "name": "Waxcombe",
+  "music": "town",
+  "save": true,
+  "rest": true,
+  "light": [
+    {"if": {"queen_down": true}, "ambient": "#f8e8c8"},
+    {"ambient": "#a0a8c8"}
+  ],
+  "props": [
+    {"type": "house", "at": [3, 3], "roof": "ochre", "sign": "inn"},
+    {"type": "house", "at": [11, 3], "sign": "gear"},
+    {"type": "house", "at": [19, 3], "roof": "moss", "sign": "item"},
+    {"type": "house", "at": [26, 10], "roof": "violet", "sign": "magic"},
+    {"type": "savelamp", "at": [20, 10], "dialogue": "signs#save"},
+    {"type": "well", "at": [22, 17]},
+    {"type": "lamp", "at": [15, 10]},
+    {"type": "lamp", "at": [19, 18]},
+    {"type": "waxtray", "at": [21, 13], "dialogue": "shows#wax_tray"},
+    {"type": "waxtray", "at": [24, 12], "dialogue": "shows#wax_tray"},
+    {"type": "sign", "at": [15, 19], "dialogue": "shows#wax_sign"},
+    {"type": "sign", "at": [13, 18], "dialogue": "shows#wax_sign_b"},
+    {"type": "sign", "at": [15, 13], "dialogue": "hunts#board_wax"},
+    {"type": "barrel", "at": [24, 7]},
+    {"type": "crate", "at": [17, 6]},
+    {"type": "barrel", "at": [9, 7]},
+    {"type": "chest", "at": [30, 6], "item": "goldherb", "count": 2, "flag": "chest_waxcombe"},
+    {"type": "skep", "at": [4, 10], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [7, 10], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [10, 10], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [5, 13], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [8, 13], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [11, 13], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [4, 16], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [7, 16], "dialogue": "shows#wax_skep"},
+    {"type": "skep", "at": [10, 16], "dialogue": "shows#wax_skep"}
+  ],
+  "spots": [
+    {"at": [22, 17], "size": [2, 1], "dialogue": "signs#well"}
+  ],
+  "npcs": [
+    {"id": "wax_linnet", "sprite": "linnet", "at": [14, 11], "facing": "right", "dialogue": "shows#linnet", "errand": "comb"},
+    {"id": "wax_aldous", "sprite": "aldous", "at": [6, 15], "facing": "up", "dialogue": "shows#aldous_t", "if": {"smoker_down": true}},
+    {"id": "wax_ottilie", "sprite": "ottilie", "at": [23, 14], "facing": "down", "dialogue": "shows#wax_ottilie"},
+    {"id": "wax_pip", "sprite": "ash_boy", "at": [9, 15], "facing": "left", "dialogue": "shows#wax_pip", "wander": 2},
+    {"id": "wax_farmer", "sprite": "feed_man", "at": [25, 18], "facing": "up", "dialogue": "shows#wax_man", "wander": 1},
+    {"id": "wax_neighbour", "sprite": "woman", "at": [10, 9], "facing": "down", "dialogue": "shows#wax_woman", "wander": 1}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 5], "to": {"map": "wax_inn", "at": [4, 8], "facing": "up"}},
+    {"kind": "door", "at": [13, 5], "to": {"map": "wax_gear", "at": [5, 7], "facing": "up"}},
+    {"kind": "door", "at": [21, 5], "to": {"map": "wax_item", "at": [5, 6], "facing": "up"}},
+    {"kind": "door", "at": [28, 12], "to": {"map": "wax_magic", "at": [4, 7], "facing": "up"}},
+    {"kind": "edge", "at": [16, 21], "size": [3, 1], "to": {"map": "world", "at": [213, 153], "facing": "down"}}
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT............................TTT",
+    "TT............................*TTT",
+    "TT*.............................TT",
+    "TT..............................TT",
+    "TT...:.......:.......:..........TT",
+    "TT...:.......:.......:..........TT",
+    "TT.::::::::::::::::::::::::::.,.TT",
+    "TT*.............:::..........,,.TT",
+    "TT..........*...:::.....*.......TT",
+    "TT..,**,**,**...:::.............TT",
+    "TT..............:::...,,........TT",
+    "TT..............:::...,.........TT",
+    "TT..,**,**,**...:::.........:...TT",
+    "TT..............:::::::::::::...TT",
+    "TT..............:::.............TT",
+    "TT..,**,**,**...:::...........*.TT",
+    "TT..............:::..*....*.....TT",
+    "TTTT..........T.:::...........TTTT",
+    "TTTTTTTTTTTTTTTT:::TTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTT:::TTTTTTTTTTTTTTT"
+  ]
+}

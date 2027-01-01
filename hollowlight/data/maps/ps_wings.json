@@ -1,0 +1,211 @@
+{
+  "id": "ps_wings",
+  "name": "The Wings",
+  "music": "show",
+  "light": [
+    {
+      "if": {
+        "prompter_down": true
+      },
+      "ambient": "#e8d0c0"
+    },
+    {
+      "ambient": "#9880a8"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [3, 17]
+    },
+    {
+      "type": "stairsup",
+      "at": [11, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [22, 6]
+    },
+    {
+      "type": "savelamp",
+      "at": [8, 15],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "tallmirror",
+      "at": [2, 6],
+      "dialogue": "shows#ps_mirror"
+    },
+    {
+      "type": "tallmirror",
+      "at": [4, 6],
+      "dialogue": "shows#ps_mirror"
+    },
+    {
+      "type": "dummy",
+      "at": [6, 7],
+      "dialogue": "shows#ps_rail"
+    },
+    {
+      "type": "bolts",
+      "at": [2, 11]
+    },
+    {
+      "type": "dummy",
+      "at": [16, 11],
+      "dialogue": "shows#ps_rail"
+    },
+    {
+      "type": "trunk",
+      "at": [18, 12]
+    },
+    {
+      "type": "trunk",
+      "at": [19, 12]
+    },
+    {
+      "type": "footlights",
+      "at": [8, 3]
+    },
+    {
+      "type": "footlights",
+      "at": [14, 3]
+    },
+    {
+      "type": "chest",
+      "at": [2, 8],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_ps9"
+    },
+    {
+      "type": "chest",
+      "at": [6, 11],
+      "item": "bright_oil",
+      "count": 4,
+      "flag": "chest_ps10"
+    },
+    {
+      "type": "chest",
+      "at": [22, 12],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_ps11"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [3, 17],
+      "to": {
+        "map": "ps_gallery",
+        "at": [11, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "door",
+      "at": [22, 6],
+      "to": {
+        "map": "ps_store",
+        "at": [4, 11],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [11, 2],
+      "to": {
+        "map": "ps_stage",
+        "at": [11, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [9, 5],
+      "size": [5, 1],
+      "if": {
+        "horse_down": false
+      },
+      "before": "shows#horse_before",
+      "after": "shows#horse_after",
+      "flag": "horse_down",
+      "battle": {
+        "enemies": [
+          "pantohorse"
+        ],
+        "backdrop": "stage",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "boards"
+      ],
+      "rate": 0.04,
+      "backdrop": "stage",
+      "groups": [
+        [
+          "clapper",
+          "clapper"
+        ],
+        [
+          "clapper",
+          "gallery"
+        ],
+        [
+          "court_puppet",
+          "understring"
+        ],
+        [
+          "understring",
+          "understring"
+        ],
+        [
+          "last_row",
+          "greasegloop"
+        ],
+        [
+          "last_row",
+          "court_puppet"
+        ],
+        [
+          "stagehand",
+          "stagehand",
+          "curtain_moth"
+        ],
+        [
+          "limelight_wisp",
+          "limelight_wisp",
+          "understring"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "VVVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVRRRRRRRVVVVVVVVV",
+    "VVVVVVVVRRRRRRRVVVVVVVVV",
+    "VVVVVVVVVRRRRRVVVVVVVVVV",
+    "VVVVVVVVVRRRRRVVVVVVVVVV",
+    "VVRRRRRVVRRRRRVVRRRRRRRV",
+    "VVRRRRRVVRRRRRVVRRRRRRRV",
+    "VVRRRRRVVRRRRRVVRRRRRRRV",
+    "VVRRRRRRRRRRRRRRRRRRRRRV",
+    "VVRRRRRRRRRRRRRRRRRRRRRV",
+    "VVRRRRRVVRRRRRVVRRRRRRRV",
+    "VVVVVVVVVRRRRRVVRRRRRRRV",
+    "VVVVVVVVVRRRRRVVVVVVVVVV",
+    "VVVVRRRRRRRRVVVVVVVVVVVV",
+    "VVVVRRRRRRRRVVVVVVVVVVVV",
+    "VVVRRRRRRRRVVVVVVVVVVVVV",
+    "VVVRRRRRRRRVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVVVVV"
+  ]
+}

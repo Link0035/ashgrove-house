@@ -1,0 +1,35 @@
+{
+  "id": "mot_magic",
+  "name": "Smoke, Mirrors",
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#d0b8c0"}
+  ],
+  "props": [
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "cauldron", "at": [5, 2]},
+    {"type": "orb", "at": [1, 5]},
+    {"type": "tomes", "at": [7, 6]},
+    {"type": "candles", "at": [2, 4], "offset": [0, -8]},
+    {"type": "tallmirror", "at": [1, 6]}
+  ],
+  "npcs": [
+    {"id": "mot_magic_keeper", "sprite": "smoke_mage", "at": [4, 3], "facing": "down", "dialogue": "shops#mot_magic"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [4, 8], "to": {"map": "motley", "at": [28, 22], "facing": "down"}}
+  ],
+  "rows": [
+    "          ",
+    "WWWWWWWWWW",
+    "W--------W",
+    "W--------W",
+    "WkkkkkkkkW",
+    "W--------W",
+    "W--rrr---W",
+    "W--rrr---W",
+    "WWWW-WWWWW"
+  ]
+}

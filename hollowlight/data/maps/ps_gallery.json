@@ -1,0 +1,271 @@
+{
+  "id": "ps_gallery",
+  "name": "The Gallery",
+  "music": "show",
+  "light": [
+    {
+      "if": {
+        "prompter_down": true
+      },
+      "ambient": "#e8d0c0"
+    },
+    {
+      "ambient": "#9880a8"
+    }
+  ],
+  "lantern": 58,
+  "watch": {
+    "at": [
+      [2, 8],
+      [14, 8],
+      [5, 10]
+    ],
+    "flag": "ps_clapped",
+    "start": [8, 16],
+    "area": {
+      "at": [1, 6],
+      "size": [15, 9]
+    },
+    "keep": [
+      [8, 14],
+      [11, 6]
+    ],
+    "dialogue": "shows#ps_caught",
+    "type": "usher"
+  },
+  "props": [
+    {
+      "type": "seats",
+      "at": [2, 7]
+    },
+    {
+      "type": "seats",
+      "at": [3, 7]
+    },
+    {
+      "type": "seats",
+      "at": [5, 7],
+      "dialogue": "shows#ps_row"
+    },
+    {
+      "type": "seats",
+      "at": [6, 7]
+    },
+    {
+      "type": "seats",
+      "at": [7, 7]
+    },
+    {
+      "type": "seats",
+      "at": [10, 7]
+    },
+    {
+      "type": "seats",
+      "at": [11, 7]
+    },
+    {
+      "type": "seats",
+      "at": [13, 7],
+      "dialogue": "shows#ps_row"
+    },
+    {
+      "type": "seats",
+      "at": [14, 7]
+    },
+    {
+      "type": "seats",
+      "at": [2, 9]
+    },
+    {
+      "type": "seats",
+      "at": [3, 9],
+      "dialogue": "shows#ps_row"
+    },
+    {
+      "type": "seats",
+      "at": [5, 9]
+    },
+    {
+      "type": "seats",
+      "at": [6, 9]
+    },
+    {
+      "type": "seats",
+      "at": [8, 9]
+    },
+    {
+      "type": "seats",
+      "at": [9, 9]
+    },
+    {
+      "type": "seats",
+      "at": [10, 9]
+    },
+    {
+      "type": "seats",
+      "at": [13, 9]
+    },
+    {
+      "type": "seats",
+      "at": [14, 9]
+    },
+    {
+      "type": "seats",
+      "at": [2, 11]
+    },
+    {
+      "type": "seats",
+      "at": [3, 11]
+    },
+    {
+      "type": "seats",
+      "at": [4, 11]
+    },
+    {
+      "type": "seats",
+      "at": [7, 11]
+    },
+    {
+      "type": "seats",
+      "at": [8, 11]
+    },
+    {
+      "type": "seats",
+      "at": [10, 11]
+    },
+    {
+      "type": "seats",
+      "at": [11, 11]
+    },
+    {
+      "type": "seats",
+      "at": [13, 11],
+      "dialogue": "shows#ps_row"
+    },
+    {
+      "type": "seats",
+      "at": [14, 11]
+    },
+    {
+      "type": "seats",
+      "at": [2, 13]
+    },
+    {
+      "type": "seats",
+      "at": [3, 13],
+      "dialogue": "shows#ps_row"
+    },
+    {
+      "type": "seats",
+      "at": [5, 13]
+    },
+    {
+      "type": "seats",
+      "at": [6, 13]
+    },
+    {
+      "type": "seats",
+      "at": [7, 13],
+      "dialogue": "shows#ps_row"
+    },
+    {
+      "type": "seats",
+      "at": [9, 13]
+    },
+    {
+      "type": "seats",
+      "at": [10, 13]
+    },
+    {
+      "type": "seats",
+      "at": [12, 13]
+    },
+    {
+      "type": "seats",
+      "at": [13, 13]
+    },
+    {
+      "type": "seats",
+      "at": [14, 13]
+    },
+    {
+      "type": "stairsup",
+      "at": [11, 3]
+    },
+    {
+      "type": "stairsdown",
+      "at": [8, 17]
+    },
+    {
+      "type": "chest",
+      "at": [15, 14],
+      "item": "spark_dust",
+      "count": 4,
+      "flag": "chest_ps5"
+    },
+    {
+      "type": "chest",
+      "at": [1, 6],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_ps6"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [8, 17],
+      "to": {
+        "map": "ps_under",
+        "at": [11, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [11, 3],
+      "to": {
+        "map": "ps_wings",
+        "at": [3, 16],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [8, 15],
+      "dialogue": "shows#ps_seated",
+      "if": {
+        "ps_sat": false
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [11, 5],
+      "dialogue": "shows#ps_out",
+      "if": {
+        "ps_clapped": false
+      }
+    }
+  ],
+  "rows": [
+    "VVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVRRRVVVV",
+    "VVVVVVVVVVRRRVVVV",
+    "VVVVVVVVVVRRRVVVV",
+    "VVVVVVVVVVVRVVVVV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VRRRRRRRRRRRRRRRV",
+    "VVVVVVVVRVVVVVVVV",
+    "VVVVVVVRRRVVVVVVV",
+    "VVVVVVVRRRVVVVVVV",
+    "VVVVVVVVVVVVVVVVV"
+  ]
+}

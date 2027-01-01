@@ -1,0 +1,296 @@
+{
+  "id": "hv_nursery",
+  "name": "The Nursery",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "queen_down": true
+      },
+      "ambient": "#e0b890"
+    },
+    {
+      "ambient": "#6c70a0"
+    }
+  ],
+  "lantern": 64,
+  "taper": {
+    "steps": 22,
+    "first": "shows#taper_first",
+    "draught": "shows#taper_draught",
+    "burnt": "shows#taper_burnt"
+  },
+  "props": [
+    {
+      "type": "tapers",
+      "at": [13, 9]
+    },
+    {
+      "type": "brazier",
+      "at": [4, 3],
+      "melt": "hv_f1",
+      "dialogue": "shows#lamp_cold",
+      "after": "shows#hv_lit1",
+      "state": [
+        {
+          "if": {
+            "hv_f1": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "brazier",
+      "at": [23, 3],
+      "melt": "hv_f2",
+      "dialogue": "shows#lamp_cold",
+      "after": "shows#hv_lit2",
+      "state": [
+        {
+          "if": {
+            "hv_f2": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "brazier",
+      "at": [22, 12],
+      "melt": "hv_f3",
+      "dialogue": "shows#lamp_cold",
+      "after": "shows#hv_lit3",
+      "state": [
+        {
+          "if": {
+            "hv_f3": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "grate",
+      "at": [13, 6],
+      "dialogue": "shows#hv_gate",
+      "if": {
+        "hv_f1": false
+      }
+    },
+    {
+      "type": "grate",
+      "at": [13, 5],
+      "dialogue": "shows#hv_gate",
+      "if": {
+        "hv_f2": false
+      }
+    },
+    {
+      "type": "grate",
+      "at": [13, 4],
+      "dialogue": "shows#hv_gate",
+      "if": {
+        "hv_f3": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [18, 8],
+      "if": {
+        "hv_s2": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [18, 9],
+      "if": {
+        "hv_s2": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [9, 16]
+    },
+    {
+      "type": "draught",
+      "at": [10, 16]
+    },
+    {
+      "type": "draught",
+      "at": [11, 16]
+    },
+    {
+      "type": "draught",
+      "at": [21, 10],
+      "if": {
+        "hv_s3": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [18, 16]
+    },
+    {
+      "type": "draught",
+      "at": [19, 16]
+    },
+    {
+      "type": "lever",
+      "at": [2, 15],
+      "dialogue": "shows#hv_lever2",
+      "state": [
+        {
+          "if": {
+            "hv_s2": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [24, 2],
+      "dialogue": "shows#hv_lever3",
+      "state": [
+        {
+          "if": {
+            "hv_s3": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "chest",
+      "at": [3, 4],
+      "item": "lamp_oil",
+      "count": 5,
+      "flag": "chest_hv7"
+    },
+    {
+      "type": "chest",
+      "at": [20, 15],
+      "item": "winter_honey",
+      "count": 1,
+      "flag": "chest_hv8"
+    },
+    {
+      "type": "cocoon",
+      "at": [4, 16],
+      "dialogue": "shows#hv_coc3",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [8, 14],
+      "dialogue": "shows#hv_coc2",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "honeycell",
+      "at": [12, 7],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "honeycell",
+      "at": [16, 7],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "stairsup",
+      "at": [13, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [12, 18]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [12, 18],
+      "to": {
+        "map": "hv_frozen",
+        "at": [4, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [13, 2],
+      "to": {
+        "map": "hv_hall",
+        "at": [9, 17],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "comb"
+      ],
+      "rate": 0.045,
+      "backdrop": "hive",
+      "groups": [
+        [
+          "nurse_drone",
+          "nurse_drone"
+        ],
+        [
+          "nurse_drone",
+          "nurse_drone",
+          "comb_drone"
+        ],
+        [
+          "frost_drone",
+          "nurse_drone"
+        ],
+        [
+          "wax_man",
+          "tallow_man"
+        ],
+        [
+          "wax_man",
+          "wax_man"
+        ],
+        [
+          "combback",
+          "frost_drone"
+        ],
+        [
+          "honeygloop",
+          "nurse_drone"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXCCCCCXXXXCCCCXXXXCCCCCXX",
+    "XXXCCCCCXXXXCCCCXXXXCCCCCXX",
+    "XXXCCCCCXXXXXCXXXXXXCCCCCXX",
+    "XXXXXCXXXXXXXCXXXXXXXCXXXXX",
+    "XXXXCCXXXXXXXCXXXXXXXCXXXXX",
+    "XXXXCCCCXXXCCCCCCCXXXCXXXXX",
+    "XXXXXXXCXXXCCCCCCCCCCCXXXXX",
+    "XXXXXXXCCCCCCCCCCCCCCCXXXXX",
+    "XXXXXXXCXXXCCCCCCCXXXCXXXXX",
+    "XXXXCCCCXXXCCCCCCCXXXCCCCXX",
+    "XXXXCXXXXXXXXCXXXXXXCCCCCXX",
+    "XXXXCXXXXXXXXCXXXXXXCCCCCXX",
+    "XXCCCCCCCXXXXCXXXXCCCCCCCXX",
+    "XXCCCCCCCXXXXCXXXXCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCCCCCCCCCXX",
+    "XXXXXXXXXXCCCCCCXXXXXXXXXXX",
+    "XXXXXXXXXXXCCCCXXXXXXXXXXXX",
+    "XXXXXXXXXXXCCCCXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  ]
+}

@@ -211,6 +211,57 @@
     ],
     "ending": "It took nine years and one afternoon."
   },
+  "comb": {
+    "title": "The Queen Who Forgot Summer",
+    "from": "Linnet",
+    "place": "waxcombe",
+    "if": {
+      "has_strider": true
+    },
+    "took": "hive_took",
+    "level": 14,
+    "steps": [
+      {
+        "goal": "The Great Hive is {way:waxcombe:hive} of Waxcombe. Light a taper at a rack of candles, and melt the wax doors. Light the three cold lamps in the nursery.",
+        "done": [
+          "hv_f1",
+          "hv_f2",
+          "hv_f3"
+        ],
+        "places": [
+          "hive"
+        ]
+      },
+      {
+        "goal": "Aldous is in the Hall of Smoke. He is trying to keep calm.",
+        "done": [
+          "smoker_down"
+        ],
+        "places": [
+          "hive"
+        ]
+      },
+      {
+        "goal": "Tell the Queen what month it is.",
+        "done": [
+          "queen_down"
+        ],
+        "places": [
+          "hive"
+        ]
+      },
+      {
+        "goal": "Talk to Linnet in Waxcombe.",
+        "done": [
+          "hive_done"
+        ],
+        "places": [
+          "waxcombe"
+        ]
+      }
+    ],
+    "ending": "Nobody had said."
+  },
   "goats": {
     "title": "Six Goats, and Gerald",
     "from": "Anni",
@@ -591,6 +642,64 @@
       }
     ],
     "ending": "He wanted so much for somebody to follow him."
+  },
+  "show": {
+    "title": "The Long Third Act",
+    "from": "Fenella",
+    "place": "motley",
+    "if": {
+      "chapter5_done": true
+    },
+    "took": "play_took",
+    "level": 23,
+    "steps": [
+      {
+        "goal": "Behind the scenery of the Playhouse, pull the ropes to change the scene, and find the trapdoor.",
+        "done": [
+          "flats_done"
+        ],
+        "places": [
+          "motley"
+        ]
+      },
+      {
+        "goal": "Cross the gallery. The ushers only move behind your back.",
+        "done": [
+          "ps_clapped"
+        ],
+        "places": [
+          "motley"
+        ]
+      },
+      {
+        "goal": "There is a horse in the wings.",
+        "done": [
+          "horse_down"
+        ],
+        "places": [
+          "motley"
+        ]
+      },
+      {
+        "goal": "End the show.",
+        "done": [
+          "prompter_down"
+        ],
+        "places": [
+          "motley"
+        ]
+      },
+      {
+        "goal": "Tell Fenella how it ends.",
+        "done": [
+          "play_done"
+        ],
+        "places": [
+          "motley"
+        ]
+      }
+    ],
+    "ending": "And then the lights came up, and everybody looked for their hats."
   },
   "list": {
     "title": "The Hunter's List",

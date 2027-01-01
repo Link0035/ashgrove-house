@@ -1,0 +1,129 @@
+{
+  "id": "ps_foyer",
+  "name": "The Playhouse",
+  "music": "show",
+  "light": [
+    {
+      "if": {
+        "prompter_down": true
+      },
+      "ambient": "#e8d0c0"
+    },
+    {
+      "ambient": "#9880a8"
+    }
+  ],
+  "props": [
+    {
+      "type": "ticketbooth",
+      "at": [9, 8],
+      "dialogue": "shows#ps_booth"
+    },
+    {
+      "type": "playbill",
+      "at": [4, 6],
+      "dialogue": "shows#ps_bill"
+    },
+    {
+      "type": "playbill",
+      "at": [16, 6],
+      "dialogue": "shows#ps_bill2"
+    },
+    {
+      "type": "savelamp",
+      "at": [3, 10],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "candles",
+      "at": [6, 6]
+    },
+    {
+      "type": "candles",
+      "at": [14, 6]
+    },
+    {
+      "type": "chest",
+      "at": [17, 11],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_ps1"
+    },
+    {
+      "type": "stairsup",
+      "at": [8, 3]
+    },
+    {
+      "type": "stairsup",
+      "at": [12, 3]
+    },
+    {
+      "type": "stairsdown",
+      "at": [10, 14]
+    },
+    {
+      "type": "tallmirror",
+      "at": [17, 8],
+      "dialogue": "shows#ps_mirror"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "door",
+      "at": [10, 14],
+      "to": {
+        "map": "motley",
+        "at": [17, 10],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [8, 3],
+      "to": {
+        "map": "ps_flats",
+        "at": [3, 15],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 3],
+      "if": {
+        "prompter_down": true
+      },
+      "to": {
+        "map": "ps_stage",
+        "at": [11, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [8, 12],
+      "size": [5, 1],
+      "dialogue": "shows#ps_enter",
+      "if": {
+        "ps_in": false
+      }
+    }
+  ],
+  "rows": [
+    "VVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVV",
+    "VVVVVVVRRRVRRRVVVVVVV",
+    "VVVVVVVRRRVRRRVVVVVVV",
+    "VVVVVVVRRRVRRRVVVVVVV",
+    "VVVVVVVVRVVVRVVVVVVVV",
+    "VVVrrrrrrrrrrrrrrrVVV",
+    "VVrrrrrrrrrrrrrrrrrVV",
+    "VVrrrrrrrrrrrrrrrrrVV",
+    "VVrrrrrrrrrrrrrrrrrVV",
+    "VVrrrrrrrrrrrrrrrrrVV",
+    "VVrrrrrrrrrrrrrrrrrVV",
+    "VVVrrrrrrrrrrrrrrrVVV",
+    "VVVVVVVVRRRRRVVVVVVVV",
+    "VVVVVVVVRRRRRVVVVVVVV",
+    "VVVVVVVVVVVVVVVVVVVVV"
+  ]
+}

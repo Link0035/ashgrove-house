@@ -27,7 +27,7 @@ async function player(browser, name) {
       let n = 1; while (path[i + n] === path[i]) n++;
       const s = await at(), d = { Up: [0, -1], Down: [0, 1], Left: [-1, 0], Right: [1, 0] }[path[i]], gx = s.x + d[0] * n, gy = s.y + d[1] * n;
       await p.keyboard.down('Arrow' + path[i]);
-      await p.waitForFunction(([gx, gy, map]) => { const s = hollowlight.overworld.peek(); return s.x === gx && s.y === gy || s.map !== map || !hollowlight.fade.done || hollowlight.machine.current !== 'OVERWORLD'; }, [gx, gy, s.map]);
+      await p.waitForFunction(([gx, gy, map, dx, dy]) => { const s = hollowlight.overworld.peek(); return (s.x - gx) * dx + (s.y - gy) * dy >= 0 || s.map !== map || !hollowlight.fade.done || hollowlight.machine.current !== 'OVERWORLD'; }, [gx, gy, s.map, ...d]);
       await p.keyboard.up('Arrow' + path[i]); i += n;
       if (await stop()) break; await p.waitForFunction(() => !hollowlight.overworld.peek().moving || !hollowlight.fade.done); if (!(await p.evaluate(() => hollowlight.fade.done))) break;
       const q = await at(); if (q.map === s.map && (q.x !== gx || q.y !== gy) && await state() === 'OVERWORLD') { await p.keyboard.up('x'); return walk(x, y, stop); }   // overshot on a busy machine: find the way again
@@ -666,7 +666,7 @@ const SCENARIOS = {
     const ms = await g.p.evaluate(() => { const h = hollowlight; h.party.game.ride = 'air'; h.machine.change('OVERWORLD', { map: 'world', at: [100, 120], facing: 'up' }); h.flight.start(h.db.maps.world, [100, 120]); const c = document.createElement('canvas'); c.width = 256; c.height = 224; const x = c.getContext('2d'); for (let i = 0; i < 20; i++) h.flight.draw(x); const t = performance.now(); for (let i = 0; i < 100; i++) h.flight.draw(x); x.getImageData(0, 0, 1, 1); return (performance.now() - t) / 100; });
     console.log(`   airship view: ${ms.toFixed(2)} ms per draw`); assert(ms < 10);
   },
-  ...Object.fromEntries([['glassford', 'glass', 55], ['hearthmoor', 'hearth', 60], ['dustwell', 'dust', 65]].map(([town, k, bed]) => [`the far continent: ${town}, its shops and inn`, async g => {
+  ...Object.fromEntries([['glassford', 'glass', 55], ['hearthmoor', 'hearth', 60], ['dustwell', 'dust', 65], ['waxcombe', 'wax', 40], ['motley', 'mot', 70]].map(([town, k, bed]) => [`${town === 'waxcombe' || town === 'motley' ? 'shows' : 'the far continent'}: ${town}, its shops and inn`, async g => {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { const { game } = hollowlight.party; game.gold = 9000; for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
     const gold = () => g.p.evaluate(() => hollowlight.party.game.gold);
       await g.place('world', await g.spot(town, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(town, 0, 0)); assert.equal((await g.at()).map, town); await g.shot(town);
@@ -714,7 +714,7 @@ const SCENARIOS = {
   }])),
   async 'great beasts: wanted boards, second thoughts, a fight and its reward'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
-    const boards = await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => m.props.filter(p => p.dialogue?.startsWith('hunts#board')).map(p => [m.id, p.at]))); assert.equal(boards.length, 7);
+    const boards = await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => m.props.filter(p => p.dialogue?.startsWith('hunts#board')).map(p => [m.id, p.at]))); assert.equal(boards.length, 9);
     for (const [map, [x, y]] of boards) { await g.place(map, [x, y + 1], 'up'); await g.idle(); await g.tap('z'); await g.talk(); }
     const lairs = await g.p.evaluate(() => hollowlight.db.game.maps.filter(k => k.startsWith('lair_')).map(k => hollowlight.db.maps[k]).map(m => [m.id, m.triggers.find(t => t.kind === 'battle').at])); assert.equal(lairs.length, 12);
     const [lair, at] = lairs[0]; await g.place('world', await g.spot(lair, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(lair, 0, 0)); assert.equal((await g.at()).map, lair); await g.shot('lair');
@@ -849,6 +849,54 @@ const SCENARIOS = {
     await calm(g, 'four_wren', 'four_bram', 'four_sable', 'four_maeve'); await g.ready({ chapter1_done: true, has_airship: true, glass_done: true, met_last_gear: true, u_took: true, u_w_down: true, u_s_down: true, u_b_down: true, u_m_down: true }); await ask(g, 'last_light', 'last_smith', 'We will go and see them.');
     await g.place('ring_stones', [7, 9], 'up'); await g.idle(); await g.walk(7, 8); assert.equal((await g.at()).map, 'ur_under'); await g.walk(9, 10, async () => await g.state() !== 'OVERWORLD'); await g.talkTo('BATTLE'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); assert.equal((await g.p.evaluate(() => hollowlight.battle.peek().enemies)).length, 4); await g.shot('four'); await g.fight(); await g.talkTo('OVERWORLD'); await g.idle();
     assert((await g.flags()).four_done); assert.equal(await owns(g, 'eight_lanterns'), 4); await g.shot('eight'); await ask(g, 'last_light', 'last_smith', 'It suits you.'); assert.equal((await errand(g, 'four'))[0], 'done');
+  },
+  // ---- Waxcombe and its hive, Motley and its playhouse
+  async 'shows: a taper, wax doors and a draught'(g) {
+    await calm(g); const to = async (x, y, key) => { await g.walk(x, y); await g.tap(key); await g.tap('z'); }, fire = async () => (await g.at()).flame;
+    await g.place('world', await g.spot('hive', 0, 1), 'up'); await g.idle(); await g.walk(...await g.spot('hive', 0, 0)); assert.equal((await g.at()).map, 'hv_mouth');
+    await to(12, 10, 'ArrowUp'); await g.talk(); assert(!(await g.flags()).hv_d1, 'wax melted without a flame');
+    await to(8, 12, 'ArrowLeft'); await g.talk(); assert.equal(await fire(), 26); await to(12, 10, 'ArrowUp'); assert((await g.flags()).hv_d1, 'the first door is still there'); assert.equal(await fire(), 20); await g.shot('taper');
+    await g.walk(18, 7); await steps(g, 'R'); assert.equal(await fire(), 0, 'the draught did nothing'); await g.talk(); await g.idle(); await to(21, 4, 'ArrowUp'); await g.talk(); assert((await g.flags()).chest_hv2);
+    await to(9, 8, 'ArrowLeft'); await to(3, 6, 'ArrowUp'); assert((await g.flags()).hv_d2); await to(3, 4, 'ArrowUp'); await g.talk(); assert.equal(await owns(g, 'comb_mail'), 1);
+    await to(9, 8, 'ArrowLeft'); await to(12, 6, 'ArrowUp'); assert((await g.flags()).hv_d3); await to(9, 8, 'ArrowLeft'); for (let i = 0; i < 13; i++) await steps(g, 'RL'); assert.equal(await fire(), 0, 'a taper for ever'); await g.talk(); await g.walk(12, 2); assert.equal((await g.at()).map, 'hv_comb');
+  },
+  async 'shows: the long comb and the hard honey'(g) {
+    await calm(g); const to = async (x, y, key) => { await g.walk(x, y); await g.tap(key); await g.tap('z'); }, lit = async f => assert((await g.flags())[f], `${f}: the taper did not get there`);
+    await g.ready({ seen_tapers: true, seen_draught: true, seen_burnt: true }); await g.place('hv_comb', [4, 19], 'up');
+    await to(6, 20, 'ArrowRight'); await to(24, 14, 'ArrowUp'); await lit('hv_c2'); await to(24, 9, 'ArrowRight'); await g.talk(); assert((await g.flags()).hv_s1); await to(25, 12, 'ArrowRight'); await g.talk(); assert.equal(await owns(g, 'bumble_charm'), 1);
+    await to(6, 20, 'ArrowRight'); await to(12, 15, 'ArrowUp'); await lit('hv_c1'); await to(11, 12, 'ArrowLeft'); await to(18, 5, 'ArrowUp'); await lit('hv_c3'); await to(11, 12, 'ArrowLeft'); await to(5, 5, 'ArrowUp'); await lit('hv_c4'); await g.shot('comb');
+    await g.walk(7, 2); assert.equal((await g.at()).map, 'hv_frozen'); await g.walk(7, 14); await slip(g, 'URDRULURDLDR'); await g.shot('honey'); await leave(g, 'hv_nursery');
+  },
+  async 'shows: three lamps, the beekeeper and the Queen'(g) {
+    await calm(g, 'smoker', 'winterqueen'); const to = async (x, y, key) => { await g.walk(x, y); await g.tap(key); await g.tap('z'); };
+    await g.ready({ has_strider: true }); await ask(g, 'waxcombe', 'wax_linnet', 'We do not like wasps.'); assert.equal((await errand(g, 'comb'))[0], 'asking'); await ask(g, 'waxcombe', 'wax_linnet', 'We will fetch him.'); assert.deepEqual(await errand(g, 'comb'), ['taken', 0, 0]);
+    await g.ready({ seen_tapers: true, seen_draught: true, seen_burnt: true }); await g.place('hv_nursery', [13, 18], 'up');
+    await to(12, 9, 'ArrowRight'); await to(4, 4, 'ArrowUp'); await g.talk(); assert((await g.flags()).hv_f1); await to(3, 15, 'ArrowLeft'); await g.talk();
+    await to(14, 9, 'ArrowLeft'); await to(23, 4, 'ArrowUp'); await g.talk(); assert((await g.flags()).hv_f2); await to(24, 3, 'ArrowUp'); await g.talk();
+    await to(14, 9, 'ArrowLeft'); await to(21, 12, 'ArrowRight'); await g.talk(); assert((await g.flags()).hv_f3); await to(21, 15, 'ArrowLeft'); await g.talk(); assert.equal(await owns(g, 'winter_honey'), 1); await g.shot('nursery'); await g.walk(13, 2); assert.equal((await g.at()).map, 'hv_hall');
+    await g.walk(9, 5); await g.shot('smoker'); await boss(g); await g.idle(); assert((await g.flags()).smoker_down); await g.walk(9, 2); assert.equal((await g.at()).map, 'hv_throne');
+    await g.walk(11, 11); await boss(g); await g.idle(); assert((await g.flags()).hive_open); await to(11, 4, 'ArrowUp'); await g.talk(); assert.equal(await owns(g, 'queens_crown'), 1);
+    await ask(g, 'waxcombe', 'wax_linnet'); assert.equal((await errand(g, 'comb'))[0], 'done'); assert.equal(await owns(g, 'keepers_veil'), 1); await ask(g, 'waxcombe', 'wax_linnet'); await g.shot('waxcombe_summer');
+  },
+  async 'shows: ropes, holes and painted bridges'(g) {
+    await calm(g); await g.place('motley', [17, 10], 'up'); await g.idle(); await g.walk(17, 8); assert.equal((await g.at()).map, 'ps_foyer'); await g.walk(10, 12); await g.talk(); await g.walk(8, 3); assert.equal((await g.at()).map, 'ps_flats');
+    await g.walk(3, 14); await g.talk(); assert.equal((await g.flags()).stage, 'forest');
+    for (const [x, y, s] of [[5, 13, 'palace'], [5, 8, 'forest'], [11, 8, 'sea'], [17, 8, 'palace'], [17, 3, 'forest']]) { await g.walk(x, y + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Pull it.'); assert.equal((await g.flags()).stage, s); await g.shot('scene_' + s); }
+    await g.walk(21, 4); await g.talk(); assert((await g.flags()).flats_done); await g.walk(22, 4); assert.equal((await g.at()).map, 'ps_under');
+    await follow(g, 'U'); await follow(g, 'UULURRLDLURRRLDLDDRRRRULDULDR'); assert((await g.flags()).ps_marks, 'not on both marks'); await g.shot('marionette'); await g.walk(...await g.p.evaluate(() => hollowlight.db.maps.ps_under.triggers.find(t => t.to?.map === 'ps_gallery').at)); assert.equal((await g.at()).map, 'ps_gallery');
+  },
+  async 'shows: the ushers, the trunks, the horse'(g) {
+    await calm(g, 'pantohorse'); await g.place('ps_gallery', [8, 16], 'up'); await follow(g, 'U'); await follow(g, 'UUURUURRUURUULU'); assert((await g.flags()).ps_clapped, 'caught by an usher'); await g.shot('ushers'); await g.walk(11, 3); assert.equal((await g.at()).map, 'ps_wings');
+    await g.walk(22, 6); assert.equal((await g.at()).map, 'ps_store'); await g.walk(4, 10); await steps(g, 'URRDRULURRURRDRULLLLUURDLDRRRLLDRR'); assert((await g.flags()).ps_trunks, 'the trunks are not on their marks'); await g.shot('trunks');
+    await g.walk(13, 3); await g.tap('ArrowRight'); await g.tap('z'); await g.talk(); assert.equal(await owns(g, 'two_masks'), 1); await g.walk(4, 12); await g.walk(11, 5); await boss(g); await g.idle(); assert((await g.flags()).horse_down); await g.walk(11, 2); assert.equal((await g.at()).map, 'ps_stage');
+  },
+  async 'shows: the Prompter, and three ways to end a play'(g) {
+    await calm(g, 'prompter'); await g.ready({ chapter5_done: true }); await ask(g, 'motley', 'mot_fenella', 'Write the last page.', 'We will stop the show.'); assert.equal((await errand(g, 'show'))[0], 'taken');
+    await g.place('ps_stage', [11, 14], 'up'); await g.walk(11, 11); await g.talkTo('BATTLE'); await g.p.waitForTimeout(900); await g.shot('prompter'); await boss(g); await g.idle(); assert((await g.flags()).show_over); const had = await g.flags();
+    for (const [pick, end] of [['Everybody goes home.', 'happy'], ['One of them does not.', 'sad'], ['It just stops, and that is all right.', 'true']]) {
+      await g.p.evaluate(f => { hollowlight.party.game.flags = { ...f, flats_done: true, ps_clapped: true, horse_down: true }; delete hollowlight.party.game.items.hollow_crown; }, had); await ask(g, 'motley', 'mot_fenella', pick); const f = await g.flags(); assert.equal(f.play_end, end); assert(f.play_done); assert.equal(await owns(g, 'hollow_crown'), 1); await ask(g, 'motley', 'mot_fenella'); await ask(g, 'motley', [12, 9]);
+    }
+    assert.equal((await errand(g, 'show'))[0], 'done'); await g.shot('motley_after');
   },
   async 'a save from before the new world map'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.version = 1; s.where = { map: 'world', at: [20, 28], facing: 'down' }; for (const f of ['ride', 'home', 'airship']) delete s[f]; localStorage[k] = JSON.stringify(s); });

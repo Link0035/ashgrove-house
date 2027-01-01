@@ -177,7 +177,30 @@
     "un_sable",
     "un_bram",
     "un_maeve",
-    "ur_under"
+    "ur_under",
+    "hv_mouth",
+    "hv_comb",
+    "hv_frozen",
+    "hv_nursery",
+    "hv_hall",
+    "hv_throne",
+    "ps_foyer",
+    "ps_flats",
+    "ps_under",
+    "ps_gallery",
+    "ps_store",
+    "ps_wings",
+    "ps_stage",
+    "wax_inn",
+    "wax_gear",
+    "wax_item",
+    "wax_magic",
+    "waxcombe",
+    "mot_inn",
+    "mot_gear",
+    "mot_item",
+    "mot_magic",
+    "motley"
   ],
   "dialogues": [
     "osric",
@@ -205,7 +228,8 @@
     "harbour",
     "post",
     "favours",
-    "rounds"
+    "rounds",
+    "shows"
   ],
   "data": [
     "tiles",

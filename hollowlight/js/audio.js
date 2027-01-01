@@ -118,6 +118,11 @@ const SONGS = {
     ['square', .1, 'a4:6 e5:2 d5:4 c5:4 b4:6 g4:2 b4:8 c5:6 a4:2 c5:4 e5:4 d5:12 e5:4 f5:6 e5:2 d5:4 c5:4 e5:6 d5:2 c5:4 b4:4 a4:6 b4:2 g#4:8 a4:16'],
     ['sawtooth', .035, 'a3:4 c4:4 e4:4 c4:4 g3:4 b3:4 d4:4 b3:4 f3:4 a3:4 c4:4 a3:4 g3:4 b3:4 d4:4 b3:4 f3:4 a3:4 c4:4 a3:4 c4:4 e4:4 g4:4 e4:4 e3:4 g#3:4 b3:4 g#3:4 a3:4 c4:4 e4:8'],
     ['triangle', .32, 'a2:4 a2:2 a2:2 a2:4 e2:4 g2:4 g2:2 g2:2 g2:4 d2:4 f2:4 f2:2 f2:2 f2:4 c3:4 g2:4 g2:2 g2:2 g2:4 b2:4 f2:4 f2:2 f2:2 f2:4 f2:4 c3:4 c3:2 c3:2 c3:4 g2:4 e2:4 e2:2 e2:2 e2:4 e2:4 a2:4 a2:2 a2:2 a2:8']] },
+  // a music box of a waltz, twelve sixteenths to the bar, that has been round a few times too often
+  show: { bpm: 104, voices: [
+    ['square', .075, 'd5:4 f5:2 e5:2 d5:4 a5:8 g#5:4 a5:4 bb5:2 a5:2 g5:4 f5:12 e5:4 g5:2 f5:2 e5:4 bb5:8 a5:4 g5:4 f5:2 e5:2 c#5:4 d5:8 -:4 f5:4 a5:2 g5:2 f5:4 c6:8 b5:4 c6:4 d6:2 c6:2 bb5:4 a5:12 bb5:4 a5:4 g5:4 f5:4 e5:4 d5:4 c#5:4 e5:4 g5:4 d5:12'],
+    ['triangle', .12, '-:4 a4:4 a4:4 -:4 a4:4 a4:4 -:4 bb4:4 bb4:4 -:4 a4:4 a4:4 -:4 g4:4 g4:4 -:4 g4:4 g4:4 -:4 g4:4 g4:4 -:4 f4:4 f4:4 -:4 a4:4 a4:4 -:4 a4:4 a4:4 -:4 bb4:4 bb4:4 -:4 a4:4 a4:4 -:4 bb4:4 bb4:4 -:4 a4:4 a4:4 -:4 g4:4 g4:4 -:4 f4:4 f4:4'],
+    ['triangle', .3, 'd3:12 f2:12 g2:12 d3:12 a2:12 c#3:12 a2:12 d3:12 f2:12 a2:12 bb2:12 f2:12 g2:12 d3:12 a2:12 d3:12']] },
   cave: { bpm: 72, voices: [
     ['triangle', .2, 'd4:8 -:4 f4:4 e4:8 -:8 c#4:8 -:4 e4:4 d4:12 -:4 bb3:8 -:4 d4:4 a3:8 -:8 g3:8 a3:8 d3:16'],
     ['triangle', .3, 'd2:16 c2:16 a2:16 d2:16 bb2:16 a2:16 g2:8 a2:8 d2:16'],

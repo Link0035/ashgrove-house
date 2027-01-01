@@ -105,6 +105,7 @@ export function validate(art) {
     if (m.alone) need(db.characters[m.alone], `${W}: nobody is called ${m.alone}`);
     if (m.watch) { const w = m.watch; need(w.flag && w.start && w.area?.size && Array.isArray(w.keep) && w.dialogue, `${W}: a watched room needs a flag, a start, an area, tiles to keep clear and a dialogue`); [w.start, ...(w.at || [])].forEach(a => need(!isSolid(m, ...a, art.props), `${W}: watcher spot ${a} is not free`)); }
     if (m.tide) { const names = new Set(m.rows.join('')); need(m.tide.dry >= 6 && m.tide.wet >= 2 && m.tide.dialogue, `${W}: a tide needs dry steps (6 or more), wet steps (2 or more) and a dialogue`); need(names.has('l'), `${W}: a tide needs some sea bed`); m.triggers.filter(t => t.to).forEach(t => need(tileAt(m, ...t.at)?.name !== 'seabed', `${W}: the exit at ${t.at} would be under water`)); }
+    const burns = m.props.filter(p => p.melt); if (m.taper || burns.length) { need(m.taper?.steps >= 10 && m.taper.first && m.props.some(p => p.type === 'tapers'), `${W}: a taper needs its steps, a first dialogue and a rack to take it from`); burns.forEach(p => need(p.dialogue, `${W}: ${p.type} at ${p.at} needs a dialogue for cold hands`)); }
     if (m.push) { need(m.push.flag && m.push.plates?.length && m.push.plates.length <= m.push.at?.length && art.props[m.push.type], `${W}: a push room needs a flag, a prop type, and a trolley for every plate`); [...(m.push.at || []), ...(m.push.plates || [])].forEach(a => need(!isSolid(m, ...a, art.props), `${W}: push spot ${a} is not free`)); }
     if (m.twin) { need(m.twin.flag && m.twin.seals?.length === 2, `${W}: a mirror room needs a flag and two seals`); [m.twin.at, ...(m.twin.seals || [])].forEach(a => need(!isSolid(m, ...a, art.props), `${W}: mirror spot ${a} is not free`)); }
     for (const z of m.encounters) { z.tiles.forEach(t => has('tiles', t, W)); z.groups.flat().forEach(e => has('enemies', e, W)); need(art.backdrops.includes(z.backdrop), `${W}: unknown backdrop "${z.backdrop}"`); }
@@ -118,7 +119,7 @@ export function validate(art) {
     for (const [name, p] of Object.entries(t.paths)) need(Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => [n, ...(n.choices || [])].some(x => x.set?.[`${id}_path`] === name))), `${W}: no choice leads to the path "${name}"`);
   }
   for (const [id, e] of Object.entries(db.errands)) {
-    const W = `errands.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))) || Object.values(db.maps).some(m => m.triggers.some(t => t.flag === f) || m.push?.flag === f || m.twin?.flag === f);
+    const W = `errands.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))) || Object.values(db.maps).some(m => m.triggers.some(t => t.flag === f) || m.push?.flag === f || m.props.some(p => p.melt === f) || m.twin?.flag === f);
     need(set(e.took), `${W}: nothing ever sets "${e.took}"`); need(Object.values(db.maps).some(m => m.npcs.some(n => [].concat(n.errand).includes(id))), `${W}: nobody asks for it (an NPC needs "errand": "${id}")`);
     for (const s of e.steps) { if (s.slay) need(s.done.length === 1 && art.monsters.includes(s.slay.art), `${W}: a hunt needs one flag and a known enemy design`); else s.done.forEach(f => need(set(f), `${W}: nothing ever sets "${f}"`)); need(s.places.length === 1 || s.places.length === s.done.length, `${W}: name one place, or one for each flag`); }
     for (const p of [e.place, ...e.steps.flatMap(s => s.places)]) need(places.some(q => q.id === p), `${W}: "${p}" is not a place on the world map`);
@@ -144,6 +145,7 @@ export function validate(art) {
       need(node.text?.length || node.branch, `${W}: node "${n}" has no text`);
       if (node.goto) go(node.goto, n);
       for (const c of [...(node.choices || []), ...(node.branch || [])]) { go(c.goto, n); flagsOnly(c.if, `${W} ${n}`); }
+      need(!Array.isArray(node.give), `${W}: node "${n}" can give one kind of thing, not a list`);
       for (const g of [node.give, node.take]) if (g?.item) bagHas(g.item, `${W} ${n}`);
       if (node.travel) landing(node.travel, `${W}: node "${n}"`);
       if (node.ending) need(!node.goto && !node.choices, `${W}: node "${n}" ends the game, so nothing can follow it`);

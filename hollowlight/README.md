@@ -100,11 +100,11 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 190: 24 story bosses, 18 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 112 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea; the others are 7 designs in up to 16 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 218: 24 story bosses, 22 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 136 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea, and the wasps, wax men, puppets and audiences of Waxcombe and Motley are 4 designs in 14 colours; the others are 7 designs in up to 18 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## Errands
 
-Twenty side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
+Twenty-two side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
 
 | Errand | Who, and where | Opens after |
 | --- | --- | --- |
@@ -117,6 +117,8 @@ Twenty side stories, tracked under **Errands** in the menu and listed in `data/e
 | Tomorrow, in His Own Hand | Ambrose, Dustwell (`db_*`) | chapter 7 |
 | The Town in the Marble | Tilly, Glassford (`gm_town`) | the glassworks |
 | To Whoever Is Still Up | Nell again (`dl_*`) | the first eight |
+| The Queen Who Forgot Summer | Linnet, Waxcombe (`hv_*`) | the striders |
+| The Long Third Act | Fenella, Motley (`ps_*`) | chapter 5 |
 | The Third Room | Perrin, the inn at Wickhollow (`rt_*`) | the striders |
 | The Strider Cup | Bex, Fernreach (races on the world map) | the striders |
 | Eight Corners | Marl, the inn at Saltmere (`tv_store`) | chapter 3 |
@@ -126,6 +128,8 @@ Twenty side stories, tracked under **Errands** in the menu and listed in `data/e
 | The four weapons, and Four Who Never Came | Marrow, Last Light (`un_*`, `ux_*`, `ur_under`) | the glassworks |
 
 An errand has an `if` for when it opens, the flag that means it was `took`, a suggested `level`, and `steps`. Each step has a `goal`, the flags that finish it (`done`) and its `places`: one for all of them, or one for each flag. `"slay": {"art", "count"}` counts beaten enemies of one kind instead. The words are in `dialogues/favours.json`, `post.json` and `rounds.json`, and the new bosses in `tools/strays.mjs` and `tools/nobodies.mjs`.
+
+**Waxcombe and Motley** are two towns off the story's road, each with a large dungeon of its own, its own wild monsters round about, and shops a step better than the towns before. Their words are in `dialogues/shows.json`, their monsters in `tools/combstage.mjs`. *Waxcombe* (south of Emberholt, by strider) keeps bees, and the bees have sealed themselves in: the Great Hive has six floors, where a lit taper melts doors of wax. *Motley* (north-east, beyond Lamp's End) is a fair whose Playhouse has been in its third act for a year: ropes change the scenery, and with it which holes have a bridge; then a marionette that mirrors you, ushers who move behind your back, trunks to push, and the Prompter. How the play ends is the player's choice (`play_end`), and the town talks about it.
 
 **The ultimate weapons and armour.** Each hero has one of both. The weapon lies under a secret place, behind a trial that the hero walks alone (`"alone"`) and a boss that all four fight: Wren under the Lone Isle (a maze with hardly any light), Sable under the Glass Isle (a twin), Bram under the Sealed Valley (shields to push), Maeve Where It Fell (ice). The armour is in a `relic` box that opens for whoever carries the weapon: in the bell loft at Saltmere, the Closed Stacks, the old barracks and the library's returns room. With all four weapons there is one more fight, under the Ring of Nine, against four at once.
 
@@ -229,6 +233,8 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 ```
 
 `triggers` fire when stepped on (`kind`: `door`, `cave`, `stairs` or `edge`). A `battle` trigger runs a scripted fight once: see the end of `cinder_depths.json`. Props and triggers may carry an `if`. `spots` are invisible things to examine. Enemy groups hold one to three enemies, and a scripted fight up to four.
+
+**A flame to carry.** A map with `"taper": {"steps": 26, "first", "draught", "burnt"}` (the last three are dialogues, each shown once) lets the leader take a light from a `tapers` prop. It burns for that many steps, and a `draught` prop puts it out. Any prop with `"melt": "<flag>"` and a `dialogue` for cold hands needs the flame, such as a `waxdoor` or a cold `brazier`. `check-data.mjs` makes sure that every one of them is near enough to a light (`TAPER=1` prints the distances). A tile with `"slick": true` keeps people sliding, and `watch.type` names the prop that the watchers look like.
 
 **A dialogue** (`data/dialogues/<id>.json`). The first `start` entry whose `if` holds is used. Maps can jump to a node with `"id#node"`.
 

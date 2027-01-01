@@ -1,0 +1,212 @@
+{
+  "id": "hv_mouth",
+  "name": "The Mouth of the Hive",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "queen_down": true
+      },
+      "ambient": "#e0b890"
+    },
+    {
+      "ambient": "#6c70a0"
+    }
+  ],
+  "lantern": 64,
+  "taper": {
+    "steps": 26,
+    "first": "shows#taper_first",
+    "draught": "shows#taper_draught",
+    "burnt": "shows#taper_burnt"
+  },
+  "props": [
+    {
+      "type": "tapers",
+      "at": [7, 12]
+    },
+    {
+      "type": "tapers",
+      "at": [8, 8]
+    },
+    {
+      "type": "waxdoor",
+      "at": [12, 9],
+      "melt": "hv_d1",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_d1": false
+      }
+    },
+    {
+      "type": "waxdoor",
+      "at": [3, 5],
+      "melt": "hv_d2",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_d2": false
+      }
+    },
+    {
+      "type": "waxdoor",
+      "at": [12, 5],
+      "melt": "hv_d3",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_d3": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [20, 5]
+    },
+    {
+      "type": "draught",
+      "at": [20, 6]
+    },
+    {
+      "type": "draught",
+      "at": [19, 7]
+    },
+    {
+      "type": "draught",
+      "at": [20, 7]
+    },
+    {
+      "type": "chest",
+      "at": [3, 3],
+      "item": "comb_mail",
+      "count": 1,
+      "flag": "chest_hv1"
+    },
+    {
+      "type": "chest",
+      "at": [21, 3],
+      "item": "sunherb",
+      "count": 4,
+      "flag": "chest_hv2"
+    },
+    {
+      "type": "savelamp",
+      "at": [17, 12],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "sign",
+      "at": [12, 14],
+      "dialogue": "shows#hv_sign"
+    },
+    {
+      "type": "cocoon",
+      "at": [11, 8],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "honeycell",
+      "at": [6, 15],
+      "dialogue": "shows#hv_cell2",
+      "if": {
+        "queen_down": true
+      }
+    },
+    {
+      "type": "honeycell",
+      "at": [18, 15],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "skep",
+      "at": [7, 14]
+    },
+    {
+      "type": "barrel",
+      "at": [17, 14]
+    },
+    {
+      "type": "stairsup",
+      "at": [12, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [12, 17]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [12, 17],
+      "to": {
+        "map": "world",
+        "at": [229, 147],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 2],
+      "to": {
+        "map": "hv_comb",
+        "at": [4, 19],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "comb"
+      ],
+      "rate": 0.045,
+      "backdrop": "hive",
+      "groups": [
+        [
+          "meadow_drone",
+          "meadow_drone"
+        ],
+        [
+          "meadow_drone",
+          "honeygloop"
+        ],
+        [
+          "wickmoth",
+          "wickmoth"
+        ],
+        [
+          "meadow_drone",
+          "comb_drone"
+        ],
+        [
+          "cloverthorn"
+        ],
+        [
+          "honeygloop",
+          "honeygloop"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "XXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXCCCXXXCCCCCCCCCXXXCCCXX",
+    "XXCCCXXXCCCCCCCCCXXXCCCXX",
+    "XXCCCXXXCCCCCCCCCXXXCCCXX",
+    "XXXCXXXXXXXXCXXXXXXXCXXXX",
+    "XXXCXXXXCCCCCCCCCXXXCXXXX",
+    "XXXCCCCCCCCCCCCCCCCCCCXXX",
+    "XXXXXXXXCCCCCCCCCXXXCCXXX",
+    "XXXXXXXXXXXXCXXXXXXXXXXXX",
+    "XXXXXXXXXXXXCXXXXXXXXXXXX",
+    "XXXXXXCCCCCCCCCCCCCXXXXXX",
+    "XXXXXXCCCCCCCCCCCCCXXXXXX",
+    "XXXXXXCCCCCCCCCCCCCXXXXXX",
+    "XXXXXXCCCCCCCCCCCCCXXXXXX",
+    "XXXXXXCCCCCCCCCCCCCXXXXXX",
+    "XXXXXXXXXXXCCCXXXXXXXXXXX",
+    "XXXXXXXXXXXCCCXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXX"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "wax_gear",
+  "name": "Sting and Sons",
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#d8c0a0"}
+  ],
+  "props": [
+    {"type": "rack", "at": [9, 2]},
+    {"type": "rack", "at": [1, 2]},
+    {"type": "armor", "at": [7, 2]},
+    {"type": "robe", "at": [8, 2]},
+    {"type": "barrel", "at": [10, 5]},
+    {"type": "crate", "at": [1, 5]},
+    {"type": "anvil", "at": [1, 7]},
+    {"type": "scales", "at": [3, 4], "offset": [0, -8]},
+    {"type": "skep", "at": [10, 6]}
+  ],
+  "npcs": [
+    {"id": "wax_gear_keeper", "sprite": "wax_smith", "at": [5, 3], "facing": "down", "dialogue": "shops#wax_gear"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 8], "to": {"map": "waxcombe", "at": [13, 8], "facing": "down"}}
+  ],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "W----------W",
+    "WWWWW-WWWWWW"
+  ]
+}

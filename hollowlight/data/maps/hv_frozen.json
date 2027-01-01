@@ -1,0 +1,87 @@
+{
+  "id": "hv_frozen",
+  "name": "Hard Honey",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "queen_down": true
+      },
+      "ambient": "#d8c0a8"
+    },
+    {
+      "ambient": "#98a0cc"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [4, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 16]
+    },
+    {
+      "type": "chest",
+      "at": [4, 8],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_hf0"
+    },
+    {
+      "type": "chest",
+      "at": [13, 5],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_hf1"
+    },
+    {
+      "type": "chest",
+      "at": [5, 6],
+      "item": "spark_dust",
+      "count": 3,
+      "flag": "chest_hf2"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 2],
+      "to": {
+        "map": "hv_nursery",
+        "at": [13, 18],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 16],
+      "to": {
+        "map": "hv_comb",
+        "at": [7, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "XXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXX",
+    "XXXXCXXXXXXXXXX",
+    "XAAAAAAAAAXAAAX",
+    "XAXAAAAAAAAAAAX",
+    "XAAAAAAAAAAAAAX",
+    "XAXAAAAAAAAAAXX",
+    "XXAXAAAAAAXAAAX",
+    "XAAXAAAAAAAAAAX",
+    "XAAAAAAAAAAAAAX",
+    "XAAAAAAAAAAAAAX",
+    "XAAAAAAAAAAAAAX",
+    "XAAAAAAAAAAAAAX",
+    "XAAAAAXAAAAAAAX",
+    "XXXXXXCCCXXXXXX",
+    "XXXXXXCCCXXXXXX",
+    "XXXXXXCCCXXXXXX",
+    "XXXXXXXXXXXXXXX"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "ps_store",
+  "name": "Props",
+  "music": "show",
+  "light": [
+    {
+      "if": {
+        "prompter_down": true
+      },
+      "ambient": "#e8d0c0"
+    },
+    {
+      "ambient": "#9880a8"
+    }
+  ],
+  "push": {
+    "type": "trunk",
+    "flag": "ps_trunks",
+    "dialogue": "shows#ps_store_sign",
+    "at": [
+      [5, 9],
+      [8, 6],
+      [9, 7]
+    ],
+    "plates": [
+      [11, 6],
+      [11, 7],
+      [11, 8]
+    ]
+  },
+  "props": [
+    {
+      "type": "plate",
+      "at": [11, 6]
+    },
+    {
+      "type": "plate",
+      "at": [11, 7]
+    },
+    {
+      "type": "plate",
+      "at": [11, 8]
+    },
+    {
+      "type": "cord",
+      "at": [5, 11],
+      "dialogue": "shows#ps_cord"
+    },
+    {
+      "type": "grate",
+      "at": [12, 4],
+      "dialogue": "shows#ps_store_gate",
+      "if": {
+        "ps_trunks": false
+      }
+    },
+    {
+      "type": "chest",
+      "at": [14, 3],
+      "item": "two_masks",
+      "count": 1,
+      "flag": "chest_ps7"
+    },
+    {
+      "type": "chest",
+      "at": [14, 4],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_ps8"
+    },
+    {
+      "type": "stairsdown",
+      "at": [4, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "door",
+      "at": [4, 12],
+      "to": {
+        "map": "ps_wings",
+        "at": [20, 6],
+        "facing": "left"
+      }
+    }
+  ],
+  "rows": [
+    "VVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVV",
+    "VVVVVVVVVVVVVRRVV",
+    "VVVVRRRRRRRRRRRVV",
+    "VVVVRRRRRVRRVVVVV",
+    "VVVVRRRRRVRRVVVVV",
+    "VVVVRRVRRRRRVVVVV",
+    "VVVVRVRRRRRRVVVVV",
+    "VVVVRRRRRRRRVVVVV",
+    "VVVVRRRRVRRVVVVVV",
+    "VVVVRRVVVVVVVVVVV",
+    "VVVVRRVVVVVVVVVVV",
+    "VVVVVVVVVVVVVVVVV"
+  ]
+}

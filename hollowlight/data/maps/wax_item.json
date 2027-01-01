@@ -1,0 +1,39 @@
+{
+  "id": "wax_item",
+  "name": "The Sticky Shelf",
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#d8c0a0"}
+  ],
+  "props": [
+    {"type": "potions", "at": [9, 2]},
+    {"type": "crate", "at": [7, 2]},
+    {"type": "crate", "at": [4, 2]},
+    {"type": "potions", "at": [1, 2]},
+    {"type": "barrel", "at": [10, 5]},
+    {"type": "barrel", "at": [9, 5]},
+    {"type": "crate", "at": [1, 5]},
+    {"type": "crate", "at": [1, 6]},
+    {"type": "barrel", "at": [2, 5]},
+    {"type": "ledger", "at": [3, 4], "offset": [0, -8]},
+    {"type": "honeycell", "at": [8, 2]},
+    {"type": "honeycell", "at": [5, 2]}
+  ],
+  "npcs": [
+    {"id": "wax_item_keeper", "sprite": "mead_seller", "at": [5, 3], "facing": "down", "dialogue": "shops#wax_item"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 7], "to": {"map": "waxcombe", "at": [21, 8], "facing": "down"}}
+  ],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "WWWWW-WWWWWW"
+  ]
+}

@@ -153,5 +153,11 @@
   "mill_item": {"name": "Odds and Ends", "kind": "item", "stock": ["herb", "sunherb", "bitterleaf", "lamp_oil", "spark_dust", "bright_oil", "warm_stone"]},
   "mill_magic": {"name": "The Quiet Needle", "kind": "magic", "stock": ["tide_cut", "great_mend", "flare", "lull", "hail", "tailwind", "rekindle"]},
   "harbour_gear": {"name": "The Last Chandler", "kind": "gear", "stock": ["harpoon_sabre", "marlinspike", "capstan_maul", "driftwood_staff", "oilcloth_mail", "tidal_robe", "brass_compass"]},
-  "harbour_item": {"name": "Ship Stores", "kind": "item", "stock": ["sunherb", "goldherb", "star_tonic", "bitterleaf", "bright_oil", "spark_dust"]}
+  "harbour_item": {"name": "Ship Stores", "kind": "item", "stock": ["sunherb", "goldherb", "star_tonic", "bitterleaf", "bright_oil", "spark_dust"]},
+  "wax_gear": {"name": "Sting and Sons", "kind": "gear", "stock": ["stinger", "honey_rapier", "smoke_mace", "taper_staff", "wax_plate", "bee_veil", "clover_charm"]},
+  "wax_item": {"name": "The Sticky Shelf", "kind": "item", "stock": ["herb", "sunherb", "goldherb", "bitterleaf", "lamp_oil", "bright_oil", "spark_dust"]},
+  "wax_magic": {"name": "Smoke and Hum", "kind": "magic", "stock": ["low_hum", "royal_jelly", "whirl", "vow_blow", "glacier", "sunlance"]},
+  "mot_gear": {"name": "Props Department", "kind": "gear", "stock": ["real_sword", "foil", "sandbag", "cue_staff", "sequin_mail", "motley_coat", "greasepaint"]},
+  "mot_item": {"name": "The Interval", "kind": "item", "stock": ["sunherb", "goldherb", "bitterleaf", "bright_oil", "spark_dust", "star_tonic"]},
+  "mot_magic": {"name": "Smoke, Mirrors", "kind": "magic", "stock": ["limelight", "encore", "house_lights", "sunder", "starfall"]}
 }

@@ -1,0 +1,41 @@
+{
+  "id": "mot_inn",
+  "name": "The Green Room",
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#d0b8c0"}
+  ],
+  "props": [
+    {"type": "potions", "at": [1, 2]},
+    {"type": "ledger", "at": [4, 4], "offset": [0, -7]},
+    {"type": "hearth", "at": [4, 2]},
+    {"type": "bed", "at": [8, 2]},
+    {"type": "bed", "at": [10, 2]},
+    {"type": "bed", "at": [12, 2]},
+    {"type": "candles", "at": [9, 2]},
+    {"type": "table", "at": [9, 6]},
+    {"type": "barrel", "at": [1, 8]},
+    {"type": "tallmirror", "at": [12, 7]}
+  ],
+  "npcs": [
+    {"id": "mot_inn_keeper", "sprite": "green_host", "at": [3, 3], "facing": "down", "dialogue": "shops#mot_inn"},
+    {"id": "mot_guest", "sprite": "traveller", "at": [8, 7], "facing": "left", "dialogue": "shows#mot_guest"}
+  ],
+  "rest": true,
+  "triggers": [
+    {"kind": "door", "at": [4, 9], "to": {"map": "motley", "at": [6, 16], "facing": "down"}}
+  ],
+  "rows": [
+    "              ",
+    "WWWWWWWWWWWWWW",
+    "W------W-----W",
+    "W------W-----W",
+    "Wkkkkk-W-----W",
+    "W------W-----W",
+    "W--------rrrrW",
+    "W--------rrrrW",
+    "W------------W",
+    "WWWW-WWWWWWWWW"
+  ]
+}

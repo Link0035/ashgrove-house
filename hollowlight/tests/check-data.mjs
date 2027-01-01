@@ -18,6 +18,7 @@ const bad = songProblems().concat(validate({ tiles: tileNames(), spriteProblems,
 
 // Regular enemies: every one lives somewhere, and within a design each later colour is stronger than the one before.
 const regular = Object.entries(db.enemies).filter(([, e]) => e.stats && !e.boss), met = new Set(Object.values(db.maps).flatMap(m => m.encounters.flatMap(z => z.groups.flat()))), last = {}, looks = new Set();
+for (const [id, e] of Object.entries(db.enemies)) if (e.name?.length > 24) bad.push(`enemies.json ${id}: "${e.name}" is too long for the battle window`);
 for (const [id, e] of regular) {
   const was = last[e.art], look = `${e.art}/${e.colors || 'base'}`; last[e.art] = e;
   if (!met.has(id)) bad.push(`enemies.json ${id}: no map has it`);
@@ -66,6 +67,15 @@ function explore(ride) {
   }
   return seen;
 }
+// A taper lasts long enough: with what has melted already out of the way, every door and lamp can be reached from a rack with the flame still in hand, and never by a wide margin everywhere.
+for (const [id, m] of Object.entries(db.maps)) if (m.taper) {
+  const done = new Set(), all = m.props.filter(p => p.melt), on = p => !p.if || !Object.entries(p.if).some(([f, v]) => v === false && done.has(f)), levers = Object.values(db.dialogues).flatMap(d => Object.values(d.nodes)).flatMap(n => Object.keys(n.set || {})), winds = m.props.filter(p => p.type === 'draught');
+  const wet = new Set(winds.filter(p => !Object.keys(p.if || {}).some(f => levers.includes(f))).map(p => p.at.join()));       // draughts nobody can shut
+  const wall = (x, y) => tileAt(m, x, y)?.solid || !tileAt(m, x, y) || wet.has(`${x},${y}`) || m.triggers.some(t => t.to && covers(t, x, y)) || m.props.some(p => on(p) && covers(p, x, y, PROPS[p.type].solid));
+  const walk = from => { const d = new Map(); let q = from.filter(([x, y]) => !wall(x, y)); q.forEach(a => d.set(a.join(), 0)); for (let i = 0; i < q.length; i++) for (const n of next(...q[i])) if (!d.has(n.join()) && !wall(...n)) { d.set(n.join(), d.get(q[i].join()) + 1); q.push(n); } return d; };
+  for (let more = true; more;) { more = false; const d = walk(m.props.filter(p => p.type === 'tapers').flatMap(p => next(...p.at))); for (const p of all) if (!done.has(p.melt)) { const [w, h] = PROPS[p.type].solid, n = Math.min(...Array.from({ length: w * h }, (_, i) => next(p.at[0] + i % w, p.at[1] + (i / w | 0))).flat().map(a => d.get(a.join()) ?? 999)); if (n < m.taper.steps) { if (process.env.TAPER) console.log(id, p.melt, n, '/', m.taper.steps); done.add(p.melt); more = true; } } }
+  for (const p of all) if (!done.has(p.melt)) bad.push(`maps/${id}.json: the taper burns out before ${p.melt}`);
+}
 const TRAVEL = ['foot', 'bird', 'airship'], reach = Object.fromEntries(TRAVEL.map(t => [t, explore(t)])), seen = reach.airship;
 // The Unlit Shore: for training only, so the story never needs it; airship only; each ground has its own camp, enemies, and more to teach than the last.
 {
@@ -104,7 +114,7 @@ for (const [id, m] of Object.entries(db.maps)) {
   for (const o of [...m.npcs, ...m.spots, ...m.props.filter(p => p.item || p.dialogue)]) if (!near(o)) bad.push(`maps/${id}.json: ${o.id || o.type || o.dialogue} at ${o.at} cannot be reached`);
 }
 // Every town has the four services, each offered by a keeper in the right room; everything but key items has a price.
-for (const t of ['wick', 'fern', 'salt', 'ember', 'glass', 'hearth', 'dust']) for (const k of ['gear', 'item', 'magic', 'inn']) {
+for (const t of ['wick', 'fern', 'salt', 'ember', 'glass', 'hearth', 'dust', 'wax', 'mot']) for (const k of ['gear', 'item', 'magic', 'inn']) {
   const id = `${t}_${k}`, room = db.maps[id];
   if (!room || !room.npcs.some(n => { const start = db.dialogues.shops.nodes[n.dialogue.split('#')[1]]; const seenNodes = new Set(), walk = x => { if (!x || seenNodes.has(x)) return false; seenNodes.add(x); return !!x.rest || x.shop === id || [x.goto, ...(x.branch || []).map(b => b.goto), ...(x.choices || []).map(c => c.goto)].some(g => walk(db.dialogues.shops.nodes[g])); }; return walk(start); })) bad.push(`${id}: no keeper offers this service`);
 }

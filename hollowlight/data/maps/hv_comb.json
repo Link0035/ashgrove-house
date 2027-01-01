@@ -1,0 +1,286 @@
+{
+  "id": "hv_comb",
+  "name": "The Long Comb",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "queen_down": true
+      },
+      "ambient": "#e0b890"
+    },
+    {
+      "ambient": "#6c70a0"
+    }
+  ],
+  "lantern": 64,
+  "taper": {
+    "steps": 28,
+    "first": "shows#taper_first",
+    "draught": "shows#taper_draught",
+    "burnt": "shows#taper_burnt"
+  },
+  "spots": [
+    {
+      "at": [4, 3],
+      "size": [1, 1],
+      "dialogue": "shows#hv_note"
+    }
+  ],
+  "props": [
+    {
+      "type": "tapers",
+      "at": [7, 20]
+    },
+    {
+      "type": "tapers",
+      "at": [10, 12]
+    },
+    {
+      "type": "waxdoor",
+      "at": [12, 14],
+      "melt": "hv_c1",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_c1": false
+      }
+    },
+    {
+      "type": "waxdoor",
+      "at": [24, 13],
+      "melt": "hv_c2",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_c2": false
+      }
+    },
+    {
+      "type": "waxdoor",
+      "at": [18, 4],
+      "melt": "hv_c3",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_c3": false
+      }
+    },
+    {
+      "type": "waxdoor",
+      "at": [5, 4],
+      "melt": "hv_c4",
+      "dialogue": "shows#wax_cold",
+      "if": {
+        "hv_c4": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [10, 6],
+      "if": {
+        "hv_s1": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [10, 7],
+      "if": {
+        "hv_s1": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [3, 8]
+    },
+    {
+      "type": "draught",
+      "at": [4, 8]
+    },
+    {
+      "type": "draught",
+      "at": [9, 8],
+      "if": {
+        "hv_s1": false
+      }
+    },
+    {
+      "type": "draught",
+      "at": [15, 16]
+    },
+    {
+      "type": "draught",
+      "at": [12, 17]
+    },
+    {
+      "type": "draught",
+      "at": [13, 17]
+    },
+    {
+      "type": "draught",
+      "at": [14, 17]
+    },
+    {
+      "type": "lever",
+      "at": [25, 9],
+      "dialogue": "shows#hv_lever1",
+      "state": [
+        {
+          "if": {
+            "hv_s1": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "chest",
+      "at": [26, 2],
+      "item": "bright_oil",
+      "count": 3,
+      "flag": "chest_hv3"
+    },
+    {
+      "type": "chest",
+      "at": [12, 19],
+      "item": "sunherb",
+      "count": 4,
+      "flag": "chest_hv4"
+    },
+    {
+      "type": "chest",
+      "at": [26, 12],
+      "item": "bumble_charm",
+      "count": 1,
+      "flag": "chest_hv5"
+    },
+    {
+      "type": "chest",
+      "at": [21, 20],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_hv6"
+    },
+    {
+      "type": "cocoon",
+      "at": [20, 9],
+      "dialogue": "shows#hv_coc2",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [18, 2],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "note",
+      "at": [4, 3]
+    },
+    {
+      "type": "honeycell",
+      "at": [26, 15],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "honeycell",
+      "at": [3, 15],
+      "dialogue": "shows#hv_cell"
+    },
+    {
+      "type": "stairsup",
+      "at": [7, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [4, 20]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 20],
+      "to": {
+        "map": "hv_mouth",
+        "at": [12, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 2],
+      "to": {
+        "map": "hv_frozen",
+        "at": [7, 15],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "comb"
+      ],
+      "rate": 0.045,
+      "backdrop": "hive",
+      "groups": [
+        [
+          "comb_drone",
+          "comb_drone"
+        ],
+        [
+          "meadow_drone",
+          "comb_drone",
+          "meadow_drone"
+        ],
+        [
+          "honeygloop",
+          "combback"
+        ],
+        [
+          "nurse_drone",
+          "comb_drone"
+        ],
+        [
+          "wickmoth",
+          "wickmoth",
+          "meadow_drone"
+        ],
+        [
+          "cloverthorn",
+          "combback"
+        ],
+        [
+          "tallow_man",
+          "honeygloop"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXCCCCCCCCCXXXXXXCCCCCCCCCCXXX",
+    "XXXCCCCCCCCCXXXXXXCCCCCCCCCCXXX",
+    "XXXXXCXXXXXXXXXXXXCXXXXXXXXXXXX",
+    "XXXXXCXXXXXXXXXXXXCXXXXXXXXXXXX",
+    "XXXCCCCCCCCCCCCCCCCCCCCXXXXXXXX",
+    "XXXCCCCCCCCCCCCCCCCCCCCXXXXXXXX",
+    "XXXCCXXXXCXXXXCCXXXXXXXCCCCXXXX",
+    "XXXCCXXXXXXXXCCXXXXCCCCCCCCXXXX",
+    "XXXCCXXXXXXXXCCXXXXCCCXXXXXXXXX",
+    "XXXCCXXXXCCCCCCXXXXCCCCCCCCCXXX",
+    "XXXCCXXXXCCCCCCXXXXCCCCCCCCCXXX",
+    "XXXCCXXXXCCCCCCXXXXXXXXXCXXXXXX",
+    "XXXCCXXXXXXXCXXXXXXXXXXXCXXXXXX",
+    "XXXCCCCCCCCCCCCCCCCCCCCCCCCCXXX",
+    "XXXCCCCCCCCCCCCCCCCCCCCCCCCCXXX",
+    "XXXXXCCXXXXXCCCXXXXXCCXXXXXXXXX",
+    "XXXXXCCXXXXCCCCCXXXXCCXXXXXXXXX",
+    "XXXCCCCCCXXCCCCCXXCCCCCCXXXXXXX",
+    "XXXCCCCCCXXCCCCCXXCCCCCCXXXXXXX",
+    "XXXCCCCCCXXCCCCCXXCCCCCCXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+  ]
+}

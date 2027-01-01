@@ -1,0 +1,190 @@
+{
+  "id": "hv_throne",
+  "name": "Where Everybody Is",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "queen_down": true
+      },
+      "ambient": "#e0b890"
+    },
+    {
+      "ambient": "#6c70a0"
+    }
+  ],
+  "lantern": 80,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [11, 16]
+    },
+    {
+      "type": "savelamp",
+      "at": [9, 13],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "honeycell",
+      "at": [4, 2],
+      "dialogue": "shows#hv_cell2"
+    },
+    {
+      "type": "honeycell",
+      "at": [8, 2],
+      "dialogue": "shows#hv_cell2"
+    },
+    {
+      "type": "honeycell",
+      "at": [14, 2],
+      "dialogue": "shows#hv_cell2"
+    },
+    {
+      "type": "honeycell",
+      "at": [18, 2],
+      "dialogue": "shows#hv_cell2"
+    },
+    {
+      "type": "cocoon",
+      "at": [3, 3],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [6, 2],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [16, 2],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [19, 3],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [2, 6],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [20, 6],
+      "dialogue": "shows#hv_coc1",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [2, 9],
+      "dialogue": "shows#hv_coc2",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "cocoon",
+      "at": [20, 9],
+      "dialogue": "shows#hv_coc2",
+      "if": {
+        "queen_down": false
+      }
+    },
+    {
+      "type": "chest",
+      "at": [11, 3],
+      "item": "queens_crown",
+      "count": 1,
+      "flag": "chest_hv11",
+      "if": {
+        "queen_down": true
+      }
+    },
+    {
+      "type": "chest",
+      "at": [13, 4],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_hv12",
+      "if": {
+        "queen_down": true
+      }
+    },
+    {
+      "type": "candles",
+      "at": [9, 4],
+      "dialogue": "shows#hv_queen",
+      "if": {
+        "queen_down": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [11, 16],
+      "to": {
+        "map": "hv_hall",
+        "at": [9, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 11],
+      "size": [7, 1],
+      "if": {
+        "queen_down": false
+      },
+      "before": "shows#queen_before",
+      "after": "shows#queen_after",
+      "flag": "queen_down",
+      "battle": {
+        "enemies": [
+          "winterqueen"
+        ],
+        "backdrop": "hive",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "XXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXCCCCCCCCCCCCCCCXXXX",
+    "XXXCCCCCCCCCCCCCCCCCXXX",
+    "XXCCCCCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCCCCCXX",
+    "XXCCCCCCCCCCCCCCCCCCCXX",
+    "XXXCCCCCCCCCCCCCCCCCXXX",
+    "XXXXCCCCCCCCCCCCCCCXXXX",
+    "XXXXXXXXCCCCCCCXXXXXXXX",
+    "XXXXXXXXCCCCCCCXXXXXXXX",
+    "XXXXXXXXCCCCCCCXXXXXXXX",
+    "XXXXXXXXCCCCCCCXXXXXXXX",
+    "XXXXXXXXXCCCCCXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXXX"
+  ]
+}

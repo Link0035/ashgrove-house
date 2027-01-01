@@ -5,7 +5,7 @@ import { sfx, music } from './audio.js';
 import { db, tileAt, covers, isSolid } from './data.js';
 import { game, check, addItem, itemDef, restParty } from './party.js';
 import { drawActor } from './sprites.js';
-import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask, drawTide } from './tiles.js';
+import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask, drawTide, drawTaper } from './tiles.js';
 import { drawBird, shipSide } from './vehicles.js';
 import { flight, landingSpot, worldPicture } from './flight.js';
 import { text, textWidth, win, COL } from './ui.js';
@@ -18,7 +18,7 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
 const TROT = 4, GALLOP = 8;
 
-let map, hero, npcs, trail, twin = null, blocks = [], watchers = [], caught = false, staged = false, bumpWait = 0, banner = 0, tick = 0, highGround = null, gloom = null, safeSteps = 0, pending = null;
+let map, hero, npcs, trail, twin = null, blocks = [], watchers = [], caught = false, staged = false, bumpWait = 0, banner = 0, tick = 0, highGround = null, flame = 0, gloom = null, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
 
 // ---- moving things ----
@@ -52,6 +52,17 @@ function turnTide() {
   hero.phase = 0; sfx('fall'); fade.start(() => { Object.assign(hero, { x: highGround[0], y: highGround[1], px: highGround[0] * TILE, py: highGround[1] * TILE, moving: false }); gather(); remember(); if (!game.flags[`swept_${map.id}`]) { game.flags[`swept_${map.id}`] = true; machine.push(State.DIALOGUE, { ref: map.tide.dialogue }); } });
   return true;
 }
+/** A lit taper: taken from a rack of candles ("tapers"), it burns for `taper.steps` steps, and a draught puts it out. What has "melt" needs it: wax runs away from it, and cold lamps take it. */
+const draught = (x, y) => map.props.some(p => p.type === 'draught' && p.at[0] === x && p.at[1] === y && check(p.if));
+function burnDown() {
+  if (!flame) return; const cold = draught(hero.x, hero.y); flame = cold ? 0 : flame - 1;
+  if (flame) return; sfx('fall'); const flag = cold ? 'seen_draught' : 'seen_burnt'; if (map.taper[cold ? 'draught' : 'burnt'] && !game.flags[flag]) { game.flags[flag] = true; hero.phase = 0; machine.push(State.DIALOGUE, { ref: map.taper[cold ? 'draught' : 'burnt'] }); }
+}
+function hold(p) {
+  if (p.type === 'tapers') { flame = map.taper.steps; sfx('fire'); if (!game.flags.seen_tapers) { game.flags.seen_tapers = true; machine.push(State.DIALOGUE, { ref: map.taper.first }); } return; }
+  if (!flame) { machine.push(State.DIALOGUE, { ref: p.dialogue }); return; }
+  game.flags[p.melt] = true; sfx(p.type === 'waxdoor' ? 'dismount' : 'fire'); if (p.after) machine.push(State.DIALOGUE, { ref: p.after });
+}
 /** The tile the airship is moored on, or null. */
 const mooring = () => (map.airship && game.flags.has_airship ? game.airship || map.airship : null);
 const shipAt = (x, y) => { const s = mooring(); return !!s && s[0] === x && s[1] === y; };
@@ -78,7 +89,7 @@ export function enterMap(id, at, facing) {
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
   twin = map.twin ? makeActor(null, map.twin.at, map.twin.axis === 'xy' ? MIRRORED[facing] || facing : facing) : null;
   blocks = map.push && !game.flags[map.push.flag] ? map.push.at.map(at => makeActor(null, at, 'down')) : [];                 // solved rooms have been tidied
-  callWatchers(); tick = 0; highGround = [...at];
+  callWatchers(); tick = 0; flame = 0; highGround = [...at];
   banner = 150; safeSteps = 4; gloom = gloomAt(map, ...at); remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
 }
 /** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
@@ -92,7 +103,7 @@ function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: 
 const stateOf = p => p.state?.find(s => check(s.if))?.state || '';
 /** The way the belt on this tile runs, or nothing. A belt carries the party along until it ends. */
 const beltAt = (x, y) => { const p = map.props.find(p => p.type === 'belt' && p.at[0] === x && p.at[1] === y && check(p.if)); return p && stateOf(p); };
-const onIce = (x, y) => tileAt(map, x, y)?.name === 'ice';
+const onIce = (x, y) => !!tileAt(map, x, y)?.slick;
 /** What moves the party on without being asked: a belt, or ice, which keeps it going until something is in the way. */
 const carriedBy = (x, y) => beltAt(x, y) || (onIce(x, y) ? hero.facing : null);
 /** Trolleys can be pushed, never pulled. Once every plate has one, they lock, and the map's flag is set. */
@@ -164,6 +175,7 @@ const nearestPlace = () => map.places?.filter(p => !p.secret).reduce((a, b) => (
 function arrive() {
   remember(); if (caught) { takeBack(); return true; }
   if (turnTide()) return true;
+  burnDown(); if (machine.current !== State.OVERWORLD) return true;
   const t = found(map.triggers, hero.x, hero.y);
   if (t?.kind === 'battle') { pending = t; hero.phase = 0; if (t.before) machine.push(State.DIALOGUE, { ref: t.before }); else startBattle(t.battle); return true; }
   const place = map.places?.find(p => p.at[0] === hero.x && p.at[1] === hero.y); if (place) game.flags[`seen_${place.id}`] = true;
@@ -207,6 +219,7 @@ function interact() {
     game.flags[chest.flag] = true; addItem(chest.item, chest.count); sfx('chest');
     machine.push(State.DIALOGUE, { lines: [`Found ${itemDef(chest.item).name}${chest.count > 1 ? ` x${chest.count}` : ''}.`] }); return;
   }
+  const wick = found(map.props.filter(p => p.type === 'tapers' || (p.melt && !game.flags[p.melt])), x, y, p => PROPS[p.type].solid); if (wick && map.taper) { hold(wick); return; }
   const thing = found([...map.props, ...map.spots].filter(p => p.dialogue), x, y, p => p.size || PROPS[p.type]?.solid);
   if (thing) { machine.push(State.DIALOGUE, { ref: thing.dialogue }); return; }
   if (shipAt(x, y)) { board(); return; }
@@ -292,12 +305,14 @@ function drawMap(c) {
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
   for (const b of blocks) { const cv = propCanvas({ type: map.push.type }); sprites.push([b.py + 14.5, () => c.drawImage(cv, b.px - cam.x + ((TILE - cv.width) >> 1), b.py - cam.y + TILE - cv.height)]); }
   if (twin) sprites.push([twin.py + 15, () => { c.globalAlpha = .75; drawActor(c, db.characters[game.party[0].id].sprite, twin.facing, twin.phase, twin.px - cam.x, twin.py - cam.y - 9); c.globalAlpha = 1; }]);
-  for (const w of watchers) { const cv = propCanvas({ type: 'watcher' }); lights.push({ x: w.px - cam.x + 8, y: w.py - cam.y - 12, r: 15, color: 'cool' }); sprites.push([w.py + 14.5, () => c.drawImage(cv, w.px - cam.x + ((TILE - cv.width) >> 1), w.py - cam.y + TILE - cv.height)]); }
+  for (const w of watchers) { const cv = propCanvas({ type: map.watch.type || 'watcher' }); lights.push({ x: w.px - cam.x + 8, y: w.py - cam.y - 12, r: 15, color: 'cool' }); sprites.push([w.py + 14.5, () => c.drawImage(cv, w.px - cam.x + ((TILE - cv.width) >> 1), w.py - cam.y + TILE - cv.height)]); }
   if (!staged) actor(hero, db.characters[leader()].sprite, 0);
+  if (flame && !staged) sprites.push([hero.py + (hero.facing === 'up' ? 14 : 15.5), () => drawTaper(c, hero.px - cam.x + { left: -2, right: 14, up: 12, down: 1 }[hero.facing], hero.py - cam.y - 2, stats.frame)]);
   sprites.sort((a, b) => a[0] - b[0]).forEach(s => s[1]());
   const amb = map.light?.find(l => check(l.if))?.ambient;
   if (amb) {
     if (map.lantern && !staged) lights.push({ x: hero.px - cam.x + 8, y: hero.py - cam.y, r: map.lantern + (stats.frame >> 3) % 2, color: 'lantern' });
+    if (flame && !staged) lights.push({ x: hero.px - cam.x + 8, y: hero.py - cam.y, r: 34 + flame + (stats.frame >> 2) % 3, color: 'fire' });
     drawLights(c, amb, lights, W, H);
   }
 }
@@ -351,6 +366,10 @@ export const overworld = {
       const wet = flooded(), n = tideLeft(), of = wet ? map.tide.wet : map.tide.dry, w = of * 4 + 38; win(c, 6, H - 26, w, 20); text(c, 'Tide', 12, H - 20, !wet && n <= 4 ? COL.bad : undefined);
       for (let i = 0; i < of; i++) { c.fillStyle = i < n ? (wet ? '#58a0e0' : n <= 4 ? '#f87858' : '#e8d8a0') : '#303048'; c.fillRect(36 + i * 4, H - 19, 3, 7); }
     }
+    if (flame && !staged && machine.current === State.OVERWORLD) {           // how much taper is left
+      const of = map.taper.steps, low = flame <= 8; win(c, 6, H - 26, of * 3 + 50, 20); text(c, 'Taper', 12, H - 20, low ? COL.bad : undefined);
+      for (let i = 0; i < of; i++) { c.fillStyle = i < flame ? (low ? '#f87858' : '#f8d878') : '#303048'; c.fillRect(48 + i * 3, H - 19, 2, 7); }
+    }
     if (banner > 0 && !race() && machine.current === State.OVERWORLD) {
       const name = gloom ? gloom.name : map.name, note = gloom && gloomNote(gloom), w = Math.max(textWidth(name), note ? textWidth(note) : 0) + 24, y = 10 - Math.max(0, 12 - Math.min(banner, 150 - banner)) * (note ? 4 : 3);
       win(c, (W - w) >> 1, y, w, note ? 33 : 20); text(c, name, W / 2, y + 6, undefined, 'center'); if (note) text(c, note, W / 2, y + 19, COL.bad, 'center');
@@ -358,5 +377,5 @@ export const overworld = {
   },
   canEnter,
   /** Read-only view for tests and debugging. */
-  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), watchers: watchers.map(w => [w.x, w.y]), tide: tideRuns() ? { wet: flooded(), left: tideLeft() } : null, mooring: mooring() }),
+  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), watchers: watchers.map(w => [w.x, w.y]), flame, tide: tideRuns() ? { wet: flooded(), left: tideLeft() } : null, mooring: mooring() }),
 };
