@@ -1764,6 +1764,7 @@
     ],
     "drops": [{"item": "bright_oil", "chance": 0.08}]
   },
+  "muster": {"name": "The Muster", "art": "muster", "stats": {"hp": 4800, "str": 117, "mag": 97, "def": 22, "res": 20, "spd": 14}, "exp": 900, "gold": 900, "weak": ["fire"], "resist": ["ice"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.5, "actions": [{"name": "Spears Down", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "All Present", "target": "enemies", "fx": "slash", "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}]}, {"name": "Cold Hands", "target": "enemy", "fx": "ice", "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.5}]}], "pattern": [0, 1, 0, 2]}, {"until": 0, "message": "\"FORTY-TWO\", calls the top one. Nobody answers. \"FORTY-TWO.\"", "stats": {"spd": 18}, "actions": [{"name": "Spears Down", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]}, {"name": "Whiteout", "target": "enemies", "fx": "ice", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "ice"}]}, {"name": "Forms Up", "target": "self", "fx": "guard", "delay": 0.7, "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}], "tell": "Every boot comes down at once. Brace, or knock it off its stride!"}, {"name": "Forward March", "target": "enemies", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}], "delay": 1.3}], "pattern": [0, 1, 2, 3]}], "drops": [{"item": "goldherb", "chance": 1}]},
   "glacierback": {
     "name": "Glacierback",
     "art": "crag",
@@ -2169,6 +2170,7 @@
     ],
     "drops": [{"item": "lamp_oil", "chance": 0.25}]
   },
+  "unbound": {"name": "The Unbound", "art": "unbound", "stats": {"hp": 5500, "str": 125, "mag": 110, "def": 22, "res": 24, "spd": 17}, "exp": 1100, "gold": 1000, "weak": ["fire"], "resist": ["light"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.55, "actions": [{"name": "Snaps Shut", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "Wet Ink", "target": "enemy", "fx": "dust", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}, {"type": "status", "status": "poison", "turns": 3, "chance": 0.6}]}, {"name": "Reads You Aloud", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}]}], "pattern": [2, 0, 1, 0]}, {"until": 0, "message": "It turns its own pages back to the beginning, and starts again, faster.", "stats": {"spd": 22}, "actions": [{"name": "Snaps Shut", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]}, {"name": "Paper Cuts", "target": "enemies", "fx": "slash", "effects": [{"type": "damage", "power": 8, "stat": "str", "element": "none"}]}, {"name": "Licks a Pen", "target": "self", "fx": "guard", "delay": 0.7, "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}], "tell": "It has found a blank line. Brace, or knock it off its stride!"}, {"name": "Writes You In", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "none"}], "delay": 1.3}, {"name": "Wet Ink", "target": "enemy", "fx": "dust", "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "none"}, {"type": "status", "status": "poison", "turns": 3, "chance": 0.6}]}], "pattern": [0, 1, 2, 3, 4]}], "drops": [{"item": "moon_oil", "chance": 1}]},
   "shelfback": {
     "name": "Shelfback",
     "art": "crag",
@@ -3183,8 +3185,8 @@
   "lastpage": {
     "name": "The Last Page",
     "art": "lastpage",
-    "stats": {"hp": 2500, "str": 50, "mag": 40, "def": 18, "res": 20, "spd": 14},
-    "exp": 980,
+    "stats": {"hp": 5000, "str": 132, "mag": 124, "def": 18, "res": 20, "spd": 14},
+    "exp": 1300,
     "gold": 0,
     "weak": ["fire"],
     "resist": [],

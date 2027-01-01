@@ -102,6 +102,7 @@ export function validate(art) {
       landing(t.to, `${W}: trigger at ${t.at}`);
     }
     for (const p of m.props.filter(p => p.type === 'belt')) need(p.state?.every(s => ['up', 'down', 'left', 'right'].includes(s.state)), `${W}: belt at ${p.at} needs a direction`);
+    if (m.push) { need(m.push.flag && m.push.plates?.length && m.push.plates.length <= m.push.at?.length && art.props[m.push.type], `${W}: a push room needs a flag, a prop type, and a trolley for every plate`); [...(m.push.at || []), ...(m.push.plates || [])].forEach(a => need(!isSolid(m, ...a, art.props), `${W}: push spot ${a} is not free`)); }
     if (m.twin) { need(m.twin.flag && m.twin.seals?.length === 2, `${W}: a mirror room needs a flag and two seals`); [m.twin.at, ...(m.twin.seals || [])].forEach(a => need(!isSolid(m, ...a, art.props), `${W}: mirror spot ${a} is not free`)); }
     for (const z of m.encounters) { z.tiles.forEach(t => has('tiles', t, W)); z.groups.flat().forEach(e => has('enemies', e, W)); need(art.backdrops.includes(z.backdrop), `${W}: unknown backdrop "${z.backdrop}"`); }
   }

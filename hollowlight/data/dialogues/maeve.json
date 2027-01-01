@@ -122,14 +122,18 @@
     "bk_bram_open": {"text": ["The page keeps writing itself, very slowly."]},
     "bk_bram_done": {"text": ["Closed. It is not true, and now it does not have to be."]},
     "door": {
-      "branch": [{"if": {"bk_wren_shut": true, "bk_sable_shut": true, "bk_bram_shut": true}, "goto": "door_open"}, {"goto": "door_shut"}]
+      "branch": [{"if": {"chapter7_done": true}, "goto": "door_pick"}, {"if": {"unbound_down": true, "bk_wren_shut": true, "bk_sable_shut": true, "bk_bram_shut": true}, "goto": "door_pick"}, {"if": {"bk_wren_shut": true, "bk_sable_shut": true, "bk_bram_shut": true}, "goto": "door_open"}, {"goto": "door_shut"}]
     },
     "door_shut": {
       "text": [
         "A door with three bolts. Behind it, a pen is scratching. Three books lie open in the stacks, and each holds one bolt closed."
       ]
     },
-    "door_open": {"text": ["The last bolt slides back. The pen stops."], "travel": {"map": "library_page", "at": [7, 9], "facing": "up"}},
+    "door_open": {"text": ["The last bolt slides back. The pen stops.", "There is no desk behind the door. There are only more shelves, going down, and a long way off the pen begins again."], "travel": {"map": "lb_returns", "at": [5, 10], "facing": "up"}},
+    "door_pick": {"text": ["The door is open. Some way behind it, somebody is humming."], "choices": [{"text": "To the last page.", "goto": "door_page"}, {"text": "To the closed shelves.", "goto": "door_shelves"}, {"text": "Not now.", "goto": "door_stay"}]},
+    "door_page": {"text": ["Maeve knows a short way. She does not say how."], "travel": {"map": "library_page", "at": [7, 9], "facing": "up"}},
+    "door_shelves": {"text": ["It smells of dust, and glue, and something that has been waiting."], "travel": {"map": "lb_returns", "at": [5, 10], "facing": "up"}},
+    "door_stay": {"text": ["They leave it on the latch."]},
     "before": {
       "speaker": "Librarian",
       "portrait": "librarian",

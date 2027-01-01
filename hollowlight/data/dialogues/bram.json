@@ -94,8 +94,8 @@
     "names_post": {"text": ["BRAM, says the plate. Somebody has already polished it."]},
     "names_gate": {"text": ["Only a nail. Under it, in very small letters: \"For whoever has to go.\""]},
     "wood": {"text": ["Split logs under the snow, still dry in the middle."], "set": {"wood_1": true}, "sfx": "chest"},
-    "wood2": {"text": ["A broken cart. It will burn."], "set": {"wood_2": true}, "sfx": "chest"},
-    "wood3": {"text": ["The guardroom benches. Nobody has sat on them for a long time."], "set": {"wood_3": true}, "sfx": "chest"},
+    "wood2": {"text": ["A broken supply cart. It has been waiting at the top of the ice for six years. It will burn."], "set": {"wood_2": true}, "sfx": "chest"},
+    "wood3": {"text": ["The old barracks benches. Nobody has sat on them for a long time."], "set": {"wood_3": true}, "sfx": "chest"},
     "beacon": {
       "branch": [
         {"if": {"chapter6_done": true}, "goto": "beacon_after"},
@@ -105,7 +105,7 @@
       ]
     },
     "beacon_cold": {
-      "text": ["The beacon of Oathkeep. The basket is empty. It will take three good loads of wood, from wherever they can be found."]
+      "text": ["The beacon of Oathkeep. The basket is empty. It will take three good loads of wood. There is some under the snow outside, and there used to be more in the stores below, down the stair in the corner."]
     },
     "beacon_ready": {
       "text": ["Three loads of wood go into the basket. Sable puts a flame to it, and it catches, grudgingly, at one corner."],

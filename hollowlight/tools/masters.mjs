@@ -54,4 +54,43 @@ export const masters = {
     e.form([[45, 11], [48, 4], [59, 1], [70, 4], [73, 11], [59, 9]], A, { round: 5 }); e.form([[32, 7], [59, 0], [86, 7], [59, 14]], 'abcd', { round: 4 }); e.limb([[59, 6], [80, 9], [83, 24]], .8, .8, 'mn', { line: false }); e.form([[80, 24], [86, 24], [87, 34], [79, 34]], 'mn', { round: 2 });
     return e.finish();
   } },
+  // Oathkeep: every coat that was ever left behind, answering to one roll
+  muster: { colors: { base: pal('a:182038 b:304868 c:5880a0 d:98c8d8 e:e8f8f8 f:201828 g:403850 h:706078 i:b0a0a8 j:e8dcd0 k:080410 l:501828 m:a83838 n:e0a050 o:70e8f8 q:f8f8f8') }, draw() {
+    const e = new Easel(124, 120), F = 'fghi', I = 'abcde', BONE = 'ghij';
+    // spears first, at every angle but the right one
+    for (const [x0, y0, x1, y1] of [[34, 84, 12, 6], [88, 84, 114, 14], [70, 60, 78, 0]]) { e.limb([[x0, y0], [(x0 + x1) / 2, (y0 + y1) / 2], [x1, y1 + 9]], 1.5, 1.4, 'fgh', { round: 1 }); const a = Math.atan2(y1 - y0, x1 - x0), u = (d, w) => [x1 + cos(a) * d - sin(a) * w, y1 + 9 + sin(a) * d + cos(a) * w]; e.form([u(-2, 3.4), u(9, 0), u(-2, -3.4)], 'cdee', { round: 2 }); }
+    // arms reaching out of the heap
+    for (const [p, a] of [[[[36, 62], [16, 58], [6, 74]], 1.8], [[[90, 62], [108, 56], [118, 70]], 1.3], [[[34, 84], [16, 90], [8, 100]], 2.2], [[[92, 84], [108, 88], [115, 100]], .9]]) { e.limb(p, 5.6, 3.2, 'abcd', { round: 4, tex: 'folds', size: 4 }); claw(e, p[2][0], p[2][1], a, 13, BONE, 'de', { n: 4, r: 1.6, spread: 1.4, curl: .3 }); }
+    // the heap itself: coats on coats, frozen through
+    e.form([[38, 36], [52, 24], [74, 24], [88, 36], [94, 58], [102, 80], [110, 116], [90, 112], [76, 119], [62, 112], [46, 119], [32, 112], [14, 117], [22, 80], [32, 58]], 'abcd', { round: 22, tex: 'folds', size: 9 });
+    for (const p of [[[40, 50], [62, 60], [88, 48]], [[30, 76], [60, 88], [98, 74]]]) { e.limb(p, 2.4, 2.4, 'fgh', { round: 2 }); e.limb(p.map(([x, y]) => [x, y + 4]), .7, .7, 'a', { line: false }); } for (const [x, y] of [[46, 46], [52, 72], [72, 70], [80, 98], [42, 98], [62, 100]]) e.stamp(x, y, 'nn\nmn');
+    // the ones who were on duty
+    const head = (x, y, s, jaw) => { e.form([[x - s, y - s * .2], [x - s * .6, y - s], [x + s * .6, y - s], [x + s, y - s * .2], [x + s * .7, y + s * .7], [x + s * .5, y + s * (1 + jaw)], [x - s * .5, y + s * (1 + jaw)], [x - s * .7, y + s * .7]], BONE, { round: s }); for (const u of [-.42, .42]) { e.form([[x + (u - .3) * s, y], [x + u * s, y - s * .32], [x + (u + .3) * s, y], [x + u * s, y + s * .34]], 'kk', { flat: true, line: false }); e.stamp(Math.round(x + u * s) - 1, Math.round(y) - 1, s > 8 ? 'oo\noe' : 'o'); } e.form([[x - s * .42, y + s * .62], [x + s * .42, y + s * .62], [x + s * .34, y + s * (.8 + jaw)], [x - s * .34, y + s * (.8 + jaw)]], 'kkl', { flat: true, line: false }); teeth(e, [[x - s * .42, y + s * .6], [x + s * .42, y + s * .6]], 0, s * .24, Math.max(1.8, s * .18), 'ij'); e.form([[x - s * 1.25, y - s * .25], [x - s * .9, y - s * 1.05], [x, y - s * 1.45], [x + s * .9, y - s * 1.05], [x + s * 1.25, y - s * .25], [x, y - s * .55]], I, { round: s * .7 }); e.limb([[x - s * 1.25, y - s * .25], [x, y - s * .5], [x + s * 1.25, y - s * .25]], 1, 1, 'cde', { round: 1 }); };
+    head(41, 66, 7.5, .5); head(84, 64, 7.5, .35); head(58, 78, 7, .7); head(77, 90, 7.5, .45); head(38, 94, 7, .3); head(62, 24, 13, .55);
+    // ice, growing down
+    for (let i = 0; i < 13; i++) { const x = 20 + i * 7, y = 106 + sin(i * 2.3) * 3; e.form([[x - 2.6, y - 2], [x + 2.6, y - 2], [x + .4, y + 7 + (i % 3) * 2]], 'cdee', { round: 2 }); }
+    for (const [x, y, h] of [[46, 41, 9], [53, 43, 13], [62, 45, 10], [71, 43, 14], [78, 41, 8]]) e.form([[x - 2, y], [x + 2, y], [x, y + h]], 'cde', { round: 2 });
+    drip(e, [[41, 76, 6], [84, 74, 7]], 'lm', 1);
+    return e.finish();
+  } },
+  // the library: a book that nobody finished, looking for an ending
+  unbound: { colors: { base: pal('a:201020 b:481c30 c:783440 d:b05c50 e:e09870 f:504058 g:988890 h:d8c8b0 i:f8f0d8 k:080410 l:600c20 m:c02838 n:f07068 o:f0c050 q:f8f8f8') }, draw() {
+    const e = new Easel(126, 112), P = 'fghi';
+    // legs: pens, every one of them still wet
+    for (const s of [-1, 1]) for (const [kx, ky, fx, fy] of [[40, 5, 59, 58], [55, 9, 61, 92], [46, 76, 52, 108], [25, 76, 31, 110]]) { const X = v => 63 + s * v; e.limb([[X(14), 56], [X(kx), ky], [X((kx + fx) / 2 + 3), (ky + fy) / 2], [X(fx), fy]], 3.6, 1.1, 'abcd', { round: 3, tex: 'rings', size: 4 }); e.form([[X(kx) - 3.5, ky], [X(kx), ky - 4], [X(kx) + 3.5, ky], [X(kx), ky + 4]], 'bcde', { round: 3 }); e.form([[X(fx) - 2, fy - 8], [X(fx) + 2, fy - 8], [X(fx), fy + 2]], 'kko', { round: 1 }); }
+    // the covers
+    e.form([[63, 20], [40, 12], [15, 18], [12, 84], [40, 82], [63, 92], [86, 82], [114, 84], [111, 18], [86, 12]], 'abcde', { round: 9, tex: 'scales', size: 7 });
+    // the pages, gone soft
+    for (const s of [-1, 1]) { const X = v => 63 + s * v; for (const d of [3, 0]) e.form([[X(2), 24 + d], [X(22), 16 + d], [X(45), 21 + d], [X(46), 78 + d], [X(22), 75 + d], [X(2), 85 + d]], P, { round: 14, lift: d ? -.25 : .12 });
+      for (let i = 0; i < 12; i++) { const y = 26 + i * 4.3; if (i > 2 && i < 7) continue; e.limb([[X(15), y], [X(26), y - 2], [X(41 - (i * 7) % 9), y]], .5, .5, 'f', { line: false }); }
+      // the illustrations look back
+      const ey = 45, ex = X(29); e.form([[ex - 11, ey], [ex - 4, ey - 7], [ex + 4, ey - 7], [ex + 11, ey], [ex + 4, ey + 6], [ex - 4, ey + 6]], 'hiq', { round: 5 }); e.form([[ex - 5, ey], [ex, ey - 5.5], [ex + 5, ey], [ex, ey + 5.5]], 'lmn', { round: 4, line: false }); e.stamp(Math.round(ex) - 1, ey - 3, 'kk\nkk\nkk\nkk\nkk\nkk'); e.stamp(Math.round(ex) + 1, ey - 3, 'q'); e.limb([[ex - 11, ey - 1], [ex - 4, ey - 8], [ex + 4, ey - 8], [ex + 11, ey - 1]], 1, 1, 'kk', { line: false }); for (const u of [-7, -2, 3, 8]) e.limb([[ex + u, ey - 7], [ex + u * 1.3, ey - 11]], .6, .4, 'k', { line: false }); }
+    // the gutter has opened
+    e.form([[63, 20], [70, 30], [74, 50], [71, 72], [63, 90], [55, 72], [52, 50], [56, 30]], 'kkl', { flat: true }); e.form([[63, 28], [67, 40], [68, 54], [66, 70], [63, 80], [60, 70], [58, 54], [59, 40]], 'kll', { flat: true, line: false });
+    teeth(e, [[57, 27], [52, 50], [56, 76]], 7, 0, 4.6, 'ghi'); teeth(e, [[69, 27], [74, 50], [70, 76]], -7, 0, 4.6, 'ghi');
+    // and it has a ribbon to keep its place
+    e.limb([[63, 56], [66, 72], [60, 86], [65, 98], [58, 110]], 4, 1.6, 'lmn', { round: 3 }); e.form([[54, 104], [62, 105], [60, 111], [56, 108], [51, 111]], 'lmn', { round: 2 });
+    for (const [x, y, h] of [[24, 62, 13], [31, 57, 20], [38, 62, 11], [88, 57, 18], [95, 60, 12], [102, 58, 9], [54, 80, 10], [72, 80, 14]]) e.limb([[x, y - 5], [x, y + h]], 1.1, .8, 'kk', { line: false }); for (const [x, y] of [[31, 78], [88, 76], [72, 95], [24, 76]]) e.stamp(x - 1, y, 'kkk\nkkk\n.k.');
+    return e.finish();
+  } },
 };

@@ -126,7 +126,14 @@
     "cn_mirror_2",
     "cn_mirror_3",
     "cn_prize",
-    "cn_stacks"
+    "cn_stacks",
+    "ok_cistern",
+    "ok_stores",
+    "ok_barracks",
+    "lb_returns",
+    "lb_drafts",
+    "lb_reshelving",
+    "lb_bindery"
   ],
   "dialogues": [
     "osric",
@@ -148,7 +155,8 @@
     "glass",
     "mill",
     "deep",
-    "works"
+    "works",
+    "cold"
   ],
   "data": [
     "tiles",

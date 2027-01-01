@@ -788,5 +788,12 @@
   "red_pencil": {"name": "Red Pencil", "slot": "weapon", "for": ["sable"], "stats": {"str": 10, "mag": 10, "spd": 1}, "unique": true, "desc": "Mightier than the sword, and a good deal sharper."},
   "two_toned_gloves": {"name": "Two-Toned Gloves", "slot": "accessory", "for": ["sable"], "stats": {"mag": 5, "mp": 10}, "unique": true, "desc": "One black, one white. They were always a pair."},
   "exam_gown": {"name": "Examination Gown", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 8, "res": 11, "mp": 6}, "unique": true, "desc": "It has deep pockets, for no reason at all."},
-  "reflected_sabre": {"name": "Reflected Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 15, "spd": 3}, "unique": true, "desc": "It is engraved \"nerW\". Hold it up to a mirror."}
+  "reflected_sabre": {"name": "Reflected Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 15, "spd": 3}, "unique": true, "desc": "It is engraved \"nerW\". Hold it up to a mirror."},
+  "skate_boots": {"name": "Skate Boots", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"spd": 5}, "unique": true, "desc": "Somebody has filed the soles. Somebody was very bored."},
+  "garrison_greatcoat": {"name": "Garrison Greatcoat", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 12, "res": 7}, "unique": true, "desc": "There is a biscuit in the pocket. It is load-bearing."},
+  "icebreaker": {"name": "Icebreaker", "slot": "weapon", "for": ["bram"], "stats": {"str": 14, "spd": 1}, "unique": true, "desc": "Also good at parties."},
+  "ribbon_rapier": {"name": "Ribbon Rapier", "slot": "weapon", "for": ["sable"], "stats": {"str": 11, "mag": 12}, "unique": true, "desc": "It always opens at the page you stopped at."},
+  "bookmark": {"name": "Pressed Flower", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"mp": 15, "res": 4}, "unique": true, "desc": "Kept flat for a hundred years, between two sad chapters."},
+  "unfinished_staff": {"name": "Unfinished Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 13, "mp": 16}, "unique": true, "desc": "It has no top. It is better at listening that way."},
+  "paper_robe": {"name": "Paper Robe", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 8, "res": 13, "mp": 8}, "unique": true, "desc": "Every fold of it has been read."}
 }

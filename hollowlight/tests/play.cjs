@@ -77,6 +77,8 @@ const user = g => async (key, ...picks) => { await g.tap(key); await g.tap('z');
 const boss = async g => { while (await g.state() === 'DIALOGUE') await g.tap('z'); await g.fight(); if (await g.state() === 'DIALOGUE') await g.talk(); };
 /** One step at a time, as U, D, L and R. */
 const steps = async (g, path) => { for (const c of path) { const key = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }[c], { x, y } = await g.at(); await g.p.keyboard.down(key); await g.p.waitForFunction(([x, y]) => { const s = hollowlight.overworld.peek(); return s.x !== x || s.y !== y; }, [x, y]); await g.p.keyboard.up(key); await g.p.waitForFunction(() => !hollowlight.overworld.peek().moving); } };
+/** One push in each direction, waiting for the ice to finish with them. */
+const slip = async (g, path) => { for (const c of path) { await steps(g, c); await g.p.waitForFunction(() => { const s = hollowlight.overworld.peek(); window.still = s.moving ? 0 : (window.still || 0) + 1; return window.still > 4; }); await g.p.evaluate(() => { window.still = 0; }); } };
 /** Through the belt halls: "9r" rides right into room 9, "pull" works the lever in this room. Rooms are 5 by 4, in rows of four. */
 const ride = async (g, plan) => {
   for (const s of plan.split(' ')) {
@@ -236,12 +238,38 @@ const SCENARIOS = {
     await g.p.evaluate(() => { hollowlight.party.game.party[1].stats.str = 9999; }); await g.turnOf('Sable'); await g.choose('Ability'); await g.choose('Fire'); await g.choose('The Examiner'); await g.p.waitForFunction(() => !hollowlight.battle.peek().menu); await g.fight(); await g.talk('"Keep it. Open the doors."');
     const f = await g.flags(); assert(f.chapter5_done); assert.equal(f.sable_path, 'free'); assert.equal((await g.p.evaluate(() => hollowlight.tale('sable'))).step, null);
   },
+  async 'older dungeons: the ice under Oathkeep'(g) {
+    await calm(g); const use = user(g); await g.place('oathkeep', [18, 3], 'up'); await g.walk(18, 2); await g.p.keyboard.down('ArrowRight'); await g.p.waitForFunction(() => hollowlight.overworld.peek().map === 'ok_cistern'); await g.p.keyboard.up('ArrowRight'); await g.idle();
+    await g.walk(12, 15); await slip(g, 'U'); assert((await g.at()).y < 13, 'the ice did not carry them'); await slip(g, 'RULDLURDRDRULURU'); await use('ArrowUp'); assert((await g.flags()).chest_oc1);
+    await g.place('ok_cistern', [12, 15], 'up'); await slip(g, 'URULDLURU'); await g.idle(); assert.equal((await g.at()).y <= 5, true, 'did not get across'); await g.walk(3, 2); await use('ArrowLeft'); assert((await g.flags()).wood_2);
+    await g.place('ok_stores', [1, 18], 'up'); await slip(g, 'UURDLURDLURDLU'); assert((await g.at()).y <= 5, 'did not get across the stores'); await g.shot('ok_stores');
+  },
+  async 'older dungeons: the Muster is called'(g) {
+    await calm(g, 'muster'); const use = user(g); await g.place('ok_barracks', [6, 12], 'up'); await g.walk(6, 9, async () => await g.state() !== 'OVERWORLD'); await boss(g); assert((await g.flags()).muster_down);
+    await g.walk(4, 4); await use('ArrowUp'); assert((await g.flags()).chest_ob1); await g.place('ok_barracks', [20, 6], 'right'); await use('ArrowRight'); assert((await g.flags()).wood_3);
+    await g.walk(24, 3); await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(() => hollowlight.overworld.peek().map === 'oathkeep'); await g.p.keyboard.up('ArrowUp'); await g.idle(); assert.deepEqual([(await g.at()).x, (await g.at()).y], [1, 3]);
+  },
+  async 'older dungeons: the trolleys go on the plates'(g) {
+    await calm(g); const use = user(g), blocks = () => g.p.evaluate(() => hollowlight.overworld.peek().blocks);
+    for (const [map, at, plan, flag, next] of [['lb_returns', [5, 10], '3,4R 4,4R 4,8U 4,7U 4,6R 5,4R 5,6R 6,4R 6,6R', 'lb_1', 'lb_drafts'], ['lb_reshelving', [6, 12], '4,6L 3,6D 3,7D 3,8D 3,9D 3,10L 2,10D 4,7R 5,7R 6,7R 7,7R 8,7R 9,7D 9,8D 9,9L', 'lb_2', 'lb_bindery']]) {
+      await g.place(map, at, 'up'); const before = await blocks();
+      for (const [n, s] of plan.split(' ').entries()) {
+        const d = s.slice(-1), [x, y] = s.slice(0, -1).split(',').map(Number), [dx, dy] = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[d]; await g.walk(x - dx, y - dy); await steps(g, d); assert((await blocks()).some(b => b[0] === x + dx && b[1] === y + dy), `${map}: ${s} did not move`);
+        if (n === 0) { await g.walk(...at); await g.walk(at[0], at[1]); await use('ArrowRight', 'Pull it.'); await g.idle(); assert.deepEqual(await blocks(), before, 'the cord did not put them back'); await g.walk(x - dx, y - dy); await steps(g, d); }
+      }
+      assert((await g.flags())[flag]); await g.shot(map); const [ex, ey] = await g.p.evaluate(([m, n]) => hollowlight.db.maps[m].triggers.find(t => t.to.map === n).at, [map, next]); await g.walk(ex, ey + 1); await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(n => hollowlight.overworld.peek().map === n, next); await g.p.keyboard.up('ArrowUp'); await g.idle();
+    }
+  },
+  async 'older dungeons: the Unbound is sewn up'(g) {
+    await calm(g, 'unbound'); await g.place('lb_bindery', [12, 11], 'up'); await g.walk(12, 9, async () => await g.state() !== 'OVERWORLD'); await boss(g); assert((await g.flags()).unbound_down);
+    for (const [flags, pick, map] of [[{ chapter7_done: true }, 'To the closed shelves.', 'lb_returns'], [{}, 'To the last page.', 'library_page']]) { await g.p.evaluate(f => Object.assign(hollowlight.party.game.flags, f), flags); await g.place('library', [8, 2], 'up'); await g.tap('z'); await g.talkTo('OVERWORLD', pick); await g.idle(); assert.equal((await g.at()).map, map); }
+  },
   async 'tale: Bram holds the gate'(g) {
     await g.start(); await g.idle(); await g.ready({ has_strider: true, chapter1_done: true, met_ottoline: true, has_airship: true });
     await g.place('fern_inn', [6, 8], 'left'); await g.tap('z'); await g.talk('"You have the wrong man."'); assert(await g.p.evaluate(() => hollowlight.overworld.canEnter(5, 8)), 'Ilse should have left');
     await g.place('ember_inn', [7, 7], 'right'); await g.tap('z'); await g.talk(); assert((await g.flags()).bram_2);
     await g.p.evaluate(() => { Math.random = () => .9; }); await g.place('world', await g.spot('oathkeep')); await g.walk(...await g.spot('oathkeep', 0, 0)); assert.equal((await g.at()).map, 'oathkeep');
-    for (const [at, f] of [[[3, 12], 'left'], [[17, 9], 'right'], [[17, 3], 'right']]) { await g.place('oathkeep', at, f); await g.tap('z'); await g.talk(); }
+    for (const [map, at, f] of [['oathkeep', [3, 12], 'left'], ['ok_cistern', [3, 2], 'left'], ['ok_barracks', [20, 6], 'right']]) { await g.place(map, at, f); await g.tap('z'); await g.talk(); }
     await g.place('oathkeep', [9, 3], 'up'); await g.tap('z'); await g.talk(); await g.shot('oathkeep'); await g.walk(10, 7, async () => await g.state() !== 'OVERWORLD'); await g.p.evaluate(() => { const s = hollowlight.db.enemies.sentinel.stats; s.str = s.mag = 1; s.spd = 60; }); await g.talkTo('BATTLE');
     await g.turnOf('Bram'); await g.shot('trial_bram'); for (let i = 0; i < 20 && await g.state() === 'BATTLE' && !(await g.p.evaluate(() => hollowlight.battle.peek().ending)); i++) { if (await g.p.evaluate(() => !!hollowlight.battle.peek().menu)) await g.choose('Defend'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu || hollowlight.battle.peek().ending); }
     assert.equal(await g.p.evaluate(() => hollowlight.battle.peek().ending), 'victory'); await g.fight(); await g.talk('"Leave it empty."'); const f = await g.flags(); assert(f.chapter6_done); assert(!(await g.p.evaluate(() => hollowlight.party.game.items.bent_plate)));
@@ -253,7 +281,7 @@ const SCENARIOS = {
     await visit('fern_magic', '"It says it will rain."'); await visit('ember_magic'); await g.p.evaluate(() => { Math.random = () => .9; });
     await g.place('world', await g.spot('library')); await g.walk(...await g.spot('library', 0, 0)); assert.equal((await g.at()).map, 'library');
     for (const [x, y] of [[3, 6], [16, 9], [5, 12]]) { await g.walk(x, y); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Close the book.'); } await g.shot('library');
-    await g.walk(8, 2); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); await g.idle(); assert.equal((await g.at()).map, 'library_page');
+    await g.walk(8, 2); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); await g.idle(); assert.equal((await g.at()).map, 'lb_returns'); await g.place('lb_bindery', [12, 8], 'up'); await g.walk(12, 4); await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(() => hollowlight.overworld.peek().map === 'library_page'); await g.p.keyboard.up('ArrowUp'); await g.idle();
     await g.p.evaluate(() => { hollowlight.db.enemies.lastpage.stats.hp = 30; }); await g.walk(7, 7, async () => await g.state() !== 'OVERWORLD'); await g.talkTo('BATTLE'); await g.fight(); await g.talk('"We write it together."'); assert.equal(await g.p.evaluate(() => hollowlight.party.commandOf(hollowlight.party.game.party[3]).name), 'Four Hands'); assert((await g.flags()).chapter7_done);
   },
   async 'tale: Rewrite holds off the ending'(g) {

@@ -1,0 +1,211 @@
+{
+  "id": "cold",
+  "start": [
+    {
+      "goto": "start"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "text": [
+        "It is very quiet."
+      ]
+    },
+    "ice_sign": {
+      "text": [
+        "CISTERN. In winter, the garrison crossed the ice by holding on to each other. It is a good deal easier on your own: pick a direction, and go until something stops you."
+      ]
+    },
+    "coat": {
+      "text": [
+        "A coat on a stand, frozen stiff. The sleeves are held out a little from the sides, as if somebody had just been helped out of it."
+      ]
+    },
+    "roll": {
+      "text": [
+        "The roll. Forty-one names have a neat line through them: left by the gate, in the storm. Somebody has written \"GOOD\" next to every one.",
+        "The forty-second says \"Bram\". It has no line. It has been called every morning for six years."
+      ]
+    },
+    "muster_before": {
+      "text": [
+        "The coats on the stands are empty. The ones at the end of the room are not.",
+        "They have frozen together into one great heap, and it is standing at attention. It has six faces, and one voice.",
+        "\"ROLL CALL\", it says."
+      ]
+    },
+    "muster_after": {
+      "text": [
+        "\"Forty-two?\" says the heap. It is hardly a voice any more."
+      ],
+      "goto": "muster_2"
+    },
+    "muster_2": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "Here. Sorry that I am late."
+      ],
+      "goto": "muster_3"
+    },
+    "muster_3": {
+      "text": [
+        "Six faces close their eyes. All of the coats come apart at once, and slide down into a heap of wet wool.",
+        "Bram hangs them up again, one at a time. Nobody hurries him."
+      ]
+    },
+    "latch": {
+      "text": [
+        "A grate, with a wire running from it under the floor. Two wires, in fact: one to each of the brass plates."
+      ]
+    },
+    "push_sign": {
+      "text": [
+        "STAFF ONLY. Trolleys go on the plates. Trolleys can be pushed. Trolleys can not be pulled, reasoned with, or climbed.",
+        "If you have got one stuck in a corner, pull the cord, and the library will pretend that it did not see."
+      ]
+    },
+    "reset_lb_returns": {
+      "text": [
+        "A cord, marked PUT EVERYTHING BACK."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "re_1"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "reset_lb_reshelving": {
+      "text": [
+        "A cord, marked PUT EVERYTHING BACK."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "re_2"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "re_1": {
+      "text": [
+        "The lights go out. There is a great deal of rumbling. The lights come on."
+      ],
+      "sfx": "guard",
+      "travel": {
+        "map": "lb_returns",
+        "at": [
+          5,
+          10
+        ],
+        "facing": "up"
+      }
+    },
+    "re_2": {
+      "text": [
+        "The lights go out. There is a great deal of rumbling. The lights come on."
+      ],
+      "sfx": "guard",
+      "travel": {
+        "map": "lb_reshelving",
+        "at": [
+          6,
+          12
+        ],
+        "facing": "up"
+      }
+    },
+    "leave": {
+      "text": [
+        "They leave it alone."
+      ]
+    },
+    "draft_sign": {
+      "text": [
+        "EARLY DRAFTS. Nothing on these shelves ever happened. Please do not feed them."
+      ]
+    },
+    "draft_0": {
+      "text": [
+        "\"Draft 12. There are five of them. The fifth one is Osric, and he has brought soup.\"",
+        "It is a very happy book, and nothing happens in it at all."
+      ]
+    },
+    "draft_1": {
+      "text": [
+        "\"Draft 88. In this one, Biscuit can fly.\"",
+        "Somebody has written in the margin: \"It is unkind to the other birds. Take it out.\""
+      ]
+    },
+    "draft_2": {
+      "text": [
+        "\"Draft 140. The lamplighter turns round at the river, and goes home for his gloves.\"",
+        "There are three hundred more pages. All of them are about gloves. It seems to be the only one where everybody lives."
+      ]
+    },
+    "draft_3": {
+      "text": [
+        "\"Draft 203. Sable says what she means.\" There is one page."
+      ],
+      "goto": "draft_3b"
+    },
+    "draft_3b": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "I call that lazy writing."
+      ]
+    },
+    "draft_4": {
+      "text": [
+        "\"Draft 271. They get as far as the stairs, and one of them says: is it not odd, that she always knows?\"",
+        "The rest has been cut out, with small, neat scissors. Maeve puts it back on the shelf without a word."
+      ]
+    },
+    "draft_5": {
+      "text": [
+        "\"Draft 300. They stop, and read this, and one of them looks behind them.\"",
+        "They look behind them."
+      ]
+    },
+    "binder": {
+      "text": [
+        "A binder's notebook. \"It came back again today. I told it what I tell all of them: no ending, no cover. It said that it would find its own.\"",
+        "\"It asked how long my story was.\""
+      ]
+    },
+    "unb_before": {
+      "text": [
+        "There is a book lying open on the floor of the bindery. It is the size of a cart. Nobody has written on the last half of it.",
+        "It gets up. It has legs for it. Down the middle, where the stitching ought to be, it licks its teeth."
+      ]
+    },
+    "unb_after": {
+      "text": [
+        "It falls shut. Maeve kneels down, and threads a needle, and sews up the spine, quite gently, with the thread from her own sleeve."
+      ],
+      "goto": "unb_2"
+    },
+    "unb_2": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": [
+        "\"And then it was allowed to rest.\" There. It only wanted one line."
+      ],
+      "goto": "unb_3"
+    },
+    "unb_3": {
+      "text": [
+        "Somewhere over their heads, the pen has stopped again. This time, it is listening."
+      ]
+    }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "id": "lb_drafts",
+  "name": "The Library, Early Drafts",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#605888"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [2, 18]
+    },
+    {
+      "type": "stairsup",
+      "at": [28, 3]
+    },
+    {
+      "type": "sign",
+      "at": [4, 15],
+      "dialogue": "cold#draft_sign"
+    },
+    {
+      "type": "lectern",
+      "at": [8, 14],
+      "dialogue": "cold#draft_0"
+    },
+    {
+      "type": "lectern",
+      "at": [4, 5],
+      "dialogue": "cold#draft_1"
+    },
+    {
+      "type": "lectern",
+      "at": [15, 5],
+      "dialogue": "cold#draft_2"
+    },
+    {
+      "type": "lectern",
+      "at": [19, 13],
+      "dialogue": "cold#draft_3"
+    },
+    {
+      "type": "lectern",
+      "at": [26, 15],
+      "dialogue": "cold#draft_4"
+    },
+    {
+      "type": "lectern",
+      "at": [24, 4],
+      "dialogue": "cold#draft_5"
+    },
+    {
+      "type": "tomes",
+      "at": [10, 17]
+    },
+    {
+      "type": "tomes",
+      "at": [6, 19]
+    },
+    {
+      "type": "tomes",
+      "at": [7, 3]
+    },
+    {
+      "type": "tomes",
+      "at": [2, 8]
+    },
+    {
+      "type": "tomes",
+      "at": [13, 8]
+    },
+    {
+      "type": "tomes",
+      "at": [18, 8]
+    },
+    {
+      "type": "tomes",
+      "at": [17, 16]
+    },
+    {
+      "type": "tomes",
+      "at": [21, 18]
+    },
+    {
+      "type": "tomes",
+      "at": [24, 18]
+    },
+    {
+      "type": "tomes",
+      "at": [22, 13]
+    },
+    {
+      "type": "tomes",
+      "at": [26, 6]
+    },
+    {
+      "type": "candles",
+      "at": [12, 13]
+    },
+    {
+      "type": "candles",
+      "at": [9, 9]
+    },
+    {
+      "type": "candles",
+      "at": [29, 12]
+    },
+    {
+      "type": "chest",
+      "at": [2, 3],
+      "item": "ribbon_rapier",
+      "count": 1,
+      "flag": "chest_ld1"
+    },
+    {
+      "type": "chest",
+      "at": [20, 4],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_ld2"
+    },
+    {
+      "type": "chest",
+      "at": [29, 19],
+      "item": "bookmark",
+      "count": 1,
+      "flag": "chest_ld3"
+    },
+    {
+      "type": "chest",
+      "at": [12, 19],
+      "item": "sunherb",
+      "count": 5,
+      "flag": "chest_ld4"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 18],
+      "to": {
+        "map": "lb_returns",
+        "at": [6, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [28, 3],
+      "to": {
+        "map": "lb_reshelving",
+        "at": [6, 12],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "tower",
+      "groups": [
+        [
+          "desk_light",
+          "desk_light"
+        ],
+        [
+          "bookmoth",
+          "bookmoth",
+          "pagewing"
+        ],
+        [
+          "desk_light",
+          "hushguard"
+        ],
+        [
+          "shelfback"
+        ],
+        [
+          "blotgloop",
+          "blotgloop"
+        ],
+        [
+          "spinethorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSggggggggSSSSSSSSSSSSSgggggggSS",
+    "SSggggggggSSgggggggggSSgggggggSS",
+    "SSggggggggSSgggggggggSSgggggggSS",
+    "SSgggggggggggggggggggSSgggggggSS",
+    "SSgggggggggggggggggggSSgggggggSS",
+    "SSggggggggSSgggggggggSSgggggggSS",
+    "SSggggggggSSgggggggggSSSSSggSSSS",
+    "SSSSSggSSSSSSSSSSSSSSSSSSSggSSSS",
+    "SSSSSggSSSSSSSSSSSSSSSSSSSggSSSS",
+    "SSSSSggSSSSSSSSSggggggggggggggSS",
+    "SSgggggggggggSSSggggggggggggggSS",
+    "SSgggggggggggSSSggggggggggggggSS",
+    "SSgggggggggggSSSggggggggggggggSS",
+    "SSggggggggggggggggggggggggggggSS",
+    "SSggggggggggggggggggggggggggggSS",
+    "SSgggggggggggSSSggggggggggggggSS",
+    "SSgggggggggggSSSggggggggggggggSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

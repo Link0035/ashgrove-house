@@ -1,0 +1,211 @@
+{
+  "id": "lb_returns",
+  "name": "The Library, Returns",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#746c98"
+    }
+  ],
+  "lantern": 64,
+  "push": {
+    "type": "trolley",
+    "flag": "lb_1",
+    "at": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        8
+      ]
+    ],
+    "plates": [
+      [
+        7,
+        6
+      ],
+      [
+        7,
+        4
+      ]
+    ]
+  },
+  "props": [
+    {
+      "type": "barrel",
+      "at": [
+        4,
+        5
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        5,
+        5
+      ]
+    },
+    {
+      "type": "barrel",
+      "at": [
+        5,
+        7
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        3,
+        8
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        8,
+        8
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        2,
+        9
+      ]
+    },
+    {
+      "type": "barrel",
+      "at": [
+        6,
+        9
+      ]
+    },
+    {
+      "type": "plate",
+      "at": [
+        7,
+        6
+      ]
+    },
+    {
+      "type": "plate",
+      "at": [
+        7,
+        4
+      ]
+    },
+    {
+      "type": "grate",
+      "at": [
+        6,
+        3
+      ],
+      "dialogue": "cold#latch",
+      "if": {
+        "lb_1": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [
+        6,
+        2
+      ]
+    },
+    {
+      "type": "stairsdown",
+      "at": [
+        5,
+        11
+      ]
+    },
+    {
+      "type": "cord",
+      "at": [
+        6,
+        10
+      ]
+    },
+    {
+      "type": "sign",
+      "at": [
+        4,
+        10
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [
+        5,
+        11
+      ],
+      "to": {
+        "map": "library",
+        "at": [
+          9,
+          2
+        ],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [
+        6,
+        2
+      ],
+      "to": {
+        "map": "lb_drafts",
+        "at": [
+          3,
+          18
+        ],
+        "facing": "up"
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSS",
+    "SSSSSSSSSSS",
+    "SSSSSSgSSSS",
+    "SSSSSSgSSSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSSSSgSSSSS",
+    "SSSSSgSSSSS",
+    "SSSSSSSSSSS",
+    "SSSSSSSSSSS"
+  ],
+  "spots": [
+    {
+      "at": [
+        6,
+        10
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "dialogue": "cold#reset_lb_returns"
+    },
+    {
+      "at": [
+        4,
+        10
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "dialogue": "cold#push_sign"
+    }
+  ]
+}

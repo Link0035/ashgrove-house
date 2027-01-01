@@ -1,0 +1,216 @@
+{
+  "id": "ok_cistern",
+  "name": "Oathkeep, the Frozen Cistern",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#6c84b0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "icepillar",
+      "at": [5, 6]
+    },
+    {
+      "type": "icepillar",
+      "at": [7, 7]
+    },
+    {
+      "type": "chest",
+      "at": [9, 7],
+      "item": "goldherb",
+      "count": 1,
+      "flag": "chest_oc1"
+    },
+    {
+      "type": "icepillar",
+      "at": [10, 7]
+    },
+    {
+      "type": "icepillar",
+      "at": [3, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [6, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [8, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [10, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [12, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [4, 9]
+    },
+    {
+      "type": "icepillar",
+      "at": [7, 9]
+    },
+    {
+      "type": "icepillar",
+      "at": [1, 10]
+    },
+    {
+      "type": "icepillar",
+      "at": [8, 10]
+    },
+    {
+      "type": "icepillar",
+      "at": [13, 10]
+    },
+    {
+      "type": "icepillar",
+      "at": [6, 11]
+    },
+    {
+      "type": "icepillar",
+      "at": [10, 11]
+    },
+    {
+      "type": "icepillar",
+      "at": [1, 12]
+    },
+    {
+      "type": "icepillar",
+      "at": [2, 12]
+    },
+    {
+      "type": "icepillar",
+      "at": [3, 12]
+    },
+    {
+      "type": "icepillar",
+      "at": [4, 12]
+    },
+    {
+      "type": "icepillar",
+      "at": [7, 12]
+    },
+    {
+      "type": "icepillar",
+      "at": [1, 13]
+    },
+    {
+      "type": "icepillar",
+      "at": [7, 13]
+    },
+    {
+      "type": "chest",
+      "at": [9, 13],
+      "item": "skate_boots",
+      "count": 1,
+      "flag": "chest_oc2"
+    },
+    {
+      "type": "icepillar",
+      "at": [11, 14]
+    },
+    {
+      "type": "stairsup",
+      "at": [8, 18]
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 2]
+    },
+    {
+      "type": "sign",
+      "at": [11, 16],
+      "dialogue": "cold#ice_sign"
+    },
+    {
+      "type": "firewood",
+      "at": [2, 2],
+      "dialogue": "bram#wood2",
+      "if": {
+        "wood_2": false
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [8, 18],
+      "to": {
+        "map": "oathkeep",
+        "at": [18, 2],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 2],
+      "to": {
+        "map": "ok_stores",
+        "at": [2, 20],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "snow",
+      "groups": [
+        [
+          "oathless",
+          "grave_candle"
+        ],
+        [
+          "grave_candle",
+          "grave_candle"
+        ],
+        [
+          "belfry_bat",
+          "oathless"
+        ],
+        [
+          "tombback"
+        ],
+        [
+          "ironthorn",
+          "vowgloop"
+        ],
+        [
+          "shroudmoth",
+          "shroudmoth"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSggggggSSSSSSS",
+    "SSggggggSSSSSSS",
+    "SSggggggSSSSSSS",
+    "SSSSgSSSSSSSSSS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiS",
+    "SSSSSSSSSSSSgSS",
+    "SSSSSSSSggggggS",
+    "SSSSSSSSggggggS",
+    "SSSSSSSSggggggS",
+    "SSSSSSSSSSSSSSS"
+  ]
+}

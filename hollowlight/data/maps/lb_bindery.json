@@ -1,0 +1,185 @@
+{
+  "id": "lb_bindery",
+  "name": "The Library, the Bindery",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585080"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [2, 17]
+    },
+    {
+      "type": "stairsup",
+      "at": [12, 3]
+    },
+    {
+      "type": "savelamp",
+      "at": [9, 14],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "table",
+      "at": [16, 15]
+    },
+    {
+      "type": "scales",
+      "at": [17, 15],
+      "offset": [0, -9]
+    },
+    {
+      "type": "tomes",
+      "at": [5, 14]
+    },
+    {
+      "type": "tomes",
+      "at": [19, 14]
+    },
+    {
+      "type": "tomes",
+      "at": [13, 17]
+    },
+    {
+      "type": "tomes",
+      "at": [8, 3]
+    },
+    {
+      "type": "tomes",
+      "at": [15, 3]
+    },
+    {
+      "type": "lectern",
+      "at": [20, 17],
+      "dialogue": "cold#binder"
+    },
+    {
+      "type": "candles",
+      "at": [8, 10]
+    },
+    {
+      "type": "candles",
+      "at": [16, 10]
+    },
+    {
+      "type": "chest",
+      "at": [3, 5],
+      "item": "unfinished_staff",
+      "count": 1,
+      "flag": "chest_lb_1"
+    },
+    {
+      "type": "chest",
+      "at": [21, 5],
+      "item": "paper_robe",
+      "count": 1,
+      "flag": "chest_lb_2"
+    },
+    {
+      "type": "chest",
+      "at": [22, 18],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_lb_3"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 17],
+      "to": {
+        "map": "lb_reshelving",
+        "at": [4, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 3],
+      "to": {
+        "map": "library_page",
+        "at": [7, 10],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 9],
+      "size": [9, 1],
+      "if": {
+        "unbound_down": false
+      },
+      "before": "cold#unb_before",
+      "after": "cold#unb_after",
+      "flag": "unbound_down",
+      "battle": {
+        "enemies": [
+          "unbound"
+        ],
+        "backdrop": "tower",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.025,
+      "backdrop": "tower",
+      "groups": [
+        [
+          "desk_light",
+          "desk_light"
+        ],
+        [
+          "bookmoth",
+          "bookmoth",
+          "pagewing"
+        ],
+        [
+          "desk_light",
+          "hushguard"
+        ],
+        [
+          "shelfback"
+        ],
+        [
+          "blotgloop",
+          "blotgloop"
+        ],
+        [
+          "spinethorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSgggggggggSSSSSSSS",
+    "SSSSSSSSgggggggggSSSSSSSS",
+    "SSggggSSgggggggggSSggggSS",
+    "SSggggSSgggggggggSSggggSS",
+    "SSgggggggggggggggggggggSS",
+    "SSggggSSgggggggggSSggggSS",
+    "SSggggSSgggggggggSSggggSS",
+    "SSSSSSSSgggggggggSSSSSSSS",
+    "SSSSSSSSgggggggggSSSSSSSS",
+    "SSSSSSSSgggggggggSSSSSSSS",
+    "SSgggggggggggggggggggggSS",
+    "SSgggggggggggggggggggggSS",
+    "SSgggggggggggggggggggggSS",
+    "SSgggggggggggggggggggggSS",
+    "SSgggggggggggggggggggggSS",
+    "SSgggggggggggggggggggggSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

@@ -50,5 +50,6 @@
   "kilnwall": {"char": "B", "solid": true},
   "millfloor": {"char": "u"},
   "millbed": {"char": "v"},
-  "millwall": {"char": "U", "solid": true}
+  "millwall": {"char": "U", "solid": true},
+  "ice": {"char": "i", "blend": ["ice"]}
 }

@@ -17,7 +17,7 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
 const TROT = 4, GALLOP = 8;
 
-let map, hero, npcs, trail, twin = null, staged = false, bumpWait = 0, banner = 0, gloom = null, safeSteps = 0, pending = null;
+let map, hero, npcs, trail, twin = null, blocks = [], staged = false, bumpWait = 0, banner = 0, gloom = null, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
 
 // ---- moving things ----
@@ -35,7 +35,8 @@ const found = (list, x, y, size) => list.find(r => check(r.if) && covers(r, x, y
 /** People come and go with the story, as scenery does. */
 const present = n => check(n.def.if);
 const npcAt = (x, y) => npcs.find(n => n.x === x && n.y === y && present(n));
-export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check, game.ride) && !npcAt(x, y) && !shipAt(x, y);
+export const canEnter = (x, y) => !isSolid(map, x, y, PROPS, check, game.ride) && !npcAt(x, y) && !shipAt(x, y) && !blockAt(x, y);
+const blockAt = (x, y) => blocks.find(b => b.x === x && b.y === y);
 /** The tile the airship is moored on, or null. */
 const mooring = () => (map.airship && game.flags.has_airship ? game.airship || map.airship : null);
 const shipAt = (x, y) => { const s = mooring(); return !!s && s[0] === x && s[1] === y; };
@@ -60,11 +61,12 @@ export function enterMap(id, at, facing) {
   trail = game.party.slice(1).map(() => makeActor(null, at, facing));
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
   twin = map.twin ? makeActor(null, map.twin.at, map.twin.axis === 'xy' ? MIRRORED[facing] || facing : facing) : null;
+  blocks = map.push && !game.flags[map.push.flag] ? map.push.at.map(at => makeActor(null, at, 'down')) : [];                 // solved rooms have been tidied
   banner = 150; safeSteps = 4; gloom = gloomAt(map, ...at); remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
 }
 /** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
 export function stage({ map: id, at, cast = [] }) {
-  staged = true; twin = null; map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
+  staged = true; twin = null; blocks = []; map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
   npcs = [...map.npcs.filter(n => !cast.some(c => c[0] === n.sprite)).map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n })), ...cast.map(([who, x, y, facing = 'down']) => Object.assign(makeActor(who, [x, y], facing), { def: {} }))];
 }
 function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: hero.facing }; }
@@ -73,6 +75,15 @@ function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: 
 const stateOf = p => p.state?.find(s => check(s.if))?.state || '';
 /** The way the belt on this tile runs, or nothing. A belt carries the party along until it ends. */
 const beltAt = (x, y) => { const p = map.props.find(p => p.type === 'belt' && p.at[0] === x && p.at[1] === y && check(p.if)); return p && stateOf(p); };
+const onIce = (x, y) => tileAt(map, x, y)?.name === 'ice';
+/** What moves the party on without being asked: a belt, or ice, which keeps it going until something is in the way. */
+const carriedBy = (x, y) => beltAt(x, y) || (onIce(x, y) ? hero.facing : null);
+/** Trolleys can be pushed, never pulled. Once every plate has one, they lock, and the map's flag is set. */
+function shove(b, dir) {
+  const x = b.x + DIRS[dir][0], y = b.y + DIRS[dir][1], { flag, plates } = map.push;
+  if (game.flags[flag] || !canEnter(x, y) || map.triggers.some(t => covers(t, x, y))) return;
+  step(b, dir); sfx('bump'); if (plates.every(([i, j]) => blockAt(i, j))) { game.flags[flag] = true; sfx('chest'); }
+}
 /** A mirror room: the reflection takes every step the other way round (left for right, and with "axis": "xy" also up for down). */
 const MIRRORED = { left: 'right', right: 'left', up: 'down', down: 'up' };
 function reflect(dir) {
@@ -84,12 +95,13 @@ function reflect(dir) {
 function moveHero() {
   const fast = input.held('b'), speed = game.ride === 'bird' ? (fast ? GALLOP : TROT) : fast ? RUN : WALK;
   if (slide(hero, speed) && arrive()) return;
-  trail.forEach(t => slide(t, speed)); if (twin) slide(twin, speed);
+  trail.forEach(t => slide(t, speed)); if (twin) slide(twin, speed); blocks.forEach(b => slide(b, speed)); if (onIce(hero.x, hero.y)) hero.phase = 0;
   if (hero.moving) return;
-  const belt = beltAt(hero.x, hero.y), pushed = belt && canEnter(hero.x + DIRS[belt][0], hero.y + DIRS[belt][1]), dir = pushed ? belt : input.dir();
+  const belt = carriedBy(hero.x, hero.y), pushed = belt && canEnter(hero.x + DIRS[belt][0], hero.y + DIRS[belt][1]), dir = pushed ? belt : input.dir();
   if (!dir) { hero.phase = 0; trail.forEach(t => { t.phase = 0; }); bumpWait = 0; return; }
   hero.facing = dir;
   const [dx, dy] = DIRS[dir];
+  if (blockAt(hero.x + dx, hero.y + dy)) shove(blockAt(hero.x + dx, hero.y + dy), dir);
   if (!canEnter(hero.x + dx, hero.y + dy)) { hero.phase = 0; if (--bumpWait <= 0) { sfx('bump'); bumpWait = 24; } return; }
   // followers step into the tile the one ahead is leaving
   let ahead = { x: hero.x, y: hero.y };
@@ -120,7 +132,7 @@ function arrive() {
     banner = 150; sfx('fall'); const flag = `seen_${gloom.id}`;
     if (!game.flags[flag]) { game.flags[flag] = true; if (!game.ride) safeSteps = 3; hero.phase = 0; machine.push(State.DIALOGUE, { lines: gloom.text }); return true; }
   }
-  if (beltAt(hero.x, hero.y)) return false;                    // no ambush while being carried
+  if (carriedBy(hero.x, hero.y)) return false;                    // no ambush while being carried
   if (game.ride) return false;                                 // nothing can catch a strider
   if (safeSteps > 0) { safeSteps--; return false; }
   if (gloom) { if (Math.random() >= gloom.rate) return false; startBattle(gloomBattle(gloom)); return true; }
@@ -221,6 +233,7 @@ function drawMap(c) {
   const actor = (a, id, nudge) => sprites.push([a.py + 15 + nudge, () => { if (game.ride === 'bird') { rider(a, id, a.px - cam.x, a.py - cam.y); return; } c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(a.px - cam.x + 3, a.py - cam.y + 13, 10, 3); drawActor(c, id, a.facing, a.phase, a.px - cam.x, a.py - cam.y - 9); }]);
   npcs.filter(present).forEach(n => actor(n, n.sprite, 0));
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
+  for (const b of blocks) { const cv = propCanvas({ type: map.push.type }); sprites.push([b.py + 14.5, () => c.drawImage(cv, b.px - cam.x + ((TILE - cv.width) >> 1), b.py - cam.y + TILE - cv.height)]); }
   if (twin) sprites.push([twin.py + 15, () => { c.globalAlpha = .75; drawActor(c, db.characters[game.party[0].id].sprite, twin.facing, twin.phase, twin.px - cam.x, twin.py - cam.y - 9); c.globalAlpha = 1; }]);
   if (!staged) actor(hero, db.characters[game.party[0].id].sprite, 0);
   sprites.sort((a, b) => a[0] - b[0]).forEach(s => s[1]());
@@ -283,5 +296,5 @@ export const overworld = {
   },
   canEnter,
   /** Read-only view for tests and debugging. */
-  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], mooring: mooring() }),
+  peek: () => ({ map: map.id, x: hero.x, y: hero.y, moving: hero.moving, facing: hero.facing, ride: game.ride, twin: twin && [twin.x, twin.y], blocks: blocks.map(b => [b.x, b.y]), mooring: mooring() }),
 };

@@ -100,7 +100,7 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 159: 18 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 105 regular ones. The regular ones are 7 designs in 15 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 161: 20 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 105 regular ones. The regular ones are 7 designs in 15 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## The three continents
 
@@ -118,6 +118,8 @@ The story begins on the western continent and ends on the eastern one, which is 
 The words for these two are in `works.json`, and their guardians in `tools/masters.mjs`. A `belt` prop runs the way its `state` says (`up`, `down`, `left` or `right`). A map with `"twin": {"at", "axis": "x" or "xy", "flag", "seals": [yours, the reflection's]}` is a mirror room; `flag` is set when both stand on their seals.
 
 **The stilled mill**, near the weaving town of Millrace, comes before the airship and has six floors: the yard, the Sluice Halls (one river for three basins: a full one floats its boards, an empty one can be walked), the Weaving Floor (every cord swaps red cloth for blue), the Drying Loft (mind the hole), three brakes under the wheel, and the Wheel Pit, with two bosses (`tools/mill.mjs`) and seventeen chests. Millrace and the mill were added after the west was finished: `LATER` in `tools/build-world.mjs` holds their places and roads. A chapter's `passed` flag in `story.json` keeps older saves that are already further on from being sent back.
+
+**Oathkeep and the library** go down as well. Under Oathkeep are two floors of ice and the old barracks (`ok_*`), which hold two of the three loads of wood and the Muster. Behind the library's three bolts are two trolley rooms, the Early Drafts and the Bindery (`lb_*`), with the Unbound. Their words are in `data/dialogues/cold.json`. Two things are new for maps: on the tile `ice` (`i`) the party keeps going until something stops it, and `"push": {"type": "trolley", "flag": "...", "at": [[x, y]], "plates": [[x, y]]}` puts things in a room that can be pushed but not pulled. The flag is set once every plate has one. Give such a room a cord that sends the party back to its entrance, which puts everything back.
 
 **The glassworks**, outside Glassford, has five floors: a yard, the Cooling Halls (turn mirrors until daylight reaches the door), the Mirror Gallery (only an honest mirror lets you through), the Sand Cellars (three levers, one right order) and the Great Furnace, with two bosses (`tools/glassworks.mjs`) and eleven chests. The Spire stays shut until its lantern has clear glass.
 

@@ -1,0 +1,255 @@
+{
+  "id": "lb_reshelving",
+  "name": "The Library, Reshelving",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#746c98"
+    }
+  ],
+  "lantern": 64,
+  "push": {
+    "type": "trolley",
+    "flag": "lb_2",
+    "at": [
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        7
+      ]
+    ],
+    "plates": [
+      [
+        2,
+        11
+      ],
+      [
+        8,
+        9
+      ]
+    ]
+  },
+  "props": [
+    {
+      "type": "crate",
+      "at": [
+        7,
+        4
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        2,
+        5
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        9,
+        5
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        7,
+        6
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        8,
+        6
+      ]
+    },
+    {
+      "type": "barrel",
+      "at": [
+        4,
+        8
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        5,
+        8
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        8,
+        8
+      ]
+    },
+    {
+      "type": "barrel",
+      "at": [
+        6,
+        9
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        7,
+        10
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        10,
+        10
+      ]
+    },
+    {
+      "type": "crate",
+      "at": [
+        3,
+        11
+      ]
+    },
+    {
+      "type": "barrel",
+      "at": [
+        4,
+        11
+      ]
+    },
+    {
+      "type": "plate",
+      "at": [
+        2,
+        11
+      ]
+    },
+    {
+      "type": "plate",
+      "at": [
+        8,
+        9
+      ]
+    },
+    {
+      "type": "grate",
+      "at": [
+        4,
+        3
+      ],
+      "dialogue": "cold#latch",
+      "if": {
+        "lb_2": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [
+        4,
+        2
+      ]
+    },
+    {
+      "type": "stairsdown",
+      "at": [
+        6,
+        13
+      ]
+    },
+    {
+      "type": "cord",
+      "at": [
+        7,
+        12
+      ]
+    },
+    {
+      "type": "sign",
+      "at": [
+        5,
+        12
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [
+        6,
+        13
+      ],
+      "to": {
+        "map": "lb_drafts",
+        "at": [
+          28,
+          4
+        ],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [
+        4,
+        2
+      ],
+      "to": {
+        "map": "lb_bindery",
+        "at": [
+          3,
+          17
+        ],
+        "facing": "up"
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSS",
+    "SSSSSSSSSSSSS",
+    "SSSSgSSSSSSSS",
+    "SSSSgSSSSSSSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSSSSSgSSSSSS",
+    "SSSSSSgSSSSSS",
+    "SSSSSSSSSSSSS",
+    "SSSSSSSSSSSSS"
+  ],
+  "spots": [
+    {
+      "at": [
+        7,
+        12
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "dialogue": "cold#reset_lb_reshelving"
+    },
+    {
+      "at": [
+        5,
+        12
+      ],
+      "size": [
+        1,
+        1
+      ],
+      "dialogue": "cold#push_sign"
+    }
+  ]
+}

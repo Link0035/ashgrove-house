@@ -1,0 +1,234 @@
+{
+  "id": "ok_stores",
+  "name": "Oathkeep, the Lower Stores",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#6c84b0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "icepillar",
+      "at": [7, 6]
+    },
+    {
+      "type": "chest",
+      "at": [1, 7],
+      "item": "spark_dust",
+      "count": 3,
+      "flag": "chest_os1"
+    },
+    {
+      "type": "icepillar",
+      "at": [8, 7]
+    },
+    {
+      "type": "icepillar",
+      "at": [14, 7]
+    },
+    {
+      "type": "icepillar",
+      "at": [6, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [8, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [10, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [13, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [17, 8]
+    },
+    {
+      "type": "icepillar",
+      "at": [4, 9]
+    },
+    {
+      "type": "icepillar",
+      "at": [12, 9]
+    },
+    {
+      "type": "icepillar",
+      "at": [3, 10]
+    },
+    {
+      "type": "icepillar",
+      "at": [8, 10]
+    },
+    {
+      "type": "icepillar",
+      "at": [12, 10]
+    },
+    {
+      "type": "icepillar",
+      "at": [1, 11]
+    },
+    {
+      "type": "chest",
+      "at": [6, 11],
+      "item": "garrison_greatcoat",
+      "count": 1,
+      "flag": "chest_os2"
+    },
+    {
+      "type": "icepillar",
+      "at": [3, 12]
+    },
+    {
+      "type": "icepillar",
+      "at": [1, 13]
+    },
+    {
+      "type": "icepillar",
+      "at": [10, 13]
+    },
+    {
+      "type": "icepillar",
+      "at": [1, 14]
+    },
+    {
+      "type": "icepillar",
+      "at": [5, 14]
+    },
+    {
+      "type": "icepillar",
+      "at": [7, 14]
+    },
+    {
+      "type": "icepillar",
+      "at": [10, 14]
+    },
+    {
+      "type": "icepillar",
+      "at": [14, 14]
+    },
+    {
+      "type": "icepillar",
+      "at": [15, 14]
+    },
+    {
+      "type": "icepillar",
+      "at": [15, 15]
+    },
+    {
+      "type": "icepillar",
+      "at": [5, 16]
+    },
+    {
+      "type": "icepillar",
+      "at": [12, 16]
+    },
+    {
+      "type": "icepillar",
+      "at": [15, 16]
+    },
+    {
+      "type": "stairsup",
+      "at": [1, 20]
+    },
+    {
+      "type": "stairsdown",
+      "at": [17, 2]
+    },
+    {
+      "type": "barrel",
+      "at": [6, 18]
+    },
+    {
+      "type": "crate",
+      "at": [6, 20]
+    },
+    {
+      "type": "coatstand",
+      "at": [12, 2],
+      "dialogue": "cold#coat"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [1, 20],
+      "to": {
+        "map": "ok_cistern",
+        "at": [7, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [17, 2],
+      "to": {
+        "map": "ok_barracks",
+        "at": [3, 16],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "snow",
+      "groups": [
+        [
+          "oathless",
+          "grave_candle"
+        ],
+        [
+          "grave_candle",
+          "grave_candle"
+        ],
+        [
+          "belfry_bat",
+          "oathless"
+        ],
+        [
+          "tombback"
+        ],
+        [
+          "ironthorn",
+          "vowgloop"
+        ],
+        [
+          "shroudmoth",
+          "shroudmoth"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSggggggS",
+    "SSSSSSSSSSSSggggggS",
+    "SSSSSSSSSSSSggggggS",
+    "SSSSSSSSSSSSSSSgSSS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SiiiiiiiiiiiiiiiiiS",
+    "SgSSSSSSSSSSSSSSSSS",
+    "SggggggSSSSSSSSSSSS",
+    "SggggggSSSSSSSSSSSS",
+    "SggggggSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSS"
+  ]
+}
