@@ -30,7 +30,7 @@
   "spots": [],
   "triggers": [
     {"kind": "cave", "at": [10, 15], "to": {"map": "world", "at": [58, 128], "facing": "down"}},
-    {"kind": "stairs", "at": [15, 2], "to": {"map": "cinder_depths", "at": [5, 13], "facing": "up"}}
+    {"kind": "stairs", "at": [15, 2], "to": {"map": "cinder_galleries", "at": [2, 16], "facing": "up"}}
   ],
   "encounters": [
     {

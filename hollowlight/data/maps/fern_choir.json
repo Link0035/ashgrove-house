@@ -1,0 +1,90 @@
+{
+  "id": "fern_choir",
+  "name": "The Choir",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#50588c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [13, 10],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [5, 10],
+      "item": "moth_veil",
+      "count": 1,
+      "flag": "chest_fc1"
+    },
+    {
+      "type": "chest",
+      "at": [13, 4],
+      "item": "sunherb",
+      "count": 2,
+      "flag": "chest_fc2"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [18, 6],
+      "size": [1, 2],
+      "to": {
+        "map": "fern_wood_4",
+        "at": [1, 6],
+        "facing": "right"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [8, 0],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_hollow",
+        "at": [8, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [7, 3],
+      "size": [4, 1],
+      "if": {
+        "chorister_down": false
+      },
+      "before": "deep#choir_before",
+      "after": "deep#choir_after",
+      "flag": "chorister_down",
+      "battle": {
+        "enemies": [
+          "chorister"
+        ],
+        "backdrop": "forest",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "TTTTTTTT..TTTTTTTTT",
+    "TTTTTTTT..TTTTTTTTT",
+    "TTTTT.TT..TT.TTTTTT",
+    "TTT..T,....T*,..TTT",
+    "TT,....*.,......,TT",
+    "TTTT.,......,..TTTT",
+    "TTT.....,.*....,...",
+    "TTT.,*.....,.......",
+    "TTT....,.....*,TTTT",
+    "TTT,....*.,.....TTT",
+    "TTT*..,......,..TTT",
+    "TT,T..T..,.*T..T,TT",
+    "TTTT.TTTTTT.TTTTTTT",
+    "TTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTT"
+  ]
+}

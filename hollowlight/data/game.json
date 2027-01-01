@@ -104,7 +104,20 @@
     "ml_looms",
     "ml_loft",
     "ml_under",
-    "ml_pit"
+    "ml_pit",
+    "cinder_galleries",
+    "cinder_works",
+    "fern_gate",
+    "fern_wood_1",
+    "fern_wood_2",
+    "fern_wood_3",
+    "fern_wood_4",
+    "fern_glade",
+    "fern_choir",
+    "light_t1",
+    "light_t2",
+    "light_t3",
+    "light_bell"
   ],
   "dialogues": [
     "osric",
@@ -124,7 +137,8 @@
     "hunts",
     "unlit",
     "glass",
-    "mill"
+    "mill",
+    "deep"
   ],
   "data": [
     "tiles",

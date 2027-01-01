@@ -1,0 +1,136 @@
+{
+  "id": "fern_wood_2",
+  "name": "The Singing Wood",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#58648c"
+    }
+  ],
+  "lantern": 64,
+  "spots": [
+    {
+      "at": [6, 2],
+      "size": [1, 1],
+      "dialogue": "deep#feather"
+    },
+    {
+      "at": [3, 7],
+      "size": [1, 1],
+      "dialogue": "deep#wing"
+    }
+  ],
+  "props": [
+    {
+      "type": "feather",
+      "at": [6, 2]
+    },
+    {
+      "type": "feather",
+      "at": [3, 7],
+      "state": [
+        {
+          "if": {},
+          "state": "wing"
+        }
+      ]
+    },
+    {
+      "type": "chest",
+      "at": [12, 9],
+      "item": "sunherb",
+      "count": 1,
+      "flag": "chest_fw1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [7, 0],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_wood_3",
+        "at": [8, 11],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [7, 12],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_wood_1",
+        "at": [8, 1],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [0, 5],
+      "size": [1, 2],
+      "to": {
+        "map": "fern_wood_1",
+        "at": [15, 6],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [16, 5],
+      "size": [1, 2],
+      "to": {
+        "map": "fern_wood_1",
+        "at": [1, 6],
+        "facing": "right"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "grass",
+        "tallgrass",
+        "flowers"
+      ],
+      "rate": 0.035,
+      "backdrop": "forest",
+      "groups": [
+        [
+          "hollybite",
+          "fernwing"
+        ],
+        [
+          "hollybite"
+        ],
+        [
+          "leafmoth"
+        ],
+        [
+          "mossgloop",
+          "glade_wisp"
+        ],
+        [
+          "bark_husk"
+        ],
+        [
+          "mossback"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "TTTTTTT..TTTTTTTT",
+    "TTTTTTT..TTTTTTTT",
+    "TTTTTTT..TTTTT.TT",
+    "TT.T..T,....T.TTT",
+    "TTT,.....*,...TTT",
+    "....*.,......,...",
+    ".........,..*....",
+    "TTT..,.*....,.TTT",
+    "TTT.....,....TTTT",
+    "TTTT,.T..T*,T..TT",
+    "TT.TTTT...TTTTTTT",
+    "TTTTTTT..TTTTTTTT",
+    "TTTTTTT..TTTTTTTT"
+  ]
+}

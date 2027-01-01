@@ -396,6 +396,7 @@
     "float": true,
     "drops": [{"item": "lamp_oil", "chance": 0.2}, {"item": "moth_charm", "chance": 0.1}]
   },
+  "foreman": {"name": "The Foreman", "art": "foreman", "stats": {"hp": 640, "str": 44, "mag": 32, "def": 9, "res": 6, "spd": 8}, "exp": 90, "gold": 120, "weak": ["ice"], "resist": ["fire"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.5, "actions": [{"name": "Pick", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "Coal Dust", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 6, "stat": "mag", "element": "none"}]}, {"name": "Swings the Lantern", "target": "enemy", "fx": "fire", "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "fire"}]}], "pattern": [0, 1, 0, 2]}, {"until": 0, "message": "\"BACK TO WORK\", says the thing in the helmet, to nobody you can see.", "stats": {"spd": 10}, "actions": [{"name": "Pick", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "Lights a Short Fuse", "target": "self", "fx": "guard", "delay": 0.7, "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}], "tell": "Something in his ribs is hissing. Brace, or knock him off his stride!"}, {"name": "Blasting Time", "target": "enemies", "fx": "fire", "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "fire"}], "delay": 1.3}], "pattern": [0, 1, 2, 0]}], "drops": [{"item": "lamp_oil", "chance": 1}]},
   "mossgloop": {
     "name": "Mossgloop",
     "art": "gloop",
@@ -597,6 +598,7 @@
     ],
     "drops": [{"item": "herb", "chance": 0.18}]
   },
+  "chorister": {"name": "The Chorister", "art": "chorister", "stats": {"hp": 1550, "str": 66, "mag": 52, "def": 10, "res": 12, "spd": 12}, "exp": 210, "gold": 220, "weak": ["fire"], "resist": ["light"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.5, "actions": [{"name": "Peck", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "First Verse", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}]}, {"name": "Held Note", "target": "enemy", "fx": "dust", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.5}]}], "pattern": [1, 0, 2, 0]}, {"until": 0, "message": "Every mouth in its throat takes a different part.", "stats": {"spd": 15}, "actions": [{"name": "Peck", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "All the Verses at Once", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]}, {"name": "Lullaby", "target": "enemy", "fx": "light", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}, {"type": "status", "status": "poison", "turns": 3, "chance": 0.6}]}, {"name": "Held Note", "target": "enemy", "fx": "dust", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.5}]}], "pattern": [1, 0, 2, 1, 3]}], "drops": [{"item": "sunherb", "chance": 1}]},
   "saltgloop": {
     "name": "Saltgloop",
     "art": "gloop",
@@ -995,6 +997,7 @@
     ],
     "drops": [{"item": "sunherb", "chance": 0.1}]
   },
+  "oldkeeper": {"name": "The Old Keeper", "art": "oldkeeper", "stats": {"hp": 2350, "str": 86, "mag": 65, "def": 14, "res": 13, "spd": 10}, "exp": 300, "gold": 340, "weak": ["fire"], "resist": ["ice"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.5, "actions": [{"name": "Iron Crank", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "Turns the Beam", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "light"}]}, {"name": "Wet Hands", "target": "enemy", "fx": "ice", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.5}]}], "pattern": [0, 1, 0, 2]}, {"until": 0, "message": "The light in his head swings round, and finds you.", "stats": {"spd": 13}, "actions": [{"name": "Iron Crank", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]}, {"name": "Turns the Beam", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "light"}]}, {"name": "Winds the Lamp", "target": "self", "fx": "guard", "delay": 0.7, "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}], "tell": "He is winding himself up. Brace, or knock him off his stride!"}, {"name": "Full Beam", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "light"}], "delay": 1.3}], "pattern": [0, 1, 2, 3]}], "drops": [{"item": "bright_oil", "chance": 1}]},
   "siltgloop": {"name": "Siltgloop", "art": "gloop", "colors": "weir", "stats": {"hp": 99, "str": 33, "mag": 21, "def": 11, "res": 11, "spd": 8}, "exp": 46, "gold": 32, "weak": ["light"], "resist": ["ice"], "actions": [{"name": "Slap", "weight": 3, "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]}, {"name": "Black Water", "weight": 1, "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 4, "stat": "str", "element": "none"}, {"type": "status", "status": "poison", "turns": 3, "chance": 0.35}], "delay": 1.1}], "drops": [{"item": "lamp_oil", "chance": 0.18}]},
   "chaffwing": {"name": "Chaffwing", "art": "bat", "colors": "weir", "stats": {"hp": 82, "str": 35, "mag": 17, "def": 9, "res": 11, "spd": 16}, "exp": 46, "gold": 32, "weak": ["fire"], "resist": ["ice"], "float": true, "actions": [{"name": "Swoop", "weight": 3, "target": "enemy", "fx": "slash", "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]}, {"name": "Dazzle", "weight": 1, "target": "enemy", "fx": "light", "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "light"}, {"type": "delay", "amount": 0.4}]}], "drops": [{"item": "sunherb", "chance": 0.1}]},
   "reedthorn": {"name": "Reedthorn", "art": "thorn", "colors": "weir", "stats": {"hp": 136, "str": 37, "mag": 20, "def": 14, "res": 9, "spd": 9}, "exp": 57, "gold": 39, "weak": ["fire"], "resist": ["ice"], "actions": [{"name": "Bite", "weight": 3, "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 10, "stat": "str", "element": "none"}]}, {"name": "Drag Under", "weight": 1, "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}], "delay": 1.2}], "drops": [{"item": "spark_dust", "chance": 0.08}]},
@@ -2629,7 +2632,7 @@
   "briar_queen": {
     "name": "Briar Queen",
     "art": "queen",
-    "stats": {"hp": 780, "str": 28, "mag": 21, "def": 10, "res": 9, "spd": 9},
+    "stats": {"hp": 1150, "str": 45, "mag": 34, "def": 10, "res": 9, "spd": 9},
     "exp": 160,
     "gold": 240,
     "weak": ["fire"],
@@ -2714,7 +2717,7 @@
   "lantern_angler": {
     "name": "Lantern Angler",
     "art": "angler",
-    "stats": {"hp": 1450, "str": 40, "mag": 28, "def": 14, "res": 14, "spd": 11},
+    "stats": {"hp": 2600, "str": 74, "mag": 53, "def": 14, "res": 14, "spd": 11},
     "exp": 420,
     "gold": 500,
     "weak": ["light"],

@@ -1,0 +1,263 @@
+{
+  "id": "cinder_works",
+  "name": "Cinder Cave, the Ore Works",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#4c4460"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "rails",
+      "at": [7, 16]
+    },
+    {
+      "type": "rails",
+      "at": [8, 16]
+    },
+    {
+      "type": "rails",
+      "at": [6, 5]
+    },
+    {
+      "type": "rails",
+      "at": [7, 5]
+    },
+    {
+      "type": "rails",
+      "at": [14, 7]
+    },
+    {
+      "type": "rails",
+      "at": [15, 7]
+    },
+    {
+      "type": "rails",
+      "at": [26, 5]
+    },
+    {
+      "type": "rails",
+      "at": [27, 5]
+    },
+    {
+      "type": "rails",
+      "at": [23, 16]
+    },
+    {
+      "type": "rails",
+      "at": [24, 16]
+    },
+    {
+      "type": "cart",
+      "at": [9, 16],
+      "dialogue": "deep#cart"
+    },
+    {
+      "type": "cart",
+      "at": [8, 5],
+      "dialogue": "deep#cart_back"
+    },
+    {
+      "type": "cart",
+      "at": [13, 7],
+      "dialogue": "deep#cart_back"
+    },
+    {
+      "type": "cart",
+      "at": [25, 5],
+      "dialogue": "deep#cart_back"
+    },
+    {
+      "type": "cart",
+      "at": [22, 16],
+      "dialogue": "deep#cart_back"
+    },
+    {
+      "type": "lever",
+      "at": [6, 14],
+      "dialogue": "deep#s1",
+      "state": [
+        {
+          "if": {
+            "cw_s1": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [19, 4],
+      "dialogue": "deep#s2",
+      "state": [
+        {
+          "if": {
+            "cw_s2": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "sign",
+      "at": [7, 18],
+      "dialogue": "deep#works_sign"
+    },
+    {
+      "type": "stairsup",
+      "at": [4, 18]
+    },
+    {
+      "type": "stairsdown",
+      "at": [29, 15]
+    },
+    {
+      "type": "savelamp",
+      "at": [26, 14],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "table",
+      "at": [16, 5]
+    },
+    {
+      "type": "ledger",
+      "at": [16, 5],
+      "offset": [6, -9],
+      "dialogue": "deep#tally"
+    },
+    {
+      "type": "crate",
+      "at": [21, 9]
+    },
+    {
+      "type": "barrel",
+      "at": [20, 9]
+    },
+    {
+      "type": "barrel",
+      "at": [13, 15]
+    },
+    {
+      "type": "chest",
+      "at": [5, 3],
+      "item": "lamp_oil",
+      "count": 3,
+      "flag": "chest_cw1"
+    },
+    {
+      "type": "chest",
+      "at": [27, 3],
+      "item": "foremans_pick",
+      "count": 1,
+      "flag": "chest_cw2"
+    },
+    {
+      "type": "chest",
+      "at": [30, 6],
+      "item": "spark_dust",
+      "count": 2,
+      "flag": "chest_cw3"
+    },
+    {
+      "type": "chest",
+      "at": [16, 15],
+      "item": "herb",
+      "count": 3,
+      "flag": "chest_cw4"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 18],
+      "to": {
+        "map": "cinder_galleries",
+        "at": [26, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [29, 15],
+      "to": {
+        "map": "cinder_depths",
+        "at": [5, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [17, 3],
+      "size": [1, 8],
+      "if": {
+        "foreman_down": false
+      },
+      "before": "deep#fore_before",
+      "after": "deep#fore_after",
+      "flag": "foreman_down",
+      "battle": {
+        "enemies": [
+          "foreman"
+        ],
+        "backdrop": "cave",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "husk_guard"
+        ],
+        [
+          "mournmoth"
+        ],
+        [
+          "husk_guard",
+          "emberbat"
+        ],
+        [
+          "cavethorn",
+          "sootgloop"
+        ],
+        [
+          "cinder_wisp",
+          "cinder_wisp"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "#################################",
+    "#################################",
+    "#################################",
+    "####_____###_________####___x_###",
+    "###______###__________###______##",
+    "###______###__________###______##",
+    "###______###__________###______##",
+    "###_x___####__________####_____##",
+    "############__________###########",
+    "############__________###########",
+    "#############_______x_###########",
+    "#################################",
+    "#################################",
+    "#################################",
+    "####______############________###",
+    "###_______##_____####__________##",
+    "###_______________###__________##",
+    "###_______________###__________##",
+    "###______####___x_###________x_##",
+    "#################################",
+    "#################################"
+  ]
+}

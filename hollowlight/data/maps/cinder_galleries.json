@@ -1,0 +1,227 @@
+{
+  "id": "cinder_galleries",
+  "name": "Cinder Cave, Smoke Galleries",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#50486c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "roots",
+      "at": [18, 7],
+      "dialogue": "deep#root0",
+      "if": {
+        "cg_b0": false
+      }
+    },
+    {
+      "type": "roots",
+      "at": [25, 7],
+      "dialogue": "deep#root2",
+      "if": {
+        "cg_b2": false
+      }
+    },
+    {
+      "type": "roots",
+      "at": [21, 11],
+      "dialogue": "deep#root1",
+      "if": {
+        "cg_b1": false
+      }
+    },
+    {
+      "type": "roots",
+      "at": [18, 13],
+      "dialogue": "deep#root1",
+      "if": {
+        "cg_b1": false
+      }
+    },
+    {
+      "type": "roots",
+      "at": [7, 17],
+      "dialogue": "deep#root2",
+      "if": {
+        "cg_b2": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [3, 15],
+      "dialogue": "deep#b0",
+      "state": [
+        {
+          "if": {
+            "cg_b0": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "brazier",
+      "at": [17, 3],
+      "dialogue": "deep#b1",
+      "state": [
+        {
+          "if": {
+            "cg_b1": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "brazier",
+      "at": [24, 9],
+      "dialogue": "deep#b2",
+      "state": [
+        {
+          "if": {
+            "cg_b2": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "stairsup",
+      "at": [2, 17]
+    },
+    {
+      "type": "sign",
+      "at": [5, 15],
+      "dialogue": "deep#gal_sign"
+    },
+    {
+      "type": "stairsdown",
+      "at": [26, 3]
+    },
+    {
+      "type": "cart",
+      "at": [11, 15],
+      "dialogue": "deep#old_cart"
+    },
+    {
+      "type": "rails",
+      "at": [8, 15]
+    },
+    {
+      "type": "rails",
+      "at": [9, 15]
+    },
+    {
+      "type": "rails",
+      "at": [10, 15]
+    },
+    {
+      "type": "chest",
+      "at": [3, 3],
+      "item": "herb",
+      "count": 3,
+      "flag": "chest_cg1"
+    },
+    {
+      "type": "chest",
+      "at": [26, 17],
+      "item": "miners_helm",
+      "count": 1,
+      "flag": "chest_cg2"
+    },
+    {
+      "type": "chest",
+      "at": [12, 3],
+      "item": "lamp_oil",
+      "count": 2,
+      "flag": "chest_cg3"
+    },
+    {
+      "type": "barrel",
+      "at": [9, 8]
+    },
+    {
+      "type": "crate",
+      "at": [19, 8]
+    },
+    {
+      "type": "crate",
+      "at": [19, 14]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 17],
+      "to": {
+        "map": "cinder_cave",
+        "at": [15, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [26, 3],
+      "to": {
+        "map": "cinder_works",
+        "at": [4, 17],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.035,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "emberbat",
+          "emberbat"
+        ],
+        [
+          "cinder_wisp"
+        ],
+        [
+          "sootgloop",
+          "emberbat"
+        ],
+        [
+          "cavethorn"
+        ],
+        [
+          "cinder_wisp",
+          "sootgloop"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "##############################",
+    "##############################",
+    "##_____##____###____##_____###",
+    "#______#______#______#______##",
+    "#______#x_____#______#______##",
+    "#______#______#______#______##",
+    "##_____##____###____##_____###",
+    "####_######_######_######_####",
+    "##_____##____###____##_____###",
+    "#______#_____x#______#______##",
+    "#______#______#______#______##",
+    "#____x______________________##",
+    "##_____##____###____##_____###",
+    "####_######_######_######_####",
+    "##_____##____###____##_____###",
+    "#______#______#______#______##",
+    "#______#______#______#______##",
+    "#_____________#_____________##",
+    "##_____##____###x___##_____###",
+    "##############################",
+    "##############################"
+  ]
+}

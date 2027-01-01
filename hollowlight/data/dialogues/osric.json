@@ -70,7 +70,7 @@
       "speaker": "Osric",
       "portrait": "osric",
       "text": [
-        "Follow the road {way:wickhollow:cinder_cave} and cross the river. The ember is on the lower floor, and something has grown around it."
+        "Follow the road {way:wickhollow:cinder_cave} and cross the river. The ember is right at the bottom, under the old mine, and something has grown around it."
       ]
     },
     "wait_promise": {

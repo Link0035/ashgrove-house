@@ -1,0 +1,119 @@
+{
+  "id": "fern_wood_1",
+  "name": "The Singing Wood",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#58648c"
+    }
+  ],
+  "lantern": 64,
+  "spots": [
+    {
+      "at": [13, 4],
+      "size": [1, 1],
+      "dialogue": "deep#feather"
+    }
+  ],
+  "props": [
+    {
+      "type": "feather",
+      "at": [13, 4]
+    },
+    {
+      "type": "sign",
+      "at": [5, 4],
+      "dialogue": "deep#wood_sign"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [7, 0],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_wood_1",
+        "at": [8, 11],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [7, 12],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_gate",
+        "at": [10, 1],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [0, 5],
+      "size": [1, 2],
+      "to": {
+        "map": "fern_wood_1",
+        "at": [15, 6],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [16, 5],
+      "size": [1, 2],
+      "to": {
+        "map": "fern_wood_2",
+        "at": [1, 6],
+        "facing": "right"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "grass",
+        "tallgrass",
+        "flowers"
+      ],
+      "rate": 0.035,
+      "backdrop": "forest",
+      "groups": [
+        [
+          "hollybite",
+          "fernwing"
+        ],
+        [
+          "hollybite"
+        ],
+        [
+          "leafmoth"
+        ],
+        [
+          "mossgloop",
+          "glade_wisp"
+        ],
+        [
+          "bark_husk"
+        ],
+        [
+          "mossback"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "TTTTTTT..TTTTTTTT",
+    "TTTTTTT..TTTTTTTT",
+    "TT.TTTT...TTTTTTT",
+    "TTTT..T.,T..T.TTT",
+    "TTT.,......,..TTT",
+    ".......,.*.......",
+    "...,*.....,......",
+    "TTT...,.....*,TTT",
+    "TTT....*.,...T.TT",
+    "TT*T.,T.....T.TTT",
+    "TTTT.TT..TT.TTTTT",
+    "TTTTTTT..TTTTTTTT",
+    "TTTTTTT..TTTTTTTT"
+  ]
+}

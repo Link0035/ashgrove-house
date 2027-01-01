@@ -100,11 +100,17 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 154: 13 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 105 regular ones. The regular ones are 7 designs in 15 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 157: 16 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 105 regular ones. The regular ones are 7 designs in 15 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## The three continents
 
 The story begins on the western continent and ends on the eastern one, which is about nine tenths as large. `tools/build-world.mjs` builds the west first and then grows the east around its old coast (`growEast`), so the west never changes. Glassford, Hearthmoor and Dustwell are the eastern towns: each has an inn, shops with stronger gear than Emberholt's, and new lessons. Three secret places lie between them: the Ring of Nine, the Salt Cellar and Where It Fell.
+
+**The older dungeons** have grown. The maps are `cinder_galleries`, `cinder_works`, `fern_gate`, `fern_wood_1` to `_4`, `fern_glade`, `fern_choir`, `light_t1` to `_t3` and `light_bell`; what is said in them is in `deep.json`, and their three guardians are drawn in `tools/wardens.mjs`.
+
+- Cinder Cave: the Smoke Galleries (two live coals for three braziers; roots draw back from the brazier with the same number of notches) and the Ore Works (two levers send one cart to four places).
+- Fern Hollow: a tune to ring backwards, then a wood where only the path with a gold feather leads on. One wrong path is worth taking.
+- Saltmere Light: three floors around one stair. Every red wheel turns it on all three at once. After the Lantern Angler a short way down opens.
 
 **The stilled mill**, near the weaving town of Millrace, comes before the airship and has six floors: the yard, the Sluice Halls (one river for three basins: a full one floats its boards, an empty one can be walked), the Weaving Floor (every cord swaps red cloth for blue), the Drying Loft (mind the hole), three brakes under the wheel, and the Wheel Pit, with two bosses (`tools/mill.mjs`) and seventeen chests. Millrace and the mill were added after the west was finished: `LATER` in `tools/build-world.mjs` holds their places and roads. A chapter's `passed` flag in `story.json` keeps older saves that are already further on from being sent back.
 

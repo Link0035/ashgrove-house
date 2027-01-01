@@ -29,7 +29,8 @@
     {"type": "chest", "at": [14, 3], "item": "herb", "count": 3, "flag": "chest_hollow"}
   ],
   "triggers": [
-    {"kind": "edge", "at": [8, 15], "size": [2, 1], "to": {"map": "world", "at": [74, 72], "facing": "down"}},
+    {"kind": "edge", "at": [8, 15], "size": [2, 1], "if": {"biscuit_found": true}, "to": {"map": "world", "at": [74, 72], "facing": "down"}},
+    {"kind": "edge", "at": [8, 15], "size": [2, 1], "if": {"biscuit_found": false}, "to": {"map": "fern_choir", "at": [9, 1], "facing": "down"}},
     {
       "kind": "battle",
       "at": [6, 4],

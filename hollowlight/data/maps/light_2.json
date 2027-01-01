@@ -28,7 +28,7 @@
   "spots": [{"at": [5, 9], "size": [2, 1], "dialogue": "saltmere#log"}],
   "triggers": [
     {"kind": "stairs", "at": [12, 2], "to": {"map": "light_1", "at": [12, 3], "facing": "down"}},
-    {"kind": "stairs", "at": [1, 2], "to": {"map": "light_3", "at": [2, 10], "facing": "right"}}
+    {"kind": "stairs", "at": [1, 2], "to": {"map": "light_t1", "at": [11, 13], "facing": "up"}}
   ],
   "encounters": [
     {

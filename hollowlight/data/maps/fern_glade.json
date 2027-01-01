@@ -1,0 +1,84 @@
+{
+  "id": "fern_glade",
+  "name": "Where the Moths Go",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#a0a8c8"
+    }
+  ],
+  "lantern": 64,
+  "spots": [
+    {
+      "at": [9, 7],
+      "size": [1, 1],
+      "dialogue": "deep#glade"
+    }
+  ],
+  "props": [
+    {
+      "type": "spring",
+      "at": [6, 4],
+      "dialogue": "signs#spring"
+    },
+    {
+      "type": "chest",
+      "at": [4, 5],
+      "item": "golden_feather",
+      "count": 1,
+      "flag": "chest_gl1"
+    },
+    {
+      "type": "chest",
+      "at": [10, 5],
+      "item": "lamp_oil",
+      "count": 4,
+      "flag": "chest_gl2"
+    },
+    {
+      "type": "candles",
+      "at": [3, 8]
+    },
+    {
+      "type": "candles",
+      "at": [11, 8]
+    },
+    {
+      "type": "feather",
+      "at": [9, 7],
+      "state": [
+        {
+          "if": {},
+          "state": "wing"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [6, 12],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_wood_3",
+        "at": [8, 1],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTT",
+    "TTTTTT.TTTTTTTT",
+    "TTT,T..T..T.TTT",
+    "TTT...,.*...TTT",
+    "TTT*.....,.T.TT",
+    "TTT..,.....*TTT",
+    "TT.T..*.,...TTT",
+    "TTT.,......,TTT",
+    "TTT.T....*T.TTT",
+    "TTTTTT...TTTTTT",
+    "TTTTTT..TTTTTTT",
+    "TTTTTT..TTTTTTT"
+  ]
+}

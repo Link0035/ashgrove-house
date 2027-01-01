@@ -516,8 +516,8 @@
       "kind": "edge",
       "at": [74, 71],
       "to": {
-        "map": "fern_hollow",
-        "at": [8, 13],
+        "map": "fern_gate",
+        "at": [10, 15],
         "facing": "up"
       }
     },

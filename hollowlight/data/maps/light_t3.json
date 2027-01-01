@@ -1,0 +1,256 @@
+{
+  "id": "light_t3",
+  "name": "Saltmere Light, Upper Stair",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585880"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "gap",
+      "at": [9, 5],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 6],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 5],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 6],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [11, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [11, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [16, 10]
+    },
+    {
+      "type": "gap",
+      "at": [9, 10],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 11],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 10],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 11],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "valve",
+      "at": [9, 14],
+      "dialogue": "deep#crank"
+    },
+    {
+      "type": "gap",
+      "at": [6, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [7, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [6, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [7, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [2, 10]
+    },
+    {
+      "type": "spindle",
+      "at": [9, 8]
+    },
+    {
+      "type": "stairsup",
+      "at": [7, 2]
+    },
+    {
+      "type": "chest",
+      "at": [16, 7],
+      "item": "spark_dust",
+      "count": 2,
+      "flag": "chest_lt3"
+    },
+    {
+      "type": "chest",
+      "at": [7, 14],
+      "item": "sunherb",
+      "count": 3,
+      "flag": "chest_lt4"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [16, 10],
+      "to": {
+        "map": "light_t2",
+        "at": [15, 6],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [2, 10],
+      "to": {
+        "map": "light_t2",
+        "at": [3, 6],
+        "facing": "right"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 2],
+      "to": {
+        "map": "light_bell",
+        "at": [3, 11],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "planks"
+      ],
+      "rate": 0.035,
+      "backdrop": "tower",
+      "groups": [
+        [
+          "beaconbat",
+          "beaconbat"
+        ],
+        [
+          "inkgloop",
+          "beaconbat"
+        ],
+        [
+          "blue_wisp"
+        ],
+        [
+          "lampmoth",
+          "lampmoth"
+        ],
+        [
+          "keeper_husk"
+        ],
+        [
+          "kelpthorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "WWWWWWWWWWWWWWWWWWW",
+    "W                 W",
+    "W     -------     W",
+    "W     -------     W",
+    "W     -------     W",
+    "W        -        W",
+    "W ----   -   ---- W",
+    "W ----  ---  ---- W",
+    "W --------------- W",
+    "W ----  ---  ---- W",
+    "W ----   -   ---- W",
+    "W        -        W",
+    "W     -------     W",
+    "W     -------     W",
+    "W     -------     W",
+    "W                 W",
+    "WWWWWWWWWWWWWWWWWWW"
+  ]
+}

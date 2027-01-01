@@ -23,6 +23,7 @@
     "####################"
   ],
   "props": [
+    {"type": "cart", "at": [5, 8], "dialogue": "deep#depth_cart", "if": {"queen_down": true}},
     {"type": "savelamp", "at": [12, 7], "dialogue": "signs#save"},
     {"type": "stairsup", "at": [5, 14]},
     {"type": "briar", "at": [8, 2], "if": {"queen_down": false}},
@@ -34,7 +35,7 @@
     {"type": "spring", "at": [7, 7], "dialogue": "signs#spring"}
   ],
   "triggers": [
-    {"kind": "stairs", "at": [5, 14], "to": {"map": "cinder_cave", "at": [15, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [5, 14], "to": {"map": "cinder_works", "at": [28, 16], "facing": "down"}},
     {
       "kind": "battle",
       "at": [9, 5],

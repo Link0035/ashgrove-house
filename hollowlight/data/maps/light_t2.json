@@ -1,0 +1,271 @@
+{
+  "id": "light_t2",
+  "name": "Saltmere Light, Middle Stair",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585880"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "gap",
+      "at": [9, 5],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 6],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 5],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 6],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "valve",
+      "at": [9, 2],
+      "dialogue": "deep#crank"
+    },
+    {
+      "type": "stairsdown",
+      "at": [11, 2]
+    },
+    {
+      "type": "gap",
+      "at": [11, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [11, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [12, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [16, 6]
+    },
+    {
+      "type": "stairsdown",
+      "at": [16, 10]
+    },
+    {
+      "type": "gap",
+      "at": [9, 10],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 11],
+      "if": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 10],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [9, 11],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "valve",
+      "at": [9, 14],
+      "dialogue": "deep#crank"
+    },
+    {
+      "type": "gap",
+      "at": [6, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [7, 8],
+      "if": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    {
+      "type": "gap",
+      "at": [6, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "gap",
+      "at": [7, 8],
+      "if": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [2, 6]
+    },
+    {
+      "type": "spindle",
+      "at": [9, 8]
+    },
+    {
+      "type": "chest",
+      "at": [7, 14],
+      "item": "brass_spindle",
+      "count": 1,
+      "flag": "chest_lt2"
+    },
+    {
+      "type": "shelf",
+      "at": [2, 7]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [11, 2],
+      "to": {
+        "map": "light_t1",
+        "at": [7, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [16, 6],
+      "to": {
+        "map": "light_t3",
+        "at": [15, 10],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [16, 10],
+      "to": {
+        "map": "light_t1",
+        "at": [15, 6],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [2, 6],
+      "to": {
+        "map": "light_t3",
+        "at": [3, 10],
+        "facing": "right"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "planks"
+      ],
+      "rate": 0.035,
+      "backdrop": "tower",
+      "groups": [
+        [
+          "beaconbat",
+          "beaconbat"
+        ],
+        [
+          "inkgloop",
+          "beaconbat"
+        ],
+        [
+          "blue_wisp"
+        ],
+        [
+          "lampmoth",
+          "lampmoth"
+        ],
+        [
+          "keeper_husk"
+        ],
+        [
+          "kelpthorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "WWWWWWWWWWWWWWWWWWW",
+    "W                 W",
+    "W     -------     W",
+    "W     -------     W",
+    "W     -------     W",
+    "W        -        W",
+    "W ----   -   ---- W",
+    "W ----  ---  ---- W",
+    "W --------------- W",
+    "W ----  ---  ---- W",
+    "W ----   -   ---- W",
+    "W        -        W",
+    "W     -------     W",
+    "W     -------     W",
+    "W     -------     W",
+    "W                 W",
+    "WWWWWWWWWWWWWWWWWWW"
+  ]
+}

@@ -42,7 +42,7 @@
     "go": {
       "speaker": "Pell",
       "portrait": "pell",
-      "text": ["Three floors. The stove on the top landing still works, so warm up before you go in."],
+      "text": ["It is taller inside than out. The stair turns, so count before you step. The stove on the top landing still works, so warm up before you go in."],
       "set": {"met_pell": true}
     },
     "waiting": {

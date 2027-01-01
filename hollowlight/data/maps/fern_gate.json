@@ -1,0 +1,160 @@
+{
+  "id": "fern_gate",
+  "name": "Fern Hollow",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#6c7498"
+    }
+  ],
+  "lantern": 64,
+  "spots": [
+    {
+      "at": [16, 12],
+      "size": [1, 1],
+      "dialogue": "deep#juna_note"
+    }
+  ],
+  "props": [
+    {
+      "type": "bellflower",
+      "at": [5, 8],
+      "dialogue": "deep#blue",
+      "state": [
+        {
+          "if": {},
+          "state": "blue"
+        }
+      ]
+    },
+    {
+      "type": "bellflower",
+      "at": [8, 7],
+      "dialogue": "deep#red",
+      "state": [
+        {
+          "if": {},
+          "state": "red"
+        }
+      ]
+    },
+    {
+      "type": "bellflower",
+      "at": [14, 8],
+      "dialogue": "deep#gold",
+      "state": [
+        {
+          "if": {},
+          "state": "gold"
+        }
+      ]
+    },
+    {
+      "type": "fernwall",
+      "at": [9, 5],
+      "dialogue": "deep#ferns",
+      "if": {
+        "fern_open": false
+      }
+    },
+    {
+      "type": "fernwall",
+      "at": [10, 5],
+      "dialogue": "deep#ferns",
+      "if": {
+        "fern_open": false
+      }
+    },
+    {
+      "type": "sign",
+      "at": [12, 13],
+      "dialogue": "deep#song_sign"
+    },
+    {
+      "type": "chest",
+      "at": [4, 13],
+      "item": "herb",
+      "count": 3,
+      "flag": "chest_fg1"
+    },
+    {
+      "type": "note",
+      "at": [16, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [9, 17],
+      "size": [2, 1],
+      "to": {
+        "map": "world",
+        "at": [74, 72],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [9, 0],
+      "size": [2, 1],
+      "to": {
+        "map": "fern_wood_1",
+        "at": [8, 11],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "grass",
+        "tallgrass",
+        "flowers"
+      ],
+      "rate": 0.03,
+      "backdrop": "forest",
+      "groups": [
+        [
+          "hollybite",
+          "fernwing"
+        ],
+        [
+          "hollybite"
+        ],
+        [
+          "leafmoth"
+        ],
+        [
+          "mossgloop",
+          "glade_wisp"
+        ],
+        [
+          "bark_husk"
+        ],
+        [
+          "mossback"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TT.*..,......,..*.TTT",
+    "TTTT.....,.*....,..TT",
+    "TTT..,*.....,....TTTT",
+    "TTT.....,.....*,..TTT",
+    "TTT.,....*.,......TTT",
+    "TTT.*..,......,..TTTT",
+    "TTT,......,.*....,TTT",
+    "TT.T..,*.....,....TTT",
+    "TTT..T..T,....T*,T.TT",
+    "TTTTTT.TT..TT.TTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT",
+    "TTTTTTTTT..TTTTTTTTTT"
+  ]
+}

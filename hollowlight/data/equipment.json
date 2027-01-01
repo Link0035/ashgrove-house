@@ -775,5 +775,11 @@
   "silver_thimble": {"name": "Silver Thimble", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"def": 3, "spd": 1}, "price": 420, "desc": "A very small helmet."},
   "silver_shuttle": {"name": "Silver Shuttle", "slot": "weapon", "for": ["sable"], "stats": {"str": 9, "mag": 8, "spd": 1}, "unique": true, "desc": "There and back again, before they have noticed."},
   "patchwork_coat": {"name": "Patchwork Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 9, "res": 7, "hp": 15}, "unique": true, "desc": "Every patch is from somebody who got home."},
-  "mill_heart": {"name": "Mill Heart", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 20, "str": 3, "mag": 3}, "unique": true, "desc": "A small brass cog. It is always warm, and it always turns."}
+  "mill_heart": {"name": "Mill Heart", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 20, "str": 3, "mag": 3}, "unique": true, "desc": "A small brass cog. It is always warm, and it always turns."},
+  "miners_helm": {"name": "Miner's Helmet", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 10, "def": 2}, "unique": true, "desc": "The candle on top is mostly for company."},
+  "foremans_pick": {"name": "Foreman's Pick", "slot": "weapon", "for": ["bram"], "stats": {"str": 6}, "unique": true, "desc": "It has been on time every day of its life."},
+  "golden_feather": {"name": "Golden Feather", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 12, "spd": 3}, "unique": true, "desc": "Biscuit will want it back. Biscuit can want."},
+  "moth_veil": {"name": "Moth Veil", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 4, "res": 7, "mp": 5}, "unique": true, "desc": "It settles on your shoulders by itself."},
+  "brass_spindle": {"name": "Brass Spindle", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 8, "mp": 14}, "unique": true, "desc": "Turns a quarter at a time, the way a clock goes."},
+  "keepers_coat": {"name": "Keeper's Coat", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 8, "res": 5, "hp": 10}, "unique": true, "desc": "Dry at last."}
 }

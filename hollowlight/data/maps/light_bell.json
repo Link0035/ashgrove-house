@@ -1,0 +1,143 @@
+{
+  "id": "light_bell",
+  "name": "Saltmere Light, the Bell Loft",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585080"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "fogbell",
+      "at": [7, 3],
+      "dialogue": "deep#bell"
+    },
+    {
+      "type": "stairsdown",
+      "at": [2, 12]
+    },
+    {
+      "type": "stairsup",
+      "at": [14, 2]
+    },
+    {
+      "type": "savelamp",
+      "at": [5, 11],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "bed",
+      "at": [2, 4],
+      "dialogue": "deep#keeper_bed"
+    },
+    {
+      "type": "table",
+      "at": [11, 9]
+    },
+    {
+      "type": "ledger",
+      "at": [11, 9],
+      "offset": [8, -9],
+      "dialogue": "deep#keeper_book"
+    },
+    {
+      "type": "crate",
+      "at": [14, 12]
+    },
+    {
+      "type": "barrel",
+      "at": [13, 12]
+    },
+    {
+      "type": "chest",
+      "at": [14, 8],
+      "item": "keepers_coat",
+      "count": 1,
+      "flag": "chest_lb1"
+    },
+    {
+      "type": "chest",
+      "at": [2, 8],
+      "item": "bright_oil",
+      "count": 1,
+      "flag": "chest_lb2"
+    },
+    {
+      "type": "stairsdown",
+      "at": [8, 12],
+      "if": {
+        "angler_down": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 12],
+      "to": {
+        "map": "light_t3",
+        "at": [7, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [14, 2],
+      "to": {
+        "map": "light_3",
+        "at": [2, 10],
+        "facing": "right"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [8, 12],
+      "if": {
+        "angler_down": true
+      },
+      "to": {
+        "map": "light_1",
+        "at": [6, 9],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [2, 6],
+      "size": [13, 1],
+      "if": {
+        "oldkeeper_down": false
+      },
+      "before": "deep#keep_before",
+      "after": "deep#keep_after",
+      "flag": "oldkeeper_down",
+      "battle": {
+        "enemies": [
+          "oldkeeper"
+        ],
+        "backdrop": "tower",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "WWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WW-------------WW",
+    "WWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWW"
+  ]
+}

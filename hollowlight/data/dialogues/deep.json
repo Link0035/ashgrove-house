@@ -1,0 +1,988 @@
+{
+  "id": "deep",
+  "start": [
+    {
+      "goto": "start"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "text": [
+        "It is dark, and something is dripping."
+      ]
+    },
+    "leave": {
+      "text": [
+        "They leave it alone."
+      ]
+    },
+    "gal_sign": {
+      "text": [
+        "SMOKE GALLERIES. Ladies and gentlemen of the night shift: the roots do not like fire. Keep a coal burning, and they keep their distance.",
+        "There is an iron pan by this sign that holds two live coals. Two, and no more."
+      ],
+      "choices": [
+        {
+          "text": "Pull the cord marked ALL OUT.",
+          "goto": "all_out"
+        },
+        {
+          "text": "Walk on.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "all_out": {
+      "text": [
+        "A bell rings, and every brazier in the galleries goes dark at once.",
+        "Both coals come rattling down a chute into the pan, still hot."
+      ],
+      "sfx": "door",
+      "set": {
+        "cg_b0": false,
+        "cg_b1": false,
+        "cg_b2": false
+      }
+    },
+    "old_cart": {
+      "text": [
+        "An ore cart, full of cold coal. There is a mouse living in it. It is not pleased to have visitors."
+      ]
+    },
+    "root0": {
+      "text": [
+        "Roots as thick as an arm, right across the tunnel. They flinch away from the lantern, but not far enough.",
+        "Somebody has cut one notch into the rock here."
+      ]
+    },
+    "b0": {
+      "branch": [
+        {
+          "if": {
+            "cg_b0": true
+          },
+          "goto": "b0_on"
+        },
+        {
+          "if": {
+            "cg_b1": true,
+            "cg_b2": true
+          },
+          "goto": "b0_none"
+        },
+        {
+          "goto": "b0_off"
+        }
+      ]
+    },
+    "b0_on": {
+      "text": [
+        "The brazier is burning. There is one notch on the rim."
+      ],
+      "choices": [
+        {
+          "text": "Take the coal back.",
+          "goto": "b0_take"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b0_off": {
+      "text": [
+        "A cold brazier, with one notch on the rim."
+      ],
+      "choices": [
+        {
+          "text": "Put a coal in it.",
+          "goto": "b0_put"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b0_none": {
+      "text": [
+        "A cold brazier, with one notch on the rim. Both coals are burning somewhere else."
+      ]
+    },
+    "b0_put": {
+      "text": [
+        "It catches at once. Somewhere in the dark, a lot of roots let go of something."
+      ],
+      "sfx": "fire",
+      "set": {
+        "cg_b0": true
+      }
+    },
+    "b0_take": {
+      "text": [
+        "The coal goes back in the pan. Somewhere in the dark, roots creep back to where they were."
+      ],
+      "sfx": "ice",
+      "set": {
+        "cg_b0": false
+      }
+    },
+    "root1": {
+      "text": [
+        "Roots as thick as an arm, right across the tunnel. They flinch away from the lantern, but not far enough.",
+        "Somebody has cut two notches into the rock here."
+      ]
+    },
+    "b1": {
+      "branch": [
+        {
+          "if": {
+            "cg_b1": true
+          },
+          "goto": "b1_on"
+        },
+        {
+          "if": {
+            "cg_b0": true,
+            "cg_b2": true
+          },
+          "goto": "b1_none"
+        },
+        {
+          "goto": "b1_off"
+        }
+      ]
+    },
+    "b1_on": {
+      "text": [
+        "The brazier is burning. There are two notches on the rim."
+      ],
+      "choices": [
+        {
+          "text": "Take the coal back.",
+          "goto": "b1_take"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b1_off": {
+      "text": [
+        "A cold brazier, with two notches on the rim."
+      ],
+      "choices": [
+        {
+          "text": "Put a coal in it.",
+          "goto": "b1_put"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b1_none": {
+      "text": [
+        "A cold brazier, with two notches on the rim. Both coals are burning somewhere else."
+      ]
+    },
+    "b1_put": {
+      "text": [
+        "It catches at once. Somewhere in the dark, a lot of roots let go of something."
+      ],
+      "sfx": "fire",
+      "set": {
+        "cg_b1": true
+      }
+    },
+    "b1_take": {
+      "text": [
+        "The coal goes back in the pan. Somewhere in the dark, roots creep back to where they were."
+      ],
+      "sfx": "ice",
+      "set": {
+        "cg_b1": false
+      }
+    },
+    "root2": {
+      "text": [
+        "Roots as thick as an arm, right across the tunnel. They flinch away from the lantern, but not far enough.",
+        "Somebody has cut three notches into the rock here."
+      ]
+    },
+    "b2": {
+      "branch": [
+        {
+          "if": {
+            "cg_b2": true
+          },
+          "goto": "b2_on"
+        },
+        {
+          "if": {
+            "cg_b0": true,
+            "cg_b1": true
+          },
+          "goto": "b2_none"
+        },
+        {
+          "goto": "b2_off"
+        }
+      ]
+    },
+    "b2_on": {
+      "text": [
+        "The brazier is burning. There are three notches on the rim."
+      ],
+      "choices": [
+        {
+          "text": "Take the coal back.",
+          "goto": "b2_take"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b2_off": {
+      "text": [
+        "A cold brazier, with three notches on the rim."
+      ],
+      "choices": [
+        {
+          "text": "Put a coal in it.",
+          "goto": "b2_put"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b2_none": {
+      "text": [
+        "A cold brazier, with three notches on the rim. Both coals are burning somewhere else."
+      ]
+    },
+    "b2_put": {
+      "text": [
+        "It catches at once. Somewhere in the dark, a lot of roots let go of something."
+      ],
+      "sfx": "fire",
+      "set": {
+        "cg_b2": true
+      }
+    },
+    "b2_take": {
+      "text": [
+        "The coal goes back in the pan. Somewhere in the dark, roots creep back to where they were."
+      ],
+      "sfx": "ice",
+      "set": {
+        "cg_b2": false
+      }
+    },
+    "works_sign": {
+      "text": [
+        "THE CART GOES WHERE THE POINTS SEND IT. Two levers, four tunnels: the ledge, the office, the powder store, and down.",
+        "Do not stand up. Do not put your hands out. Do not ask about Little Tom."
+      ]
+    },
+    "cart": {
+      "branch": [
+        {
+          "if": {
+            "cw_s1": true,
+            "cw_s2": true
+          },
+          "goto": "c_down"
+        },
+        {
+          "if": {
+            "cw_s1": true
+          },
+          "goto": "c_office"
+        },
+        {
+          "if": {
+            "cw_s2": true
+          },
+          "goto": "c_store"
+        },
+        {
+          "goto": "c_ledge"
+        }
+      ]
+    },
+    "c_down": {
+      "text": [
+        "An ore cart on rails. Both levers are down, and the rails run into the steepest tunnel of the four."
+      ],
+      "choices": [
+        {
+          "text": "All aboard.",
+          "goto": "c_down_go"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "c_office": {
+      "text": [
+        "An ore cart on rails. They bend away towards a tunnel with a light in it."
+      ],
+      "choices": [
+        {
+          "text": "All aboard.",
+          "goto": "c_office_go"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "c_store": {
+      "text": [
+        "An ore cart on rails. They run to a low tunnel with a skull painted over it, smiling."
+      ],
+      "choices": [
+        {
+          "text": "All aboard.",
+          "goto": "c_store_go"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "c_ledge": {
+      "text": [
+        "An ore cart on rails. They go round a corner and up."
+      ],
+      "choices": [
+        {
+          "text": "All aboard.",
+          "goto": "c_ledge_go"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "c_down_go": {
+      "text": [
+        "It is very fast, and very loud, and the whole way down Sable explains that she is not screaming."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cinder_works",
+        "at": [
+          24,
+          17
+        ],
+        "facing": "down"
+      }
+    },
+    "c_office_go": {
+      "text": [
+        "It rattles round two bends, and stops dead in front of somebody's desk."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cinder_works",
+        "at": [
+          14,
+          8
+        ],
+        "facing": "down"
+      }
+    },
+    "c_store_go": {
+      "text": [
+        "Everybody ducks. Bram ducks a little late."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cinder_works",
+        "at": [
+          26,
+          6
+        ],
+        "facing": "down"
+      }
+    },
+    "c_ledge_go": {
+      "text": [
+        "It climbs, and wheezes, and stops on a ledge."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cinder_works",
+        "at": [
+          7,
+          6
+        ],
+        "facing": "down"
+      }
+    },
+    "cart_back": {
+      "text": [
+        "The cart. It would quite like to go home."
+      ],
+      "choices": [
+        {
+          "text": "Ride back.",
+          "goto": "c_home"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "c_home": {
+      "text": [
+        "It rolls all the way back by itself, like a dog that knows the road."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cinder_works",
+        "at": [
+          8,
+          17
+        ],
+        "facing": "down"
+      }
+    },
+    "s1": {
+      "branch": [
+        {
+          "if": {
+            "cw_s1": true
+          },
+          "goto": "s1_on"
+        },
+        {
+          "goto": "s1_off"
+        }
+      ]
+    },
+    "s1_off": {
+      "text": [
+        "A lever for the first set of points."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "s1_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "s1_on": {
+      "text": [
+        "The first set of points is thrown."
+      ],
+      "choices": [
+        {
+          "text": "Put it back.",
+          "goto": "s1_un"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "s1_go": {
+      "text": [
+        "Clank. In the tunnel a rail moves over."
+      ],
+      "sfx": "door",
+      "set": {
+        "cw_s1": true
+      }
+    },
+    "s1_un": {
+      "text": [
+        "Clank. The rail moves back."
+      ],
+      "sfx": "door",
+      "set": {
+        "cw_s1": false
+      }
+    },
+    "s2": {
+      "branch": [
+        {
+          "if": {
+            "cw_s2": true
+          },
+          "goto": "s2_on"
+        },
+        {
+          "goto": "s2_off"
+        }
+      ]
+    },
+    "s2_off": {
+      "text": [
+        "A lever for the second set of points. The foreman kept it where he could see it."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "s2_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "s2_on": {
+      "text": [
+        "The second set of points is thrown."
+      ],
+      "choices": [
+        {
+          "text": "Put it back.",
+          "goto": "s2_un"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "s2_go": {
+      "text": [
+        "Clank. A long way off, something heavy moves over."
+      ],
+      "sfx": "door",
+      "set": {
+        "cw_s2": true
+      }
+    },
+    "s2_un": {
+      "text": [
+        "Clank. It moves back again."
+      ],
+      "sfx": "door",
+      "set": {
+        "cw_s2": false
+      }
+    },
+    "fore_before": {
+      "text": [
+        "There is a desk down here, and a tally board, and a man bent over it with candles on his helmet. They have burned down a long way past the helmet.",
+        "He holds out a hand for your tokens. You do not have any tokens.",
+        "\"LATE\", he says."
+      ]
+    },
+    "fore_after": {
+      "text": [
+        "The fire in his ribs goes down, and he looks round at the empty office as if he had just noticed what time it was.",
+        "He hangs his helmet on its hook. Then there is only the helmet."
+      ],
+      "goto": "fore_2"
+    },
+    "fore_2": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "Shift is over, sir. You can go up."
+      ]
+    },
+    "tally": {
+      "text": [
+        "The tally board. Forty-one names, all crossed off but the last, which is his own.",
+        "At the bottom, in a hand that Wren knows: \"Took one ember, for a lamp. Left one biscuit.\" The biscuit is still here."
+      ]
+    },
+    "depth_cart": {
+      "text": [
+        "An ore cart, half buried in dead roots. Above it there is a shaft, and at the top of the shaft there is daylight."
+      ],
+      "choices": [
+        {
+          "text": "Ride up to the daylight.",
+          "goto": "depth_up"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "depth_up": {
+      "text": [
+        "The chain takes the weight, and thinks about it, and pulls."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cinder_cave",
+        "at": [
+          10,
+          13
+        ],
+        "facing": "down"
+      }
+    },
+    "song_sign": {
+      "text": [
+        "A listening stone, with a hole worn through it. Put your ear to it, and something deep in the wood is singing. Four notes, over and over.",
+        "Gold. Blue. Red. Blue.",
+        "Scratched under the hole: \"Do not sing it back. It knows that part. Sing it home, from the end to the beginning.\""
+      ]
+    },
+    "juna_note": {
+      "text": [
+        "A page from a feed book. \"Biscuit, if you can read this: you are a bird. Come home anyway. J.\""
+      ]
+    },
+    "ferns": {
+      "text": [
+        "Ferns taller than a house, closed like two hands. They are listening."
+      ]
+    },
+    "bells_done": {
+      "text": [
+        "The flower nods by itself. The ferns have heard what they wanted."
+      ]
+    },
+    "ring_1": {
+      "text": [
+        "One note. The wood holds its breath."
+      ],
+      "set": {
+        "fs_1": true
+      },
+      "sfx": "light"
+    },
+    "ring_2": {
+      "text": [
+        "Two notes. The singing in the stone falters."
+      ],
+      "set": {
+        "fs_2": true
+      },
+      "sfx": "light"
+    },
+    "ring_3": {
+      "text": [
+        "Three notes. The ferns lean in."
+      ],
+      "set": {
+        "fs_3": true
+      },
+      "sfx": "light"
+    },
+    "ring_4": {
+      "text": [
+        "Four. The tune goes home, and shuts the door behind it.",
+        "The ferns open, one finger at a time."
+      ],
+      "set": {
+        "fern_open": true
+      },
+      "sfx": "chest"
+    },
+    "ring_no": {
+      "text": [
+        "That was not it. Something a long way off in the trees laughs, in tune.",
+        "It will have to be from the beginning."
+      ],
+      "set": {
+        "fs_1": false,
+        "fs_2": false,
+        "fs_3": false
+      },
+      "sfx": "hurt"
+    },
+    "blue": {
+      "branch": [
+        {
+          "if": {
+            "fern_open": true
+          },
+          "goto": "bells_done"
+        },
+        {
+          "if": {
+            "fs_3": true
+          },
+          "goto": "ring_no"
+        },
+        {
+          "if": {
+            "fs_2": true
+          },
+          "goto": "ring_3"
+        },
+        {
+          "if": {
+            "fs_1": true
+          },
+          "goto": "ring_no"
+        },
+        {
+          "goto": "ring_1"
+        }
+      ]
+    },
+    "red": {
+      "branch": [
+        {
+          "if": {
+            "fern_open": true
+          },
+          "goto": "bells_done"
+        },
+        {
+          "if": {
+            "fs_2": true
+          },
+          "goto": "ring_no"
+        },
+        {
+          "if": {
+            "fs_1": true
+          },
+          "goto": "ring_2"
+        },
+        {
+          "goto": "ring_no"
+        }
+      ]
+    },
+    "gold": {
+      "branch": [
+        {
+          "if": {
+            "fern_open": true
+          },
+          "goto": "bells_done"
+        },
+        {
+          "if": {
+            "fs_3": true
+          },
+          "goto": "ring_4"
+        },
+        {
+          "goto": "ring_no"
+        }
+      ]
+    },
+    "wood_sign": {
+      "text": [
+        "THE SINGING WOOD. Every path looks the same, and most of them come back here.",
+        "Striders shed when they are frightened. Follow the gold."
+      ]
+    },
+    "feather": {
+      "text": [
+        "A gold feather, as long as a hand. It is still warm, and it smells of biscuits."
+      ]
+    },
+    "wing": {
+      "text": [
+        "Not a feather. A moth's wing, laid on the path as carefully as a place card."
+      ]
+    },
+    "glade": {
+      "text": [
+        "There are hundreds of moths asleep in the trees, all facing the same way. They are not wicked either. They only followed the last light they saw."
+      ]
+    },
+    "choir_before": {
+      "text": [
+        "The singing stops. It is so quiet that you can hear the ferns grow.",
+        "It is standing in the path with its hands folded, in a robe of wet leaves, waiting for somebody to come in on the second verse."
+      ]
+    },
+    "choir_after": {
+      "text": [
+        "The mouths close, one after the other. The last one hums the end of the tune, very quietly, the right way round.",
+        "It bows. It seems to have been a good concert."
+      ],
+      "goto": "choir_2"
+    },
+    "choir_2": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "I want it noted that I did not applaud."
+      ],
+      "goto": "choir_3"
+    },
+    "choir_3": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": [
+        "You did, a little."
+      ]
+    },
+    "stair_sign": {
+      "text": [
+        "NOTICE TO KEEPERS. The stair turns with the lamp, on all three floors at once. At any one time it touches two landings out of four.",
+        "Any red wheel gives it a quarter turn, the way a clock goes. Kindly count before you step."
+      ]
+    },
+    "crank": {
+      "text": [
+        "A red wheel, set into the works of the stair."
+      ],
+      "choices": [
+        {
+          "text": "Give it a quarter turn.",
+          "goto": "turn"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "turn": {
+      "branch": [
+        {
+          "if": {
+            "lt_a": true,
+            "lt_b": true
+          },
+          "goto": "turn_0"
+        },
+        {
+          "if": {
+            "lt_b": true
+          },
+          "goto": "turn_3"
+        },
+        {
+          "if": {
+            "lt_a": true
+          },
+          "goto": "turn_2"
+        },
+        {
+          "goto": "turn_1"
+        }
+      ]
+    },
+    "turn_0": {
+      "text": [
+        "The whole tower groans, and the stair goes round by a quarter."
+      ],
+      "sfx": "door",
+      "set": {
+        "lt_a": false,
+        "lt_b": false
+      }
+    },
+    "turn_1": {
+      "text": [
+        "The whole tower groans, and the stair goes round by a quarter."
+      ],
+      "sfx": "door",
+      "set": {
+        "lt_a": true,
+        "lt_b": false
+      }
+    },
+    "turn_2": {
+      "text": [
+        "The whole tower groans, and the stair goes round by a quarter."
+      ],
+      "sfx": "door",
+      "set": {
+        "lt_a": false,
+        "lt_b": true
+      }
+    },
+    "turn_3": {
+      "text": [
+        "The whole tower groans, and the stair goes round by a quarter."
+      ],
+      "sfx": "door",
+      "set": {
+        "lt_a": true,
+        "lt_b": true
+      }
+    },
+    "bell": {
+      "branch": [
+        {
+          "if": {
+            "oldkeeper_down": true
+          },
+          "goto": "bell_2"
+        },
+        {
+          "goto": "bell_1"
+        }
+      ]
+    },
+    "bell_1": {
+      "text": [
+        "The fog bell. Somebody has stuffed a coat into it, so that it can not ring."
+      ]
+    },
+    "bell_2": {
+      "text": [
+        "The fog bell. Bram has taken the coat out. He gives the rim a small polite knock, and out at sea something hoots back."
+      ]
+    },
+    "keeper_bed": {
+      "text": [
+        "The keeper's bed. It is made, and it is soaking wet."
+      ]
+    },
+    "keeper_book": {
+      "text": [
+        "The keeper's other book. \"The lamp went out, so I went up. The stair turned. I went up. The stair turned.\"",
+        "It goes on like that for thirty pages. On the last one: \"If I were the lamp, they could see me.\""
+      ]
+    },
+    "keep_before": {
+      "text": [
+        "Somebody is going round and round the bell with a crank in his hand, leaving wet footprints. There is a lamp where his head should be.",
+        "It turns towards you. There is a face in it, and it is so glad to see a ship."
+      ]
+    },
+    "keep_after": {
+      "text": [
+        "The light in the lamp goes from white to gold, and stops turning.",
+        "\"Which way is up?\" says the old keeper."
+      ],
+      "goto": "keep_2"
+    },
+    "keep_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "You are up. You got there. We will do the last bit for you."
+      ],
+      "goto": "keep_3"
+    },
+    "keep_3": {
+      "text": [
+        "He sits down on the edge of the wet bed, and sighs like a tide going out. After that, it is only a coat.",
+        "Nothing is turning any more. The stair to the lamp room is open."
+      ]
+    }
+  }
+}
