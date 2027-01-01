@@ -363,7 +363,7 @@
       "backdrop": "field",
       "groups": [
         ["blotgloop", "pagewing"],
-        ["reading_light", "reading_light"],
+        ["desk_light", "desk_light"],
         ["hushguard", "pagewing"],
         ["bookmoth", "bookmoth"]
       ],

@@ -2159,8 +2159,8 @@
     ],
     "drops": [{"item": "bright_oil", "chance": 0.08}]
   },
-  "reading_light": {
-    "name": "Reading Light",
+  "desk_light": {
+    "name": "Desk Light",
     "art": "wisp",
     "colors": "reading",
     "stats": {"hp": 169, "str": 29, "mag": 50, "def": 12, "res": 26, "spd": 14},

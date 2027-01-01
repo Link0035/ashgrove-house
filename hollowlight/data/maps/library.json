@@ -8,9 +8,9 @@
       "rate": 0.03,
       "backdrop": "tower",
       "groups": [
-        ["reading_light", "reading_light"],
+        ["desk_light", "desk_light"],
         ["bookmoth", "bookmoth", "pagewing"],
-        ["reading_light", "hushguard"],
+        ["desk_light", "hushguard"],
         ["shelfback"],
         ["blotgloop", "blotgloop"],
         ["spinethorn"]
