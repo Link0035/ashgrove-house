@@ -40,7 +40,8 @@
     {"type": "crate", "at": [20, 12]},
     {"type": "crate", "at": [21, 12]},
     {"type": "barrel", "at": [21, 11]},
-    {"type": "chest", "at": [22, 2], "item": "goldherb", "count": 2, "flag": "chest_glassford"}
+    {"type": "chest", "at": [22, 2], "item": "goldherb", "count": 2, "flag": "chest_glassford"},
+    {"type": "sign", "at": [12, 9], "dialogue": "hunts#board_glass"}
   ],
   "spots": [{"at": [19, 16], "size": [2, 1], "dialogue": "east#glass_boat"}],
   "npcs": [

@@ -229,6 +229,7 @@ export const overworld = {
   enter(p) { enterMap(p.map, p.at, p.facing); },
   resume(result) {
     if (result?.travel) { const t = result.travel; sfx('stairs'); fade.start(() => enterMap(t.map, t.at, t.facing)); return; }
+    if (result?.leave) { pending = null; return; }
     const tried = pending;
     if (pending) {                                             // before-talk -> battle -> after-talk
       if (result === undefined) { startBattle(pending.battle); return; }

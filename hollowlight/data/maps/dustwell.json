@@ -37,7 +37,8 @@
     {"type": "sign", "at": [9, 15], "dialogue": "east#dust_sign"},
     {"type": "barrel", "at": [19, 6]},
     {"type": "crate", "at": [2, 6]},
-    {"type": "chest", "at": [20, 15], "item": "spark_dust", "count": 3, "flag": "chest_dustwell"}
+    {"type": "chest", "at": [20, 15], "item": "spark_dust", "count": 3, "flag": "chest_dustwell"},
+    {"type": "sign", "at": [8, 12], "dialogue": "hunts#board_dust"}
   ],
   "spots": [{"at": [15, 11], "size": [2, 1], "dialogue": "signs#well"}],
   "npcs": [

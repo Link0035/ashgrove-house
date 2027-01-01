@@ -1,7 +1,8 @@
 {
   "id": "wickhollow",
   "name": "Wickhollow",
-  "music": "town", "save": true,
+  "music": "town",
+  "save": true,
   "rows": [
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -41,9 +42,13 @@
     {"type": "lamp", "at": [17, 9]},
     {"type": "lamp", "at": [14, 20]},
     {"type": "well", "at": [8, 14]},
-    {"type": "sign", "at": [15, 18], "dialogue": "signs#gate"}
+    {"type": "sign", "at": [15, 18], "dialogue": "signs#gate"},
+    {"type": "sign", "at": [9, 16], "dialogue": "hunts#board_wick"}
   ],
-  "spots": [{"at": [11, 11], "size": [3, 2], "dialogue": "signs#lamp"}, {"at": [8, 14], "size": [2, 1], "dialogue": "signs#well"}],
+  "spots": [
+    {"at": [11, 11], "size": [3, 2], "dialogue": "signs#lamp"},
+    {"at": [8, 14], "size": [2, 1], "dialogue": "signs#well"}
+  ],
   "npcs": [
     {"id": "osric", "sprite": "osric", "at": [13, 14], "facing": "down", "dialogue": "osric"},
     {

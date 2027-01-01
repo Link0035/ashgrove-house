@@ -1,0 +1,72 @@
+{
+  "id": "lair_moonjaw",
+  "name": "Moonjaw Deep",
+  "music": "cave",
+  "light": [{"ambient": "#7078a8"}],
+  "lantern": 72,
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "##___###############",
+    "##_x__######___#####",
+    "##____#####_____####",
+    "###__######_____####",
+    "###___#####_____####",
+    "####___######__#####",
+    "#####_________######",
+    "######____x__#######",
+    "#######__###########",
+    "#######_############"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "moonjaw", "at": [12, 7], "offset": [0, 12], "if": {"moonjaw_down": false}},
+    {"type": "chest", "at": [12, 5], "item": "moon_lure", "count": 1, "flag": "chest_moonjaw"},
+    {"type": "savelamp", "at": [7, 10], "dialogue": "signs#save"},
+    {"type": "chest", "at": [2, 4], "item": "goldherb", "count": 3, "flag": "chest_moonjaw2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [7, 13], "to": {"map": "world", "at": [246, 186], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [13, 9],
+      "size": [2, 1],
+      "if": {"moonjaw_down": false},
+      "before": "hunts#moonjaw",
+      "after": "hunts#moonjaw_after",
+      "flag": "moonjaw_down",
+      "battle": {"enemies": ["moonjaw"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "moltgloop",
+          "forgebat"
+        ],
+        [
+          "weld_wisp",
+          "weld_wisp"
+        ],
+        [
+          "iron_husk",
+          "bellowmoth"
+        ],
+        [
+          "wirethorn",
+          "forgebat"
+        ],
+        [
+          "cinderback"
+        ]
+      ]
+    }
+  ]
+}

@@ -25,6 +25,11 @@ for (const [id, e] of regular) {
   if (was && !(e.stats.hp > was.stats.hp && Math.max(e.stats.str, e.stats.mag) > Math.max(was.stats.str, was.stats.mag) && e.exp > was.exp)) bad.push(`enemies.json ${id}: should be stronger than ${was.name}, or stand before it`);
 }
 
+// The twelve great beasts: each in a hidden cave of its own, asked before the fight, named on a wanted board, and worth more than the one before.
+const lairs = db.game.maps.filter(id => id.startsWith('lair_')).map(id => db.maps[id]), beasts = lairs.map(m => m.triggers.find(t => t.kind === 'battle')), boards = JSON.stringify(db.dialogues.hunts);
+if (lairs.length !== 12 || new Set(beasts.map(b => b.battle.enemies[0])).size !== 12) bad.push(`there should be twelve great beasts, found ${lairs.length}`);
+lairs.forEach((m, i) => { const e = db.enemies[beasts[i].battle.enemies[0]], was = i && db.enemies[beasts[i - 1].battle.enemies[0]]; if (!Object.values(db.maps).find(w => w.overworld).places.find(p => p.id === m.id)?.secret) bad.push(`${m.id}: should be a secret place`); if (!boards.includes(`:${m.id}}`)) bad.push(`${m.id}: no wanted board mentions it`); if (was && !(e.exp > was.exp && e.gold > was.gold && e.stats.hp > was.stats.hp)) bad.push(`${e.name}: should be stronger and worth more than ${was.name}`); });
+
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');
 for (const n of db.game.data) {
@@ -81,7 +86,7 @@ for (const [id, m] of Object.entries(db.maps)) {
   for (const o of [...m.npcs, ...m.spots, ...m.props.filter(p => p.item || p.dialogue)]) if (!near(o)) bad.push(`maps/${id}.json: ${o.id || o.type || o.dialogue} at ${o.at} cannot be reached`);
 }
 // Every town has the four services, each offered by a keeper in the right room; everything but key items has a price.
-for (const t of ['wick', 'fern', 'salt', 'ember']) for (const k of ['gear', 'item', 'magic', 'inn']) {
+for (const t of ['wick', 'fern', 'salt', 'ember', 'glass', 'hearth', 'dust']) for (const k of ['gear', 'item', 'magic', 'inn']) {
   const id = `${t}_${k}`, room = db.maps[id];
   if (!room || !room.npcs.some(n => { const start = db.dialogues.shops.nodes[n.dialogue.split('#')[1]]; const seenNodes = new Set(), walk = x => { if (!x || seenNodes.has(x)) return false; seenNodes.add(x); return !!x.rest || x.shop === id || [x.goto, ...(x.branch || []).map(b => b.goto), ...(x.choices || []).map(c => c.goto)].some(g => walk(db.dialogues.shops.nodes[g])); }; return walk(start); })) bad.push(`${id}: no keeper offers this service`);
 }

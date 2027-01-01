@@ -649,5 +649,105 @@
     "stats": {"str": 3, "mag": 3, "spd": 1},
     "unique": true,
     "desc": "It points to wherever you have not been."
+  },
+  "moss_charm": {
+    "name": "Moss Charm",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"hp": 30, "def": 3},
+    "unique": true,
+    "desc": "Soft, green, and surprisingly tough."
+  },
+  "thistle_gown": {
+    "name": "Thistle Gown",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 9, "res": 11, "mp": 8},
+    "unique": true,
+    "desc": "She did say to take something home."
+  },
+  "toll_ring": {
+    "name": "Toll Ring",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"str": 5, "spd": 2},
+    "unique": true,
+    "desc": "Paid in full."
+  },
+  "widows_candle": {
+    "name": "Widow's Candle",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 14, "mp": 20},
+    "unique": true,
+    "desc": "It never burns down."
+  },
+  "heart_brick": {
+    "name": "Heart Brick",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 17},
+    "element": "fire",
+    "unique": true,
+    "desc": "Attacks burn. It is, truly, a brick."
+  },
+  "moon_lure": {
+    "name": "Moon Lure",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"mag": 6, "res": 4, "mp": 15},
+    "unique": true,
+    "desc": "Things come to look at it. Be ready."
+  },
+  "gavel_rapier": {
+    "name": "Objection",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 15, "mag": 15},
+    "unique": true,
+    "desc": "Sustained."
+  },
+  "marshals_coat": {
+    "name": "Marshal's Coat",
+    "slot": "armor",
+    "for": ["wren", "bram"],
+    "stats": {"def": 17, "res": 9, "hp": 20},
+    "resist": ["ice"],
+    "unique": true,
+    "desc": "Halves ice damage. Forty names are sewn inside."
+  },
+  "better_robe": {
+    "name": "Rewritten Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 12, "res": 17, "mp": 15},
+    "unique": true,
+    "desc": "Nobody can find the seams."
+  },
+  "giant_rivet": {
+    "name": "Giant's Rivet",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"str": 8, "def": 6, "hp": 40},
+    "unique": true,
+    "desc": "As long as your arm."
+  },
+  "glass_crown": {
+    "name": "Glass Crown",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"mag": 9, "res": 8, "mp": 25, "spd": 3},
+    "resist": ["light"],
+    "unique": true,
+    "desc": "Halves light damage. Do not drop it."
+  },
+  "first_light_blade": {
+    "name": "First Light",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 24, "spd": 5},
+    "element": "light",
+    "unique": true,
+    "desc": "The blade is the first lamp. It was a sword all along."
   }
 }

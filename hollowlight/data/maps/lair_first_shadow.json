@@ -1,0 +1,72 @@
+{
+  "id": "lair_first_shadow",
+  "name": "Before the Lamps",
+  "music": "cave",
+  "light": [{"ambient": "#605878"}],
+  "lantern": 72,
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "###############___##",
+    "#####___######__x_##",
+    "####_____#####____##",
+    "####_____######__###",
+    "####_____#####___###",
+    "#####__######___####",
+    "######_________#####",
+    "#######__x____######",
+    "###########__#######",
+    "############_#######"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "first_shadow", "at": [4, 7], "offset": [0, 12], "if": {"first_shadow_down": false}},
+    {"type": "chest", "at": [7, 5], "item": "first_light_blade", "count": 1, "flag": "chest_first_shadow"},
+    {"type": "savelamp", "at": [12, 10], "dialogue": "signs#save"},
+    {"type": "chest", "at": [17, 4], "item": "goldherb", "count": 3, "flag": "chest_first_shadow2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [12, 13], "to": {"map": "world", "at": [444, 189], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [5, 9],
+      "size": [2, 1],
+      "if": {"first_shadow_down": false},
+      "before": "hunts#first_shadow",
+      "after": "hunts#first_shadow_after",
+      "flag": "first_shadow_down",
+      "battle": {"enemies": ["first_shadow"], "backdrop": "night", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "lastgloop",
+          "midnight_bat"
+        ],
+        [
+          "dead_star",
+          "dead_star"
+        ],
+        [
+          "lampless",
+          "eclipse_moth"
+        ],
+        [
+          "endthorn",
+          "midnight_bat"
+        ],
+        [
+          "hollowback"
+        ]
+      ]
+    }
+  ]
+}

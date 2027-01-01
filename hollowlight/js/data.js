@@ -87,7 +87,7 @@ export function validate(art) {
       for (const ch of new Set(r)) need(db.tileByChar[ch], `${W}: row ${y} uses unknown tile "${ch}"`);
     });
     need(!m.music || art.songs.includes(m.music), `${W}: unknown music "${m.music}"`);
-    for (const p of m.props) { need(art.props[p.type], `${W}: unknown prop "${p.type}"`); if (p.item) bagHas(p.item, W); if (p.item) need(p.flag, `${W}: ${p.type} at ${p.at} holds an item but has no flag, so it would refill`); }
+    for (const p of m.props) { need(art.props[p.type], `${W}: unknown prop "${p.type}"`); if (p.enemy) has('enemies', p.enemy, W); if (p.item) bagHas(p.item, W); if (p.item) need(p.flag, `${W}: ${p.type} at ${p.at} holds an item but has no flag, so it would refill`); }
     for (const o of [...m.props, ...m.spots, ...m.npcs]) if (o.dialogue) { const r = dialogueRef(o.dialogue); need(r.dialogue && (!r.node || r.dialogue.nodes[r.node]), `${W}: unknown dialogue "${o.dialogue}"`); }
     for (const n of m.npcs) { has('sprites', n.sprite, W); need(!isSolid(m, ...n.at, art.props), `${W}: NPC ${n.id} stands in a wall at ${n.at}`); }
     for (const t of m.triggers) {

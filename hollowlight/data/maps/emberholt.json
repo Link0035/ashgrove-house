@@ -1,7 +1,8 @@
 {
   "id": "emberholt",
   "name": "Emberholt",
-  "music": "town", "save": true,
+  "music": "town",
+  "save": true,
   "rest": true,
   "light": [{"ambient": "#b0a0b8"}],
   "rows": [
@@ -36,7 +37,8 @@
     {"type": "lamp", "at": [12, 17]},
     {"type": "well", "at": [5, 11]},
     {"type": "airship", "at": [14, 13], "if": {"has_airship": false}},
-    {"type": "sign", "at": [12, 11], "dialogue": "emberholt#sign"}
+    {"type": "sign", "at": [12, 11], "dialogue": "emberholt#sign"},
+    {"type": "sign", "at": [7, 16], "dialogue": "hunts#board_ember"}
   ],
   "spots": [
     {"at": [5, 11], "size": [2, 1], "dialogue": "signs#well"},
@@ -44,7 +46,14 @@
   ],
   "npcs": [
     {"id": "ottoline", "sprite": "ottoline", "at": [13, 14], "facing": "down", "dialogue": "emberholt"},
-    {"id": "ember_man", "sprite": "villager", "at": [8, 12], "facing": "right", "dialogue": "emberholt#man", "wander": 2}
+    {
+      "id": "ember_man",
+      "sprite": "villager",
+      "at": [8, 12],
+      "facing": "right",
+      "dialogue": "emberholt#man",
+      "wander": 2
+    }
   ],
   "triggers": [
     {"kind": "door", "at": [5, 16], "to": {"map": "ember_magic", "at": [5, 7], "facing": "up"}},

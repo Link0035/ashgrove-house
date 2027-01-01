@@ -101,11 +101,30 @@ A dialogue node with `"ending": true` starts the ending. `data/ending.json` hold
 Every sprite is a letter grid: one letter is one pixel, coloured by an indexed palette of at most 15 colours. The start-up check rejects larger palettes, uneven rows and pure black.
 
 - **Characters** (`js/art/people.js`): 16x24 frames made of a head, a body and legs, plus battle stances. `data/sprites.json` picks the head, body and colours; give each colour set as shadow, middle, light, moving from cool to warm. Weapons are separate sprites with their own palette.
-- **Creatures and the airship** (`js/art/creatures.js`): 64 to 96 pixels wide for enemies. An entry may have several palettes, chosen by `colors` in `enemies.json`. The grids were laid out with `tools/draw-monsters.mjs`; edit letters by hand, or change the layout and run that script, which overwrites the file. Recoloured enemies take their palettes from `tools/recolours.mjs`, where one line names the colour ramps. A new design also needs its face position in `js/monsters.js`.
+- **Creatures and the airship** (`js/art/creatures.js`): 64 to 96 pixels wide for enemies, up to 128 x 120 for the great beasts (`tools/beasts.mjs`). An entry may have several palettes, chosen by `colors` in `enemies.json`. The grids were laid out with `tools/draw-monsters.mjs`; edit letters by hand, or change the layout and run that script, which overwrites the file. Recoloured enemies take their palettes from `tools/recolours.mjs`, where one line names the colour ramps. A new design also needs its face position in `js/monsters.js`.
 
 ## Enemies
 
-There are 100: 9 bosses and 91 regular ones. The regular ones are 7 designs in 13 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 112: 9 story bosses, 12 great beasts (below) and 91 regular ones. The regular ones are 7 designs in 13 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+
+## The two continents
+
+The story begins on the western continent and ends on the eastern one, which is about nine tenths as large. `tools/build-world.mjs` builds the west first and then grows the east around its old coast (`growEast`), so the west never changes. Glassford, Hearthmoor and Dustwell are the eastern towns: each has an inn, shops with stronger gear than Emberholt's, and new lessons. Three secret places lie between them: the Ring of Nine, the Salt Cellar and Where It Fell.
+
+## The great beasts
+
+Twelve optional bosses wait in hidden caves, six on each side of the sea. A wanted board in every town names some of them, with a level and a direction. The fight asks first, cannot be fled, and gives about two levels' worth of EXP, a lot of gold, and a treasure behind the beast. Their art is in `tools/beasts.mjs`, their caves are the maps `lair_*`, their words `data/dialogues/hunts.json`, and their places `LAIRS` in `tools/build-world.mjs`. A dialogue node with `"leave": true` before a battle calls it off.
+
+| Beast | Level | Beast | Level |
+| --- | --- | --- | --- |
+| Old Mossjaw | 14 | Judge Nobody | 27 |
+| Lady Thistle | 16 | The Winter Marshal | 30 |
+| The Toll Taker | 18 | The Second Draft | 33 |
+| The Salt Widow | 20 | Verdigris | 36 |
+| Kiln Heart | 22 | The Glass Queen | 40 |
+| Moonjaw | 24 | The First Shadow | 45 |
+
+In simulated fights a sensible party loses at four levels below, wins about half the time at the listed level, and wins at five above.
 
 ## The gloom
 

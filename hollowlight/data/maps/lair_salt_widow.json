@@ -1,0 +1,74 @@
+{
+  "id": "lair_salt_widow",
+  "name": "The Drowned Chapel",
+  "music": "cave",
+  "light": [{"ambient": "#7088a0"}],
+  "lantern": 72,
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "######__############",
+    "#####_____##_____###",
+    "#####_____##__x_####",
+    "#####_____###___####",
+    "######__######__####",
+    "######__________####",
+    "####____####____####",
+    "####_x__####_x__####",
+    "####____###____#####",
+    "######_____#########",
+    "########_###########",
+    "########_###########"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "salt_widow", "at": [5, 6], "offset": [0, 12], "if": {"salt_widow_down": false}},
+    {"type": "chest", "at": [6, 4], "item": "widows_candle", "count": 1, "flag": "chest_salt_widow"},
+    {"type": "savelamp", "at": [4, 10], "dialogue": "signs#save"},
+    {"type": "chest", "at": [16, 5], "item": "sunherb", "count": 3, "flag": "chest_salt_widow2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [8, 15], "to": {"map": "world", "at": [172, 26], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [6, 8],
+      "size": [2, 1],
+      "if": {"salt_widow_down": false},
+      "before": "hunts#salt_widow",
+      "after": "hunts#salt_widow_after",
+      "flag": "salt_widow_down",
+      "battle": {"enemies": ["salt_widow"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "inkgloop",
+          "beaconbat"
+        ],
+        [
+          "blue_wisp",
+          "blue_wisp"
+        ],
+        [
+          "keeper_husk",
+          "lampmoth"
+        ],
+        [
+          "kelpthorn",
+          "beaconbat"
+        ],
+        [
+          "shellback"
+        ]
+      ]
+    }
+  ]
+}

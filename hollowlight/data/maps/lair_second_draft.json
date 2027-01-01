@@ -1,0 +1,73 @@
+{
+  "id": "lair_second_draft",
+  "name": "The Waste Paper Cave",
+  "music": "cave",
+  "light": [{"ambient": "#a09888"}],
+  "lantern": 72,
+  "rows": [
+    "##################",
+    "##################",
+    "##################",
+    "##################",
+    "######_______#####",
+    "#####_________####",
+    "#####x_______x####",
+    "#####_________####",
+    "#########__#######",
+    "####___##___######",
+    "###__x_#______####",
+    "####___#___x__####",
+    "####_________#####",
+    "##########__######",
+    "###########_######"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "second_draft", "at": [8, 6], "offset": [0, 12], "if": {"second_draft_down": false}},
+    {"type": "chest", "at": [9, 4], "item": "better_robe", "count": 1, "flag": "chest_second_draft"},
+    {"type": "savelamp", "at": [11, 9], "dialogue": "signs#save"},
+    {"type": "chest", "at": [3, 10], "item": "goldherb", "count": 3, "flag": "chest_second_draft2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [11, 14], "to": {"map": "world", "at": [285, 229], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [9, 8],
+      "size": [2, 1],
+      "if": {"second_draft_down": false},
+      "before": "hunts#second_draft",
+      "after": "hunts#second_draft_after",
+      "flag": "second_draft_down",
+      "battle": {"enemies": ["second_draft"], "backdrop": "page", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "vowgloop",
+          "belfry_bat"
+        ],
+        [
+          "grave_candle",
+          "grave_candle"
+        ],
+        [
+          "oathless",
+          "shroudmoth"
+        ],
+        [
+          "ironthorn",
+          "belfry_bat"
+        ],
+        [
+          "tombback"
+        ]
+      ]
+    }
+  ]
+}

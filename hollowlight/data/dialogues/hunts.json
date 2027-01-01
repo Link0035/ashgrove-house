@@ -1,0 +1,282 @@
+{
+  "id": "hunts",
+  "start": [{"goto": "board_wick"}],
+  "nodes": {
+    "mossjaw": {"text": ["Something the size of a barn has been asleep here so long that it has grass."], "goto": "mossjaw_ask"},
+    "mossjaw_ask": {
+      "text": [
+        "Old Mossjaw. A party of level 14 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "mossjaw_go"}, {"text": "Back away, slowly.", "goto": "mossjaw_leave"}]
+    },
+    "mossjaw_go": {"text": ["Nobody runs from this one."]},
+    "mossjaw_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "mossjaw_after": {"text": ["Old Mossjaw is down. It will be a long time before anyone believes you."]},
+    "lady_thistle": {
+      "text": [
+        "A table is laid for five. The tea is still warm. She has been expecting someone."
+      ],
+      "goto": "lady_thistle_ask"
+    },
+    "lady_thistle_ask": {
+      "text": [
+        "Lady Thistle. A party of level 16 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "lady_thistle_go"}, {"text": "Back away, slowly.", "goto": "lady_thistle_leave"}]
+    },
+    "lady_thistle_go": {"text": ["Nobody runs from this one."]},
+    "lady_thistle_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "lady_thistle_after": {"text": ["Lady Thistle is down. It will be a long time before anyone believes you."]},
+    "toll_taker": {
+      "text": [
+        "The road this gate guarded is gone. He has not been told. \"Toll,\" he says."
+      ],
+      "goto": "toll_taker_ask"
+    },
+    "toll_taker_ask": {
+      "text": [
+        "The Toll Taker. A party of level 18 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "toll_taker_go"}, {"text": "Back away, slowly.", "goto": "toll_taker_leave"}]
+    },
+    "toll_taker_go": {"text": ["Nobody runs from this one."]},
+    "toll_taker_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "toll_taker_after": {"text": ["The Toll Taker is down. It will be a long time before anyone believes you."]},
+    "salt_widow": {
+      "text": [
+        "She has kept every light that ever went out at sea. There are so many candles."
+      ],
+      "goto": "salt_widow_ask"
+    },
+    "salt_widow_ask": {
+      "text": [
+        "The Salt Widow. A party of level 20 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "salt_widow_go"}, {"text": "Back away, slowly.", "goto": "salt_widow_leave"}]
+    },
+    "salt_widow_go": {"text": ["Nobody runs from this one."]},
+    "salt_widow_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "salt_widow_after": {"text": ["The Salt Widow is down. It will be a long time before anyone believes you."]},
+    "kiln_heart": {
+      "text": [
+        "The bricks are still hot. Nobody has fed this fire for a hundred years. It has been feeding itself."
+      ],
+      "goto": "kiln_heart_ask"
+    },
+    "kiln_heart_ask": {
+      "text": [
+        "Kiln Heart. A party of level 22 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "kiln_heart_go"}, {"text": "Back away, slowly.", "goto": "kiln_heart_leave"}]
+    },
+    "kiln_heart_go": {"text": ["Nobody runs from this one."]},
+    "kiln_heart_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "kiln_heart_after": {"text": ["Kiln Heart is down. It will be a long time before anyone believes you."]},
+    "moonjaw": {"text": ["The moon is down here. It is hanging over the water on a little stalk."], "goto": "moonjaw_ask"},
+    "moonjaw_ask": {
+      "text": [
+        "Moonjaw. A party of level 24 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "moonjaw_go"}, {"text": "Back away, slowly.", "goto": "moonjaw_leave"}]
+    },
+    "moonjaw_go": {"text": ["Nobody runs from this one."]},
+    "moonjaw_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "moonjaw_after": {"text": ["Moonjaw is down. It will be a long time before anyone believes you."]},
+    "judge_nobody": {
+      "text": [
+        "The sign says COURT IN SESSION. The dust says otherwise. \"All rise,\" says somebody."
+      ],
+      "goto": "judge_nobody_ask"
+    },
+    "judge_nobody_ask": {
+      "text": [
+        "Judge Nobody. A party of level 27 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "judge_nobody_go"}, {"text": "Back away, slowly.", "goto": "judge_nobody_leave"}]
+    },
+    "judge_nobody_go": {"text": ["Nobody runs from this one."]},
+    "judge_nobody_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "judge_nobody_after": {"text": ["Judge Nobody is down. It will be a long time before anyone believes you."]},
+    "winter_marshal": {
+      "text": [
+        "Forty tents, all neat, all empty. One soldier still on watch. He salutes, and draws."
+      ],
+      "goto": "winter_marshal_ask"
+    },
+    "winter_marshal_ask": {
+      "text": [
+        "The Winter Marshal. A party of level 30 might live to talk about it."
+      ],
+      "choices": [
+        {"text": "Fight!", "goto": "winter_marshal_go"},
+        {"text": "Back away, slowly.", "goto": "winter_marshal_leave"}
+      ]
+    },
+    "winter_marshal_go": {"text": ["Nobody runs from this one."]},
+    "winter_marshal_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "winter_marshal_after": {"text": ["The Winter Marshal is down. It will be a long time before anyone believes you."]},
+    "second_draft": {
+      "text": [
+        "Every version of this story that was not good enough is down here. One of them has been practising."
+      ],
+      "goto": "second_draft_ask"
+    },
+    "second_draft_ask": {
+      "text": [
+        "The Second Draft. A party of level 33 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "second_draft_go"}, {"text": "Back away, slowly.", "goto": "second_draft_leave"}]
+    },
+    "second_draft_go": {"text": ["Nobody runs from this one."]},
+    "second_draft_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "second_draft_after": {"text": ["The Second Draft is down. It will be a long time before anyone believes you."]},
+    "verdigris": {
+      "text": [
+        "You take it for a statue, until it looks down to see what stepped on its foot."
+      ],
+      "goto": "verdigris_ask"
+    },
+    "verdigris_ask": {
+      "text": [
+        "Verdigris. A party of level 36 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "verdigris_go"}, {"text": "Back away, slowly.", "goto": "verdigris_leave"}]
+    },
+    "verdigris_go": {"text": ["Nobody runs from this one."]},
+    "verdigris_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "verdigris_after": {"text": ["Verdigris is down. It will be a long time before anyone believes you."]},
+    "queen_glass": {
+      "text": [
+        "A hundred of you walk in. She looks at each one, and picks the real four first time."
+      ],
+      "goto": "queen_glass_ask"
+    },
+    "queen_glass_ask": {
+      "text": [
+        "The Glass Queen. A party of level 40 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "queen_glass_go"}, {"text": "Back away, slowly.", "goto": "queen_glass_leave"}]
+    },
+    "queen_glass_go": {"text": ["Nobody runs from this one."]},
+    "queen_glass_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "queen_glass_after": {"text": ["The Glass Queen is down. It will be a long time before anyone believes you."]},
+    "first_shadow": {
+      "text": [
+        "It was here before the first lamp was lit. It has never been angry about that. Only patient."
+      ],
+      "goto": "first_shadow_ask"
+    },
+    "first_shadow_ask": {
+      "text": [
+        "The First Shadow. A party of level 45 might live to talk about it."
+      ],
+      "choices": [{"text": "Fight!", "goto": "first_shadow_go"}, {"text": "Back away, slowly.", "goto": "first_shadow_leave"}]
+    },
+    "first_shadow_go": {"text": ["Nobody runs from this one."]},
+    "first_shadow_leave": {"text": ["It lets you go. It has time."], "leave": true},
+    "first_shadow_after": {"text": ["The First Shadow is down. It will be a long time before anyone believes you."]},
+    "board_wick": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "wick_0"
+    },
+    "wick_0": {"branch": [{"if": {"mossjaw_down": true}, "goto": "wick_0_done"}, {"goto": "wick_0_open"}]},
+    "wick_0_open": {"text": ["OLD MOSSJAW. Level 14. Last seen {way:wickhollow:lair_mossjaw} of Wickhollow."]},
+    "wick_0_done": {"text": ["OLD MOSSJAW. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_fern": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "fern_0"
+    },
+    "fern_0": {"branch": [{"if": {"lady_thistle_down": true}, "goto": "fern_0_done"}, {"goto": "fern_0_open"}]},
+    "fern_0_open": {"text": ["LADY THISTLE. Level 16. Last seen {way:fernreach:lair_lady_thistle} of Fernreach."], "goto": "fern_1"},
+    "fern_0_done": {"text": ["LADY THISTLE. Somebody has drawn a line through this one, and a small, happy face."], "goto": "fern_1"},
+    "fern_1": {"branch": [{"if": {"toll_taker_down": true}, "goto": "fern_1_done"}, {"goto": "fern_1_open"}]},
+    "fern_1_open": {"text": ["THE TOLL TAKER. Level 18. Last seen {way:fernreach:lair_toll_taker} of Fernreach."]},
+    "fern_1_done": {"text": ["THE TOLL TAKER. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_salt": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "salt_0"
+    },
+    "salt_0": {"branch": [{"if": {"salt_widow_down": true}, "goto": "salt_0_done"}, {"goto": "salt_0_open"}]},
+    "salt_0_open": {"text": ["THE SALT WIDOW. Level 20. Last seen {way:saltmere:lair_salt_widow} of Saltmere."], "goto": "salt_1"},
+    "salt_0_done": {
+      "text": [
+        "THE SALT WIDOW. Somebody has drawn a line through this one, and a small, happy face."
+      ],
+      "goto": "salt_1"
+    },
+    "salt_1": {"branch": [{"if": {"judge_nobody_down": true}, "goto": "salt_1_done"}, {"goto": "salt_1_open"}]},
+    "salt_1_open": {"text": ["JUDGE NOBODY. Level 27. Last seen {way:saltmere:lair_judge_nobody} of Saltmere."]},
+    "salt_1_done": {"text": ["JUDGE NOBODY. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_ember": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "ember_0"
+    },
+    "ember_0": {"branch": [{"if": {"kiln_heart_down": true}, "goto": "ember_0_done"}, {"goto": "ember_0_open"}]},
+    "ember_0_open": {"text": ["KILN HEART. Level 22. Last seen {way:emberholt:lair_kiln_heart} of Emberholt."], "goto": "ember_1"},
+    "ember_0_done": {"text": ["KILN HEART. Somebody has drawn a line through this one, and a small, happy face."], "goto": "ember_1"},
+    "ember_1": {"branch": [{"if": {"moonjaw_down": true}, "goto": "ember_1_done"}, {"goto": "ember_1_open"}]},
+    "ember_1_open": {"text": ["MOONJAW. Level 24. Last seen {way:emberholt:lair_moonjaw} of Emberholt."]},
+    "ember_1_done": {"text": ["MOONJAW. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_glass": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "glass_0"
+    },
+    "glass_0": {"branch": [{"if": {"queen_glass_down": true}, "goto": "glass_0_done"}, {"goto": "glass_0_open"}]},
+    "glass_0_open": {
+      "text": [
+        "THE GLASS QUEEN. Level 40. Last seen {way:glassford:lair_queen_glass} of Glassford."
+      ],
+      "goto": "glass_1"
+    },
+    "glass_0_done": {
+      "text": [
+        "THE GLASS QUEEN. Somebody has drawn a line through this one, and a small, happy face."
+      ],
+      "goto": "glass_1"
+    },
+    "glass_1": {"branch": [{"if": {"first_shadow_down": true}, "goto": "glass_1_done"}, {"goto": "glass_1_open"}]},
+    "glass_1_open": {"text": ["THE FIRST SHADOW. Level 45. Last seen {way:glassford:lair_first_shadow} of Glassford."]},
+    "glass_1_done": {"text": ["THE FIRST SHADOW. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_hearth": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "hearth_0"
+    },
+    "hearth_0": {"branch": [{"if": {"winter_marshal_down": true}, "goto": "hearth_0_done"}, {"goto": "hearth_0_open"}]},
+    "hearth_0_open": {"text": ["THE WINTER MARSHAL. Level 30. Last seen {way:hearthmoor:lair_winter_marshal} of Hearthmoor."]},
+    "hearth_0_done": {"text": ["THE WINTER MARSHAL. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_dust": {
+      "text": [
+        "WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."
+      ],
+      "goto": "dust_0"
+    },
+    "dust_0": {"branch": [{"if": {"second_draft_down": true}, "goto": "dust_0_done"}, {"goto": "dust_0_open"}]},
+    "dust_0_open": {
+      "text": [
+        "THE SECOND DRAFT. Level 33. Last seen {way:dustwell:lair_second_draft} of Dustwell."
+      ],
+      "goto": "dust_1"
+    },
+    "dust_0_done": {
+      "text": [
+        "THE SECOND DRAFT. Somebody has drawn a line through this one, and a small, happy face."
+      ],
+      "goto": "dust_1"
+    },
+    "dust_1": {"branch": [{"if": {"verdigris_down": true}, "goto": "dust_1_done"}, {"goto": "dust_1_open"}]},
+    "dust_1_open": {"text": ["VERDIGRIS. Level 36. Last seen {way:dustwell:lair_verdigris} of Dustwell."]},
+    "dust_1_done": {"text": ["VERDIGRIS. Somebody has drawn a line through this one, and a small, happy face."]}
+  }
+}

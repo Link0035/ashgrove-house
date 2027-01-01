@@ -1,7 +1,8 @@
 {
   "id": "saltmere",
   "name": "Saltmere",
-  "music": "town", "save": true,
+  "music": "town",
+  "save": true,
   "rest": true,
   "light": [{"if": {"chapter3_done": true}, "ambient": "#d0c8c8"}, {"ambient": "#6070a0"}],
   "rows": [
@@ -37,12 +38,20 @@
     {"type": "lamp", "at": [11, 13]},
     {"type": "sign", "at": [3, 11], "dialogue": "saltmere#sign"},
     {"type": "boat", "at": [16, 16]},
-    {"type": "boat", "at": [6, 17]}
+    {"type": "boat", "at": [6, 17]},
+    {"type": "sign", "at": [7, 11], "dialogue": "hunts#board_salt"}
   ],
   "spots": [],
   "npcs": [
     {"id": "pell", "sprite": "pell", "at": [14, 11], "facing": "left", "dialogue": "saltmere"},
-    {"id": "salt_woman", "sprite": "woman", "at": [20, 12], "facing": "left", "dialogue": "saltmere#woman", "wander": 2},
+    {
+      "id": "salt_woman",
+      "sprite": "woman",
+      "at": [20, 12],
+      "facing": "left",
+      "dialogue": "saltmere#woman",
+      "wander": 2
+    },
     {"id": "salt_man", "sprite": "villager", "at": [13, 17], "facing": "down", "dialogue": "saltmere#fisher"}
   ],
   "triggers": [

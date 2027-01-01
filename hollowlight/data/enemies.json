@@ -105,10 +105,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "dust",
-        "effects": [
-          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
-          {"type": "delay", "amount": 0.4}
-        ]
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
       }
     ],
     "drops": [{"item": "lamp_oil", "chance": 0.12}]
@@ -276,10 +273,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "dust",
-        "effects": [
-          {"type": "damage", "power": 7, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.4}
-        ]
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}]
       }
     ],
     "drops": [{"item": "lamp_oil", "chance": 0.12}]
@@ -364,10 +358,7 @@
         "name": "Boulder",
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 17, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.4}
-        ],
+        "effects": [{"type": "damage", "power": 17, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}],
         "delay": 1.3
       }
     ],
@@ -513,10 +504,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "dust",
-        "effects": [
-          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
-          {"type": "delay", "amount": 0.4}
-        ]
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
       }
     ],
     "drops": [{"item": "herb", "chance": 0.18}]
@@ -571,10 +559,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -659,10 +644,7 @@
         "name": "Screech",
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 6, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 6, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "weight": 1
       }
     ],
@@ -750,10 +732,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -871,10 +850,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "light",
-        "effects": [
-          {"type": "damage", "power": 7, "stat": "str", "element": "light"},
-          {"type": "delay", "amount": 0.4}
-        ]
+        "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "light"}, {"type": "delay", "amount": 0.4}]
       }
     ],
     "drops": [{"item": "sunherb", "chance": 0.1}]
@@ -901,10 +877,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -1076,10 +1049,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -1230,10 +1200,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "mag", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -1317,10 +1284,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -1557,10 +1521,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "dust",
-        "effects": [
-          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
-          {"type": "delay", "amount": 0.4}
-        ]
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
       }
     ],
     "drops": [{"item": "lamp_oil", "chance": 0.25}]
@@ -1587,10 +1548,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -1618,10 +1576,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -1705,10 +1660,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -1908,10 +1860,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -1970,10 +1919,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "dust",
-        "effects": [
-          {"type": "damage", "power": 7, "stat": "mag", "element": "none"},
-          {"type": "delay", "amount": 0.4}
-        ]
+        "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
       }
     ],
     "drops": [{"item": "bright_oil", "chance": 0.08}]
@@ -2028,10 +1974,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -2150,10 +2093,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -2209,10 +2149,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -2324,10 +2261,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -2355,10 +2289,7 @@
         "weight": 1,
         "target": "enemy",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 13, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.3}
-        ],
+        "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}],
         "delay": 1.2
       }
     ],
@@ -2382,13 +2313,7 @@
         "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}],
         "weight": 3
       },
-      {
-        "name": "Yawn",
-        "target": "enemy",
-        "fx": "dust",
-        "effects": [{"type": "delay", "amount": 0.5}],
-        "weight": 1
-      }
+      {"name": "Yawn", "target": "enemy", "fx": "dust", "effects": [{"type": "delay", "amount": 0.5}], "weight": 1}
     ],
     "drops": [{"item": "lamp_oil", "chance": 0.25}]
   },
@@ -2530,10 +2455,7 @@
         "weight": 1,
         "target": "enemies",
         "fx": "hurt",
-        "effects": [
-          {"type": "damage", "power": 5, "stat": "str", "element": "none"},
-          {"type": "delay", "amount": 0.15}
-        ],
+        "effects": [{"type": "damage", "power": 5, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.15}],
         "delay": 1.1
       }
     ],
@@ -2871,10 +2793,7 @@
             "name": "Slag",
             "target": "enemy",
             "fx": "fire",
-            "effects": [
-              {"type": "damage", "power": 12, "stat": "mag", "element": "fire"},
-              {"type": "delay", "amount": 0.3}
-            ]
+            "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "fire"}, {"type": "delay", "amount": 0.3}]
           },
           {
             "name": "Bellows",
@@ -2966,10 +2885,7 @@
             "name": "Undertow",
             "target": "enemies",
             "fx": "ice",
-            "effects": [
-              {"type": "damage", "power": 9, "stat": "mag", "element": "ice"},
-              {"type": "delay", "amount": 0.2}
-            ]
+            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.2}]
           },
           {
             "name": "Salt Pollen",
@@ -3010,10 +2926,7 @@
             "name": "Undertow",
             "target": "enemies",
             "fx": "ice",
-            "effects": [
-              {"type": "damage", "power": 9, "stat": "mag", "element": "ice"},
-              {"type": "delay", "amount": 0.2}
-            ]
+            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.2}]
           }
         ],
         "pattern": [0, 3, 1, 2]
@@ -3081,10 +2994,7 @@
             "name": "Heavy Eyes",
             "target": "enemy",
             "fx": "dust",
-            "effects": [
-              {"type": "delay", "amount": 0.5},
-              {"type": "damage", "power": 5, "stat": "mag", "element": "none"}
-            ],
+            "effects": [{"type": "delay", "amount": 0.5}, {"type": "damage", "power": 5, "stat": "mag", "element": "none"}],
             "delay": 0.8
           },
           {
@@ -3372,10 +3282,7 @@
             "name": "Come Here",
             "target": "enemy",
             "fx": "dust",
-            "effects": [
-              {"type": "damage", "power": 13, "stat": "mag", "element": "none"},
-              {"type": "delay", "amount": 0.4}
-            ]
+            "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
           },
           {
             "name": "Draw In the Dark",
@@ -3399,12 +3306,7 @@
             "fx": "dust",
             "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
           },
-          {
-            "name": "Two at Once",
-            "target": "self",
-            "fx": "dust",
-            "effects": [{"type": "snuff", "amount": 2}]
-          }
+          {"name": "Two at Once", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 2}]}
         ],
         "pattern": [0, 1, 2, 3, 4]
       },
@@ -3416,12 +3318,7 @@
         "lamps": 2,
         "stats": {"spd": 14},
         "actions": [
-          {
-            "name": "Where Did You Go",
-            "target": "self",
-            "fx": "dust",
-            "effects": [{"type": "snuff", "amount": 1}]
-          },
+          {"name": "Where Did You Go", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 1}]},
           {
             "name": "Cold Small Hands",
             "target": "enemy",
@@ -3443,6 +3340,1148 @@
           }
         ],
         "pattern": [0, 1, 3, 0, 2]
+      }
+    ]
+  },
+  "mossjaw": {
+    "name": "Old Mossjaw",
+    "art": "mossjaw",
+    "stats": {"hp": 6900, "str": 87, "mag": 87, "def": 26, "res": 26, "spd": 23},
+    "exp": 3500,
+    "gold": 3000,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Slow Bite",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Bog Breath",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 5, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+            ]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "Old Mossjaw is awake now. All of him.",
+        "actions": [
+          {
+            "name": "Snap",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 14, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Bog Breath",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 6, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.6}
+            ]
+          },
+          {
+            "name": "Settle",
+            "target": "self",
+            "fx": "heal",
+            "effects": [{"type": "heal", "amount": 90}],
+            "delay": 0.8
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "The moss catches the light, and glows!",
+        "stats": {"spd": 26},
+        "actions": [
+          {
+            "name": "Breathe In",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "Old Mossjaw breathes in. And in. And in."
+          },
+          {
+            "name": "Flood",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 15, "stat": "mag", "element": "ice"}],
+            "delay": 1.3
+          },
+          {
+            "name": "Snap",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 14, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 2]
+      }
+    ]
+  },
+  "lady_thistle": {
+    "name": "Lady Thistle",
+    "art": "thistle",
+    "stats": {"hp": 7500, "str": 96, "mag": 96, "def": 28, "res": 28, "spd": 25},
+    "exp": 4400,
+    "gold": 3600,
+    "weak": ["ice"],
+    "resist": ["light"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Pour",
+            "target": "enemy",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "fire"}]
+          },
+          {
+            "name": "Pinprick",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 10, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.8}
+            ]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "Lady Thistle folds her napkin.",
+        "actions": [
+          {
+            "name": "Falling Leaves",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 8, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Pinprick",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.8}
+            ]
+          },
+          {
+            "name": "Pour",
+            "target": "enemy",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "fire"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "Lady Thistle forgets her manners!",
+        "stats": {"spd": 29},
+        "actions": [
+          {
+            "name": "Falling Leaves",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Curtsey",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "Lady Thistle curtseys, very low. Brace!"
+          },
+          {
+            "name": "Last Guest",
+            "target": "enemies",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 15, "stat": "mag", "element": "fire"}],
+            "delay": 1.3
+          },
+          {"name": "Sip", "target": "self", "fx": "heal", "effects": [{"type": "heal", "amount": 160}], "delay": 0.8}
+        ],
+        "pattern": [0, 1, 2, 3]
+      }
+    ]
+  },
+  "toll_taker": {
+    "name": "The Toll Taker",
+    "art": "tollman",
+    "stats": {"hp": 8200, "str": 124, "mag": 124, "def": 30, "res": 30, "spd": 27},
+    "exp": 5400,
+    "gold": 4200,
+    "weak": ["light"],
+    "resist": ["none"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Halt",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}]
+          },
+          {
+            "name": "Collect",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 14, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "\"Insufficient.\" The Toll Taker lowers his visor.",
+        "actions": [
+          {
+            "name": "Halt",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.5}]
+          },
+          {
+            "name": "Sweep the Road",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 8, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Collect",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "\"All of it, then.\"",
+        "stats": {"spd": 31},
+        "actions": [
+          {
+            "name": "Sweep the Road",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.2}]
+          },
+          {
+            "name": "Count Coins",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "The Toll Taker counts your coins, slowly. Brace!"
+          },
+          {
+            "name": "Final Notice",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 26, "stat": "str", "element": "none"}],
+            "delay": 1.3
+          }
+        ],
+        "pattern": [0, 1, 2]
+      }
+    ]
+  },
+  "salt_widow": {
+    "name": "The Salt Widow",
+    "art": "saltwidow",
+    "stats": {"hp": 8800, "str": 84, "mag": 84, "def": 32, "res": 32, "spd": 29},
+    "exp": 6400,
+    "gold": 4800,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Cold Hands",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Undertow",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "ice"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "The Salt Widow starts to sing.",
+        "actions": [
+          {
+            "name": "Lullaby",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 6, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}]
+          },
+          {
+            "name": "Cold Hands",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Undertow",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "ice"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "Every candle goes out at once.",
+        "stats": {"spd": 33},
+        "actions": [
+          {
+            "name": "Lullaby",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.4}]
+          },
+          {
+            "name": "Hold Breath",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "The Salt Widow goes very quiet. Brace!"
+          },
+          {
+            "name": "High Water",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 17, "stat": "mag", "element": "ice"}],
+            "delay": 1.3
+          }
+        ],
+        "pattern": [0, 1, 2]
+      }
+    ]
+  },
+  "kiln_heart": {
+    "name": "Kiln Heart",
+    "art": "kilnheart",
+    "stats": {"hp": 9500, "str": 104, "mag": 104, "def": 34, "res": 34, "spd": 32},
+    "exp": 7600,
+    "gold": 5500,
+    "weak": ["ice"],
+    "resist": ["fire"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Brick Fist",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 14, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Embers",
+            "target": "enemies",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "fire"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "Kiln Heart opens its door.",
+        "actions": [
+          {
+            "name": "Embers",
+            "target": "enemies",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "fire"}]
+          },
+          {
+            "name": "Brick Fist",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Brand",
+            "target": "enemy",
+            "fx": "fire",
+            "effects": [
+              {"type": "damage", "power": 13, "stat": "mag", "element": "fire"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.7}
+            ]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "The bricks run like water!",
+        "stats": {"spd": 37},
+        "actions": [
+          {
+            "name": "Stoke",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "Kiln Heart is stoking itself. Brace!"
+          },
+          {
+            "name": "Firing",
+            "target": "enemies",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 18, "stat": "mag", "element": "fire"}],
+            "delay": 1.2
+          },
+          {
+            "name": "Brick Fist",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 16, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Embers",
+            "target": "enemies",
+            "fx": "fire",
+            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "fire"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      }
+    ]
+  },
+  "moonjaw": {
+    "name": "Moonjaw",
+    "art": "moonjaw",
+    "stats": {"hp": 10000, "str": 133, "mag": 133, "def": 36, "res": 36, "spd": 34},
+    "exp": 8800,
+    "gold": 6100,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Moonlight",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Gulp",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "Moonjaw stops pretending to be the moon.",
+        "actions": [
+          {
+            "name": "Moonrise",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Gulp",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 16, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Digest",
+            "target": "self",
+            "fx": "heal",
+            "effects": [{"type": "heal", "amount": 280}],
+            "delay": 0.8
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "The moon goes out. Something swallows.",
+        "stats": {"spd": 39},
+        "actions": [
+          {
+            "name": "Gulp",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 17, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Moonrise",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}, {"type": "delay", "amount": 0.2}]
+          },
+          {
+            "name": "New Moon",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "It is completely dark. Brace!"
+          },
+          {
+            "name": "Swallow Whole",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 30, "stat": "str", "element": "none"}],
+            "delay": 1.4
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      }
+    ]
+  },
+  "judge_nobody": {
+    "name": "Judge Nobody",
+    "art": "nobody",
+    "stats": {"hp": 11000, "str": 94, "mag": 94, "def": 39, "res": 39, "spd": 37},
+    "exp": 11000,
+    "gold": 7200,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Summons",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Contempt",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.5}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "\"Objection overruled.\"",
+        "actions": [
+          {
+            "name": "Ruling",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Contempt",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 14, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.5}]
+          },
+          {
+            "name": "Summons",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 15, "stat": "mag", "element": "light"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "\"I find you guilty of finding me.\"",
+        "stats": {"spd": 43},
+        "actions": [
+          {
+            "name": "Ruling",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Adjourn",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 7, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.5}]
+          },
+          {
+            "name": "Bring the Gavel",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "Judge Nobody raises the gavel. Brace!"
+          },
+          {
+            "name": "Sentence",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 19, "stat": "mag", "element": "light"}],
+            "delay": 1.3
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      }
+    ]
+  },
+  "winter_marshal": {
+    "name": "The Winter Marshal",
+    "art": "marshal",
+    "stats": {"hp": 12000, "str": 110, "mag": 110, "def": 42, "res": 42, "spd": 40},
+    "exp": 13000,
+    "gold": 8400,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Cold Steel",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 15, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Sleet Volley",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "\"Hold the line!\" There is no line. He holds it.",
+        "actions": [
+          {
+            "name": "Cold Steel",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 16, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Shield Wall",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.6}]
+          },
+          {
+            "name": "Sleet Volley",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "ice"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "\"One more charge, lads.\"",
+        "stats": {"spd": 46},
+        "actions": [
+          {
+            "name": "Sleet Volley",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Cold Steel",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 17, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Sound the Horn",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "A horn answers from under the snow. Brace!"
+          },
+          {
+            "name": "Last Charge",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 20, "stat": "str", "element": "none"}],
+            "delay": 1.3
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      }
+    ]
+  },
+  "second_draft": {
+    "name": "The Second Draft",
+    "art": "draft",
+    "stats": {"hp": 13000, "str": 107, "mag": 107, "def": 45, "res": 45, "spd": 43},
+    "exp": 15000,
+    "gold": 9600,
+    "weak": ["fire"],
+    "resist": ["ice"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Crossed Out",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 16, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Spilled Ink",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 8, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+            ]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "The Second Draft crosses out the last paragraph.",
+        "actions": [
+          {
+            "name": "Margin Note",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 14, "stat": "mag", "element": "light"}, {"type": "delay", "amount": 0.5}]
+          },
+          {
+            "name": "Spilled Ink",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 10, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+            ]
+          },
+          {
+            "name": "Crossed Out",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 17, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "It rewrites itself, angrily.",
+        "stats": {"spd": 49},
+        "actions": [
+          {
+            "name": "Revise",
+            "target": "self",
+            "fx": "heal",
+            "effects": [{"type": "heal", "amount": 600}],
+            "delay": 0.8
+          },
+          {
+            "name": "Spilled Ink",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 11, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.6}
+            ]
+          },
+          {
+            "name": "New Paragraph",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "The Second Draft turns to a clean page. Brace!"
+          },
+          {
+            "name": "Better Ending",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 21, "stat": "mag", "element": "light"}],
+            "delay": 1.3
+          }
+        ],
+        "pattern": [0, 1, 2, 3]
+      }
+    ]
+  },
+  "verdigris": {
+    "name": "Verdigris",
+    "art": "verdigris",
+    "stats": {"hp": 14000, "str": 132, "mag": 132, "def": 48, "res": 48, "spd": 46},
+    "exp": 18000,
+    "gold": 11000,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Step",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 18, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Landslide",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "Verdigris stands up. The cave gets smaller.",
+        "actions": [
+          {
+            "name": "Landslide",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}]
+          },
+          {
+            "name": "Step",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 19, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Green Dust",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [
+              {"type": "damage", "power": 13, "stat": "str", "element": "none"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.9}
+            ]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "Old rivets burst. It is moving much faster now!",
+        "stats": {"spd": 53},
+        "actions": [
+          {
+            "name": "Step",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 19, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Step",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 19, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Landslide",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}]
+          },
+          {
+            "name": "Raise Both Arms",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "Verdigris raises both arms. Brace!"
+          },
+          {
+            "name": "Fall Down",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 23, "stat": "str", "element": "none"}],
+            "delay": 1.4
+          }
+        ],
+        "pattern": [0, 1, 2, 3, 4]
+      }
+    ]
+  },
+  "queen_glass": {
+    "name": "The Glass Queen",
+    "art": "glassqueen",
+    "stats": {"hp": 15000, "str": 125, "mag": 125, "def": 52, "res": 52, "spd": 50},
+    "exp": 21000,
+    "gold": 13000,
+    "weak": ["ice"],
+    "resist": ["fire", "light"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Shard",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 17, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Glitter",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 10, "stat": "mag", "element": "light"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "The Glass Queen cracks, and laughs about it.",
+        "actions": [
+          {
+            "name": "Glitter",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Shard",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [
+              {"type": "damage", "power": 18, "stat": "mag", "element": "light"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.5}
+            ]
+          },
+          {
+            "name": "Wrong Reflection",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 9, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.5}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "She is all edges now!",
+        "stats": {"spd": 57},
+        "actions": [
+          {
+            "name": "Glitter",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 12, "stat": "mag", "element": "light"}]
+          },
+          {
+            "name": "Shard",
+            "target": "enemy",
+            "fx": "light",
+            "effects": [
+              {"type": "damage", "power": 20, "stat": "mag", "element": "light"},
+              {"type": "status", "status": "poison", "turns": 3, "chance": 0.6}
+            ]
+          },
+          {
+            "name": "Hold Still",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "Every mirror turns toward you. Brace!"
+          },
+          {
+            "name": "Seven Years",
+            "target": "enemies",
+            "fx": "light",
+            "effects": [{"type": "damage", "power": 24, "stat": "mag", "element": "light"}],
+            "delay": 1.3
+          },
+          {
+            "name": "Polish",
+            "target": "self",
+            "fx": "heal",
+            "effects": [{"type": "heal", "amount": 900}],
+            "delay": 0.8
+          }
+        ],
+        "pattern": [0, 1, 2, 3, 4]
+      }
+    ]
+  },
+  "first_shadow": {
+    "name": "The First Shadow",
+    "art": "firstshadow",
+    "stats": {"hp": 17000, "str": 138, "mag": 138, "def": 57, "res": 57, "spd": 56},
+    "exp": 26000,
+    "gold": 15000,
+    "weak": ["light"],
+    "resist": ["none", "fire"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "phases": [
+      {
+        "until": 0.66,
+        "actions": [
+          {
+            "name": "Long Arm",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 18, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Dusk",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}]
+          }
+        ],
+        "pattern": [0, 1, 0, 0, 1]
+      },
+      {
+        "until": 0.33,
+        "message": "The First Shadow takes off your shadows, one by one, and puts them on.",
+        "actions": [
+          {
+            "name": "Dusk",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}]
+          },
+          {
+            "name": "Long Arm",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 20, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Forget",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 16, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.8}]
+          },
+          {
+            "name": "Cold Hour",
+            "target": "enemies",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}]
+          }
+        ],
+        "pattern": [0, 1, 2, 0, 1]
+      },
+      {
+        "until": 0,
+        "message": "There is no light left in the cave but the four of you.",
+        "stats": {"spd": 64},
+        "actions": [
+          {
+            "name": "Long Arm",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 20, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Dusk",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}, {"type": "delay", "amount": 0.3}]
+          },
+          {
+            "name": "Long Arm",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 20, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Wait",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "The First Shadow waits. It is very good at waiting. Brace!"
+          },
+          {
+            "name": "Before the Lamps",
+            "target": "enemies",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 26, "stat": "str", "element": "none"}],
+            "delay": 1.3
+          }
+        ],
+        "pattern": [0, 1, 2, 3, 4]
       }
     ]
   }

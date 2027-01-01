@@ -434,6 +434,18 @@ const SCENARIOS = {
       const [x, y] = await g.p.evaluate(([m, i]) => hollowlight.db.maps[m].props.find(q => q.item === i).at, [cave, item]); if (cave === 'ring_stones') { await g.walk(x + 1, y); await g.tap('ArrowLeft'); } else { await g.walk(x, y + 1); await g.tap('ArrowUp'); } await g.tap('z'); await g.talk(); assert(await g.p.evaluate(i => hollowlight.party.game.items[i], item), `${item} not found`);
     }
   },
+  async 'great beasts: wanted boards, second thoughts, a fight and its reward'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
+    const boards = await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => m.props.filter(p => p.dialogue?.startsWith('hunts#board')).map(p => [m.id, p.at]))); assert.equal(boards.length, 7);
+    for (const [map, [x, y]] of boards) { await g.place(map, [x, y + 1], 'up'); await g.idle(); await g.tap('z'); await g.talk(); }
+    const lairs = await g.p.evaluate(() => hollowlight.db.game.maps.filter(k => k.startsWith('lair_')).map(k => hollowlight.db.maps[k]).map(m => [m.id, m.triggers.find(t => t.kind === 'battle').at])); assert.equal(lairs.length, 12);
+    const [lair, at] = lairs[0]; await g.place('world', await g.spot(lair, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(lair, 0, 0)); assert.equal((await g.at()).map, lair); await g.shot('lair');
+    await g.walk(...at); await g.talk('Back away, slowly.'); await g.idle(); assert.equal(await g.state(), 'OVERWORLD'); assert(!(await g.flags()).mossjaw_down);
+    await g.p.evaluate(() => { const s = hollowlight.db.enemies.mossjaw.stats; s.hp = 60; s.str = s.mag = 1; }); await g.walk(at[0], at[1] + 2); await g.walk(...at);
+    const had = await g.p.evaluate(() => [hollowlight.party.game.gold, hollowlight.party.game.party[0].level]); await g.talkTo('BATTLE', 'Fight!'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.shot('beast'); await g.fight(); await g.talkTo('OVERWORLD');
+    const now = await g.p.evaluate(() => [hollowlight.party.game.gold, hollowlight.party.game.party[0].level]); assert(now[0] >= had[0] + 2000 && now[1] > had[1], `reward: ${had} -> ${now}`); assert((await g.flags()).mossjaw_down);
+    const [cx, cy] = await g.p.evaluate(m => hollowlight.db.maps[m].props.find(p => p.item === 'moss_charm').at, lair); await g.walk(cx, cy + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert(await g.p.evaluate(() => hollowlight.party.game.items.moss_charm));
+  },
   async 'a save from before the new world map'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.version = 1; s.where = { map: 'world', at: [20, 28], facing: 'down' }; for (const f of ['ride', 'home', 'airship']) delete s[f]; localStorage[k] = JSON.stringify(s); });
     await g.start('#continue'); await g.idle(); const p = await g.at(); assert.deepEqual([p.map, p.x, p.y], ['world', ...await g.spot('wickhollow')]);

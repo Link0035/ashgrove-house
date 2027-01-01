@@ -209,8 +209,10 @@ export function build(seed) {
 // 6. THE FAR SIDE. The land across the sea is grown outwards from its old coast until it is nearly as large as the first
 // continent: new ranges, weather, rivers and beaches by the rules above. Nothing west of WEST is touched.
 const WEST = 258, FAR = 36000, TOWNS = { glassford: [442, 160], hearthmoor: [366, 33], dustwell: [338, 178], ring_stones: [300, 120], salt_cellar: [392, 214], star_cave: [486, 44] };
+// the lairs of the twelve great beasts, far from any road, on both continents
+const LAIRS = { mossjaw: [62, 226], lady_thistle: [80, 45], toll_taker: [108, 150], salt_widow: [172, 25], kiln_heart: [178, 200], moonjaw: [246, 185], judge_nobody: [285, 72], winter_marshal: [458, 25], second_draft: [285, 228], verdigris: [480, 228], queen_glass: [490, 140], first_shadow: [439, 185] };
 const ROADS = [['dustwell', 'library'], ['dustwell', 'hearthmoor'], ['hearthmoor', 'oathkeep'], ['glassford', 'library'], ['library', 'spire']];
-export function growEast(r) {
+export function growEast(r, glooms = []) {
   const { hash, fbm } = r.noise, rows = r.rows.map(x => [...x]), get = i => rows[i / W | 0][i % W], set = (i, c) => { rows[i / W | 0][i % W] = c; }, sea = i => '~d'.includes(get(i)), east = i => i % W >= WEST;
   const conclave = flood([r.places.conclave], i => !sea(i)), main = flood([r.places.spire], i => !sea(i)), toMain = distance(i => main[i]), toOther = distance(i => !sea(i) && !main[i] && (!east(i) || conclave[i] || i === r.places.lone_isle || i === r.places.glass_isle)), old = Uint8Array.from({ length: N }, (_, i) => !sea(i));
   // how willing each tile of sea is to become land; take the best until the continent is big enough
@@ -243,6 +245,7 @@ export function growEast(r) {
   // places: the nearest roomy ground to where each was meant to be
   const walk = i => !SOLID.includes(get(i)), places = { ...r.places }, clear = i => { for (let b = -2; b <= 3; b++) for (let a = -2; a <= 2; a++) if (!walk(i + b * W + a) || 'mp'.includes(get(i + b * W + a))) return false; return true; };
   for (const [id, [x, y]] of Object.entries(TOWNS)) { let best = 1e9; for (let i = W * 6; i < N - W * 6; i++) { const d = Math.hypot(i % W - x, (i / W | 0) - y); if (east(i) && d < best && clear(i) && Object.values(places).every(p => Math.hypot(p % W - i % W, (p / W | 0) - (i / W | 0)) > 12)) { best = d; places[id] = i; } } if (best > 30) throw new Error(`No room for ${id}`); }
+  for (const [id, [x, y]] of Object.entries(LAIRS)) { const taken = [...Object.values(places).map(pt), ...glooms]; let best = 1e9; for (let i = W * 6; i < N - W * 6; i++) { const d = Math.hypot(i % W - x, (i / W | 0) - y); if (d < best && clear(i) && !':='.includes(get(i)) && taken.every(([a, b]) => Math.hypot(a - i % W, b - (i / W | 0)) > 12)) { best = d; places[`lair_${id}`] = i; } } if (best > 15) throw new Error(`No room for ${id}`); }
   for (const [a, b] of ROADS) {
     const from = places[a] + W, to = places[b] + W, best = new Float32Array(N).fill(1e9), prev = new Int32Array(N).fill(-1), bucket = [[from]]; best[from] = 0;
     for (let k = 0; k < bucket.length && best[to] * 2 >= k; k++) for (const i of bucket[k] || []) if ((best[i] * 2 | 0) === k) for (const [dx, dy] of DIR4) { const j = i + dy * W + dx, t = get(j), c = sea(j) || '^!'.includes(t) ? 0 : ':='.includes(t) ? .5 : t === 'w' ? 9 : ('nfpm'.includes(t) ? 2.5 : 1) + fbm(j % W, j / W | 0, 9, 1400, 2) * 1.2 + hash(j, 8, 8) * .6; if (c > 0 && best[i] + c < best[j] - 1e-3) { best[j] = best[i] + c; prev[j] = i; (bucket[best[j] * 2 | 0] ||= []).push(j); } }
@@ -259,10 +262,9 @@ if (process.argv[2] === '--search') {                          // --search from 
   console.error(JSON.stringify(why));
 } else {
   const first = build(+process.argv[2] || SEED); if (first.fail) throw new Error(`Seed fails: ${first.fail}`);
-  const r = growEast(first);
   const read = f => JSON.parse(readFileSync(DATA + f, 'utf8'));
   const write = (f, v, rows) => { const flat = JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, '[$1, $2]'); writeFileSync(DATA + f, rows ? `${flat.replace(/\n}$/, '')},\n  "rows": [\n${rows.map(x => `    "${x}"`).join(',\n')}\n  ]\n}\n` : `${flat}\n`); };
-  const { rows: old, ...map } = read('world.json');
+  const { rows: old, ...map } = read('world.json'), r = growEast(first, map.glooms.map(g => g.at));
   // move every icon, entrance and the airship to where its place now is, and aim each map's exit there too
   map.places.forEach((p, k) => { p.at = pt(r.places[p.id]); map.props[k].at = p.at; map.triggers[k].at = p.at; });
   const free = (x, y) => [[3, 2], [-3, 2], [4, 1], [-4, 1], [2, 3], [-2, 3], [0, 4], [3, 4]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => '.,*'.includes(r.rows[b][a]) && '.,*:'.includes(r.rows[b + 1][a]));

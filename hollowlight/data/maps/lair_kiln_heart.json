@@ -1,0 +1,74 @@
+{
+  "id": "lair_kiln_heart",
+  "name": "The Buried Kiln",
+  "music": "cave",
+  "light": [{"ambient": "#a07868"}],
+  "lantern": 72,
+  "rows": [
+    "##################",
+    "##################",
+    "##################",
+    "##################",
+    "#######___########",
+    "####x_______x#####",
+    "####_________#####",
+    "####_________#####",
+    "########__########",
+    "#####_______x#####",
+    "###____####____###",
+    "###__#######___###",
+    "###____####____###",
+    "#####________#####",
+    "########__########",
+    "########_#########"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "kiln_heart", "at": [7, 6], "offset": [0, 12], "if": {"kiln_heart_down": false}},
+    {"type": "chest", "at": [7, 4], "item": "heart_brick", "count": 1, "flag": "chest_kiln_heart"},
+    {"type": "savelamp", "at": [6, 9], "dialogue": "signs#save"},
+    {"type": "chest", "at": [14, 11], "item": "goldherb", "count": 3, "flag": "chest_kiln_heart2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [8, 15], "to": {"map": "world", "at": [178, 201], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [8, 8],
+      "size": [2, 1],
+      "if": {"kiln_heart_down": false},
+      "before": "hunts#kiln_heart",
+      "after": "hunts#kiln_heart_after",
+      "flag": "kiln_heart_down",
+      "battle": {"enemies": ["kiln_heart"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "ashgloop",
+          "smokewing"
+        ],
+        [
+          "spark_wisp",
+          "spark_wisp"
+        ],
+        [
+          "rust_husk",
+          "dustmoth"
+        ],
+        [
+          "coalthorn",
+          "smokewing"
+        ],
+        [
+          "ridgeback"
+        ]
+      ]
+    }
+  ]
+}

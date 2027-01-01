@@ -122,6 +122,78 @@
       "name": "Where It Fell",
       "at": [483, 38],
       "secret": true
+    },
+    {
+      "id": "lair_mossjaw",
+      "name": "Mossjaw Hollow",
+      "at": [62, 226],
+      "secret": true
+    },
+    {
+      "id": "lair_lady_thistle",
+      "name": "The Thorn Parlour",
+      "at": [80, 45],
+      "secret": true
+    },
+    {
+      "id": "lair_toll_taker",
+      "name": "The Old Toll House",
+      "at": [108, 150],
+      "secret": true
+    },
+    {
+      "id": "lair_salt_widow",
+      "name": "The Drowned Chapel",
+      "at": [172, 25],
+      "secret": true
+    },
+    {
+      "id": "lair_kiln_heart",
+      "name": "The Buried Kiln",
+      "at": [178, 200],
+      "secret": true
+    },
+    {
+      "id": "lair_moonjaw",
+      "name": "Moonjaw Deep",
+      "at": [246, 185],
+      "secret": true
+    },
+    {
+      "id": "lair_judge_nobody",
+      "name": "The Closed Court",
+      "at": [289, 75],
+      "secret": true
+    },
+    {
+      "id": "lair_winter_marshal",
+      "name": "The Last Camp",
+      "at": [458, 24],
+      "secret": true
+    },
+    {
+      "id": "lair_second_draft",
+      "name": "The Waste Paper Cave",
+      "at": [285, 228],
+      "secret": true
+    },
+    {
+      "id": "lair_verdigris",
+      "name": "The Green Giant's Rest",
+      "at": [480, 228],
+      "secret": true
+    },
+    {
+      "id": "lair_queen_glass",
+      "name": "The Mirror Garden",
+      "at": [490, 140],
+      "secret": true
+    },
+    {
+      "id": "lair_first_shadow",
+      "name": "Before the Lamps",
+      "at": [444, 188],
+      "secret": true
     }
   ],
   "props": [
@@ -238,6 +310,66 @@
     {
       "type": "cavemouth",
       "at": [483, 38],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [62, 226],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [80, 45],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [108, 150],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [172, 25],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [178, 200],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [246, 185],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [289, 75],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [458, 24],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [285, 228],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [480, 228],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [490, 140],
+      "offset": [0, 2]
+    },
+    {
+      "type": "cavemouth",
+      "at": [444, 188],
       "offset": [0, 2]
     }
   ],
@@ -433,6 +565,114 @@
       "to": {
         "map": "star_cave",
         "at": [9, 11],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [62, 226],
+      "to": {
+        "map": "lair_mossjaw",
+        "at": [9, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [80, 45],
+      "to": {
+        "map": "lair_lady_thistle",
+        "at": [5, 12],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [108, 150],
+      "to": {
+        "map": "lair_toll_taker",
+        "at": [6, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [172, 25],
+      "to": {
+        "map": "lair_salt_widow",
+        "at": [8, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [178, 200],
+      "to": {
+        "map": "lair_kiln_heart",
+        "at": [8, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [246, 185],
+      "to": {
+        "map": "lair_moonjaw",
+        "at": [7, 12],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [289, 75],
+      "to": {
+        "map": "lair_judge_nobody",
+        "at": [8, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [458, 24],
+      "to": {
+        "map": "lair_winter_marshal",
+        "at": [14, 12],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [285, 228],
+      "to": {
+        "map": "lair_second_draft",
+        "at": [11, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [480, 228],
+      "to": {
+        "map": "lair_verdigris",
+        "at": [11, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [490, 140],
+      "to": {
+        "map": "lair_queen_glass",
+        "at": [9, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [444, 188],
+      "to": {
+        "map": "lair_first_shadow",
+        "at": [12, 12],
         "facing": "up"
       }
     }

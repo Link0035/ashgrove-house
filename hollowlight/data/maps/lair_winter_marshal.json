@@ -1,0 +1,72 @@
+{
+  "id": "lair_winter_marshal",
+  "name": "The Last Camp",
+  "music": "cave",
+  "light": [{"ambient": "#98a8c8"}],
+  "lantern": 72,
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "######__############",
+    "###______#________##",
+    "###______#___##_x_##",
+    "###______#__###___##",
+    "#####__###__####__##",
+    "#####___##__########",
+    "###x_____________###",
+    "###____####___x__###",
+    "####__#######__#####",
+    "##############_#####"
+  ],
+  "props": [
+    {
+      "type": "beast",
+      "enemy": "winter_marshal",
+      "at": [4, 6],
+      "offset": [0, 12],
+      "if": {"winter_marshal_down": false}
+    },
+    {"type": "chest", "at": [7, 4], "item": "marshals_coat", "count": 1, "flag": "chest_winter_marshal"},
+    {"type": "savelamp", "at": [7, 9], "dialogue": "signs#save"},
+    {"type": "chest", "at": [17, 8], "item": "goldherb", "count": 3, "flag": "chest_winter_marshal2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [14, 13], "to": {"map": "world", "at": [458, 25], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [5, 8],
+      "size": [2, 1],
+      "if": {"winter_marshal_down": false},
+      "before": "hunts#winter_marshal",
+      "after": "hunts#winter_marshal_after",
+      "flag": "winter_marshal_down",
+      "battle": {"enemies": ["winter_marshal"], "backdrop": "snow", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        ["sleetgloop", "snowbat"],
+        [
+          "frost_wisp",
+          "frost_wisp"
+        ],
+        [
+          "drift_husk",
+          "hoarmoth"
+        ],
+        ["icethorn", "snowbat"],
+        [
+          "glacierback"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 // Procedural tile and scenery art. data/tiles.json says how tiles behave,
 // this file says how they look. Results are painted once and cached.
 import { TILE } from './engine.js';
-import { tileAt } from './data.js';
+import { db, tileAt } from './data.js';
 import { scenery } from './art/scenery.js';
-import { creature } from './monsters.js';
+import { creature, monsterCanvas } from './monsters.js';
 import { birdCanvas, shipSide } from './vehicles.js';
 
 const R = {                                                    // colour ramps, dark to light
@@ -265,6 +265,7 @@ export const PROPS = {
   boat: { w: 32, h: 34, solid: [2, 1], paint: k => { k.px(15, 1, R.wood[0], 3, 24); for (let i = 0; i < 18; i++) k.px(18, 3 + i, i % 5 === 4 ? '#c8c0a8' : '#f0ead8', 2 + i * .6 | 0, 1); for (let i = 0; i < 9; i++) k.px(1 + i * .8 | 0, 23 + i, i === 0 ? R.wood[4] : i === 8 ? R.wood[0] : R.wood[i % 3 ? 2 : 1], 30 - (i * .8 | 0) * 2, 1); k.px(3, 32, '#c0e8f8', 26, 1); } },
   strider: { w: 28, h: 30, solid: [1, 1], paint: (k, o) => { const side = o.facing === 'left', cv = birdCanvas(side ? 'side' : 'down', 0); k.c.drawImage(cv, 0, 0); } },
   airship: { w: 46, h: 44, solid: [3, 1], paint: k => k.c.drawImage(shipSide(), 0, 0) },
+  beast: { w: 128, h: 120, solid: [4, 2], light: { r: 84, y: 60, color: 'cool' }, paint: (k, o) => { const m = monsterCanvas(db.enemies[o.enemy]); k.c.drawImage(m, 128 - m.width >> 1, 120 - m.height); } },      // the enemy itself, waiting
   lure: { w: 32, h: 30, solid: [2, 1], light: { r: 58, y: 12, color: 'warm' }, paint: k => { k.ball(16, 12, 8, 8, ['#b87818', '#f8c840', '#f8f0a0', '#ffffff'], { light: .2 }); for (const [x, y] of [[3, 9], [28, 9], [16, 0], [6, 20], [26, 20]]) k.px(x, y, '#f8f0a0', 2, 2); } },
   furnace: { w: 64, h: 56, solid: [4, 2], light: { r: 66, y: 34, color: 'fire' }, paint: k => { shadow(k, 64, 56); k.px(14, 0, R.stone[0], 10, 22); k.px(15, 1, R.stone[2], 8, 20); k.px(42, 4, R.stone[0], 9, 18); k.px(43, 5, R.stone[2], 7, 16); k.ball(32, 34, 31, 22, R.stone, { rim: R.stone[0], tex: .06, light: -.12 }); for (let x = 8; x < 58; x += 8) k.px(x, 22, '#d8a840', 2, 2); k.ball(32, 38, 15, 12, ['#100810'], { }); k.ball(32, 40, 11, 8, ['#a01810', '#e85018', '#f8a030', '#f8f0a0'], { light: .12, tex: .15 }); for (let x = 22; x < 44; x += 5) k.px(x, 28, R.stone[0], 2, 22); } },
   stairsdown: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(0, 0, R.cave[0], 16, 16); for (let i = 0; i < 4; i++) { k.px(1, 1 + i * 4, R.cave[4 - i], 14, 2); k.px(1, 3 + i * 4, R.cave[Math.max(0, 2 - i)], 14, 1); } } },
@@ -278,7 +279,7 @@ export const PROPS = {
   } },
   light: { w: 16, h: 16, solid: [0, 0], paint: k => { k.px(2, 0, '#c0d0f8', 12, 6); k.px(3, 6, '#90a8e0', 10, 5); k.px(4, 11, '#6078b8', 8, 5); }, light: { r: 34, y: 8, color: 'cool' } },
 };
-export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${p.sign || ''}|${p.facing || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
+export function propCanvas(p, state = '') { return memo(`prop|${p.type}|${p.roof || ''}|${p.sign || ''}|${p.facing || ''}|${p.enemy || ''}|${state}`, () => { const d = PROPS[p.type], k = kit(d.w, d.h); d.paint(k, p, state); return k.cv; }); }
 
 // ---- lighting: a multiply layer with soft, dithered pools of light ----
 const LIGHT = { warm: [255, 214, 140], fire: [255, 170, 90], cool: [150, 180, 255], lantern: [255, 226, 170] };

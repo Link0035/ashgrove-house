@@ -36,6 +36,7 @@ function open(n) {
 /** The last page has been read: open the shop, sleep, or move on. */
 function finish() {
   if (node.ending) { music(null); fade.start(() => machine.change(State.ENDING), 'black', 60); } else if (node.travel) machine.pop({ travel: node.travel });                            // the overworld takes the party there
+  else if (node.leave) machine.pop({ leave: true });                                      // thought better of it: no battle
   else if (node.shop) machine.push(State.SHOP, { id: node.shop });                       // resume() carries on afterwards
   else if (node.rest) { music(null); sfx('rest'); fade.start(() => { restParty(); goTo(node.goto); }, 'black', 80); } else goTo(node.goto);
 }

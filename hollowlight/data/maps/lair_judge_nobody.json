@@ -1,0 +1,74 @@
+{
+  "id": "lair_judge_nobody",
+  "name": "The Closed Court",
+  "music": "cave",
+  "light": [{"ambient": "#a898a8"}],
+  "lantern": 72,
+  "rows": [
+    "##################",
+    "##################",
+    "##################",
+    "##################",
+    "#######____#######",
+    "######______######",
+    "######______######",
+    "######______######",
+    "########__########",
+    "########____######",
+    "####____________##",
+    "##___####__####_##",
+    "##__#####__###x_##",
+    "##__####__##____##",
+    "########____######",
+    "########_#########"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "judge_nobody", "at": [7, 6], "offset": [0, 12], "if": {"judge_nobody_down": false}},
+    {"type": "chest", "at": [9, 4], "item": "gavel_rapier", "count": 1, "flag": "chest_judge_nobody"},
+    {"type": "savelamp", "at": [11, 9], "dialogue": "signs#save"},
+    {"type": "chest", "at": [2, 13], "item": "goldherb", "count": 3, "flag": "chest_judge_nobody2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [8, 15], "to": {"map": "world", "at": [289, 76], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [8, 8],
+      "size": [2, 1],
+      "if": {"judge_nobody_down": false},
+      "before": "hunts#judge_nobody",
+      "after": "hunts#judge_nobody_after",
+      "flag": "judge_nobody_down",
+      "battle": {"enemies": ["judge_nobody"], "backdrop": "tower", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "glassgloop",
+          "quillbat"
+        ],
+        [
+          "sealfire",
+          "sealfire"
+        ],
+        [
+          "proctor_husk",
+          "silkmoth"
+        ],
+        [
+          "inkthorn",
+          "quillbat"
+        ],
+        [
+          "marbleback"
+        ]
+      ]
+    }
+  ]
+}

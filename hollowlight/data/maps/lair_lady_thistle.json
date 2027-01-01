@@ -1,0 +1,72 @@
+{
+  "id": "lair_lady_thistle",
+  "name": "The Thorn Parlour",
+  "music": "cave",
+  "light": [{"ambient": "#a08878"}],
+  "lantern": 72,
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "############__######",
+    "##________#______###",
+    "##_x_##___#______###",
+    "##___###__#______###",
+    "##__####__###__#####",
+    "########__##___#####",
+    "###_____________x###",
+    "###__x___####____###",
+    "#####__#######__####",
+    "#####_##############"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "lady_thistle", "at": [12, 6], "offset": [0, 12], "if": {"lady_thistle_down": false}},
+    {"type": "chest", "at": [12, 4], "item": "thistle_gown", "count": 1, "flag": "chest_lady_thistle"},
+    {"type": "savelamp", "at": [12, 9], "dialogue": "signs#save"},
+    {"type": "chest", "at": [2, 8], "item": "sunherb", "count": 3, "flag": "chest_lady_thistle2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [5, 13], "to": {"map": "world", "at": [80, 46], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [13, 8],
+      "size": [2, 1],
+      "if": {"lady_thistle_down": false},
+      "before": "hunts#lady_thistle",
+      "after": "hunts#lady_thistle_after",
+      "flag": "lady_thistle_down",
+      "battle": {"enemies": ["lady_thistle"], "backdrop": "forest", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "mossgloop",
+          "fernwing"
+        ],
+        [
+          "glade_wisp",
+          "glade_wisp"
+        ],
+        [
+          "bark_husk",
+          "leafmoth"
+        ],
+        [
+          "hollybite",
+          "fernwing"
+        ],
+        [
+          "mossback"
+        ]
+      ]
+    }
+  ]
+}

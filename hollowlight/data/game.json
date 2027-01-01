@@ -68,7 +68,19 @@
     "dust_magic",
     "ring_stones",
     "salt_cellar",
-    "star_cave"
+    "star_cave",
+    "lair_mossjaw",
+    "lair_lady_thistle",
+    "lair_toll_taker",
+    "lair_salt_widow",
+    "lair_kiln_heart",
+    "lair_moonjaw",
+    "lair_judge_nobody",
+    "lair_winter_marshal",
+    "lair_second_draft",
+    "lair_verdigris",
+    "lair_queen_glass",
+    "lair_first_shadow"
   ],
   "dialogues": [
     "osric",
@@ -84,7 +96,8 @@
     "bram",
     "maeve",
     "spire",
-    "east"
+    "east",
+    "hunts"
   ],
   "data": [
     "tiles",

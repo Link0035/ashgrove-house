@@ -1,0 +1,68 @@
+{
+  "id": "lair_queen_glass",
+  "name": "The Mirror Garden",
+  "music": "cave",
+  "light": [{"ambient": "#a8a8c8"}],
+  "lantern": 72,
+  "rows": [
+    "##################",
+    "##################",
+    "##################",
+    "##################",
+    "########___#######",
+    "#####x_______x####",
+    "#####_________####",
+    "#####_________####",
+    "########__########",
+    "#####x_______#####",
+    "###____####____###",
+    "###___#######__###",
+    "###____####____###",
+    "#####________#####",
+    "########__########",
+    "#########_########"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "queen_glass", "at": [7, 6], "offset": [0, 12], "if": {"queen_glass_down": false}},
+    {"type": "chest", "at": [10, 4], "item": "glass_crown", "count": 1, "flag": "chest_queen_glass"},
+    {"type": "savelamp", "at": [11, 9], "dialogue": "signs#save"},
+    {"type": "chest", "at": [3, 11], "item": "goldherb", "count": 3, "flag": "chest_queen_glass2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [9, 15], "to": {"map": "world", "at": [490, 141], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [8, 8],
+      "size": [2, 1],
+      "if": {"queen_glass_down": false},
+      "before": "hunts#queen_glass",
+      "after": "hunts#queen_glass_after",
+      "flag": "queen_glass_down",
+      "battle": {"enemies": ["queen_glass"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        ["duskgloop", "evenbat"],
+        [
+          "snuffed_wisp",
+          "snuffed_wisp"
+        ],
+        [
+          "hollow_watch",
+          "ashen_moth"
+        ],
+        ["nightbriar", "evenbat"],
+        [
+          "stairback"
+        ]
+      ]
+    }
+  ]
+}

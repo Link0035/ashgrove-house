@@ -1,0 +1,74 @@
+{
+  "id": "lair_verdigris",
+  "name": "The Green Giant's Rest",
+  "music": "cave",
+  "light": [{"ambient": "#789888"}],
+  "lantern": 72,
+  "rows": [
+    "####################",
+    "####################",
+    "####################",
+    "####################",
+    "############__######",
+    "###_____##_____#####",
+    "####_x__##_____#####",
+    "####___###_____#####",
+    "####__######__######",
+    "####__________######",
+    "####____####____####",
+    "####__x_####__x_####",
+    "#####____###____####",
+    "#########_____######",
+    "###########_########",
+    "###########_########"
+  ],
+  "props": [
+    {"type": "beast", "enemy": "verdigris", "at": [11, 6], "offset": [0, 12], "if": {"verdigris_down": false}},
+    {"type": "chest", "at": [13, 4], "item": "giant_rivet", "count": 1, "flag": "chest_verdigris"},
+    {"type": "savelamp", "at": [15, 10], "dialogue": "signs#save"},
+    {"type": "chest", "at": [3, 5], "item": "goldherb", "count": 3, "flag": "chest_verdigris2"}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [11, 15], "to": {"map": "world", "at": [480, 229], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [12, 8],
+      "size": [2, 1],
+      "if": {"verdigris_down": false},
+      "before": "hunts#verdigris",
+      "after": "hunts#verdigris_after",
+      "flag": "verdigris_down",
+      "battle": {"enemies": ["verdigris"], "backdrop": "cave", "music": "boss", "boss": true}
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "blotgloop",
+          "pagewing"
+        ],
+        [
+          "desk_light",
+          "desk_light"
+        ],
+        [
+          "hushguard",
+          "bookmoth"
+        ],
+        [
+          "spinethorn",
+          "pagewing"
+        ],
+        [
+          "shelfback"
+        ]
+      ]
+    }
+  ]
+}
