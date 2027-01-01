@@ -873,6 +873,23 @@
       "text": [
         "\"The old sea left its salt under the hills, {way:dustwell:salt_cellar} of here. Miners went down for it. They came up rich, or they did not come up.\""
       ]
-    }
+    },
+    "last_gear": {"branch": [{"if": {"met_last_gear": false}, "goto": "last_gear_first"}, {"goto": "last_gear_1"}]},
+    "last_gear_first": {"speaker": "Marrow", "portrait": "bone_smith", "text": ["No iron on this shore. Plenty of bones. You would be amazed what something will let you have, once it has finished with it."], "set": {"met_last_gear": true}, "shop": "last_gear", "goto": "last_gear_bye"},
+    "last_gear_1": {"speaker": "Marrow", "portrait": "bone_smith", "text": ["Still attached to your arms? Good. I sell things for arms."], "shop": "last_gear", "goto": "last_gear_bye"},
+    "last_gear_bye": {"speaker": "Marrow", "portrait": "bone_smith", "text": ["Aim for whatever is glowing."]},
+    "last_item": {"branch": [{"if": {"met_last_item": false}, "goto": "last_item_first"}, {"goto": "last_item_1"}]},
+    "last_item_first": {"speaker": "Dot", "portrait": "ash_grocer", "text": ["Everything here is expensive, because everything here had to get here."], "set": {"met_last_item": true}, "shop": "last_item", "goto": "last_item_bye"},
+    "last_item_1": {"speaker": "Dot", "portrait": "ash_grocer", "text": ["Prices are the same. So is the view."], "shop": "last_item", "goto": "last_item_bye"},
+    "last_item_bye": {"speaker": "Dot", "portrait": "ash_grocer", "text": ["Spend it while you can carry it."]},
+    "last_magic": {"branch": [{"if": {"met_last_magic": false}, "goto": "last_magic_first"}, {"goto": "last_magic_1"}]},
+    "last_magic_first": {"speaker": "Corvin", "portrait": "night_scholar", "text": ["The Conclave sent me to measure the dark. I have been here nine years. It is this big.", "It does teach you things, though."], "set": {"met_last_magic": true}, "shop": "last_magic", "goto": "last_magic_bye"},
+    "last_magic_1": {"speaker": "Corvin", "portrait": "night_scholar", "text": ["I have measured it again. It is bigger."], "shop": "last_magic", "goto": "last_magic_bye"},
+    "last_magic_bye": {"speaker": "Corvin", "portrait": "night_scholar", "text": ["Write to me, if there is a post."]},
+    "last_inn": {"speaker": "Ember", "portrait": "fire_keeper", "text": ["I keep the fire. It is the only one on this shore that nobody has to pay for twice. Sleep by it?"], "choices": [{"text": "Stay the night (120 gold)", "goto": "last_inn_stay", "if": {"gold:120": true}, "gold": true}, {"text": "We cannot pay.", "goto": "last_inn_stable", "if": {"gold:120": false}, "gold": true}, {"text": "Not tonight.", "goto": "last_inn_no"}]},
+    "last_inn_stay": {"speaker": "Ember", "portrait": "fire_keeper", "text": ["Backs to the fire, and one of you awake. I will wake the next one."], "pay": 120, "rest": true, "goto": "last_inn_wake"},
+    "last_inn_wake": {"text": ["The fire is still there in the morning. So are all four of you. Ember counts you anyway.", "HP and MP are full."]},
+    "last_inn_stable": {"speaker": "Ember", "portrait": "fire_keeper", "text": ["Then carry wood for me tomorrow. Lie down."], "rest": true, "goto": "last_inn_wake"},
+    "last_inn_no": {"speaker": "Ember", "portrait": "fire_keeper", "text": ["It will be here. I will see to that."]}
   }
 }

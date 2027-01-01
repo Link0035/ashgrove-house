@@ -646,7 +646,7 @@
     "name": "Old Compass",
     "slot": "accessory",
     "for": ["wren", "sable", "bram", "maeve"],
-    "stats": {"str": 3, "mag": 3, "spd": 1},
+    "stats": {"str": 5, "mag": 5, "spd": 2},
     "unique": true,
     "desc": "It points to wherever you have not been."
   },
@@ -749,5 +749,18 @@
     "element": "light",
     "unique": true,
     "desc": "The blade is the first lamp. It was a sword all along."
-  }
+  },
+  "rib_sabre": {"name": "Rib Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 20, "spd": 2}, "price": 4200, "desc": "It curves the way it wants to."},
+  "thorn_of_night": {"name": "Fang Rapier", "slot": "weapon", "for": ["sable"], "stats": {"str": 13, "mag": 14}, "price": 4300, "desc": "From a spider. She did not ask which part."},
+  "tomb_mace": {"name": "Tomb Mace", "slot": "weapon", "for": ["bram"], "stats": {"str": 19, "def": 2}, "price": 4100, "desc": "It has a name on it. Not his."},
+  "hollow_staff": {"name": "Marrow Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 15, "mp": 20}, "price": 4300, "desc": "It whistles in the wind. Nobody likes the tune."},
+  "shell_plate": {"name": "Scorpion Plate", "slot": "armor", "for": ["bram", "wren"], "stats": {"res": 8, "def": 17}, "resist": ["fire"], "price": 4600, "desc": "Halves fire damage. Warm in the middle."},
+  "spider_silk": {"name": "Weaver Silk", "slot": "armor", "for": ["sable", "maeve"], "stats": {"res": 16, "mp": 10, "def": 11}, "price": 4400, "desc": "Light, strong, and slightly sticky."},
+  "iron_heart": {"name": "Stone Heart", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 70, "def": 4}, "price": 3800, "desc": "It beats, if you hold it long enough."},
+  "kite_feather": {"name": "Kite Feather", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"spd": 6}, "price": 5200, "desc": "Turns come around much sooner."},
+  "spine_rapier": {"name": "Backbone", "slot": "weapon", "for": ["sable"], "stats": {"str": 17, "mag": 18}, "element": "light", "unique": true, "desc": "She says she always had one."},
+  "coalheart_maul": {"name": "Coalheart", "slot": "weapon", "for": ["bram"], "stats": {"str": 23, "def": 4}, "element": "fire", "unique": true, "desc": "Attacks burn. So does the handle, a little."},
+  "drowned_staff": {"name": "Drowned Oar", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 20, "mp": 35}, "element": "ice", "unique": true, "desc": "Attacks freeze. It still wants to go home."},
+  "nightmare_plate": {"name": "Nightmare Barding", "slot": "armor", "for": ["wren", "bram"], "stats": {"hp": 45, "res": 14, "def": 22}, "unique": true, "desc": "Made for a horse. It was persuaded."},
+  "unlit_lamp": {"name": "The Unlit Lamp", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"str": 10, "mag": 10, "res": 8, "spd": 4, "def": 8}, "unique": true, "desc": "It has never been lit. It is waiting to be asked."}
 }

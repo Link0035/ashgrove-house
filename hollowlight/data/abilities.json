@@ -320,5 +320,8 @@
     "for": ["maeve"],
     "price": 1500,
     "desc": "Revives a fallen ally almost whole."
-  }
+  },
+  "white_night": {"name": "White Night", "mp": 30, "target": "allies", "school": "white", "fx": "heal", "effects": [{"type": "cure"}, {"type": "heal", "power": 46, "stat": "mag"}], "for": ["maeve"], "price": 5200, "desc": "Heals the whole party deeply and cures poison."},
+  "black_sun": {"name": "Black Sun", "mp": 34, "target": "enemies", "school": "black", "fx": "fire", "effects": [{"type": "damage", "power": 36, "stat": "mag", "element": "fire"}], "for": ["sable", "maeve"], "price": 5600, "desc": "Terrible fire damage to all enemies."},
+  "last_word": {"name": "Last Word", "mp": 18, "target": "enemy", "school": "blade", "fx": "light", "effects": [{"type": "damage", "power": 46, "stat": "str", "element": "light"}], "for": ["wren", "bram"], "price": 5000, "desc": "One blow of light. There is no reply to it."}
 }

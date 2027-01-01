@@ -1,0 +1,95 @@
+{
+  "id": "camp_ash",
+  "name": "Cinder Camp",
+  "music": "cave",
+  "save": true,
+  "light": [
+    {
+      "ambient": "#8c86a0"
+    }
+  ],
+  "lantern": 60,
+  "rows": [
+    "OOOOOOOOOOOOO",
+    "OOOOOOOOOOOOO",
+    "OOaaaaaOOaaOO",
+    "OaaaaaaaaaaOO",
+    "OaaaaaaaaaaaO",
+    "OaaaaaaaaaaaO",
+    "OOaaaaaaaaaOO",
+    "OOOaaaaaaaOOO",
+    "OOOOaaaaaOOOO",
+    "OOOOOaaaOOOOO"
+  ],
+  "props": [
+    {
+      "type": "camp",
+      "at": [
+        6,
+        4
+      ],
+      "dialogue": "unlit#fire"
+    },
+    {
+      "type": "firewood",
+      "at": [
+        3,
+        4
+      ]
+    },
+    {
+      "type": "chest",
+      "at": [
+        9,
+        2
+      ],
+      "item": "wanderers_knot",
+      "count": 1,
+      "flag": "chest_camp_ash"
+    },
+    {
+      "type": "chest",
+      "at": [
+        2,
+        3
+      ],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_camp_ash2"
+    },
+    {
+      "type": "sign",
+      "at": [
+        8,
+        5
+      ],
+      "dialogue": "unlit#camp_ash"
+    },
+    {
+      "type": "savelamp",
+      "at": [
+        4,
+        6
+      ],
+      "dialogue": "signs#save"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [
+        5,
+        9
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "to": {
+        "map": "world",
+        "at": [200, 293],
+        "facing": "down"
+      }
+    }
+  ]
+}

@@ -12,7 +12,8 @@ const R = {                                                    // colour ramps, 
   wood: ['#402818', '#684020', '#986030', '#c89050', '#e8c080'], stone: ['#303040', '#505064', '#78788c', '#a0a0b0', '#d0d0d8'],
   moss: ['#1c3848', '#2c5c50', '#4c8858', '#94bc68'], violet: ['#2c1c50', '#503078', '#8050a0', '#c08cc0'], ochre: ['#583040', '#985038', '#cc8840', '#f0c870'],
   roof: ['#581828', '#902838', '#c04848', '#e87860'], blue: ['#203058', '#305088', '#4878b8', '#80b0e0'], plaster: ['#a89078', '#d0b898', '#f0e0c0'],
-  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], snow: ['#8898c0', '#c0cce4', '#e4ecf8', '#ffffff'], abyss: ['#183880', '#2050a0', '#2c64b4'], gloom: ['#281c40', '#3c2c54', '#503c68', '#80708c', '#b8d0e0'], dune: ['#b88850', '#dcb070', '#f0d098'], stream: ['#3878c8', '#4890e0', '#68b0f0', '#c0e8f8'], cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
+  rock: ['#382820', '#604838', '#8c6c50', '#b89470', '#e0c8a0'], snow: ['#8898c0', '#c0cce4', '#e4ecf8', '#ffffff'], abyss: ['#183880', '#2050a0', '#2c64b4'], gloom: ['#281c40', '#3c2c54', '#503c68', '#80708c', '#b8d0e0'], dune: ['#b88850', '#dcb070', '#f0d098'], stream: ['#3878c8', '#4890e0', '#68b0f0', '#c0e8f8'], ash: ['#242028', '#3c3840', '#54505c', '#787480', '#a8a4b0'], pale: ['#1c3040', '#2c4c58', '#40686c', '#78a8a0', '#c0f0d8'], bonedust: ['#48404c', '#6c6468', '#8c8480', '#b8ac98', '#f0e8d0'], scorch: ['#180c18', '#301420', '#4c2028', '#70342c', '#f08020'], mere: ['#101c28', '#1c3038', '#2c4844', '#4c7050', '#a8c868'], night: ['#0c0c28', '#181844', '#28285c', '#484880', '#c0c8f8'], heart: ['#100814', '#200c20', '#341430', '#581838', '#e83050'], lava: ['#a02010', '#e05010', '#f89028', '#f8e070'], tar: ['#080c14', '#101824', '#1c2c38', '#486068'],
+  cave: ['#181420', '#2c2434', '#443850', '#5c4c68', '#80708c'],
 };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)] / 16 - .47;
@@ -44,7 +45,8 @@ export function kit(w, h) {
 
 // Ground that shows through at the rim of a blended tile when it lies next door, so beaches meet water and
 // snow meets rock without a line of grass between. The index is kept in the mask above its eight neighbour bits.
-const BESIDE = [null, { tile: 'sand', paint: (...a) => speck(R.sand, 1)(...a) }, { tile: 'snow', paint: (...a) => speck(R.snow, 2)(...a) }, { tile: 'desert', paint: (...a) => dunes(...a) }];
+const BESIDE = [null, { tile: 'sand', paint: (...a) => speck(R.sand, 1)(...a) }, { tile: 'snow', paint: (...a) => speck(R.snow, 2)(...a) }, { tile: 'desert', paint: (...a) => dunes(...a) },
+  ...['ash', 'palemoss', 'boneyard', 'scorch', 'mere', 'nightsoil', 'heartsoil'].map(tile => ({ tile, paint: (k, v) => UNLIT[tile](k, v) })), { tile: 'cinderwood', paint: (k, v) => UNLIT.ash(k, v) }, { tile: 'palecaps', paint: (k, v) => UNLIT.palemoss(k, v) }, { tile: 'blackglass', paint: (k, v) => UNLIT.ash(k, v) }, { tile: 'blackwater', paint: (k, v) => UNLIT.mere(k, v) }, { tile: 'lava', paint: (k, v) => UNLIT.scorch(k, v) }];
 // ---- terrain painters: (kit, variant 0-3, animation frame) fill 16x16 ----
 const grass = (k, v) => {
   const r = rand(v * 977 + 5); k.px(0, 0, R.grass[2], 16, 16);
@@ -61,6 +63,19 @@ const gloomy = (k, v) => {                                     // dead ground: v
   for (let i = 0; i < 3; i++) { const x = 1 + r() * 13 | 0, y = 4 + r() * 11 | 0; k.px(x, y - 3, R.gloom[3], 1, 4); k.px(x + 1, y - 4, R.gloom[3]); k.px(x - 1, y - 1, R.gloom[0]); }
   if (v === 2) { k.px(11, 4, R.gloom[4], 2, 1); k.px(11, 5, R.gloom[0], 2, 1); }
 };
+// The Unlit Shore: seven grounds that must be told apart at a glance, since each one has its own enemies.
+const crust = (ramp, seed, n = 7) => (k, v) => { const r = rand(v * seed + 13); k.px(0, 0, ramp[1], 16, 16); k.each((x, y) => (dith(x + v * 3, y) + Math.sin((x + v * 5) * .7 + y * .4) * .28 > .36 ? ramp[2] : null)); for (let i = 0; i < n; i++) { const x = r() * 14 | 0, y = r() * 15 | 0; k.px(x, y, ramp[i % 2 ? 0 : 3], 2, 1); } return r; };
+const UNLIT = {
+  ash: (k, v) => { const r = crust(R.ash, 67)(k, v); if (v === 1) { k.px(4, 9, R.ash[0], 5, 1); k.px(8, 8, R.ash[0], 1, 1); k.px(9, 7, R.ash[0], 3, 1); } if (v === 3) { k.px(r() * 11 | 0, 5, R.ash[4], 2, 1); } },
+  palemoss: (k, v) => { crust(R.pale, 71)(k, v); for (const [x, y] of [[3, 11], [11, 5], [8, 13]].slice(0, v)) { k.px(x, y, R.pale[3], 1, 2); k.px(x - 1, y - 1, R.pale[4], 3, 1); k.px(x, y - 2, R.pale[4]); } },
+  boneyard: (k, v) => { crust(R.bonedust, 73)(k, v); if (v === 1) { for (let i = 0; i < 4; i++) { k.px(3 + i * 3, 4, R.bonedust[4], 1, 6); k.px(4 + i * 3, 4, R.bonedust[0], 1, 6); } k.px(2, 7, R.bonedust[4], 12, 1); } if (v === 2) { k.px(5, 6, R.bonedust[4], 6, 5); k.px(6, 11, R.bonedust[4], 4, 2); k.px(6, 8, R.bonedust[0], 2, 2); k.px(9, 8, R.bonedust[0], 1, 2); k.px(7, 12, R.bonedust[0]); k.px(5, 13, R.bonedust[0], 6, 1); } },
+  scorch: (k, v) => { crust(R.scorch, 79)(k, v); const r = rand(v * 17 + 4); let x = 2 + r() * 4, y = 1 + r() * 3; for (let i = 0; i < 9 + v * 2; i++) { k.px(x | 0, y | 0, i % 3 ? '#c04018' : R.scorch[4], 2, 1); k.px(x | 0, (y | 0) + 1, R.scorch[0], 2, 1); x = (x + 1 + r()) % 14; y = Math.min(13, y + r() * 1.7); } },
+  mere: (k, v) => { crust(R.mere, 83)(k, v); k.ball(5 + v * 2, 10, 4, 2, [R.tar[1], R.tar[2]]); for (const [x, y] of [[2, 2], [12, 4], [7, 12]].slice(0, 1 + v % 3)) { k.px(x, y, R.mere[3], 1, 4); k.px(x + 1, y - 1, R.mere[4], 1, 3); } },
+  nightsoil: (k, v) => { crust(R.night, 89)(k, v); if (v === 1) { k.px(11, 4, R.night[4]); k.px(4, 11, R.night[3]); } if (v === 3) { k.px(5, 7, R.night[4], 2, 1); k.px(10, 7, R.night[4], 2, 1); k.px(5, 8, R.night[0], 2, 1); k.px(10, 8, R.night[0], 2, 1); } },
+  heartsoil: (k, v) => { crust(R.heart, 97)(k, v); for (let i = 0; i < 5; i++) { k.px(1 + i * 3, 3 + (i * (v + 2)) % 5, R.heart[4 - (i + v) % 2], 2, 1); k.px(2 + i * 3, 10 + (i * 3 + v) % 4, R.heart[3], 3, 1); } },
+};
+const molten = (k, v, f) => { const r = rand(v * 47 + 9); k.px(0, 0, R.lava[1], 16, 16); for (let i = 0; i < 5; i++) { const x = ((r() * 16 | 0) + f) % 12, y = i * 3 + (r() * 2 | 0); k.px(x, y, R.lava[2 + i % 2], 4, 1); k.px(x + 2, y + 1, R.lava[0], 4, 1); } };
+const tar = (k, v, f) => { const r = rand(v * 43 + 7); k.px(0, 0, R.tar[1], 16, 16); for (let i = 0; i < 3; i++) { const x = ((r() * 16 | 0) + f) % 11, y = i * 5 + 2; k.px(x, y, R.tar[2], 5, 1); k.px(x + 1, y + 1, R.tar[0], 5, 1); } if (!v) k.px(5 + f, 6, R.tar[3], 2, 1); };
 const planks = k => { for (let y = 0; y < 16; y += 4) { k.px(0, y, R.wood[3], 16, 4); k.px(0, y + 3, R.wood[2], 16, 1); k.px(y % 8 ? 4 : 12, y, R.wood[2], 1, 4); } };
 const caveFloor = (k, v) => { const r = rand(v * 91 + 7); k.px(0, 0, R.cave[2], 16, 16); for (let i = 0; i < 6; i++) { const x = r() * 13 | 0, y = r() * 14 | 0; k.px(x, y, R.cave[3], 3, 1); k.px(x, y + 1, R.cave[1], 3, 1); } };
 
@@ -113,6 +128,9 @@ const FLAT = {
   rock: blend(grass, speck(R.rock, 2), [R.rock[1], R.rock[1]]),
   swamp: (k, v) => { grass(k, v); k.ball(5, 6, 5, 3, ['#305848', '#3c6c50', '#588860']); k.ball(11, 12, 5, 3, ['#305848', '#3c6c50', '#588860']); for (const [x, y] of [[3, 1], [12, 5], [7, 9]]) { k.px(x, y, '#28583c', 1, 5); k.px(x + 2, y + 1, '#80a050', 1, 4); } },
   falsewall: (...a) => FLAT.wall(...a),
+  ash: UNLIT.ash, palemoss: blend(UNLIT.ash, UNLIT.palemoss, [R.pale[0], R.pale[2]], 1), boneyard: blend(UNLIT.ash, UNLIT.boneyard, [R.bonedust[0], R.bonedust[1]], 1), scorch: blend(UNLIT.ash, UNLIT.scorch, [R.scorch[0], R.scorch[2]], 1),
+  mere: blend(UNLIT.ash, UNLIT.mere, [R.mere[0], R.mere[2]], 1), nightsoil: blend(UNLIT.ash, UNLIT.nightsoil, [R.night[0], R.night[2]], 1), heartsoil: blend(UNLIT.ash, UNLIT.heartsoil, [R.heart[0], R.heart[3]], 1),
+  lava: blend(UNLIT.scorch, molten, [R.lava[3], R.scorch[0]]), blackwater: blend(UNLIT.mere, tar, [R.tar[3], R.tar[0]]),
   river: blend(grass, stream, ['#e8f8f8', R.stream[0]]),
   snow: blend(grass, speck(R.snow, 2), [R.snow[0], R.snow[1]]),
   bridge: k => { k.px(0, 0, R.water[0], 16, 16); planks(k); k.px(0, 0, R.wood[0], 16, 1); k.px(0, 1, R.wood[4], 16, 2); k.px(0, 3, R.wood[0], 16, 1); k.px(0, 13, R.wood[0], 16, 1); k.px(0, 14, R.wood[4], 16, 1); k.px(0, 15, R.wood[0], 16, 1); },
@@ -153,6 +171,10 @@ const TALL = {
   pine: [18, 26, k => { k.ball(9, 23, 8, 3, [R.snow[1]]); k.px(8, 19, R.wood[0], 3, 6);
     for (let i = 0; i < 3; i++) k.each((x, y) => { const t = y - (1 + i * 6); if (t < 0 || t > 9) return null; const hw = 1 + t * (.6 + i * .08), d = Math.abs(x + .5 - 9); return d > hw ? null : d > hw - 1 || t > 8 ? '#123038' : t < 4 && x < 10 || (x * 3 + y) % 7 === 0 ? '#e4ecf8' : ['#1c4c50', '#2c6c68', '#48908a'][x < 8 ? 2 : x < 12 ? 1 : 0]; }); }],
   mountain: [20, 28, (k, v) => peak(k, v, 0)], snowpeak: [20, 28, (k, v) => peak(k, v, 13)],
+  // a burnt tree, a grove of pale caps that light the ground, and a tooth of black glass
+  cinderwood: [22, 28, (k, v) => { k.ball(11, 26, 7, 2, [R.ash[0]]); const t = v % 2 ? 1 : -1; for (let y = 4; y < 27; y++) { const w = 1 + (y > 12) + (y > 20), x = 10 + Math.sin(y * .3 + v) * 1.4 | 0; k.px(x, y, '#141018', w + 2, 1); k.px(x + 1, y, R.ash[2], w > 1 ? w - 1 : 1, 1); } for (const [y, l, s] of [[8, 7, t], [13, 8, -t], [5, 5, -t]]) for (let i = 0; i < l; i++) { k.px(11 + s * i, y - i * .7 | 0, '#141018', 2, 2); if (i < l - 3) k.px(11 + s * i, y - i * .7 | 0, R.ash[2]); } if (v === 2) { k.px(11, 19, '#f07820'); k.px(10, 21, '#c04018'); } }],
+  palecaps: [22, 26, (k, v) => { k.ball(11, 24, 9, 2, [R.pale[0]]); for (const [x, y, r] of v % 2 ? [[6, 12, 5], [15, 7, 6]] : [[15, 13, 5], [7, 6, 6]]) { k.px(x - 1, y, R.bonedust[3], 3, 24 - y); k.px(x + 1, y, R.bonedust[1], 1, 24 - y); k.ball(x, y, r + .5, r * .8, ['#2c5870', '#489098', '#80d0b8', '#d8f8e0'], { rim: '#183040' }); k.px(x - r + 1, y + 2, '#802858', r * 2 - 2, 2); k.px(x - 2, y - 2, '#f0fff0', 2, 1); } }],
+  blackglass: [20, 30, (k, v) => { for (const [x, w, y] of v % 2 ? [[6, 5, 9], [14, 5, 3]] : [[13, 6, 7], [5, 4, 1 + v], [17, 3, 14]]) k.each((a, b) => { const t = b - y, d = a - x - Math.sin(y) * t * .04; if (t < 0) return null; const hw = Math.min(w, 1 + t * .5); return Math.abs(d) > hw ? null : Math.abs(d) > hw - 1 ? '#08060c' : d < -hw * .3 ? '#584c78' : d < hw * .2 ? '#302844' : '#1c1428'; }); k.px(v % 2 ? 12 : 4, 9, '#b0a0e0', 1, 5); k.px(0, 29, '#08060c', 20, 1); }],
   fence: [16, 18, k => { for (const y of [6, 11]) { k.px(0, y, R.wood[3], 16, 2); k.px(0, y + 2, R.wood[0], 16, 1); } for (const x of [2, 11]) { k.px(x - 1, 2, R.wood[0], 5, 15); k.px(x, 3, R.wood[3], 3, 13); k.px(x, 3, R.wood[4], 1, 13); } }],
   crystal: [16, 24, k => { for (const [x, w, y, h] of [[8, 4, 3, 19], [4, 3, 10, 12], [12, 3, 8, 14]]) k.each((a, b) => { const t = b - y; if (t < 0 || t > h) return null; const hw = Math.min(w, t * .9); const d = a - x; return Math.abs(d) > hw ? null : Math.abs(d) > hw - 1 ? '#203070' : d < 0 ? '#a0f0f8' : '#48a0e0'; }); }],
 };
@@ -252,6 +274,8 @@ export const PROPS = {
   savelamp: { w: 12, h: 19, solid: [1, 1], light: { r: 44, y: 6, color: 'cool' }, paint: k => k.c.drawImage(scenery('savelamp'), 0, 0) },
   candles: { w: 9, h: 10, solid: [1, 1], light: { r: 40, y: 3, color: 'warm' }, paint: k => k.c.drawImage(scenery('candles'), 0, 0) },
   town: { w: 32, h: 30, solid: [0, 0], paint: k => { for (const [x, y, r] of [[1, 4, R.roof], [16, 2, R.blue], [8, 13, R.roof]]) { k.px(x + 1, y + 7, R.wood[0], 13, 9); k.px(x + 2, y + 7, R.plaster[2], 11, 8); k.px(x + 4, y + 10, '#f8c848', 2, 3); k.px(x + 8, y + 10, R.wood[1], 3, 5); for (let i = 0; i < 8; i++) k.px(x + Math.max(0, 5 - i), y + i, i === 7 ? r[0] : r[i % 3 ? 2 : 3], 15 - Math.max(0, 5 - i) * 2, 1); } } },
+  // where travellers on the Unlit Shore sleep: one tent, one fire, no neighbours
+  camp: { w: 32, h: 26, solid: [1, 1], light: { r: 46, y: 18, color: 'fire' }, paint: k => { shadow(k, 32, 26); for (let y = 0; y < 19; y++) { const w = 2 + y * .58 | 0; k.px(12 - w, 4 + y, '#282030', w * 2 + 1, 1); k.px(13 - w, 4 + y, y % 5 ? '#a89878' : '#887860', w, 1); k.px(13, 4 + y, '#584c50', Math.max(0, w - 1), 1); } k.px(11, 13, '#100c14', 4, 10); k.px(12, 1, '#282030', 1, 5); k.px(24, 21, R.wood[1], 7, 2); k.px(25, 15, '#f07820', 5, 6); k.px(26, 12, '#f8b038', 3, 7); k.px(27, 14, '#f8f0a0', 1, 5); } },
   cavemouth: { w: 16, h: 22, solid: [0, 0], paint: k => { k.ball(8, 13, 8, 12, R.rock, { rim: R.rock[0], tex: .12 }); k.ball(8, 17, 5, 7, ['#080810']); k.px(4, 20, '#080810', 8, 2); } },
   grove: { w: 28, h: 26, solid: [0, 0], paint: k => { for (const [x, y] of [[7, 10], [20, 9], [14, 15]]) { k.px(x - 1, y + 5, R.wood[1], 3, 6); k.ball(x, y, 7, 8, ['#0c2c30', '#185048', '#2c7860', '#60a878'], { rim: '#0c2028', tex: .15 }); } k.ball(14, 23, 4, 3, ['#080810']); } },
   lighthouse: { w: 18, h: 40, solid: [0, 0], paint: k => {
@@ -300,12 +324,12 @@ export function drawLights(c, ambient, lights, w, h) {
 }
 
 // ---- battle backdrops ----
-export const BACKDROPS = ['field', 'forest', 'cave', 'tower', 'snow', 'page', 'night', 'gloom'];
+export const BACKDROPS = ['unlit', 'palewood', 'scorch', 'heart', 'field', 'forest', 'cave', 'tower', 'snow', 'page', 'night', 'gloom'];
 export const backdrop = name => memo('bg|' + name, () => {
-  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'], snow: ['#283058', '#405084', '#6880b0', '#a0b8d4'], page: ['#b8a8a8', '#d4c8b8', '#e8e0cc', '#f4f0e0'], night: ['#100c34', '#18144c', '#241c64', '#3c2c7c', '#604090'], gloom: ['#1c1838', '#2c2450', '#483868', '#70587c', '#a88090'] }[name];
-  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : name === 'snow' ? R.snow : name === 'night' ? ['#1c1848', '#28245c', '#383074', '#4c4490'] : name === 'gloom' ? R.gloom.slice(0, 4) : name === 'page' ? ['#c8bcb0', '#e0d8c8', '#f0ecdc', '#f8f4e8'] : R.grass, hz = 78, r = rand(12);
+  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'], snow: ['#283058', '#405084', '#6880b0', '#a0b8d4'], page: ['#b8a8a8', '#d4c8b8', '#e8e0cc', '#f4f0e0'], night: ['#100c34', '#18144c', '#241c64', '#3c2c7c', '#604090'], gloom: ['#1c1838', '#2c2450', '#483868', '#70587c', '#a88090'], unlit: ['#08080c', '#14141c', '#24242c', '#3c3840', '#58505c'], palewood: ['#081420', '#0c2430', '#143c44', '#205458'], scorch: ['#100810', '#280c18', '#581820', '#a03820', '#e07828'], heart: ['#080410', '#14081c', '#280c28', '#481030', '#801838'] }[name];
+  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : name === 'snow' ? R.snow : name === 'night' ? ['#1c1848', '#28245c', '#383074', '#4c4490'] : name === 'gloom' ? R.gloom.slice(0, 4) : name === 'unlit' ? R.ash.slice(0, 4) : name === 'palewood' ? R.pale.slice(0, 4) : name === 'scorch' ? R.scorch.slice(0, 4) : name === 'heart' ? R.heart.slice(0, 4) : name === 'page' ? ['#c8bcb0', '#e0d8c8', '#f0ecdc', '#f8f4e8'] : R.grass, hz = 78, r = rand(12);
   const band = (ramp, t, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length + dith(x, y))))];
-  k.each((x, y) => y < hz ? band(sky, y / hz, x, y) : null);
+  k.each((x, y) => y < hz ? band(sky, y / hz, x, y) : y < hz + 3 ? gr[0] : null);
   if (name === 'field') {
     for (const [cx, cy, s] of [[40, 22, 1], [150, 14, .8], [215, 34, 1.1]]) for (const [dx, dy, rr] of [[-14, 3, 8], [0, 0, 12], [14, 4, 9]]) k.ball(cx + dx * s, cy + dy, rr * s * 1.3, rr * s * .7, ['#b8d8f0', '#e0f0f8', '#f8f8f8', '#f8f8f8']);
     k.each((x, y) => { const h = 52 + Math.abs((x * .9 + 20) % 64 - 32) * .7 + Math.sin(x * .4) * 1.5; return y > h && y < hz ? (y < h + 5 ? '#e8f0f8' : ((x * .9 + 20) % 64 < 32) ? '#7088b0' : '#506898') : null; });
@@ -337,6 +361,19 @@ export const backdrop = name => memo('bg|' + name, () => {
       for (let j = 0; j < 5; j++) { const s = j % 2 ? 1 : -1, y = top + 6 + j * 8; for (let n = 0; n < 15 - j; n++) k.px(x + s * n | 0, y - n * .8 | 0, col, 2, n < 6 ? 2 : 1); }
     }
     for (let i = 0; i < 7; i++) { k.px(14 + i * 37, hz - 3 - i % 3, '#b8d0e0', 2, 1); }
+  } else if (name === 'unlit') {                                 // glass teeth and burnt trunks, and no light behind them at all
+    for (let i = 0; i < 13; i++) { const x = i * 21 + r() * 9, top = 22 + r() * 34, w = 3 + r() * 6; k.each((a, b) => { const d = a - x - (b - top) * .08, hw = Math.min(w, 1 + (b - top) * .3); return b < top || Math.abs(d) > hw ? null : d < -hw * .35 ? '#4c4468' : d < hw * .2 ? '#282038' : '#14101c'; }, Math.max(0, x - 12 | 0), top | 0, Math.min(256, x + 16 | 0), hz + 3); }
+    for (let i = 0; i < 26; i++) k.px(r() * 256 | 0, 8 + r() * 64 | 0, i % 4 ? '#484450' : '#8c8490');
+  } else if (name === 'palewood') {                              // caps as big as houses, lit from underneath
+    for (let i = 0; i < 9; i++) { const x = 6 + i * 31 + r() * 8 | 0, y = 16 + (i * 29) % 34, s = 13 + (i * 7) % 11, far = i % 2; k.px(x - 2, y, far ? '#183c44' : '#8c8480', 5, hz + 4 - y); k.px(x + 1, y, far ? '#102c34' : '#584c58', 2, hz + 4 - y); k.ball(x, y, s, s * .6, far ? ['#102c38', '#1c4850', '#2c6468'] : ['#2c5870', '#489098', '#80d0b8', '#d8f8e0'], { rim: '#081820' }); k.ball(x, y + s * .35, s * .8, 3, far ? ['#183038'] : ['#501840', '#a03868']); }
+    for (let i = 0; i < 44; i++) k.px(r() * 256 | 0, r() * hz | 0, i % 3 ? '#489890' : '#d0ffe8');
+  } else if (name === 'scorch') {                                // burning mountains
+    k.each((x, y) => { const u = Math.abs((x + 30) % 92 - 46), h = 26 + u * .85 + Math.sin(x * .5) * 1.6; if (y < h || y > hz + 3) return null; return u < 6 && y < h + 5 ? '#f8d060' : Math.abs((x + 30) % 92 - 46 + Math.sin(y * .22) * 5) < 1.6 ? (y % 5 ? '#e05818' : '#f8b040') : (x + 30) % 92 < 46 ? '#401824' : '#240c18'; });
+    for (let i = 0; i < 40; i++) k.px(r() * 256 | 0, r() * hz | 0, i % 3 ? '#e06020' : '#f8d868');
+  } else if (name === 'heart') {                                 // the sky has a pulse, and eyes
+    for (let i = 0; i < 9; i++) k.each((x, y) => Math.abs(x - 128 - Math.sin(y * .06 + i) * 9 - (i - 4) * (4 + y * .42)) < .9 + (hz - y) * .01 ? '#68142c' : null, 0, 0, 256, hz + 2);
+    k.ball(128, 24, 30, 15, ['#380c1c', '#801830', '#c83048', '#f0a080'], { rim: '#14040c' }); k.ball(128, 24, 11, 13, ['#14040c', '#280818']); k.px(122, 14, '#f8e8d0', 3, 4);
+    for (const [x, y] of [[22, 40], [60, 18], [196, 20], [236, 44], [88, 54], [172, 56]]) { k.ball(x, y, 8, 4, ['#581020', '#d0b0a0'], { rim: '#14040c' }); k.px(x - 1, y - 3, '#14040c', 2, 6); }
   } else if (name === 'page') {                                  // lines of writing that fade towards the top
     for (let y = 8; y < hz; y += 9) { let x = 10 + r() * 8 | 0; while (x < 244) { const w = 5 + r() * 20 | 0; k.px(x, y, y < 30 ? '#c4b8b0' : y < 56 ? '#a898a4' : '#80708c', Math.min(w, 246 - x), 2); x += w + 5; } }
     k.px(24, 0, '#d89090', 1, hz + 2); k.px(0, hz, '#907c90', 256, 1); k.px(0, hz + 1, '#d4c8b8', 256, 2);

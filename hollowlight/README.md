@@ -105,11 +105,25 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 112: 9 story bosses, 12 great beasts (below) and 91 regular ones. The regular ones are 7 designs in 13 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 136: 9 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 91 regular ones. The regular ones are 7 designs in 13 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
-## The two continents
+## The three continents
 
 The story begins on the western continent and ends on the eastern one, which is about nine tenths as large. `tools/build-world.mjs` builds the west first and then grows the east around its old coast (`growEast`), so the west never changes. Glassford, Hearthmoor and Dustwell are the eastern towns: each has an inn, shops with stronger gear than Emberholt's, and new lessons. Three secret places lie between them: the Ring of Nine, the Salt Cellar and Where It Fell.
+
+The third, the **Unlit Shore**, lies to the south and is only for training: the story never needs it, and only the airship reaches it. `tools/unlit-shore.mjs` grows it in 128 new rows below the older map, so nothing else moves. It has one town, Last Light (bone gear, star tonics, three new lessons), and seven hunting grounds. Each has its own ground tile, its own enemies and a camp with a lamp to save at, a free bed and two chests:
+
+| Ground | Camp | Level |
+| --- | --- | --- |
+| Grey ash | Cinder Camp | 15 |
+| Moss under glowing caps | Gallows Camp | 21 |
+| White bones | Camp of Ribs | 28 |
+| Burning rock | Slag Camp | 36 |
+| Black water | Drowned Camp | 45 |
+| Blue ground without a sky | Camp Without Stars | 56 |
+| Red earth, behind the black glass | The Last Fire | 70 |
+
+At the level given, eight to ten fights earn a level and the party needs a rest after about a dozen. About eight levels too early, the first few fights usually end it. Its twelve designs are in `tools/unlit.mjs`; each returns deeper in with its `dread` palette.
 
 ## The great beasts
 
@@ -143,7 +157,7 @@ The strengths were set so that a well-played party of the right level wins about
 
 ## The world map
 
-`node tools/build-world.mjs` grows the 512x256 world from its `SEED`: moving plates raise ranges and open seas, coasts are warped, wind from the west leaves rain shadows, and rivers run downhill to the sea. It then sets out the towns, roads and landmarks and updates every map that leads to them. It refuses a world where the story cannot be finished with the travel it has granted. `--search 1 200` lists seeds that work.
+`node tools/build-world.mjs` grows the 512x384 world (the first 256 rows from its `SEED`, then the Unlit Shore): moving plates raise ranges and open seas, coasts are warped, wind from the west leaves rain shadows, and rivers run downhill to the sea. It then sets out the towns, roads and landmarks and updates every map that leads to them. It refuses a world where the story cannot be finished with the travel it has granted. `--search 1 200` lists seeds that work.
 
 - A tile with `"pass": ["bird"]` can be crossed by striders; `"land": true` lets riders get off and the airship land.
 - `data/story.json` lists the chapters: `done` flag, target place and the travel each one `grants`. The data check proves the airship arrives near the middle of the story.

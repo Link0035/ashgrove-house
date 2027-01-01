@@ -2,24 +2,24 @@
 // tools/draw-monsters.mjs adds them to js/art/creatures.js.
 import { Easel } from './easel.mjs';
 const A = 'abcde', B = 'fghi', C = 'lmno', W = 128, H = 120, { sin, cos, PI, round, hypot, atan2 } = Math;
-const pal = s => ({ k: '#100818', ...Object.fromEntries(s.trim().split(/\s+/).map(p => { const [l, c] = p.split(':'); return [l, '#' + c]; })) });
-const flip = (p, c = 64) => p.map(([x, y]) => [2 * c - x, y]).reverse(), both = (p, fn, c = 64) => { fn(p); fn(p.map(([x, y]) => [2 * c - x, y])); };
+export const pal = s => ({ k: '#100818', ...Object.fromEntries(s.trim().split(/\s+/).map(p => { const [l, c] = p.split(':'); return [l, '#' + c]; })) });
+export const flip = (p, c = 64) => p.map(([x, y]) => [2 * c - x, y]).reverse(), both = (p, fn, c = 64) => { fn(p); fn(p.map(([x, y]) => [2 * c - x, y])); };
 /** A row of teeth between points, each pointing along (dx, dy), uneven on purpose. */
-function teeth(e, pts, dx, dy, width, ramp = 'bde', o = {}) {
+export function teeth(e, pts, dx, dy, width, ramp = 'bde', o = {}) {
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(1, round(hypot(x1 - x0, y1 - y0) / width));
     for (let j = 0; j < n; j++) { const t = (j + .5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, k = .7 + ((i * 7 + j * 5) % 4) * .18, r = width * .55; const a = atan2(y1 - y0, x1 - x0); e.poly([[x - cos(a) * r, y - sin(a) * r], [x + cos(a) * r, y + sin(a) * r], [x + dx * k, y + dy * k]], ramp, { round: 2.5, ...o }); }
   }
 }
 /** A hand with long fingers. dir: where it reaches, in radians. */
-function claw(e, x, y, dir, len, ramp, nail, { n = 4, spread = 1.5, r = 2, curl = .5 } = {}) {
+export function claw(e, x, y, dir, len, ramp, nail, { n = 4, spread = 1.5, r = 2, curl = .5 } = {}) {
   for (let i = 0; i < n; i++) {
     const a = dir + (i / (n - 1) - .5) * spread, l = len * (1 - Math.abs(i / (n - 1) - .45) * .5), b = a + curl, p = [x + cos(a) * l * .55, y + sin(a) * l * .55], q = [p[0] + cos(b) * l * .5, p[1] + sin(b) * l * .5];
     e.limb([[x, y], p, q], r, r * .65, ramp, { round: 2 }); e.poly([[q[0] - sin(b) * r, q[1] + cos(b) * r], [q[0] + sin(b) * r, q[1] - cos(b) * r], [q[0] + cos(b + curl * .6) * len * .34, q[1] + sin(b + curl * .6) * len * .34]], nail, { round: 2 });
   }
 }
 /** A skull, s about its half width. tilt leans it; jaw: how far it hangs open. */
-function skull(e, x, y, s, ramp, { jaw = .5, glow = 'q', crack = true, tooth = 'bde', turn = .12, dark = 'kka', tex } = {}) {
+export function skull(e, x, y, s, ramp, { jaw = .5, glow = 'q', crack = true, tooth = 'bde', turn = .12, dark = 'kka', tex } = {}) {
   const P = l => l.map(([a, b]) => [x + a * s, y + b * s]);
   e.form(P([[-.62, .72 + jaw], [-.72, .4], [.66, .4], [.66, .74 + jaw], [.36, 1.1 + jaw], [-.3, 1.1 + jaw]]), ramp, { round: s * .25, lift: -.12 });
   e.poly(P([[-.5, .5], [.52, .5], [.5, .66 + jaw], [-.46, .66 + jaw]]), dark, { flat: true, line: false });
@@ -38,9 +38,9 @@ ${glow}${glow}
 ${glow}e`); }
   if (crack) e.limb(P([[.3, -1.06], [.14, -.8], [.3, -.66], [.16, -.46]]), .6, .6, ramp.slice(0, 1), { line: false });
 }
-const eye = (e, x, y, r, iris = 'q', white = 'de', pupil = true) => { e.form([[x - r * 1.25, y], [x, y - r], [x + r * 1.25, y], [x, y + r]], white, { round: r, line: true }); e.limb([[x + .5, y], [x + .6, y]], r * .62, r * .62, iris, { line: false, flat: true }); if (pupil) e.limb([[x + .5, y - r * .5], [x + .5, y + r * .5]], .7, .7, 'k', { line: false }); };
-const drip = (e, list, ramp, r = 1.5) => list.forEach(([x, y, l]) => { e.limb([[x, y], [x + sin(y) * .8, y + l]], r, r * .5, ramp, { round: 2 }); e.limb([[x + sin(y) * .8, y + l], [x + sin(y) * .8, y + l + 1]], r * .9, r * .9, ramp, { round: 2, line: false }); });
-const around = (n, fn) => { for (let i = 0; i < n; i++) fn(i * 2 * PI / n, i); };
+export const eye = (e, x, y, r, iris = 'q', white = 'de', pupil = true) => { e.form([[x - r * 1.25, y], [x, y - r], [x + r * 1.25, y], [x, y + r]], white, { round: r, line: true }); e.limb([[x + .5, y], [x + .6, y]], r * .62, r * .62, iris, { line: false, flat: true }); if (pupil) e.limb([[x + .5, y - r * .5], [x + .5, y + r * .5]], .7, .7, 'k', { line: false }); };
+export const drip = (e, list, ramp, r = 1.5) => list.forEach(([x, y, l]) => { e.limb([[x, y], [x + sin(y) * .8, y + l]], r, r * .5, ramp, { round: 2 }); e.limb([[x + sin(y) * .8, y + l], [x + sin(y) * .8, y + l + 1]], r * .9, r * .9, ramp, { round: 2, line: false }); });
+export const around = (n, fn) => { for (let i = 0; i < n; i++) fn(i * 2 * PI / n, i); };
 
 export const beasts = {
   // a swamp with a mouth: rows of teeth, old bones and trees on its back

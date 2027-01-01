@@ -59,5 +59,7 @@
     "effects": [{"type": "heal", "amount": 260}],
     "price": 130,
     "desc": "Restores 260 HP."
-  }
+  },
+  "star_tonic": {"name": "Star Tonic", "target": "ally", "fx": "heal", "effects": [{"type": "heal", "amount": 600}], "price": 420, "desc": "Restores 600 HP. Fizzes."},
+  "moon_oil": {"name": "Moon Oil", "target": "ally", "fx": "light", "effects": [{"type": "restore_mp", "amount": 120}], "price": 460, "desc": "Restores 120 MP."}
 }

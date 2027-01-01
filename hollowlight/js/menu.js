@@ -10,7 +10,7 @@ import { worldPicture } from './flight.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, textWidth, wrap, gauge, hand, List, COL } from './ui.js';
 
-let mapOnly, mapAt, root, view, sub, slot, gear, pick, caster = 0, note, noteT;
+let mapOnly, mapAt, root, view, sub, slot, gear, pick, caster = 0, note, noteT, mapY = 0;
 const SLOT_NAME = { weapon: 'Weapon', armor: 'Armor', accessory: 'Accessory' };
 const LABEL = { hp: 'Max HP', mp: 'Max MP', str: 'Strength', mag: 'Magic', def: 'Defence', res: 'Spirit', spd: 'Speed' };
 /** Healing, magic and revival also work outside battle. */
@@ -140,12 +140,15 @@ function drawEquip(c) {
 }
 /** World map with the places the party knows about, and the current chapter underneath. */
 function drawWorld(c) {
-  const m = worldMap(), x0 = 8, y0 = 8, k = 240 / m.w, blink = stats.frame >> 4 & 1;
-  win(c, 0, 0, W, 136); c.drawImage(worldPicture(m), x0, y0, 240, m.h * k);
+  const m = worldMap(), x0 = 8, k = 240 / m.w, blink = stats.frame >> 4 & 1, places = knownPlaces(), me = whereabouts(), at = places[mapAt], tall = Math.round(m.h * k);
+  // the world is taller than the window: it scrolls to keep the chosen place, or the party, in view
+  const room = 120, want = Math.max(0, Math.min(tall - room, Math.round(((at?.at || me || [0, 0])[1]) * k - room / 2))); mapY += Math.sign(want - mapY) * Math.min(4, Math.abs(want - mapY)); const y0 = 8 - mapY;
+  win(c, 0, 0, W, 136); c.save(); c.beginPath(); c.rect(x0, 8, 240, room); c.clip(); c.drawImage(worldPicture(m), x0, y0, 240, tall);
   const dot = ([x, y], col, r) => { const a = Math.round(x0 + x * k), b = Math.round(y0 + y * k); c.fillStyle = '#181828'; c.fillRect(a - r - 1, b - r - 1, r * 2 + 3, r * 2 + 3); c.fillStyle = col; c.fillRect(a - r, b - r, r * 2 + 1, r * 2 + 1); };
-  for (const p of knownPlaces()) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : p.gloom ? '#d070f0' : '#f8f8f8', p.goal ? 2 : 1);
+  for (const p of places) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : p.gloom ? '#d070f0' : '#f8f8f8', p.goal ? 2 : 1);
   if (game.flags.has_airship && game.ride !== 'air') dot(game.airship || m.airship, '#f89858', 1);
-  const me = whereabouts(), at = knownPlaces()[mapAt]; if (me && blink) dot(me, '#60f0f8', 1);
+  if (me && blink) dot(me, '#60f0f8', 1);
+  c.restore(); if (mapY > 0) text(c, '^', 246, 10, COL.gold, 'right'); if (mapY < tall - room) text(c, 'v', 246, 118, COL.gold, 'right');
   if (at) {                                                     // the chosen place: a frame round it and its name beside it
     const a = Math.round(x0 + at.at[0] * k), b = Math.round(y0 + at.at[1] * k), w = textWidth(at.name) + 14, left = Math.max(4, Math.min(W - w - 4, a - (w >> 1))), top = b > 40 ? b - 28 : b + 9;
     c.fillStyle = '#f8f8f8'; for (const [i, j, p, q] of [[-5, -5, 11, 1], [-5, 5, 11, 1], [-5, -5, 1, 11], [5, -5, 1, 11]]) c.fillRect(a + i, b + j, p, q);

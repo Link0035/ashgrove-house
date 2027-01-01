@@ -1,0 +1,95 @@
+{
+  "id": "camp_scorch",
+  "name": "Slag Camp",
+  "music": "cave",
+  "save": true,
+  "light": [
+    {
+      "ambient": "#a8807c"
+    }
+  ],
+  "lantern": 60,
+  "rows": [
+    "OOOOOOOOOOOOO",
+    "OOOOOOOOOOOOO",
+    "OOEEOOEEEEEOO",
+    "OOEEEEEEEEEEO",
+    "OEEEEEEEEEEEO",
+    "OEEEEEEEEEEEO",
+    "OOEEEEEEEEEOO",
+    "OOOEEEEEEEOOO",
+    "OOOOEEEEEOOOO",
+    "OOOOOEEEOOOOO"
+  ],
+  "props": [
+    {
+      "type": "camp",
+      "at": [
+        6,
+        4
+      ],
+      "dialogue": "unlit#fire"
+    },
+    {
+      "type": "firewood",
+      "at": [
+        8,
+        4
+      ]
+    },
+    {
+      "type": "chest",
+      "at": [
+        3,
+        2
+      ],
+      "item": "coalheart_maul",
+      "count": 1,
+      "flag": "chest_camp_scorch"
+    },
+    {
+      "type": "chest",
+      "at": [
+        10,
+        3
+      ],
+      "item": "spark_dust",
+      "count": 8,
+      "flag": "chest_camp_scorch2"
+    },
+    {
+      "type": "sign",
+      "at": [
+        4,
+        5
+      ],
+      "dialogue": "unlit#camp_scorch"
+    },
+    {
+      "type": "savelamp",
+      "at": [
+        8,
+        6
+      ],
+      "dialogue": "signs#save"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [
+        5,
+        9
+      ],
+      "size": [
+        3,
+        1
+      ],
+      "to": {
+        "map": "world",
+        "at": [402, 323],
+        "facing": "down"
+      }
+    }
+  ]
+}

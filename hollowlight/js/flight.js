@@ -104,14 +104,15 @@ function drawSky(c) {
 let frame, buf;
 function drawGround(c) {
   frame ||= c.createImageData(W, H - HORIZON); buf ||= new Uint32Array(frame.data.buffer);
-  const { map, x: px, y: py, dir, height } = ship, t = textureOf(map), mx = map.w - 1, my = map.h - 1, bits = Math.log2(map.w);
+  const { map, x: px, y: py, dir, height } = ship, t = textureOf(map), mx = map.w - 1, rowsHigh = map.h, bits = Math.log2(map.w);
   const sin = Math.sin(dir), cos = Math.cos(dir), base = ZOOM * height;
   for (let row = 0, i = 0; row < H - HORIZON; row++) {
     const scale = base * (SHIP_Y - HORIZON) / (row + 1), depth = (scale - base) * FOCAL;
     let u = px + sin * depth - cos * scale * W / 2, v = py - cos * depth - sin * scale * W / 2;
     const du = cos * scale, dv = sin * scale, fog = Math.min(1, Math.max(0, (scale - 5) / 26));
     for (let x = 0; x < W; x++, i++, u += du, v += dv) {
-      const a = Math.floor(u), b = Math.floor(v), id = t.grid[((b >> 4 & my) << bits) + (a >> 4 & mx)];
+      const a = Math.floor(u), b = Math.floor(v); let r0 = (b >> 4) % rowsHigh; if (r0 < 0) r0 += rowsHigh;
+      const id = t.grid[(r0 << bits) + (a >> 4 & mx)];
       let col = scale < 2 ? t.near[(id << 8) + ((b & 15) << 4) + (a & 15)] : scale < 7 ? t.mid[(id << 4) + (b & 12) + ((a & 15) >> 2)] : t.far[id];
       if (fog) { const r = col & 255, g = col >> 8 & 255, l = col >> 16 & 255; col = (255 << 24 | l + (HAZE[2] - l) * fog << 16 | g + (HAZE[1] - g) * fog << 8 | r + (HAZE[0] - r) * fog) >>> 0; }
       buf[i] = col;
@@ -138,8 +139,8 @@ function drawShip(c) {
   if (noteT) { const w = textWidth(note) + 20; win(c, (W - w) >> 1, 8, w, 20); text(c, note, W / 2, 14, undefined, 'center'); }
 }
 function drawCorner(c) {
-  const { map } = ship, x = W - 74, y = H - 42; c.fillStyle = '#181828'; c.fillRect(x - 2, y - 2, 68, 36); c.fillStyle = '#f8f8f8'; c.fillRect(x - 1, y - 1, 66, 34);
-  c.drawImage(worldPicture(map), x, y, 64, 32);
-  const sx = x + ship.x / TILE / map.w * 64, sy = y + ship.y / TILE / map.h * 32;
+  const { map } = ship, h = Math.round(64 * map.h / map.w), x = W - 74, y = H - 10 - h; c.fillStyle = '#181828'; c.fillRect(x - 2, y - 2, 68, h + 4); c.fillStyle = '#f8f8f8'; c.fillRect(x - 1, y - 1, 66, h + 2);
+  c.drawImage(worldPicture(map), x, y, 64, h);
+  const sx = x + ship.x / TILE / map.w * 64, sy = y + ship.y / TILE / map.h * h;
   c.fillStyle = stats.frame >> 4 & 1 ? '#fff' : '#f83838'; c.fillRect(sx - 1, sy - 1, 3, 3); c.fillRect(Math.round(sx + Math.sin(ship.dir) * 4), Math.round(sy - Math.cos(ship.dir) * 4), 1, 1);
 }

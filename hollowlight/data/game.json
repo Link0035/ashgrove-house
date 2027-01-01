@@ -80,7 +80,15 @@
     "lair_second_draft",
     "lair_verdigris",
     "lair_queen_glass",
-    "lair_first_shadow"
+    "lair_first_shadow",
+    "last_light",
+    "camp_ash",
+    "camp_pale",
+    "camp_ribs",
+    "camp_scorch",
+    "camp_mere",
+    "camp_night",
+    "camp_heart"
   ],
   "dialogues": [
     "osric",
@@ -97,7 +105,8 @@
     "maeve",
     "spire",
     "east",
-    "hunts"
+    "hunts",
+    "unlit"
   ],
   "data": [
     "tiles",

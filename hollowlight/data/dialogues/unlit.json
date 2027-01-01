@@ -1,0 +1,132 @@
+{
+  "id": "unlit",
+  "start": [
+    {
+      "goto": "start"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "text": [
+        "The fire is low."
+      ]
+    },
+    "camp_ash": {
+      "text": [
+        "A fire that somebody has looked after. There is a list of names beside it, each in a different hand.",
+        "The last line says: \"Bring wood. Leave wood. Do not go past the black glass until nothing here can hurt you.\""
+      ]
+    },
+    "camp_pale": {
+      "text": [
+        "The caps lean in around the tent, like people listening. Their light is cold, and it does not touch the fire."
+      ]
+    },
+    "camp_ribs": {
+      "text": [
+        "The tent is pitched inside a ribcage. It keeps the wind off.",
+        "Carved on the nearest rib: \"Lovely bones. No idea whose.\""
+      ]
+    },
+    "camp_scorch": {
+      "text": [
+        "Nobody has to light this fire. They only have to stop it spreading.",
+        "Something large has been chewing on the rocks."
+      ]
+    },
+    "camp_mere": {
+      "text": [
+        "The ground here is made of planks, and the planks are made of boats.",
+        "At night you can hear knocking from underneath. It is very polite."
+      ]
+    },
+    "camp_night": {
+      "text": [
+        "There are no stars above this camp. There are some below it.",
+        "\"Count your party before you sleep\", says a sign. \"Count again when you wake.\""
+      ]
+    },
+    "camp_heart": {
+      "text": [
+        "The smallest fire you have ever seen, in the middle of the largest dark.",
+        "Somebody has scratched a square W into the hearth stone, and then crossed it out. He came this far, and turned back."
+      ]
+    },
+    "fire": {
+      "text": [
+        "The fire is small, and it is yours for the night."
+      ],
+      "choices": [
+        {
+          "text": "Rest here.",
+          "goto": "fire_rest"
+        },
+        {
+          "text": "Keep going.",
+          "goto": "fire_no"
+        }
+      ]
+    },
+    "fire_rest": {
+      "text": [
+        "You sleep in turns. Nobody asks what the others heard.",
+        "HP and MP are full."
+      ],
+      "rest": true,
+      "sfx": "heal"
+    },
+    "fire_no": {
+      "text": [
+        "You warm your hands, and leave a little wood."
+      ]
+    },
+    "town_sign": {
+      "text": [
+        "LAST LIGHT. Population: whoever came back."
+      ]
+    },
+    "tent": {
+      "text": [
+        "Somebody is asleep in there, with their boots on."
+      ]
+    },
+    "guide": {
+      "text": [
+        "\"Nobody ever lit a lamp on this shore. That is the whole trouble with it. And the whole use of it. Things here have never been afraid of anything.\""
+      ],
+      "choices": [
+        {
+          "text": "Where should we start?",
+          "goto": "guide_near"
+        },
+        {
+          "text": "What is further in?",
+          "goto": "guide_far"
+        },
+        {
+          "text": "We will manage.",
+          "goto": "guide_bye"
+        }
+      ]
+    },
+    "guide_near": {
+      "text": [
+        "\"Watch the ground. It tells you who lives there. Grey ash, all round this town: come at about level 15. Green moss under the glowing caps, {way:last_light:camp_pale}: 21. White bones, {way:last_light:camp_ribs}: 28.\"",
+        "\"There is a fire kept burning in each place. Sleep at it. Leave wood.\""
+      ],
+      "goto": "guide"
+    },
+    "guide_far": {
+      "text": [
+        "\"Burning rock, {way:last_light:camp_scorch}: 36. Black water, {way:last_light:camp_mere}: 45. Blue ground with no sky over it, {way:last_light:camp_night}: 56.\"",
+        "\"And red earth, {way:last_light:camp_heart}, behind the black glass. 70. I have seen it. I did not stay to be seen.\""
+      ],
+      "goto": "guide"
+    },
+    "guide_bye": {
+      "text": [
+        "\"They all say that. Some of them say it twice.\""
+      ]
+    }
+  }
+}

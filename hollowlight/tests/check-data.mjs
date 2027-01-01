@@ -62,6 +62,17 @@ function explore(ride) {
   return seen;
 }
 const TRAVEL = ['foot', 'bird', 'airship'], reach = Object.fromEntries(TRAVEL.map(t => [t, explore(t)])), seen = reach.airship;
+// The Unlit Shore: for training only, so the story never needs it; airship only; each ground has its own camp, enemies, and more to teach than the last.
+{
+  const shore = Object.values(db.maps).filter(m => m.id.startsWith('camp_') || m.id === 'last_light'), camps = shore.filter(m => m.id !== 'last_light'), zones = world.encounters.slice(0, camps.length), worth = z => z.groups.reduce((s, g) => s + g.reduce((t, e) => t + db.enemies[e].exp, 0), 0) / z.groups.length;
+  if (camps.length !== 7) bad.push(`the Unlit Shore should have seven camps, found ${camps.length}`);
+  for (const m of shore) { const at = world.places.find(p => p.id === m.id)?.at; if (!at) bad.push(`${m.id}: not on the world map`); for (const t of ['foot', 'bird']) if (reach[t].has(`${world.id},${at}`)) bad.push(`${m.id}: should need the airship, but can be reached by ${t}`); if (JSON.stringify(db.story).includes(m.id)) bad.push(`story.json: the story should not need ${m.id}`); if (!m.props.some(p => p.type === 'savelamp')) bad.push(`${m.id}: no lamp to save at`); }
+  zones.forEach((z, i) => {
+    if (i && worth(z) <= worth(zones[i - 1])) bad.push(`world.json: the hunting ground on "${z.tiles[0]}" should give more EXP than the one before it`);
+    const at = world.places.find(p => p.id === db.game.maps.filter(k => k.startsWith('camp_'))[i]).at; if (!z.tiles.some(t => db.tiles[t] === tileAt(world, at[0], at[1] + 1))) bad.push(`world.json: camp ${i + 1} does not stand on "${z.tiles[0]}"`);
+    for (const e of z.groups.flat()) for (const [id, m] of Object.entries(db.maps)) if (m.encounters?.some(q => q !== z && q.groups.flat().includes(e))) bad.push(`${id}: ${e} belongs to the Unlit Shore ground "${z.tiles[0]}"`);
+  });
+}
 const canVisit = (place, how) => reach[how].has(`${world.id},${world.places.find(p => p.id === place)?.at}`);
 
 // The pacing promise: every chapter works with the travel it names, never needs more, and cannot be reached with less.

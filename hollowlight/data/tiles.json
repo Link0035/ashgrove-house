@@ -32,5 +32,17 @@
   "stonewall": {"char": "S", "solid": true, "blend": ["stonewall"]},
   "blankpage": {"char": "P"},
   "nightfloor": {"char": "Q"},
-  "nightsky": {"char": "N", "solid": true}
+  "nightsky": {"char": "N", "solid": true},
+  "ash": {"char": "a", "land": true},
+  "palemoss": {"char": "b", "blend": ["palemoss", "palecaps"], "land": true},
+  "boneyard": {"char": "j", "blend": ["boneyard"], "land": true},
+  "scorch": {"char": "E", "blend": ["scorch", "lava"], "land": true},
+  "mere": {"char": "M", "blend": ["mere", "blackwater"], "land": true},
+  "nightsoil": {"char": "D", "blend": ["nightsoil"], "land": true},
+  "heartsoil": {"char": "H", "blend": ["heartsoil"], "land": true},
+  "cinderwood": {"char": "t", "base": "ash"},
+  "palecaps": {"char": "c", "base": "palemoss", "blend": ["palemoss", "palecaps"]},
+  "blackglass": {"char": "O", "solid": true, "base": "ash"},
+  "lava": {"char": "L", "solid": true, "blend": ["lava"], "animated": true},
+  "blackwater": {"char": "K", "solid": true, "blend": ["blackwater"], "animated": true}
 }

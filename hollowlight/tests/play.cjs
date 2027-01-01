@@ -434,6 +434,33 @@ const SCENARIOS = {
       const [x, y] = await g.p.evaluate(([m, i]) => hollowlight.db.maps[m].props.find(q => q.item === i).at, [cave, item]); if (cave === 'ring_stones') { await g.walk(x + 1, y); await g.tap('ArrowLeft'); } else { await g.walk(x, y + 1); await g.tap('ArrowUp'); } await g.tap('z'); await g.talk(); assert(await g.p.evaluate(i => hollowlight.party.game.items[i], item), `${item} not found`);
     }
   },
+  async 'the unlit shore: a landing, the town and the tall map'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { const { game } = hollowlight.party; game.gold = 20000; Math.random = () => .99; for (const e of Object.values(hollowlight.db.maps)) e.npcs.forEach(n => { delete n.wander; }); });
+    await g.place('world', await g.spot('emberholt')); const [mx, my] = (await g.at()).mooring; await g.place('world', [mx, my + 1], 'up'); await g.idle(); await g.tap('z'); await g.idle(); await g.p.waitForTimeout(1000);
+    const [tx, ty] = await g.spot('last_light', 0, 0); await g.p.evaluate(([x, y]) => hollowlight.flight.steer(x, y), [tx, ty + 2]); await g.shot('shore_air'); await g.tap('z'); await g.p.waitForTimeout(1100); await g.idle(); assert.equal((await g.at()).ride, null, 'could not land on the shore');
+    await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) { m.hunt = m.encounters; m.encounters = []; } });
+    await g.place('world', [tx, ty + 1], 'up'); await g.idle(); await g.walk(tx, ty); assert.equal((await g.at()).map, 'last_light'); await g.shot('last_light');
+    for (const [id, want] of [['last_smith', 'SHOP'], ['last_grocer', 'SHOP'], ['last_mage', 'SHOP'], ['last_keeper', 'Stay the night (120 gold)']]) {
+      const [x, y, side] = await g.p.evaluate(i => { const n = hollowlight.db.maps.last_light.npcs.find(q => q.id === i); return [...n.at, n.facing]; }, id);
+      if (side === 'right') { await g.walk(x + 1, y); await g.tap('ArrowLeft'); } else { await g.walk(x, y + 1); await g.tap('ArrowUp'); } await g.tap('z');
+      if (want === 'SHOP') { await g.talkTo('SHOP'); for (let i = 0; i < 4 && await g.state() === 'SHOP'; i++) await g.tap('x'); await g.talk(); } else { await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 1; }); await g.talkTo('OVERWORLD', want); assert(await g.p.evaluate(() => hollowlight.party.game.gold === 19880 && hollowlight.party.game.party[0].hp > 1)); }
+    }
+    await g.place('world', await g.spot('camp_heart', 0, 1), 'down'); await g.idle(); await g.p.evaluate(() => hollowlight.machine.push('MENU', { view: 'map' })); await g.p.waitForTimeout(900); await g.shot('shore_map'); await g.tap('x'); assert.equal(await g.state(), 'OVERWORLD');
+  },
+  ...Object.fromEntries([[0, 3], [3, 5], [5, 7]].map(([from, to]) => [`the unlit shore: camps ${from + 1} to ${to} and their hunting grounds`, async g => {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { Math.random = () => .99; for (const m of Object.values(hollowlight.db.maps)) { m.hunt = m.encounters; m.encounters = []; } });
+    const camps = await g.p.evaluate(() => hollowlight.db.game.maps.filter(k => k.startsWith('camp_'))); assert.equal(camps.length, 7);
+    for (const [i, c] of camps.entries()) { if (i < from || i >= to) continue;
+      await g.place('world', await g.spot(c, 0, 1), 'up'); await g.idle(); await g.walk(...await g.spot(c, 0, 0)); assert.equal((await g.at()).map, c);
+      const chests = await g.p.evaluate(c => hollowlight.db.maps[c].props.filter(p => p.item).map(p => [p.item, p.at]), c);
+      for (const [item, [x, y]] of chests) { const n = await g.p.evaluate(k => hollowlight.party.game.items[k] || 0, item); await g.walk(x, y + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert(await g.p.evaluate(k => hollowlight.party.game.items[k] || 0, item) > n, `${c}: no ${item}`); }
+      if (i === from) { await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 1; }); await g.walk(6, 5); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Rest here.'); assert(await g.p.evaluate(() => hollowlight.party.game.party[0].hp > 1), 'the fire did not rest anyone'); }
+      // step out, and the first fight must come from this ground and no other
+      await g.p.evaluate(() => { const w = hollowlight.db.maps.world; w.encounters = w.hunt; Math.random = () => 0; }); await g.place('world', await g.spot(c, 0, 1), 'down'); await g.idle(); for (let n = 0; n < 24 && await g.state() !== 'BATTLE'; n++) { const k = n % 4 < 2 ? 'ArrowLeft' : 'ArrowRight'; await g.p.keyboard.down(k); await g.p.waitForTimeout(260); await g.p.keyboard.up(k); } assert.equal(await g.state(), 'BATTLE', `${c}: nothing attacked`);
+      const ok = await g.p.evaluate(i => { const h = hollowlight, first = h.db.maps.world.hunt[i].groups[0].map(e => h.db.enemies[e].name); return h.battle.peek().names.every(n => first.some(f => n.startsWith(f))); }, i); assert(ok, `${c}: met somebody else's enemies`); if (i === 6) await g.shot('heart');
+      await g.p.evaluate(() => { Math.random = () => .99; const w = hollowlight.db.maps.world; w.encounters = []; }); 
+    }
+  }])),
   async 'great beasts: wanted boards, second thoughts, a fight and its reward'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
     const boards = await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => m.props.filter(p => p.dialogue?.startsWith('hunts#board')).map(p => [m.id, p.at]))); assert.equal(boards.length, 7);

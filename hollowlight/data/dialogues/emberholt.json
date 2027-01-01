@@ -79,7 +79,8 @@
     "after": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["She is moored wherever you last set her down. Do try to bring back most of her."]
+      "text": ["She is moored wherever you last set her down. Do try to bring back most of her.",
+        "And if you want to be frightened, fly {way:emberholt:last_light}, over the long water. There is a shore there where nobody ever lit a lamp. Hunters go to get strong. Some of them do."]
     },
     "before": {
       "text": [

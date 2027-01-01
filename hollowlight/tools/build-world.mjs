@@ -4,6 +4,7 @@
 // The land is 512x256 tiles, twice the area of FFVI's overworld.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { growSouth } from './unlit-shore.mjs';
 const SEED = 107;
 const DATA = fileURLToPath(new URL('../data/maps/', import.meta.url)), W = 512, H = 256, N = W * H;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -266,7 +267,7 @@ if (process.argv[2] === '--search') {                          // --search from 
   const write = (f, v, rows) => { const flat = JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, '[$1, $2]'); writeFileSync(DATA + f, rows ? `${flat.replace(/\n}$/, '')},\n  "rows": [\n${rows.map(x => `    "${x}"`).join(',\n')}\n  ]\n}\n` : `${flat}\n`); };
   const { rows: old, ...map } = read('world.json'), r = growEast(first, map.glooms.map(g => g.at));
   // move every icon, entrance and the airship to where its place now is, and aim each map's exit there too
-  map.places.forEach((p, k) => { p.at = pt(r.places[p.id]); map.props[k].at = p.at; map.triggers[k].at = p.at; });
+  map.places.forEach((p, k) => { if (!(p.id in r.places)) return; p.at = pt(r.places[p.id]); map.props[k].at = p.at; map.triggers[k].at = p.at; });
   const free = (x, y) => [[3, 2], [-3, 2], [4, 1], [-4, 1], [2, 3], [-2, 3], [0, 4], [3, 4]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => '.,*'.includes(r.rows[b][a]) && '.,*:'.includes(r.rows[b + 1][a]));
   map.airship = free(...pt(r.places.emberholt)); if (!map.airship) throw new Error('No room to moor the airship');
   // the gloom: blots of dead ground with a ragged edge. They never cover a road, water or rock.
@@ -276,7 +277,10 @@ if (process.argv[2] === '--search') {                          // --search from 
     for (let b = y - 12; b <= y + 12; b++) for (let a = x - 12; a <= x + 12; a++) if (inside(a, b) && Math.hypot(a - x, (b - y) * 1.15) < size + fbm(a, b, 5, 700, 2) * 2.5 && '.,*fnpmsoe'.includes(r.rows[b][a])) { r.rows[b] = r.rows[b].slice(0, a) + 'G' + r.rows[b].slice(a + 1); n++; if (roads.some(p => Math.hypot(p[0] - a, p[1] - b) < 3)) throw new Error(`${id} is too close to a place`); }
     if (n < size * size * 2) throw new Error(`${id} has no room`);
   }
+  // the Unlit Shore, in new rows below everything else
+  const south = growSouth(W, makeNoise(SEED), H); r.rows.push(...south.rows);
+  for (const [id, at] of Object.entries(south.places)) { const k = map.places.findIndex(p => p.id === id); if (k < 0) throw new Error(`world.json has no place "${id}"`); map.places[k].at = map.props[k].at = map.triggers[k].at = at; }
   write('world.json', map, r.rows);
-  for (const f of readdirSync(DATA)) if (f !== 'world.json') { const text = readFileSync(DATA + f, 'utf8'), id = map.places.find((p, k) => map.triggers[k].to?.map === f.replace('.json', ''))?.id; if (id) { const [x, y] = pt(r.places[id]); writeFileSync(DATA + f, text.replace(/("map": "world",\s*"at": )\[[^\]]*\]/g, `$1[${x}, ${y + 1}]`)); } }
-  console.log(`world.json: ${W}x${H}, ${N - (r.count['~'] || 0) - (r.count.d || 0)} land tiles, ${r.count.w} river tiles, ${r.bridges} bridge tiles`);
+  for (const f of readdirSync(DATA)) if (f !== 'world.json') { const text = readFileSync(DATA + f, 'utf8'), id = map.places.find((p, k) => map.triggers[k].to?.map === f.replace('.json', ''))?.id; if (id) { const [x, y] = south.places[id] || pt(r.places[id]); writeFileSync(DATA + f, text.replace(/("map": "world",\s*"at": )\[[^\]]*\]/g, `$1[${x}, ${y + 1}]`)); } }
+  console.log(`world.json: ${W}x${r.rows.length}, ${r.rows.join('').replace(/[~d]/g, '').length} land tiles (${south.size} on the Unlit Shore), ${r.count.w} river tiles, ${r.bridges} bridge tiles`);
 }
