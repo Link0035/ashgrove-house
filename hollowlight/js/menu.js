@@ -5,12 +5,12 @@ import { sfx, setMuted, audio } from './audio.js';
 import { db } from './data.js';
 import { game, charOf, expFor, saveGame, canSave, addItem, applySupport, itemDef, equip, canWear, statsWith, knownAbilities, commandOf, pathOf, STATS, SLOTS } from './party.js';
 import { PASSIVES } from './mechanics.js';
-import { chapter, chapters, worldMap, knownPlaces, tale, withDirections } from './story.js';
+import { chapter, chapters, worldMap, knownPlaces, whereabouts, tale, withDirections } from './story.js';
 import { worldPicture } from './flight.js';
 import { drawPortrait } from './sprites.js';
-import { win, text, wrap, gauge, hand, List, COL } from './ui.js';
+import { win, text, textWidth, wrap, gauge, hand, List, COL } from './ui.js';
 
-let root, view, sub, slot, gear, pick, caster = 0, note, noteT;
+let mapOnly, mapAt, root, view, sub, slot, gear, pick, caster = 0, note, noteT;
 const SLOT_NAME = { weapon: 'Weapon', armor: 'Armor', accessory: 'Accessory' };
 const LABEL = { hp: 'Max HP', mp: 'Max MP', str: 'Strength', mag: 'Magic', def: 'Defence', res: 'Spirit', spd: 'Speed' };
 /** Healing, magic and revival also work outside battle. */
@@ -49,14 +49,18 @@ const views = {
     if (r === 1) { view = 'who'; pick = 0; }
     if (r === 2) { if (items().length) { view = 'items'; sub = itemList(); } else say('The bag is empty.'); }
     if (r === 3) { view = 'mage'; pick = 0; }
-    if (r === 4) view = 'map';
+    if (r === 4) { view = 'map'; mapAt = -1; }
     if (r === 5) view = 'tales';
     if (r === 6 && !canSave()) { sfx('deny'); say('Look for a blue save lamp.'); }
     else if (r === 6) { const ok = saveGame(); sfx(ok ? 'save' : 'deny'); say(ok ? 'Game saved.' : 'This browser is blocking saves.'); }
     if (r === 7) { setMuted(!audio.muted); const i = root.i; root = rootList(); root.i = i; }
   },
-  map() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); view = 'root'; } },
-  tales() { views.map(); },
+  map() {
+    const list = knownPlaces(), step = (input.repeat('right') || input.repeat('down')) - (input.repeat('left') || input.repeat('up'));
+    if (step && list.length) { mapAt = mapAt < 0 ? (step > 0 ? 0 : list.length - 1) : (mapAt + step + list.length) % list.length; sfx('cursor'); }
+    if (input.pressed('map')) { sfx('cancel'); machine.pop(); } else views.tales();
+  },
+  tales() { if (input.pressed('a') || input.pressed('b') || input.pressed('menu')) { sfx('cancel'); if (view === 'map' && mapOnly) machine.pop(); else view = 'root'; } },
   party() { const r = pickHero(); if (r === -1) view = 'root'; else if (r !== null) { sfx('confirm'); view = 'hero'; } },
   hero() {
     if (input.pressed('b') || input.pressed('a')) { sfx('cancel'); view = 'party'; }
@@ -140,12 +144,17 @@ function drawWorld(c) {
   win(c, 0, 0, W, 136); c.drawImage(worldPicture(m), x0, y0, 240, m.h * k);
   const dot = ([x, y], col, r) => { const a = Math.round(x0 + x * k), b = Math.round(y0 + y * k); c.fillStyle = '#181828'; c.fillRect(a - r - 1, b - r - 1, r * 2 + 3, r * 2 + 3); c.fillStyle = col; c.fillRect(a - r, b - r, r * 2 + 1, r * 2 + 1); };
   for (const p of knownPlaces()) dot(p.at, p.goal && blink ? '#f8d860' : p.goal ? '#c04848' : '#f8f8f8', p.goal ? 2 : 1);
-  if (game.flags.has_airship) dot(game.airship || m.airship, '#f89858', 1);
-  if (game.where.map === m.id && blink) dot(game.where.at, '#60f0f8', 1);
+  if (game.flags.has_airship && game.ride !== 'air') dot(game.airship || m.airship, '#f89858', 1);
+  const me = whereabouts(), at = knownPlaces()[mapAt]; if (me && blink) dot(me, '#60f0f8', 1);
+  if (at) {                                                     // the chosen place: a frame round it and its name beside it
+    const a = Math.round(x0 + at.at[0] * k), b = Math.round(y0 + at.at[1] * k), w = textWidth(at.name) + 14, left = Math.max(4, Math.min(W - w - 4, a - (w >> 1))), top = b > 40 ? b - 28 : b + 9;
+    c.fillStyle = '#f8f8f8'; for (const [i, j, p, q] of [[-5, -5, 11, 1], [-5, 5, 11, 1], [-5, -5, 1, 11], [5, -5, 1, 11]]) c.fillRect(a + i, b + j, p, q);
+    win(c, left, top, w, 20); text(c, at.name, left + w / 2, top + 6, at.goal ? COL.gold : undefined, 'center');
+  }
   win(c, 0, 136, W, H - 136); const ch = chapter(), n = chapters().indexOf(ch) + 1;
   if (!ch) { text(c, 'The lamps are lit.', 12, 148); return; }
   text(c, `Chapter ${n} of ${chapters().length}`, 12, 146, COL.dim); text(c, ch.title, 12, 159, COL.gold); wrap(withDirections(ch.goal), 232).forEach((l, i) => text(c, l, 12, 173 + i * 12));
-  text(c, 'You', 24, 208, COL.dim); c.fillStyle = '#60f0f8'; c.fillRect(13, 210, 5, 5); text(c, 'Next', 66, 208, COL.dim); c.fillStyle = '#f8d860'; c.fillRect(55, 210, 5, 5);
+  text(c, 'Arrows: places', 246, 208, COL.dim, 'right'); text(c, 'You', 24, 208, COL.dim); c.fillStyle = '#60f0f8'; c.fillRect(13, 210, 5, 5); text(c, 'Next', 66, 208, COL.dim); c.fillStyle = '#f8d860'; c.fillRect(55, 210, 5, 5);
   if (game.flags.has_airship) { text(c, 'Airship', 114, 208, COL.dim); c.fillStyle = '#f89858'; c.fillRect(103, 210, 5, 5); }
 }
 /** Each hero's own story: how far it has come and where it goes next. */
@@ -159,7 +168,8 @@ function drawTales(c) {
 }
 const drawNote = c => { win(c, 38, 98, 180, 26); text(c, note, W / 2, 107, undefined, 'center'); };
 export const menu = {
-  enter() { root = rootList(); view = 'root'; pick = 0; noteT = 0; },
+  /** { view: 'map' } opens the world map alone. */
+  enter(p) { root = rootList(); view = p?.view || 'root'; mapOnly = view === 'map'; mapAt = -1; pick = 0; noteT = 0; },
   update() { if (noteT) noteT--; views[view](); },
   draw(c = ctx) {
     c.fillStyle = '#101020'; c.fillRect(0, 0, W, H);

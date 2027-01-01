@@ -32,6 +32,16 @@ function noise(t, len, { vol = .2, f0 = 4000, f1 = f0, bus = master, type = 'low
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + len);
   s.connect(q); q.connect(g); g.connect(bus); s.start(t, Math.random() * .5, len + .02);
 }
+/** Two slightly detuned saws through a filter that opens on the attack; held notes get some vibrato. */
+function brass(t, f, len, vol, bus) {
+  const g = ac.createGain(), q = ac.createBiquadFilter(), end = t + len; q.type = 'lowpass';
+  q.frequency.setValueAtTime(900, t); q.frequency.linearRampToValueAtTime(4200, t + .035); q.frequency.exponentialRampToValueAtTime(1900, end);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .015); g.gain.linearRampToValueAtTime(vol * .7, t + len * .75); g.gain.linearRampToValueAtTime(.0001, end);
+  q.connect(g); g.connect(bus);
+  const lfo = len > .3 && ac.createOscillator(), depth = lfo && ac.createGain();
+  if (lfo) { lfo.frequency.value = 6; depth.gain.setValueAtTime(0, t + .15); depth.gain.linearRampToValueAtTime(9, t + .35); lfo.connect(depth); lfo.start(t); lfo.stop(end); }
+  for (const cents of [-7, 7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = cents; if (lfo) depth.connect(o.detune); o.connect(q); o.start(t); o.stop(end + .02); }
+}
 const arp = (t, notes, gap, o) => notes.forEach((n, i) => tone(t + i * gap, hz(n), gap * 2.2, o));
 const NOTE = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 /** 'c4', 'f#3', 'bb2' -> frequency */
@@ -73,6 +83,12 @@ export function sfx(name) { if (ac && ac.state === 'running') SFX[name]?.(ac.cur
 const roll = (...chords) => chords.map(s => { const [a, b, c, d] = s.split(' '); return [a, b, c, d, c, b, a, b].map(n => n + ':2').join(' '); }).join(' ');
 /** One bar per root note, in driving eighths with the octave on top. */
 const drive = (...roots) => roots.map(n => [0, 0, 1, 0, 0, 0, 1, 0].map(o => n.replace(/\d/, d => +d + o) + ':2').join(' ')).join(' ');
+/** One bar per chord: its four notes racing up and down in sixteenths. */
+const run = (...chords) => chords.map(s => { const n = s.split(' '); return [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 2, 1, 2, 3, 2, 1].map(i => n[i] + ':1').join(' '); }).join(' ');
+/** One bar per note: brass hits on a 3-3-2 beat. */
+const stab = (...notes) => notes.map(n => [3, 3, 2, 3, 3, 2].map(l => `${n}:${l}`).join(' ')).join(' ');
+/** One bar per root: a galloping bass that jumps to the octave. */
+const gallop = (...roots) => roots.map(n => { const up = n.replace(/\d/, d => +d + 1); return [n + ':2', n + ':1', n + ':1', up + ':2', n + ':2', n + ':2', n + ':1', n + ':1', up + ':2', n + ':2'].join(' '); }).join(' ');
 const SONGS = {
   spire: { bpm: 84, voices: [
     ['square', .05, 'b4:12 a4:4 g4:12 f#4:4 e4:16 d#4:12 -:4 b4:8 e5:8 d5:8 c5:8 a4:16 b4:12 -:4'],
@@ -106,16 +122,27 @@ const SONGS = {
     ['triangle', .2, 'd4:8 -:4 f4:4 e4:8 -:8 c#4:8 -:4 e4:4 d4:12 -:4 bb3:8 -:4 d4:4 a3:8 -:8 g3:8 a3:8 d3:16'],
     ['triangle', .3, 'd2:16 c2:16 a2:16 d2:16 bb2:16 a2:16 g2:8 a2:8 d2:16'],
     ['square', .03, '-:6 a5:2 -:14 f5:2 -:20 d5:2 -:14 a4:4']] },
-  boss: { bpm: 172, drums: 'k.kks.k.kkk.s.ss', voices: [
-    ['sawtooth', .07, 'd5:6 c#5:2 d5:4 f5:4 e5:6 d5:2 c#5:8 d5:6 e5:2 f5:4 a5:4 g#5:8 a5:8 bb5:6 a5:2 g5:4 f5:4 e5:6 f5:2 g5:4 e5:4 f5:4 e5:4 d5:4 c#5:4 d5:8 a4:8'],
-    ['square', .045, 'd4:2 a4:2 f4:2 a4:2 d4:2 a4:2 f4:2 a4:2 c#4:2 a4:2 e4:2 a4:2 c#4:2 a4:2 e4:2 a4:2 d4:2 a4:2 f4:2 a4:2 d4:2 a4:2 f4:2 a4:2 e4:2 b4:2 g#4:2 b4:2 c#4:2 a4:2 e4:2 a4:2 bb3:2 f4:2 d4:2 f4:2 bb3:2 g4:2 d4:2 g4:2 c4:2 g4:2 e4:2 g4:2 c4:2 g4:2 e4:2 g4:2 a3:2 e4:2 c#4:2 e4:2 a3:2 e4:2 c#4:2 e4:2 d4:2 a4:2 f4:2 a4:2 d4:8'],
-    ['triangle', .36, 'd2:2 d2:2 d3:2 d2:2 d2:2 d2:2 d3:2 d2:2 a2:2 a2:2 a3:2 a2:2 a2:2 a2:2 a3:2 a2:2 d2:2 d2:2 d3:2 d2:2 d2:2 d2:2 d3:2 d2:2 e2:2 e2:2 e3:2 e2:2 a2:2 a2:2 a3:2 a2:2 bb2:2 bb2:2 bb2:2 bb2:2 g2:2 g2:2 g2:2 g2:2 c2:2 c2:2 c3:2 c2:2 c2:2 c2:2 c3:2 c2:2 a2:2 a2:2 a3:2 a2:2 a2:2 a2:2 a3:2 a2:2 d2:2 d2:2 d3:2 d2:2 d2:2 d2:2 d2:2 d2:2']] },
-  battle: { bpm: 158, drums: 'k.hks.h.k.hks.sh', voices: [
-    ['square', .1, 'e5:3 e5:3 d5:2 e5:4 g5:4 f#5:3 e5:3 d5:2 b4:8 c5:3 c5:3 b4:2 c5:4 e5:4 d5:6 c5:2 b4:8 e5:3 e5:3 d5:2 e5:4 g5:4 a5:3 g5:3 f#5:2 d5:8 c5:4 d5:4 e5:4 f#5:4 b4:4 d#5:4 f#5:8'],
-    ['sawtooth', .04, 'e4:2 g4:2 b4:2 g4:2 e4:2 g4:2 b4:2 g4:2 d4:2 f#4:2 b4:2 f#4:2 d4:2 f#4:2 b4:2 f#4:2 c4:2 e4:2 g4:2 e4:2 c4:2 e4:2 g4:2 e4:2 b3:2 d4:2 g4:2 d4:2 b3:2 d4:2 g4:2 d4:2'],
-    ['triangle', .34, 'e2:2 e2:2 e3:2 e2:2 e2:2 e2:2 e3:2 e2:2 b2:2 b2:2 b3:2 b2:2 b2:2 b2:2 b3:2 b2:2 c2:2 c2:2 c3:2 c2:2 c2:2 c2:2 c3:2 c2:2 g2:2 g2:2 g3:2 g2:2 g2:2 g2:2 b2:2 b2:2']] },
+  // Battle songs open with two bars that are played once; after "|" the song repeats.
+  battle: { bpm: 168, drums: ['k.ssk.s.k.ssk.ss', 'k.ssk.s.k.s.ssss', 'k.hhs.k.k.khs.hh', 'k.hhs.k.k.khs.hh', 'k.hhs.k.k.khs.hh', 'k.hhs.k.k.khs.ss'], drumLoop: 2, voices: [
+    ['brass', .15, 'd5:3 d5:3 a4:2 d5:3 e5:3 f5:2 g5:3 g5:3 f5:2 e5:4 a5:4 | d5:6 a4:2 d5:4 e5:4 f5:6 e5:2 d5:4 a4:4 bb4:6 d5:2 f5:4 bb5:4 a5:3 g5:3 e5:2 g5:8 a5:6 f5:2 d5:4 f5:4 g5:6 f5:2 d5:4 bb4:4 d5:4 f5:4 e5:4 g5:4 a5:4 g5:2 e5:2 c#5:8 c6:8 a5:4 f5:4 g5:6 a5:2 g5:4 e5:4 bb5:8 a5:4 g5:4 a5:6 f5:2 d5:8 f5:3 f5:3 f5:2 g5:4 a5:4 g5:3 g5:3 g5:2 a5:4 bb5:4 a5:12 g5:4 e5:4 c#5:4 a4:4 c#5:4'],
+    ['brass', .07, 'a4:3 a4:3 f4:2 a4:3 c5:3 d5:2 bb4:3 bb4:3 a4:2 c#5:4 e5:4 | ' + stab('f4', 'f4', 'd4', 'e4', 'f4', 'g4', 'f4', 'e4') + ' ' + stab('a4', 'g4', 'g4', 'f4', 'd4', 'e4', 'e4', 'e4')],
+    ['square', .032, run('d4 f4 a4 d5', 'd4 f4 a4 d5') + ' | ' + run('d4 f4 a4 d5', 'd4 f4 a4 d5', 'bb3 d4 f4 bb4', 'c4 e4 g4 c5', 'd4 f4 a4 d5', 'g3 bb3 d4 g4', 'bb3 d4 f4 bb4', 'a3 c#4 e4 a4', 'f4 a4 c5 f5', 'c4 e4 g4 c5', 'g4 bb4 d5 g5', 'd4 f4 a4 d5', 'bb3 d4 f4 bb4', 'c4 e4 g4 c5', 'a3 c#4 e4 a4', 'a3 c#4 e4 a4')],
+    ['triangle', .38, gallop('d2', 'a2') + ' | ' + gallop('d2', 'd2', 'bb2', 'c2', 'd2', 'g2', 'bb2', 'a2', 'f2', 'c2', 'g2', 'd2', 'bb2', 'c2', 'a2', 'a2')]] },
+  boss: { bpm: 180, drums: ['k...k...k.k.ssss', 'k...k...ssssssss', 'k.ksk.ksk.kss.ks', 'k.ksk.ksk.kss.ks', 'k.ksk.ksk.kss.ks', 'k.ksk.ksk.ksssss'], drumLoop: 2, voices: [
+    ['brass', .15, 'c5:2 c5:1 c5:1 c5:4 db5:4 c5:4 c5:2 c5:1 c5:1 eb5:4 d5:4 b4:4 | c5:2 c5:1 c5:1 g5:4 f#5:4 g5:4 eb5:6 d5:2 c5:8 ab5:6 g5:2 eb5:4 c5:4 b4:4 d5:4 g5:4 f5:4 eb5:2 eb5:1 eb5:1 c6:4 b5:4 c6:4 ab5:6 g5:2 f5:4 c5:4 db5:4 f5:4 ab5:4 f5:4 g5:12 g4:4 ab5:8 c6:4 eb6:4 d6:6 c6:2 bb5:4 f5:4 g5:6 ab5:2 g5:4 eb5:4 c5:4 d5:4 eb5:4 g5:4 c6:6 bb5:2 ab5:4 eb5:4 f5:4 g5:4 ab5:4 c6:4 db6:8 c6:4 ab5:4 b5:8 g5:8'],
+    ['brass', .075, 'g4:2 g4:1 g4:1 g4:4 ab4:4 g4:4 g4:2 g4:1 g4:1 g4:4 g4:4 g4:4 | ' + stab('eb4', 'g4', 'eb4', 'd4', 'g4', 'f4', 'f4', 'd4') + ' ' + stab('c4', 'd4', 'eb4', 'eb4', 'eb4', 'f4', 'f4', 'd4')],
+    ['square', .034, run('c4 eb4 g4 c5', 'c4 eb4 g4 b4') + ' | ' + run('c4 eb4 g4 c5', 'c4 eb4 g4 c5', 'ab3 c4 eb4 ab4', 'g3 b3 d4 g4', 'c4 eb4 g4 c5', 'f4 ab4 c5 f5', 'db4 f4 ab4 db5', 'g3 b3 d4 g4', 'ab3 c4 eb4 ab4', 'bb3 d4 f4 bb4', 'c4 eb4 g4 c5', 'c4 eb4 g4 c5', 'ab3 c4 eb4 ab4', 'f4 ab4 c5 f5', 'db4 f4 ab4 db5', 'g3 b3 d4 g4')],
+    ['triangle', .4, gallop('c2', 'g2') + ' | ' + gallop('c2', 'c2', 'ab2', 'g2', 'c2', 'f2', 'db2', 'g2', 'ab2', 'bb2', 'c2', 'c2', 'ab2', 'f2', 'db2', 'g2')]] },
 };
 export const songNames = () => Object.keys(SONGS);
+/** Notes that do not parse and voices that drift apart, for the data check. */
+export const songProblems = () => Object.entries(SONGS).flatMap(([name, s]) => {
+  const bad = [], parts = s.voices.map(v => v[2].split(' | ').map(p => p.split(' ').reduce((sum, n) => { if (!/^([a-g][#b]?\d|-):\d+$/.test(n)) bad.push(`song ${name}: bad note "${n}"`); return sum + +n.split(':')[1]; }, 0)).join('|'));
+  const intro = +parts.find(p => p.includes('|'))?.split('|')[0] || 0;
+  if (parts.some(p => intro && (p !== parts[0])) || intro !== (s.drumLoop || 0) * 16) bad.push(`song ${name}: voices of different length (${parts.join(', ')})`);
+  if (s.drums && [s.drums].flat().some(d => d.length !== 16)) bad.push(`song ${name}: a drum bar is not 16 steps`);
+  return bad;
+});
 const DRUM = {
   k: t => tone(t, 130, .13, { type: 'triangle', f1: 40, vol: .7, bus: musicBus }),
   s: t => noise(t, .12, { f0: 5000, f1: 1200, vol: .22, bus: musicBus }),
@@ -126,16 +153,20 @@ export function music(name) { if (name === song) return; song = name; clearInter
 function startSong(name) {
   clearInterval(timer);
   const s = SONGS[name], six = 60 / s.bpm / 4, start = ac.currentTime + .08;
-  const heads = s.voices.map(([type, vol, str]) => ({ type, vol, i: 0, t: start, notes: str.split(' ').map(n => { const [p, l] = n.split(':'); return [p, +l * six]; }) }));
+  const heads = s.voices.map(([type, vol, str]) => {
+    const raw = str.split(' '), loop = Math.max(0, raw.indexOf('|'));                   // the intro before "|" is played once
+    return { type, vol, i: 0, t: start, loop, notes: raw.filter(n => n !== '|').map(n => { const [p, l] = n.split(':'); return [p, +l * six]; }) };
+  });
+  const bars = [s.drums || []].flat(), first = s.drumLoop || 0, hit = n => { const bar = n >> 4; return bars[bar < bars.length ? bar : first + (bar - first) % (bars.length - first)][n & 15]; };
   let step = 0;
   const schedule = () => {
     const until = ac.currentTime + .25;
     for (const h of heads) while (h.t < until) {
-      const [p, l] = h.notes[h.i++ % h.notes.length];
-      if (p !== '-' && h.t >= ac.currentTime) tone(h.t, hz(p), l * .95, { type: h.type, vol: h.vol, bus: musicBus, attack: .012 });
+      const [p, l] = h.notes[h.i++]; if (h.i === h.notes.length) h.i = h.loop;
+      if (p !== '-' && h.t >= ac.currentTime) if (h.type === 'brass') brass(h.t, hz(p), l * .96, h.vol, musicBus); else tone(h.t, hz(p), l * .95, { type: h.type, vol: h.vol, bus: musicBus, attack: .012 });
       h.t += l;
     }
-    if (s.drums) while (start + step * six < until) { const t = start + step * six; if (t >= ac.currentTime) DRUM[s.drums[step % s.drums.length]]?.(t); step++; }
+    if (s.drums) while (start + step * six < until) { const t = start + step * six; if (t >= ac.currentTime) DRUM[hit(step)]?.(t); step++; }
   };
   schedule(); timer = setInterval(schedule, 60);
 }

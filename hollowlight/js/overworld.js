@@ -7,8 +7,9 @@ import { game, check, addItem, itemDef, restParty } from './party.js';
 import { drawActor } from './sprites.js';
 import { PROPS, propCanvas, drawGround, drawTall, isTall, drawLights, tileMask } from './tiles.js';
 import { drawBird, shipSide } from './vehicles.js';
-import { flight, landingSpot } from './flight.js';
+import { flight, landingSpot, worldPicture } from './flight.js';
 import { text, textWidth, win } from './ui.js';
+import { knownPlaces } from './story.js';
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -48,7 +49,8 @@ function openTile(m, at) {
 }
 /** Put the party on a map. */
 export function enterMap(id, at, facing) {
-  staged = false;
+  staged = false; const from = at;
+  if (map?.overworld && hero && !db.maps[id].overworld) game.spot = [hero.x, hero.y];   // for the "you are here" mark indoors
   map = db.maps[id];
   if (!map.overworld) game.ride = null;                        // striders wait outside
   at = openTile(map, at);
@@ -56,7 +58,7 @@ export function enterMap(id, at, facing) {
   hero = makeActor(null, at, facing);
   trail = game.party.slice(1).map(() => makeActor(null, at, facing));
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
-  banner = 150; safeSteps = 4; remember(); playMusic();
+  banner = 150; safeSteps = 4; remember(); if (game.ride === 'air') { game.where.at = [...from]; flight.start(map, from); } playMusic();
 }
 /** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
 export function stage({ map: id, at, cast = [] }) {
@@ -205,6 +207,15 @@ function drawMap(c) {
   }
 }
 
+const openMenu = () => { sfx('confirm'); machine.push(State.MENU, { view: input.pressed('map') ? 'map' : 'root' }); };
+/** Corner map on foot and by strider: the land around the party, one pixel per tile. */
+function drawNearby(c) {
+  const w = 64, h = 48, x = W - w - 6, y = H - h - 6, clamp = (v, max) => Math.max(0, Math.min(max, Math.round(v))), ox = clamp(hero.px / TILE - w / 2, map.w - w), oy = clamp(hero.py / TILE - h / 2, map.h - h);
+  c.fillStyle = '#181828'; c.fillRect(x - 2, y - 2, w + 4, h + 4); c.fillStyle = '#f8f8f8'; c.fillRect(x - 1, y - 1, w + 2, h + 2); c.drawImage(worldPicture(map), ox, oy, w, h, x, y, w, h);
+  const dot = ([tx, ty], col) => { const a = tx - ox, b = ty - oy; if (a < 2 || b < 2 || a > w - 3 || b > h - 3) return; c.fillStyle = '#181828'; c.fillRect(x + a - 2, y + b - 2, 5, 5); c.fillStyle = col; c.fillRect(x + a - 1, y + b - 1, 3, 3); };
+  for (const p of knownPlaces()) dot(p.at, p.goal ? '#f8d860' : '#f8f8f8');
+  if (mooring()) dot(mooring(), '#f89858'); if (stats.frame >> 4 & 1) dot([hero.x, hero.y], '#60f0f8');
+}
 export const overworld = {
   /** params: { map, at, facing } */
   enter(p) { enterMap(p.map, p.at, p.facing); },
@@ -228,17 +239,18 @@ export const overworld = {
   },
   update() {
     game.frames++; if (banner) banner--;
+    if (game.ride === 'air' && flight.tile() && (input.pressed('menu') || input.pressed('map'))) { game.where.at = flight.tile(); openMenu(); return; }
     if (game.ride === 'air') { const at = flight.update(); if (at) touchDown(at); return; }
     wanderNpcs();
     if (!hero.moving) {
       if (input.pressed('a')) { interact(); return; }
-      if (input.pressed('menu')) { sfx('confirm'); machine.push(State.MENU); return; }
+      if (input.pressed('menu') || input.pressed('map')) { openMenu(); return; }
     }
     moveHero();
   },
   draw(c = ctx) {
     if (game.ride === 'air') { flight.draw(c); return; }
-    drawMap(c);
+    drawMap(c); if (map.overworld && !staged && machine.current === State.OVERWORLD) drawNearby(c);
     if (banner > 0 && machine.current === State.OVERWORLD) {
       const w = textWidth(map.name) + 24, y = 10 - Math.max(0, 12 - Math.min(banner, 150 - banner)) * 3;
       win(c, (W - w) >> 1, y, w, 20); text(c, map.name, W / 2, y + 6, undefined, 'center');

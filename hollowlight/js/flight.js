@@ -76,6 +76,8 @@ export const flight = {
   },
   draw(c) { drawSky(c); drawGround(c); drawPlaces(c); drawShip(c); drawCorner(c); },
   /** For the credits: the view from the deck, flying itself in a slow curve, without ship or instruments. */
+  /** The tile below the ship, or null while it is landing. */
+  tile: () => ship.landing ? null : [Math.floor(ship.x / TILE), Math.floor(ship.y / TILE)],
   cruise(map, [x, y], dir) { textureOf(map); ship = { map, x: x * TILE, y: y * TILE, dir, speed: 2.2, bank: 0, height: 1, goal: 1, landing: null }; note = ''; noteT = 0; },
   drift() {
     const s = ship, w = s.map.w * TILE, h = s.map.h * TILE, turn = Math.sin(stats.frame / 420) * .0022; s.dir += turn; s.bank = Math.abs(turn) > .0016 ? Math.sign(turn) : 0;

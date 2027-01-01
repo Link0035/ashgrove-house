@@ -10,13 +10,13 @@ The game loads JSON, so it needs a web server (opening `index.html` directly wil
 npx serve hollowlight
 ```
 
-Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** opens the menu. Gamepads and touch work too.
+Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** opens the menu, **M** the world map (arrows step through the places you know). Gamepads and touch work too.
 
 ## What you can play
 
 Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
-The story has eight chapters, listed under **Map** in the menu; and all eight can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
+The story has eight chapters, listed under **Map** in the menu, and all eight can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
 
 ## How it fits together
 

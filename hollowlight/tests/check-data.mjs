@@ -11,9 +11,9 @@ const { monsterNames, monsterColors, creatureProblems } = await import('../js/mo
 const { birdProblems } = await import('../js/vehicles.js');
 const { sceneryProblems } = await import('../js/art/scenery.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
-const { songNames } = await import('../js/audio.js');
+const { songNames, songProblems } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
-const bad = validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS });
+const bad = songProblems().concat(validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS }));
 
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');

@@ -1,9 +1,9 @@
 // Keyboard, touch and gamepad mapped to one virtual pad.
 const KEYS = {
   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
-  KeyZ: 'a', Enter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', ShiftLeft: 'b', ShiftRight: 'b', KeyC: 'menu', KeyM: 'menu',
+  KeyZ: 'a', Enter: 'a', Space: 'a', KeyX: 'b', Escape: 'b', Backspace: 'b', ShiftLeft: 'b', ShiftRight: 'b', KeyC: 'menu', KeyM: 'map', Tab: 'map',
 };
-const PAD = { 0: 'a', 1: 'b', 2: 'b', 3: 'menu', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
+const PAD = { 0: 'a', 1: 'b', 2: 'b', 3: 'menu', 8: 'map', 9: 'menu', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
 const down = { key: new Set(), touch: new Set(), pad: new Set() };
 const sources = Object.values(down);
 let held = {}, fresh = {}, queued = new Set();

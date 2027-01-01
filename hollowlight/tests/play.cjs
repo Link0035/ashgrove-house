@@ -126,6 +126,19 @@ const SCENARIOS = {
     // every lamp can be walked up to
     for (const [map, [lx, ly]] of await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => (m.props || []).filter(p => p.type === 'savelamp').map(p => [m.id, p.at])))) { await g.place(map, [lx, ly + 1], 'up'); await g.tap('z'); assert.equal(await g.state(), 'DIALOGUE', `no lamp in ${map}`); await g.talk('Save.'); assert.equal((await where()).map, map); }
   },
+  async 'world map: M key, place names, in the air and indoors'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, has_airship: true, seen_wickhollow: true, seen_fernreach: true, seen_saltmere: true, seen_emberholt: true }); await g.p.evaluate(() => { Math.random = () => .9; });
+    await g.tap('m'); assert.equal(await g.state(), 'MENU'); await g.shot('worldmap_town'); await g.tap('m'); assert.equal(await g.state(), 'OVERWORLD');
+    const [x, y] = await g.spot('fernreach', 0, 1); await g.place('world', [x, y], 'down'); await g.p.waitForTimeout(2600); await g.shot('corner');
+    await g.tap('m'); for (let i = 0; i < 3; i++) await g.tap('ArrowRight'); await g.shot('worldmap'); await g.tap('x'); assert.equal(await g.state(), 'OVERWORLD', 'the map should close straight back to the world');
+    await g.tap('c'); for (let i = 0; i < 4; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x'); assert.equal(await g.state(), 'MENU', 'opened from the menu, it goes back to the menu'); await g.tap('x');
+    // in the air: map, save, and load again still flying
+    const [ax, ay] = (await g.at()).mooring; await g.place('world', [ax, ay + 1], 'up'); await g.tap('z'); await g.p.waitForFunction(() => hollowlight.overworld.peek().ride === 'air' && hollowlight.fade.done);
+    await g.p.keyboard.down('ArrowUp'); await g.p.waitForTimeout(1500); await g.p.keyboard.up('ArrowUp'); await g.p.waitForTimeout(900);
+    await g.tap('m'); assert.equal(await g.state(), 'MENU'); await g.shot('worldmap_air'); await g.tap('x'); await g.tap('c'); for (let i = 0; i < 6; i++) await g.tap('ArrowDown'); await g.tap('z'); await g.tap('x');
+    const at = await g.p.evaluate(() => JSON.parse(localStorage['hollowlight.save']).where.at); assert(Math.abs(at[1] - ay) + Math.abs(at[0] - ax) > 3, 'the save should hold where the ship is');
+    await g.start('#continue'); await g.idle(); assert.equal((await g.at()).ride, 'air'); assert.deepEqual(await g.p.evaluate(async () => (await import('/hollowlight/js/flight.js')).flight.tile()), at); await g.shot('air_loaded');
+  },
   async 'a quick second press on a slow frame counts'(g) {
     await g.start(); await g.idle();
     const n = await g.p.evaluate(async () => { const { input, pollInput } = await import('/hollowlight/js/input.js'); hollowlight.machine.update = () => {}; input.clear(); let n = 0; const poll = () => { pollInput(); if (input.pressed('down')) n++; }; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })); poll(); poll(); document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })); poll(); poll(); document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); return n; });

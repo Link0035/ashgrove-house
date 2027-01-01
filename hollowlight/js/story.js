@@ -11,13 +11,15 @@ export function tale(id) {
   return { title: t.title, n: i < 0 ? t.steps.length : i, of: t.steps.length, step, open: !!step && check(step.if) };
 }
 export const worldMap = () => Object.values(db.maps).find(m => m.overworld);
-/** Places to mark on the world map: visited ones, plus wherever the current chapter leads. */
 const COMPASS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
 /** Replace "{way:wickhollow:fernreach}" with the real direction on the map, so people never point the wrong way. */
 export const withDirections = s => s.replace(/\{way:(\w+):(\w+)\}/g, (_, from, to) => {
   const [a, b] = [from, to].map(id => worldMap().places.find(p => p.id === id).at);
   return COMPASS[Math.round(Math.atan2(b[1] - a[1], b[0] - a[0]) / Math.PI * 4 + 8) % 8];
 });
+/** Where the party is on the world map; indoors, the place it went in at. */
+export const whereabouts = () => game.where.map === worldMap().id ? game.where.at : game.spot || worldMap().places.find(p => p.id === game.where.map)?.at || null;
+/** Places to mark on the world map: visited ones, plus wherever the current chapter leads. */
 export function knownPlaces() {
   const goals = [...chapter()?.places || [], ...game.party.map(h => tale(h.id)).filter(t => t.step && t.open).map(t => t.step.place)];
   return worldMap().places.filter(p => game.flags[`seen_${p.id}`] || goals.includes(p.id)).map(p => ({ ...p, goal: goals.includes(p.id) }));
