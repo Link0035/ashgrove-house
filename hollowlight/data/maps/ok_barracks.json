@@ -3,210 +3,43 @@
   "name": "Oathkeep, the Old Barracks",
   "music": "cave",
   "light": [
-    {
-      "ambient": "#6078a8"
-    }
+    {"ambient": "#6078a8"}
   ],
   "lantern": 64,
   "props": [
-    {
-      "type": "stairsup",
-      "at": [2, 17]
-    },
-    {
-      "type": "savelamp",
-      "at": [4, 12],
-      "dialogue": "signs#save"
-    },
-    {
-      "type": "coatstand",
-      "at": [8, 12],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [11, 12],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [14, 12],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [17, 12],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [20, 12],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [8, 15],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [11, 15],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [14, 15],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [17, 15],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "coatstand",
-      "at": [20, 15],
-      "dialogue": "cold#coat"
-    },
-    {
-      "type": "bed",
-      "at": [13, 2]
-    },
-    {
-      "type": "bed",
-      "at": [15, 2]
-    },
-    {
-      "type": "bed",
-      "at": [17, 2]
-    },
-    {
-      "type": "bed",
-      "at": [19, 2]
-    },
-    {
-      "type": "firewood",
-      "at": [21, 6],
-      "dialogue": "bram#wood3",
-      "if": {
-        "wood_3": false
-      }
-    },
-    {
-      "type": "table",
-      "at": [15, 6]
-    },
-    {
-      "type": "ledger",
-      "at": [15, 6],
-      "offset": [8, -9],
-      "dialogue": "cold#roll"
-    },
-    {
-      "type": "stairsup",
-      "at": [24, 2]
-    },
-    {
-      "type": "chest",
-      "at": [4, 3],
-      "item": "icebreaker",
-      "count": 1,
-      "flag": "chest_ob1"
-    },
-    {
-      "type": "chest",
-      "at": [8, 3],
-      "item": "goldherb",
-      "count": 2,
-      "flag": "chest_ob2"
-    },
-    {
-      "type": "chest",
-      "at": [24, 17],
-      "item": "bright_oil",
-      "count": 3,
-      "flag": "chest_ob3"
-    },
-    {
-      "type": "chest",
-      "at": [23, 8],
-      "item": "moon_oil",
-      "count": 1,
-      "flag": "chest_ob4"
-    }
+    {"type": "stairsup", "at": [2, 17]},
+    {"type": "savelamp", "at": [4, 12], "dialogue": "signs#save"},
+    {"type": "coatstand", "at": [8, 12], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [11, 12], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [14, 12], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [17, 12], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [20, 12], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [8, 15], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [11, 15], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [14, 15], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [17, 15], "dialogue": "cold#coat"},
+    {"type": "coatstand", "at": [20, 15], "dialogue": "cold#coat"},
+    {"type": "bed", "at": [13, 2]},
+    {"type": "bed", "at": [15, 2]},
+    {"type": "bed", "at": [17, 2]},
+    {"type": "bed", "at": [19, 2]},
+    {"type": "firewood", "at": [21, 6], "dialogue": "bram#wood3", "if": {"wood_3": false}},
+    {"type": "table", "at": [15, 6]},
+    {"type": "ledger", "at": [15, 6], "offset": [8, -9], "dialogue": "cold#roll"},
+    {"type": "stairsup", "at": [24, 2]},
+    {"type": "chest", "at": [4, 3], "item": "icebreaker", "count": 1, "flag": "chest_ob1"},
+    {"type": "chest", "at": [8, 3], "item": "goldherb", "count": 2, "flag": "chest_ob2"},
+    {"type": "chest", "at": [24, 17], "item": "bright_oil", "count": 3, "flag": "chest_ob3"},
+    {"type": "chest", "at": [23, 8], "item": "moon_oil", "count": 1, "flag": "chest_ob4"},
+    {"type": "relic", "at": [11, 5], "state": [{"if": {"u_b_arm": true}, "state": "open"}], "dialogue": "rounds#box_b"}
   ],
   "triggers": [
-    {
-      "kind": "stairs",
-      "at": [2, 17],
-      "to": {
-        "map": "ok_stores",
-        "at": [17, 3],
-        "facing": "down"
-      }
-    },
-    {
-      "kind": "stairs",
-      "at": [24, 2],
-      "to": {
-        "map": "oathkeep",
-        "at": [1, 3],
-        "facing": "down"
-      }
-    },
-    {
-      "kind": "battle",
-      "at": [5, 9],
-      "size": [3, 1],
-      "if": {
-        "muster_down": false
-      },
-      "before": "cold#muster_before",
-      "after": "cold#muster_after",
-      "flag": "muster_down",
-      "battle": {
-        "enemies": [
-          "muster"
-        ],
-        "backdrop": "snow",
-        "music": "boss",
-        "boss": true
-      }
-    }
+    {"kind": "stairs", "at": [2, 17], "to": {"map": "ok_stores", "at": [17, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [24, 2], "to": {"map": "oathkeep", "at": [1, 3], "facing": "down"}},
+    {"kind": "battle", "at": [5, 9], "size": [3, 1], "if": {"muster_down": false}, "before": "cold#muster_before", "after": "cold#muster_after", "flag": "muster_down", "battle": {"enemies": ["muster"], "backdrop": "snow", "music": "boss", "boss": true}}
   ],
   "encounters": [
-    {
-      "tiles": [
-        "flagstone"
-      ],
-      "rate": 0.025,
-      "backdrop": "snow",
-      "groups": [
-        [
-          "oathless",
-          "grave_candle"
-        ],
-        [
-          "grave_candle",
-          "grave_candle"
-        ],
-        [
-          "belfry_bat",
-          "oathless"
-        ],
-        [
-          "tombback"
-        ],
-        [
-          "ironthorn",
-          "vowgloop"
-        ],
-        [
-          "shroudmoth",
-          "shroudmoth"
-        ]
-      ]
-    }
+    {"tiles": ["flagstone"], "rate": 0.025, "backdrop": "snow", "groups": [["oathless", "grave_candle"], ["grave_candle", "grave_candle"], ["belfry_bat", "oathless"], ["tombback"], ["ironthorn", "vowgloop"], ["shroudmoth", "shroudmoth"]]}
   ],
   "rows": [
     "SSSSSSSSSSSSSSSSSSSSSSSSSSS",

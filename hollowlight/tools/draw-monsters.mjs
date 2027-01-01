@@ -12,6 +12,7 @@ import { wardens } from './wardens.mjs';
 import { masters } from './masters.mjs';
 import { harbour } from './harbour.mjs';
 import { strays } from './strays.mjs';
+import { nobodies } from './nobodies.mjs';
 const K = '#1c1028', pal = s => ({ k: K, ...Object.fromEntries(s.trim().split(/\s+/).map(p => { const [l, c] = p.split(':'); return [l, '#' + c]; })) });
 const A = 'abcde', B = 'fghi', C = 'lmno', D = 'pq', art = {};
 
@@ -739,7 +740,7 @@ qqpp`);
   return e.finish();
 } };
 
-Object.assign(art, beasts, unlit, glassworks, mill, wardens, masters, harbour, strays);
+Object.assign(art, beasts, unlit, glassworks, mill, wardens, masters, harbour, strays, nobodies);
 
 let out = '// Creature, airship and scenery pixel art: one letter per pixel, coloured by the palettes beside it.\n// Edit pixels here by hand, or redraw a layout in tools/draw-monsters.mjs and run it (that rewrites this file).\nexport const CREATURES = {\n';
 for (const [n, a] of Object.entries(art)) {

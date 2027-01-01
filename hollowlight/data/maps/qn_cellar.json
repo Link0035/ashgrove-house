@@ -1,0 +1,169 @@
+{
+  "id": "qn_cellar",
+  "name": "The Cellar of Questions",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#68648c"
+    }
+  ],
+  "lantern": 58,
+  "props": [
+    {
+      "type": "watcher",
+      "at": [3, 21],
+      "dialogue": "rounds#s1a"
+    },
+    {
+      "type": "watcher",
+      "at": [9, 21],
+      "dialogue": "rounds#s1b"
+    },
+    {
+      "type": "crate",
+      "at": [6, 20],
+      "dialogue": "rounds#qn_1"
+    },
+    {
+      "type": "sign",
+      "at": [4, 19],
+      "dialogue": "rounds#qn_rule1"
+    },
+    {
+      "type": "grate",
+      "at": [6, 18],
+      "dialogue": "rounds#qn_gate",
+      "if": {
+        "q1_ok": false
+      }
+    },
+    {
+      "type": "watcher",
+      "at": [3, 14],
+      "dialogue": "rounds#s2a"
+    },
+    {
+      "type": "watcher",
+      "at": [6, 14],
+      "dialogue": "rounds#s2b"
+    },
+    {
+      "type": "watcher",
+      "at": [9, 14],
+      "dialogue": "rounds#s2c"
+    },
+    {
+      "type": "lectern",
+      "at": [8, 12],
+      "dialogue": "rounds#qn_2"
+    },
+    {
+      "type": "sign",
+      "at": [4, 12],
+      "dialogue": "rounds#qn_rule2"
+    },
+    {
+      "type": "grate",
+      "at": [6, 11],
+      "dialogue": "rounds#qn_gate",
+      "if": {
+        "q2_ok": false
+      }
+    },
+    {
+      "type": "watcher",
+      "at": [2, 8],
+      "dialogue": "rounds#s3a"
+    },
+    {
+      "type": "watcher",
+      "at": [5, 8],
+      "dialogue": "rounds#s3b"
+    },
+    {
+      "type": "watcher",
+      "at": [7, 8],
+      "dialogue": "rounds#s3c"
+    },
+    {
+      "type": "watcher",
+      "at": [10, 8],
+      "dialogue": "rounds#s3d"
+    },
+    {
+      "type": "lectern",
+      "at": [8, 5],
+      "dialogue": "rounds#qn_3"
+    },
+    {
+      "type": "sign",
+      "at": [4, 5],
+      "dialogue": "rounds#qn_rule3"
+    },
+    {
+      "type": "grate",
+      "at": [6, 4],
+      "dialogue": "rounds#qn_gate",
+      "if": {
+        "q3_ok": false
+      }
+    },
+    {
+      "type": "desk",
+      "at": [6, 1],
+      "dialogue": "rounds#nine"
+    },
+    {
+      "type": "candles",
+      "at": [4, 1]
+    },
+    {
+      "type": "candles",
+      "at": [8, 1]
+    },
+    {
+      "type": "chest",
+      "at": [10, 24],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_r9"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [5, 25],
+      "size": [3, 1],
+      "dialogue": "rounds#qn_out"
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSS",
+    "SSSSgggggSSSS",
+    "SSSSgggggSSSS",
+    "SSSSgggggSSSS",
+    "SSSSSSgSSSSSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSSSSSgSSSSSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSSSSSgSSSSSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSgggggggggSS",
+    "SSSSSgggSSSSS",
+    "SSSSSSSSSSSSS"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "rt_room",
+  "name": "Room Three",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#504870"
+    }
+  ],
+  "lantern": 52,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [4, 10],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "bed",
+      "at": [7, 3],
+      "if": {
+        "guest_down": true
+      }
+    },
+    {
+      "type": "coatstand",
+      "at": [3, 3]
+    },
+    {
+      "type": "coatstand",
+      "at": [5, 3]
+    },
+    {
+      "type": "coatstand",
+      "at": [9, 3]
+    },
+    {
+      "type": "coatstand",
+      "at": [11, 3]
+    },
+    {
+      "type": "candles",
+      "at": [2, 6]
+    },
+    {
+      "type": "candles",
+      "at": [12, 6]
+    },
+    {
+      "type": "chest",
+      "at": [11, 11],
+      "item": "spare_key",
+      "count": 1,
+      "flag": "chest_r2"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 12],
+      "to": {
+        "map": "rt_passage",
+        "at": [9, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 8],
+      "size": [3, 1],
+      "if": {
+        "guest_down": false
+      },
+      "before": "rounds#guest_before",
+      "after": "rounds#guest_after",
+      "flag": "guest_down",
+      "battle": {
+        "enemies": [
+          "longguest"
+        ],
+        "backdrop": "night",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWW",
+    "WW-----------WW",
+    "WW-----------WW",
+    "WW-----------WW",
+    "WW---rrrrr---WW",
+    "WW---rrrrr---WW",
+    "WW---rrrrr---WW",
+    "WW-----------WW",
+    "WW-----------WW",
+    "WWW---------WWW",
+    "WWWWWW---WWWWWW",
+    "WWWWWWWWWWWWWWW"
+  ]
+}

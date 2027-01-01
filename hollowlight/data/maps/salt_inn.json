@@ -1,8 +1,11 @@
 {
   "id": "salt_inn",
   "name": "The Fog Bell",
-  "music": "town", "save": true,
-  "light": [{"ambient": "#a090a8"}],
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#a090a8"}
+  ],
   "rows": [
     "              ",
     "WWWWWWWWWWWWWW",
@@ -29,9 +32,13 @@
   ],
   "npcs": [
     {"id": "salt_inn_keeper", "sprite": "innkeeper", "at": [10, 3], "facing": "down", "dialogue": "shops#salt_inn"},
-    {"id": "salt_guest", "sprite": "villager", "at": [1, 6], "facing": "right", "dialogue": "shops#salt_guest"}
+    {"id": "salt_guest", "sprite": "villager", "at": [1, 6], "facing": "right", "dialogue": "rounds#salt_guest_in", "errand": "corners"}
   ],
   "rest": true,
-  "triggers": [{"kind": "door", "at": [9, 9], "to": {"map": "saltmere", "at": [4, 8], "facing": "down"}}],
-  "spots": [{"at": [3, 6], "dialogue": "wren#note_salt", "if": {"wren_1": true, "note_salt": false}}]
+  "triggers": [
+    {"kind": "door", "at": [9, 9], "to": {"map": "saltmere", "at": [4, 8], "facing": "down"}}
+  ],
+  "spots": [
+    {"at": [3, 6], "dialogue": "wren#note_salt", "if": {"wren_1": true, "note_salt": false}}
+  ]
 }

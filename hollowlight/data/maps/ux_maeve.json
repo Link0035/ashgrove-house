@@ -1,0 +1,92 @@
+{
+  "id": "ux_maeve",
+  "name": "What Was Kept for Maeve",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585888"
+    }
+  ],
+  "lantern": 56,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [4, 11],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsup",
+      "at": [7, 13]
+    },
+    {
+      "type": "candles",
+      "at": [2, 3]
+    },
+    {
+      "type": "candles",
+      "at": [12, 3]
+    },
+    {
+      "type": "candles",
+      "at": [2, 10]
+    },
+    {
+      "type": "candles",
+      "at": [12, 10]
+    },
+    {
+      "type": "chest",
+      "at": [10, 12],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_um"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 13],
+      "to": {
+        "map": "un_maeve",
+        "at": [4, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 8],
+      "size": [3, 1],
+      "if": {
+        "u_m_down": false
+      },
+      "before": "rounds#un_b_m",
+      "after": "rounds#un_a_m",
+      "flag": "u_m_down",
+      "battle": {
+        "enemies": [
+          "nob_maeve"
+        ],
+        "backdrop": "night",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNQQQQQQQQQQQNN",
+    "NNNQQQQQQQQQNNN",
+    "NNNQQQQQQQQQNNN",
+    "NNNNNNQQQNNNNNN",
+    "NNNNNNNNNNNNNNN"
+  ]
+}

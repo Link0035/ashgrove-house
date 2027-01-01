@@ -1,0 +1,93 @@
+{
+  "id": "un_sable",
+  "name": "Coming the Other Way",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#8890b8"
+    }
+  ],
+  "twin": {
+    "at": [3, 4],
+    "axis": "xy",
+    "flag": "u_s_met",
+    "seals": [
+      [10, 3],
+      [6, 4]
+    ]
+  },
+  "alone": "sable",
+  "props": [
+    {
+      "type": "seal",
+      "at": [10, 3]
+    },
+    {
+      "type": "seal",
+      "at": [6, 4]
+    },
+    {
+      "type": "grate",
+      "at": [3, 2],
+      "if": {
+        "u_s_met": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [3, 2],
+      "if": {
+        "u_s_met": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [3, 2],
+      "to": {
+        "map": "ux_sable",
+        "at": [7, 12],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 12],
+      "to": {
+        "map": "glass_isle",
+        "at": [4, 5],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [7, 10],
+      "size": [1, 1],
+      "dialogue": "rounds#un_in_s",
+      "if": {
+        "u_s_in": false
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSSgSSSSSSSSSSS",
+    "SSSgggggggggSSS",
+    "SSSggggggggSSSS",
+    "SSSSggggggSSSSS",
+    "SSSgggggggSSSSS",
+    "SSSSgSggSggSSSS",
+    "SSSggggggSggSSS",
+    "SSSSgSggggggSSS",
+    "SSSSgggggggSSSS",
+    "SSSSSSSgSSSSSSS",
+    "SSSSSSSgSSSSSSS",
+    "SSSSSSSSSSSSSSS"
+  ]
+}

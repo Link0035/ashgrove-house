@@ -100,11 +100,11 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 178: 24 story bosses, 6 bosses of side stories, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 112 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea; the others are 7 designs in up to 16 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 190: 24 story bosses, 18 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 112 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea; the others are 7 designs in up to 16 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## Errands
 
-Nine side stories for the townspeople, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
+Twenty side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
 
 | Errand | Who, and where | Opens after |
 | --- | --- | --- |
@@ -116,9 +116,20 @@ Nine side stories for the townspeople, tracked under **Errands** in the menu and
 | Six Goats, and Gerald | Anni, Hearthmoor (`hm_*`) | the airship |
 | Tomorrow, in His Own Hand | Ambrose, Dustwell (`db_*`) | chapter 7 |
 | The Town in the Marble | Tilly, Glassford (`gm_town`) | the glassworks |
-| To Whoever Is Still Up | Nell again (`dl_*`) | the other eight |
+| To Whoever Is Still Up | Nell again (`dl_*`) | the first eight |
+| The Third Room | Perrin, the inn at Wickhollow (`rt_*`) | the striders |
+| The Strider Cup | Bex, Fernreach (races on the world map) | the striders |
+| Eight Corners | Marl, the inn at Saltmere (`tv_store`) | chapter 3 |
+| The Hunter's List | Dagny, Emberholt (`hl_den`) | the airship |
+| Question Nine | the clerk, the Conclave (`qn_cellar`) | chapter 5 |
+| The Whole Night | Jory, Oathkeep (`nw_wall`) | chapter 7 |
+| The four weapons, and Four Who Never Came | Marrow, Last Light (`un_*`, `ux_*`, `ur_under`) | the glassworks |
 
-An errand has an `if` for when it opens, the flag that means it was `took`, a suggested `level`, and `steps`. Each step has a `goal`, the flags that finish it (`done`) and its `places`: one for all of them, or one for each flag. `"slay": {"art", "count"}` counts beaten enemies of one kind instead. The words are in `dialogues/favours.json` and `post.json`, and the new bosses in `tools/strays.mjs`.
+An errand has an `if` for when it opens, the flag that means it was `took`, a suggested `level`, and `steps`. Each step has a `goal`, the flags that finish it (`done`) and its `places`: one for all of them, or one for each flag. `"slay": {"art", "count"}` counts beaten enemies of one kind instead. The words are in `dialogues/favours.json`, `post.json` and `rounds.json`, and the new bosses in `tools/strays.mjs` and `tools/nobodies.mjs`.
+
+**The ultimate weapons and armour.** Each hero has one of both. The weapon lies under a secret place, behind a trial that the hero walks alone (`"alone"`) and a boss that all four fight: Wren under the Lone Isle (a maze with hardly any light), Sable under the Glass Isle (a twin), Bram under the Sealed Valley (shields to push), Maeve Where It Fell (ice). The armour is in a `relic` box that opens for whoever carries the weapon: in the bell loft at Saltmere, the Closed Stacks, the old barracks and the library's returns room. With all four weapons there is one more fight, under the Ring of Nine, against four at once.
+
+**Races.** `races` in `world.json` lists `flags` to reach in order, within a number of `steps`, and what is said when it is `won`, `lost` or may not `stop`. A dialogue node with `"race": "<id>"` starts one and travels to its starting line. `check-data.mjs` finds the best route and makes sure that the limit is fair. The code is in `js/race.js`. A node with `"flip": ["flag"]` turns flags over, which is how the lamps of the third room change their neighbours.
 
 ## The three continents
 
@@ -217,7 +228,7 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 }
 ```
 
-`triggers` fire when stepped on (`kind`: `door`, `cave`, `stairs` or `edge`). A `battle` trigger runs a scripted fight once: see the end of `cinder_depths.json`. Props and triggers may carry an `if`. `spots` are invisible things to examine. Enemy groups hold one to three enemies.
+`triggers` fire when stepped on (`kind`: `door`, `cave`, `stairs` or `edge`). A `battle` trigger runs a scripted fight once: see the end of `cinder_depths.json`. Props and triggers may carry an `if`. `spots` are invisible things to examine. Enemy groups hold one to three enemies, and a scripted fight up to four.
 
 **A dialogue** (`data/dialogues/<id>.json`). The first `start` entry whose `if` holds is used. Maps can jump to a node with `"id#node"`.
 

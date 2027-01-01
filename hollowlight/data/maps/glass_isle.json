@@ -2,7 +2,9 @@
   "id": "glass_isle",
   "name": "Glass Isle",
   "music": "cave",
-  "light": [{"ambient": "#70708c"}],
+  "light": [
+    {"ambient": "#70708c"}
+  ],
   "lantern": 60,
   "rows": [
     "#############",
@@ -15,6 +17,12 @@
     "#####___#####",
     "######_######"
   ],
-  "props": [{"type": "chest", "at": [6, 2], "item": "glass_rapier", "count": 1, "flag": "chest_glass"}],
-  "triggers": [{"kind": "cave", "at": [6, 8], "to": {"map": "world", "at": [323, 20], "facing": "down"}}]
+  "props": [
+    {"type": "chest", "at": [6, 2], "item": "glass_rapier", "count": 1, "flag": "chest_glass"},
+    {"type": "stairsdown", "at": [4, 4], "if": {"u_took": true}}
+  ],
+  "triggers": [
+    {"kind": "cave", "at": [6, 8], "to": {"map": "world", "at": [323, 20], "facing": "down"}},
+    {"kind": "stairs", "at": [4, 4], "if": {"u_took": true}, "to": {"map": "un_sable", "at": [7, 11], "facing": "up"}}
+  ]
 }

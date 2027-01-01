@@ -1,8 +1,11 @@
 {
   "id": "wick_inn",
   "name": "The Quiet Wick",
-  "music": "town", "save": true,
-  "light": [{"ambient": "#a090a8"}],
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#a090a8"}
+  ],
   "rows": [
     "              ",
     "WWWWWWWWWWWWWW",
@@ -28,8 +31,10 @@
   ],
   "npcs": [
     {"id": "wick_inn_keeper", "sprite": "innkeeper", "at": [3, 3], "facing": "down", "dialogue": "shops#wick_inn"},
-    {"id": "wick_guest", "sprite": "villager", "at": [12, 7], "facing": "left", "dialogue": "shops#wick_guest"}
+    {"id": "wick_guest", "sprite": "villager", "at": [12, 7], "facing": "left", "dialogue": "rounds#wick_guest_in", "errand": "room"}
   ],
   "rest": true,
-  "triggers": [{"kind": "door", "at": [4, 9], "to": {"map": "wickhollow", "at": [20, 18], "facing": "down"}}]
+  "triggers": [
+    {"kind": "door", "at": [4, 9], "to": {"map": "wickhollow", "at": [20, 18], "facing": "down"}}
+  ]
 }

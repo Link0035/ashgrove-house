@@ -1,0 +1,198 @@
+{
+  "id": "nw_wall",
+  "name": "The Wall, Midnight",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "dawn_up": true
+      },
+      "ambient": "#f0c8b0"
+    },
+    {
+      "ambient": "#485088"
+    }
+  ],
+  "lantern": 48,
+  "props": [
+    {
+      "type": "camp",
+      "at": [10, 6],
+      "dialogue": "rounds#fire"
+    },
+    {
+      "type": "firewood",
+      "at": [8, 8]
+    },
+    {
+      "type": "firewood",
+      "at": [12, 8]
+    },
+    {
+      "type": "rack",
+      "at": [2, 4]
+    },
+    {
+      "type": "armor",
+      "at": [18, 4]
+    },
+    {
+      "type": "barrel",
+      "at": [8, 11]
+    },
+    {
+      "type": "stairsdown",
+      "at": [12, 11]
+    },
+    {
+      "type": "chest",
+      "at": [18, 8],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_r10"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [12, 11],
+      "dialogue": "rounds#wall_out"
+    },
+    {
+      "kind": "battle",
+      "at": [3, 4],
+      "size": [1, 5],
+      "if": {
+        "nw_1": false,
+        "dawn_up": false
+      },
+      "before": "rounds#hour_1",
+      "after": "rounds#hour_1b",
+      "flag": "nw_1",
+      "battle": {
+        "enemies": [
+          "drift_husk",
+          "icethorn"
+        ],
+        "backdrop": "snow"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [17, 4],
+      "size": [1, 5],
+      "if": {
+        "nw_1": true,
+        "nw_2": false,
+        "dawn_up": false
+      },
+      "before": "rounds#hour_2",
+      "after": "rounds#hour_2b",
+      "flag": "nw_2",
+      "battle": {
+        "enemies": [
+          "oathless",
+          "oathless"
+        ],
+        "backdrop": "snow"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [9, 3],
+      "size": [3, 1],
+      "if": {
+        "nw_2": true,
+        "nw_3": false,
+        "dawn_up": false
+      },
+      "before": "rounds#hour_3",
+      "after": "rounds#hour_3b",
+      "flag": "nw_3",
+      "battle": {
+        "enemies": [
+          "glacierback",
+          "frost_wisp",
+          "frost_wisp"
+        ],
+        "backdrop": "snow"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 4],
+      "size": [1, 5],
+      "if": {
+        "nw_3": true,
+        "dawn_up": false
+      },
+      "before": "rounds#last_before",
+      "after": "rounds#last_after",
+      "flag": "dawn_up",
+      "battle": {
+        "enemies": [
+          "lasthour"
+        ],
+        "backdrop": "snow",
+        "music": "boss",
+        "boss": true
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [14, 4],
+      "size": [1, 5],
+      "if": {
+        "nw_3": true,
+        "dawn_up": false
+      },
+      "before": "rounds#last_before",
+      "after": "rounds#last_after",
+      "flag": "dawn_up",
+      "battle": {
+        "enemies": [
+          "lasthour"
+        ],
+        "backdrop": "snow",
+        "music": "boss",
+        "boss": true
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 9],
+      "size": [5, 1],
+      "if": {
+        "nw_3": true,
+        "dawn_up": false
+      },
+      "before": "rounds#last_before",
+      "after": "rounds#last_after",
+      "flag": "dawn_up",
+      "battle": {
+        "enemies": [
+          "lasthour"
+        ],
+        "backdrop": "snow",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "!!!!!!!!!!!!!!!!!!!!!",
+    "!!!!!!!!!!!!!!!!!!!!!",
+    "!!!!!!!!!ggg!!!!!!!!!",
+    "SSSSSSSSSgggSSSSSSSSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSSSSSSSgggggSSSSSSSS",
+    "SSSSSSSSgggggSSSSSSSS",
+    "SSSSSSSSgggggSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

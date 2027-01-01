@@ -1,0 +1,288 @@
+{
+  "id": "rt_passage",
+  "name": "The Third Room",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585078"
+    }
+  ],
+  "lantern": 40,
+  "props": [
+    {
+      "type": "brazier",
+      "at": [5, 4],
+      "state": [
+        {
+          "if": {
+            "rt_0": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l0",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [9, 4],
+      "state": [
+        {
+          "if": {
+            "rt_1": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l1",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [13, 4],
+      "state": [
+        {
+          "if": {
+            "rt_2": false
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l2",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [5, 6],
+      "state": [
+        {
+          "if": {
+            "rt_3": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l3",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [9, 6],
+      "state": [
+        {
+          "if": {
+            "rt_4": false
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l4",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [13, 6],
+      "state": [
+        {
+          "if": {
+            "rt_5": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l5",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [5, 8],
+      "state": [
+        {
+          "if": {
+            "rt_6": false
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l6",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [9, 8],
+      "state": [
+        {
+          "if": {
+            "rt_7": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l7",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [13, 8],
+      "state": [
+        {
+          "if": {
+            "rt_8": false
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "rounds#room_l8",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [5, 4],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [9, 4],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [13, 4],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [5, 6],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [9, 6],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [13, 6],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [5, 8],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [9, 8],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "brazier",
+      "at": [13, 8],
+      "dialogue": "rounds#room_cold",
+      "if": {
+        "rt_dark": true
+      }
+    },
+    {
+      "type": "grate",
+      "at": [9, 2],
+      "dialogue": "rounds#room_shut",
+      "if": {
+        "rt_dark": false
+      }
+    },
+    {
+      "type": "sign",
+      "at": [7, 11],
+      "dialogue": "rounds#room_rules"
+    },
+    {
+      "type": "coatstand",
+      "at": [12, 11]
+    },
+    {
+      "type": "chest",
+      "at": [14, 10],
+      "item": "sunherb",
+      "count": 2,
+      "flag": "chest_r1"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [8, 14],
+      "size": [3, 1],
+      "dialogue": "rounds#room_out"
+    },
+    {
+      "kind": "stairs",
+      "at": [9, 2],
+      "to": {
+        "map": "rt_room",
+        "at": [7, 11],
+        "facing": "up"
+      }
+    }
+  ],
+  "rows": [
+    "WWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWWWWWWWWWWWW",
+    "WWWWWWWWW-WWWWWWWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWW-----------WWWW",
+    "WWWWWW-------WWWWWW",
+    "WWWWWW-------WWWWWW",
+    "WWWWWW-------WWWWWW",
+    "WWWWWW-------WWWWWW",
+    "WWWWWWWWWWWWWWWWWWW"
+  ]
+}

@@ -30,6 +30,13 @@ const lairs = db.game.maps.filter(id => id.startsWith('lair_')).map(id => db.map
 if (lairs.length !== 12 || new Set(beasts.map(b => b.battle.enemies[0])).size !== 12) bad.push(`there should be twelve great beasts, found ${lairs.length}`);
 lairs.forEach((m, i) => { const e = db.enemies[beasts[i].battle.enemies[0]], was = i && db.enemies[beasts[i - 1].battle.enemies[0]]; if (!Object.values(db.maps).find(w => w.overworld).places.find(p => p.id === m.id)?.secret) bad.push(`${m.id}: should be a secret place`); if (!boards.includes(`:${m.id}}`)) bad.push(`${m.id}: no wanted board mentions it`); if (was && !(e.exp > was.exp && e.gold > was.gold && e.stats.hp > was.stats.hp)) bad.push(`${e.name}: should be stronger and worth more than ${was.name}`); });
 
+// Strider races: every course can be finished, with a little to spare but not too much, and never leads through the gloom.
+{ const w = Object.values(db.maps).find(m => m.overworld), gloomy = (x, y) => w.glooms.some(g => Math.hypot(g.at[0] - x, g.at[1] - y) <= g.r + 1);
+  for (const [id, r] of Object.entries(w.races || {})) {
+    let at = r.start, sum = 0; for (const f of r.flags) { const d = new Map([[at.join(), 0]]), q = [at]; for (let i = 0; i < q.length && !d.has(f.join()); i++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = q[i][0] + a, y = q[i][1] + b, k = `${x},${y}`; if (!d.has(k) && !gloomy(x, y) && !w.triggers.some(t => covers(t, x, y)) && !isSolid(w, x, y, PROPS, c => !c, 'bird')) { d.set(k, d.get(q[i].join()) + 1); q.push([x, y]); } } if (!d.has(f.join())) { bad.push(`race ${id}: no way to the flag at ${f}`); break; } sum += d.get(f.join()); at = f; }
+    if (r.steps < sum * 1.08 || r.steps > sum * 1.5) bad.push(`race ${id}: ${sum} steps at best, so ${r.steps} is not fair`);
+  } }
+
 // every file that names a "$schema" must match it
 const { schemaErrors } = await import('./schema.mjs');
 for (const n of db.game.data) {
@@ -53,9 +60,7 @@ function explore(ride) {
     if (seen.has(k) || m.push?.plates.some(p => p[0] === x && p[1] === y) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && !n.if && n.at[0] === x && n.at[1] === y)) continue;
     seen.add(k);
     const t = m.triggers.find(r => covers(r, x, y));
-    for (const o of [...m.npcs, ...m.spots, ...m.props]) if (o.dialogue && !rode.has(o)) { rode.add(o); leads(o.dialogue).forEach(t => queue.push([t.map, ...t.at])); }
-    if (t?.kind === 'talk') leads(t.dialogue).forEach(l => queue.push([l.map, ...l.at]));
-    if (t?.kind === 'talk') leads(t.dialogue).forEach(l => queue.push([l.map, ...l.at]));
+    for (const o of [...m.npcs, ...m.spots, ...m.props]) if (o.dialogue && !rode.has(o) && (!m.overworld || Math.abs(o.at[0] - x) + Math.abs(o.at[1] - y) < 2)) { rode.add(o); leads(o.dialogue).forEach(t => queue.push([t.map, ...t.at])); }
     if (t?.kind === 'talk') leads(t.dialogue).forEach(l => queue.push([l.map, ...l.at]));
     if (t?.to) queue.push([t.to.map, ...t.to.at]); else next(x, y).forEach(p => queue.push([id, ...p]));
   }

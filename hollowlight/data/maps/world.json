@@ -256,6 +256,7 @@
       "at": [358, 196]
     }
   ],
+  "races": {"feather": {"start": [86, 86], "flags": [[77, 83], [66, 92], [75, 98], [83, 89]], "steps": 90, "won": "rounds#race_won1", "lost": "rounds#race_lost", "stop": "rounds#race_stop"}, "river": {"start": [86, 86], "flags": [[100, 62], [110, 64], [111, 86], [104, 108], [98, 92], [84, 88]], "steps": 210, "won": "rounds#race_won2", "lost": "rounds#race_lost", "stop": "rounds#race_stop"}, "moon": {"start": [86, 86], "flags": [[122, 59], [110, 92], [114, 126], [104, 142], [61, 140], [65, 104], [81, 92]], "steps": 475, "won": "rounds#race_won3", "lost": "rounds#race_lost", "stop": "rounds#race_stop"}},
   "props": [
     {
       "type": "town",
@@ -496,7 +497,15 @@
     {"type": "chick", "at": [98, 75], "dialogue": "favours#chick_1", "if": {"chicks_took": true, "chick_1": false}},
     {"type": "chick", "at": [73, 99], "dialogue": "favours#chick_2", "if": {"chicks_took": true, "chick_2": false}},
     {"type": "chick", "at": [70, 80], "dialogue": "favours#chick_3", "if": {"chicks_took": true, "chick_3": false}},
-    {"type": "chick", "at": [76, 73], "dialogue": "favours#chick_odd", "state": [{"if": {}, "state": "odd"}], "if": {"chicks_took": true, "odd_met": false}}
+    {"type": "chick", "at": [76, 73], "dialogue": "favours#chick_odd", "state": [{"if": {}, "state": "odd"}], "if": {"chicks_took": true, "odd_met": false}},
+    {"type": "xmark", "at": [38, 163], "dialogue": "rounds#dig_1", "if": {"map_took": true, "dig_1": false}},
+    {"type": "xmark", "at": [140, 51], "dialogue": "rounds#dig_2", "if": {"map_took": true, "dig_1": true, "dig_2": false}},
+    {"type": "xmark", "at": [119, 140], "dialogue": "rounds#dig_3", "if": {"map_took": true, "dig_2": true, "dig_3": false}},
+    {"type": "xmark", "at": [106, 85], "dialogue": "rounds#dig_4", "if": {"map_took": true, "dig_3": true, "dig_4": false}},
+    {"type": "xmark", "at": [215, 79], "dialogue": "rounds#dig_5", "if": {"map_took": true, "dig_4": true, "dig_5": false}},
+    {"type": "xmark", "at": [327, 97], "dialogue": "rounds#dig_6", "if": {"map_took": true, "dig_5": true, "dig_6": false}},
+    {"type": "xmark", "at": [364, 37], "dialogue": "rounds#dig_7", "if": {"map_took": true, "dig_6": true, "dig_7": false}},
+    {"type": "xmark", "at": [350, 184], "dialogue": "rounds#dig_8", "if": {"map_took": true, "dig_7": true}}
   ],
   "triggers": [
     {

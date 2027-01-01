@@ -1,0 +1,107 @@
+{
+  "id": "un_bram",
+  "name": "The Line That Was Never Held",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#7880a8"
+    }
+  ],
+  "lantern": 64,
+  "push": {
+    "type": "towershield",
+    "flag": "u_b_wall",
+    "dialogue": "rounds#bram_sign",
+    "at": [
+      [8, 6],
+      [8, 8],
+      [9, 7]
+    ],
+    "plates": [
+      [11, 6],
+      [11, 7],
+      [11, 8]
+    ]
+  },
+  "alone": "bram",
+  "props": [
+    {
+      "type": "plate",
+      "at": [11, 6]
+    },
+    {
+      "type": "plate",
+      "at": [11, 7]
+    },
+    {
+      "type": "plate",
+      "at": [11, 8]
+    },
+    {
+      "type": "cord",
+      "at": [5, 11],
+      "dialogue": "rounds#bram_cord"
+    },
+    {
+      "type": "grate",
+      "at": [12, 4],
+      "dialogue": "rounds#bram_gate",
+      "if": {
+        "u_b_wall": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [13, 3]
+    },
+    {
+      "type": "stairsdown",
+      "at": [4, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [13, 3],
+      "to": {
+        "map": "ux_bram",
+        "at": [7, 12],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [4, 12],
+      "to": {
+        "map": "sealed_valley",
+        "at": [9, 5],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [4, 10],
+      "size": [1, 1],
+      "dialogue": "rounds#un_in_b",
+      "if": {
+        "u_b_in": false
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSgSSS",
+    "SSSSggggggggggSSS",
+    "SSSSggggggggSSSSS",
+    "SSSSggggggggSSSSS",
+    "SSSSggggggggSSSSS",
+    "SSSSSggSgSggSSSSS",
+    "SSSSggSggSggSSSSS",
+    "SSSSggggSgggSSSSS",
+    "SSSSggSSSSSSSSSSS",
+    "SSSSggSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS"
+  ]
+}

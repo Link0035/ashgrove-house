@@ -398,5 +398,531 @@
       }
     ],
     "ending": "Delivered."
+  },
+  "room": {
+    "title": "The Third Room",
+    "from": "Perrin",
+    "place": "wickhollow",
+    "if": {
+      "has_strider": true
+    },
+    "took": "room_took",
+    "level": 7,
+    "steps": [
+      {
+        "goal": "Perrin, in the inn at Wickhollow, can put out the lamp. Then put out all nine of the others. Touching one changes its neighbours too.",
+        "done": [
+          "rt_dark"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      },
+      {
+        "goal": "See who is in room three.",
+        "done": [
+          "guest_down"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      },
+      {
+        "goal": "Tell Perrin how many rooms there are.",
+        "done": [
+          "room_done"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      }
+    ],
+    "ending": "There are two rooms. There were always going to be two rooms."
+  },
+  "cup": {
+    "title": "The Strider Cup",
+    "from": "Bex",
+    "place": "fernreach",
+    "if": {
+      "has_strider": true
+    },
+    "took": "cup_took",
+    "level": 6,
+    "steps": [
+      {
+        "goal": "Win the Feather Course. Bex is by the pen in Fernreach.",
+        "done": [
+          "cup_1"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      },
+      {
+        "goal": "Win the River Course.",
+        "done": [
+          "cup_2"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      },
+      {
+        "goal": "Win the Moon Course. Hold the run button, and cut the corners.",
+        "done": [
+          "cup_3"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      },
+      {
+        "goal": "Let Bex give her speech.",
+        "done": [
+          "cup_done"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      }
+    ],
+    "ending": "Second place was the happiest person there."
+  },
+  "corners": {
+    "title": "Eight Corners",
+    "from": "Marl",
+    "place": "saltmere",
+    "if": {
+      "has_strider": true,
+      "chapter3_done": true
+    },
+    "took": "map_took",
+    "level": 16,
+    "steps": [
+      {
+        "goal": "From the gate of the town where the lamp went out first: five steps east, and five north.",
+        "done": [
+          "dig_1"
+        ],
+        "places": [
+          "wickhollow"
+        ]
+      },
+      {
+        "goal": "From the gate of the Saltmere lighthouse: five steps west, and six south.",
+        "done": [
+          "dig_2"
+        ],
+        "places": [
+          "lighthouse"
+        ]
+      },
+      {
+        "goal": "From the gate of Millrace, on the far bank of the mill stream: three steps west, and six south.",
+        "done": [
+          "dig_3"
+        ],
+        "places": [
+          "millrace"
+        ]
+      },
+      {
+        "goal": "From the gate of Fernreach, over the river: twenty steps east, and one south.",
+        "done": [
+          "dig_4"
+        ],
+        "places": [
+          "fernreach"
+        ]
+      },
+      {
+        "goal": "From the gate of Emberholt: seven steps east, and four south.",
+        "done": [
+          "dig_5"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "From the gate of the Ring of Nine, {way:conclave:ring_stones} of the Conclave: six steps east, and five north.",
+        "done": [
+          "dig_6"
+        ],
+        "places": [
+          "ring_stones"
+        ]
+      },
+      {
+        "goal": "From the gate of Hearthmoor, in the snow: eight steps west, and six south.",
+        "done": [
+          "dig_7"
+        ],
+        "places": [
+          "hearthmoor"
+        ]
+      },
+      {
+        "goal": "From the gate of Dustwell, in the sand: eight steps east, and five south.",
+        "done": [
+          "dig_8"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      },
+      {
+        "goal": "Go down the trapdoor outside Dustwell.",
+        "done": [
+          "hoard_down"
+        ],
+        "places": [
+          "dustwell"
+        ]
+      },
+      {
+        "goal": "Tell Marl, in the inn at Saltmere, what it was.",
+        "done": [
+          "map_done"
+        ],
+        "places": [
+          "saltmere"
+        ]
+      }
+    ],
+    "ending": "He wanted so much for somebody to follow him."
+  },
+  "list": {
+    "title": "The Hunter's List",
+    "from": "Dagny",
+    "place": "emberholt",
+    "if": {
+      "has_airship": true
+    },
+    "took": "list_took",
+    "level": 15,
+    "steps": [
+      {
+        "goal": "Beat twelve wisps, of any colour.",
+        "done": [
+          "list_1"
+        ],
+        "places": [
+          "emberholt"
+        ],
+        "slay": {
+          "art": "wisp",
+          "count": 12
+        }
+      },
+      {
+        "goal": "Report to Dagny in Emberholt.",
+        "done": [
+          "list_1b"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "Beat fifteen husks, of any sort.",
+        "done": [
+          "list_2"
+        ],
+        "places": [
+          "emberholt"
+        ],
+        "slay": {
+          "art": "husk",
+          "count": 15
+        }
+      },
+      {
+        "goal": "Report to Dagny.",
+        "done": [
+          "list_2b"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "Beat twelve crags. They take a while.",
+        "done": [
+          "list_3"
+        ],
+        "places": [
+          "emberholt"
+        ],
+        "slay": {
+          "art": "crag",
+          "count": 12
+        }
+      },
+      {
+        "goal": "Report to Dagny.",
+        "done": [
+          "list_3b"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "There is something on the back of the list. Dagny will show you the last fence.",
+        "done": [
+          "nameless_down"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      },
+      {
+        "goal": "Take the pencil home to Dagny.",
+        "done": [
+          "list_done"
+        ],
+        "places": [
+          "emberholt"
+        ]
+      }
+    ],
+    "ending": "There is nothing on the list, on either side."
+  },
+  "nine": {
+    "title": "Question Nine",
+    "from": "Clerk",
+    "place": "conclave",
+    "if": {
+      "chapter5_done": true
+    },
+    "took": "nine_took",
+    "level": 14,
+    "steps": [
+      {
+        "goal": "Answer the three rooms under the Conclave. The statues say how many of them are lying.",
+        "done": [
+          "q1_ok",
+          "q2_ok",
+          "q3_ok"
+        ],
+        "places": [
+          "conclave"
+        ]
+      },
+      {
+        "goal": "Find out what question nine is.",
+        "done": [
+          "nine_told"
+        ],
+        "places": [
+          "conclave"
+        ]
+      },
+      {
+        "goal": "Tell the clerk.",
+        "done": [
+          "nine_done"
+        ],
+        "places": [
+          "conclave"
+        ]
+      }
+    ],
+    "ending": "Nobody had ever been asked."
+  },
+  "watch": {
+    "title": "The Whole Night",
+    "from": "Jory",
+    "place": "oathkeep",
+    "if": {
+      "chapter7_done": true
+    },
+    "took": "watch_took",
+    "level": 18,
+    "steps": [
+      {
+        "goal": "Take the wall at Oathkeep until it gets light. First the west side, then the east, then the middle. You can rest twice.",
+        "done": [
+          "dawn_up"
+        ],
+        "places": [
+          "oathkeep"
+        ]
+      },
+      {
+        "goal": "Go down, and tell Jory about the morning.",
+        "done": [
+          "watch_done"
+        ],
+        "places": [
+          "oathkeep"
+        ]
+      }
+    ],
+    "ending": "Forty-two people saw the sun come up."
+  },
+  "un_blade": {
+    "title": "The Blade That Waited",
+    "from": "Marrow",
+    "place": "last_light",
+    "if": {
+      "glass_done": true,
+      "met_last_gear": true
+    },
+    "took": "u_took",
+    "level": 32,
+    "steps": [
+      {
+        "goal": "There is a stair under the Lone Isle, {way:fernreach:lone_isle} of Fernreach. Wren has to go first.",
+        "done": [
+          "u_w_down"
+        ],
+        "places": [
+          "lone_isle"
+        ]
+      },
+      {
+        "goal": "The armour that goes with it is in an iron box, in the bell loft of the Saltmere light.",
+        "done": [
+          "u_w_arm"
+        ],
+        "places": [
+          "saltmere"
+        ]
+      }
+    ],
+    "ending": "She did not sit down."
+  },
+  "un_rapier": {
+    "title": "Black, White, or Both",
+    "from": "Marrow",
+    "place": "last_light",
+    "if": {
+      "glass_done": true,
+      "met_last_gear": true
+    },
+    "took": "u_took",
+    "level": 33,
+    "steps": [
+      {
+        "goal": "There is a stair under the Glass Isle, {way:conclave:glass_isle} of the Conclave. Sable has to go first.",
+        "done": [
+          "u_s_down"
+        ],
+        "places": [
+          "glass_isle"
+        ]
+      },
+      {
+        "goal": "The armour that goes with it is in an iron box, in the Closed Stacks of the Conclave.",
+        "done": [
+          "u_s_arm"
+        ],
+        "places": [
+          "conclave"
+        ]
+      }
+    ],
+    "ending": "Both. She could have just said both."
+  },
+  "un_mace": {
+    "title": "Nobody Passes",
+    "from": "Marrow",
+    "place": "last_light",
+    "if": {
+      "glass_done": true,
+      "met_last_gear": true
+    },
+    "took": "u_took",
+    "level": 34,
+    "steps": [
+      {
+        "goal": "There is a stair in the Sealed Valley, {way:wickhollow:sealed_valley} of Wickhollow. Bram has to go first.",
+        "done": [
+          "u_b_down"
+        ],
+        "places": [
+          "sealed_valley"
+        ]
+      },
+      {
+        "goal": "The armour that goes with it is in an iron box, in the old barracks under Oathkeep.",
+        "done": [
+          "u_b_arm"
+        ],
+        "places": [
+          "oathkeep"
+        ]
+      }
+    ],
+    "ending": "He held the door, and somebody came through it."
+  },
+  "un_staff": {
+    "title": "The Worn-Out Page",
+    "from": "Marrow",
+    "place": "last_light",
+    "if": {
+      "glass_done": true,
+      "met_last_gear": true
+    },
+    "took": "u_took",
+    "level": 35,
+    "steps": [
+      {
+        "goal": "There is a stair Where It Fell, {way:hearthmoor:star_cave} of Hearthmoor. Maeve has to go first.",
+        "done": [
+          "u_m_down"
+        ],
+        "places": [
+          "star_cave"
+        ]
+      },
+      {
+        "goal": "The armour that goes with it is in an iron box, in the returns room of the library.",
+        "done": [
+          "u_m_arm"
+        ],
+        "places": [
+          "library"
+        ]
+      }
+    ],
+    "ending": "There was a second page all along."
+  },
+  "four": {
+    "title": "Four Who Never Came",
+    "from": "Marrow",
+    "place": "last_light",
+    "if": {
+      "u_took": true,
+      "u_w_down": true,
+      "u_s_down": true,
+      "u_b_down": true,
+      "u_m_down": true
+    },
+    "took": "four_took",
+    "level": 38,
+    "steps": [
+      {
+        "goal": "Somebody has lit a fire under the Ring of Nine, {way:conclave:ring_stones} of the Conclave.",
+        "done": [
+          "four_met"
+        ],
+        "places": [
+          "ring_stones"
+        ]
+      },
+      {
+        "goal": "Share your supper.",
+        "done": [
+          "four_done"
+        ],
+        "places": [
+          "ring_stones"
+        ]
+      }
+    ],
+    "ending": "They went west, and they did not go alone."
   }
 }

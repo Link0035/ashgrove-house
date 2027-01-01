@@ -1,8 +1,12 @@
 {
   "id": "conclave_hall",
   "name": "The Conclave",
-  "music": "town", "save": true,
-  "light": [{"if": {"chapter5_done": true}, "ambient": "#a8a0b8"}, {"ambient": "#7c78a8"}],
+  "music": "town",
+  "save": true,
+  "light": [
+    {"if": {"chapter5_done": true}, "ambient": "#a8a0b8"},
+    {"ambient": "#7c78a8"}
+  ],
   "rows": [
     "SSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSS",
@@ -31,9 +35,11 @@
     {"type": "candles", "at": [10, 5]}
   ],
   "npcs": [
-    {"id": "clerk", "sprite": "clerk", "at": [9, 4], "facing": "down", "dialogue": "sable#clerk_any"},
+    {"id": "clerk", "sprite": "clerk", "at": [9, 4], "facing": "down", "dialogue": "rounds#clerk_in", "errand": "nine"},
     {"id": "black_student", "sprite": "hedge_mage", "at": [3, 5], "facing": "left", "dialogue": "sable#black_any"},
     {"id": "white_student", "sprite": "glass_mage", "at": [13, 5], "facing": "right", "dialogue": "sable#white_any"}
   ],
-  "triggers": [{"kind": "edge", "at": [8, 11], "to": {"map": "world", "at": [302, 49], "facing": "down"}}]
+  "triggers": [
+    {"kind": "edge", "at": [8, 11], "to": {"map": "world", "at": [302, 49], "facing": "down"}}
+  ]
 }

@@ -1,0 +1,160 @@
+{
+  "id": "tv_store",
+  "name": "Everything He Ever Owned",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#686080"
+    }
+  ],
+  "lantern": 64,
+  "push": {
+    "type": "crate",
+    "flag": "tv_open",
+    "at": [
+      [9, 6],
+      [9, 7],
+      [9, 9]
+    ],
+    "plates": [
+      [11, 6],
+      [11, 7],
+      [11, 8]
+    ]
+  },
+  "props": [
+    {
+      "type": "plate",
+      "at": [11, 6]
+    },
+    {
+      "type": "plate",
+      "at": [11, 7]
+    },
+    {
+      "type": "plate",
+      "at": [11, 8]
+    },
+    {
+      "type": "cord",
+      "at": [5, 11],
+      "dialogue": "rounds#vault_cord"
+    },
+    {
+      "type": "sign",
+      "at": [5, 12],
+      "dialogue": "rounds#vault_sign"
+    },
+    {
+      "type": "grate",
+      "at": [10, 3],
+      "dialogue": "rounds#vault_gate",
+      "if": {
+        "tv_open": false
+      }
+    },
+    {
+      "type": "savelamp",
+      "at": [14, 9],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "ingots",
+      "at": [16, 3]
+    },
+    {
+      "type": "ingots",
+      "at": [20, 4]
+    },
+    {
+      "type": "ingots",
+      "at": [21, 7]
+    },
+    {
+      "type": "ingots",
+      "at": [18, 10]
+    },
+    {
+      "type": "ingots",
+      "at": [21, 10]
+    },
+    {
+      "type": "crate",
+      "at": [21, 3]
+    },
+    {
+      "type": "crate",
+      "at": [15, 10]
+    },
+    {
+      "type": "chest",
+      "at": [19, 3],
+      "item": "misers_mail",
+      "count": 1,
+      "flag": "chest_r3"
+    },
+    {
+      "type": "chest",
+      "at": [20, 8],
+      "item": "moon_oil",
+      "count": 3,
+      "flag": "chest_r4"
+    },
+    {
+      "type": "chest",
+      "at": [20, 10],
+      "item": "goldherb",
+      "count": 8,
+      "flag": "chest_r5"
+    },
+    {
+      "type": "chest",
+      "at": [17, 10],
+      "item": "never_lent",
+      "count": 1,
+      "flag": "chest_r6"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [4, 12],
+      "dialogue": "rounds#vault_up"
+    },
+    {
+      "kind": "battle",
+      "at": [17, 3],
+      "size": [1, 8],
+      "if": {
+        "hoard_down": false
+      },
+      "before": "rounds#keeper_before",
+      "after": "rounds#keeper_after",
+      "flag": "hoard_down",
+      "battle": {
+        "enemies": [
+          "hoarder"
+        ],
+        "backdrop": "cave",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "########################",
+    "########################",
+    "########################",
+    "####__________________##",
+    "####__########________##",
+    "####___#____##________##",
+    "####_#______##________##",
+    "####______#_##________##",
+    "####_#______##________##",
+    "####__#_____##________##",
+    "####___#____##________##",
+    "####__##################",
+    "####__##################",
+    "########################"
+  ]
+}

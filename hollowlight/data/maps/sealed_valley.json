@@ -2,7 +2,9 @@
   "id": "sealed_valley",
   "name": "Sealed Valley",
   "music": "cave",
-  "light": [{"ambient": "#70708c"}],
+  "light": [
+    {"ambient": "#70708c"}
+  ],
   "lantern": 60,
   "rows": [
     "#############",
@@ -17,7 +19,11 @@
   ],
   "props": [
     {"type": "chest", "at": [5, 2], "item": "sun_mace", "count": 1, "flag": "chest_valley"},
-    {"type": "chest", "at": [7, 2], "item": "spark_dust", "count": 3, "flag": "chest_valley2"}
+    {"type": "chest", "at": [7, 2], "item": "spark_dust", "count": 3, "flag": "chest_valley2"},
+    {"type": "stairsdown", "at": [9, 4], "if": {"u_took": true}}
   ],
-  "triggers": [{"kind": "cave", "at": [6, 8], "to": {"map": "world", "at": [122, 218], "facing": "down"}}]
+  "triggers": [
+    {"kind": "cave", "at": [6, 8], "to": {"map": "world", "at": [122, 218], "facing": "down"}},
+    {"kind": "stairs", "at": [9, 4], "if": {"u_took": true}, "to": {"map": "un_bram", "at": [4, 11], "facing": "up"}}
+  ]
 }

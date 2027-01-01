@@ -57,7 +57,8 @@
   "npcs": [
     {"id": "juna", "sprite": "juna", "at": [15, 12], "facing": "down", "dialogue": "fernreach"},
     {"id": "fern_man", "sprite": "villager", "at": [8, 13], "facing": "down", "dialogue": "favours#fern_man_in", "wander": 2, "errand": "chicks"},
-    {"id": "fern_girl", "sprite": "girl", "at": [12, 15], "facing": "left", "dialogue": "favours#fern_girl_in", "wander": 2}
+    {"id": "fern_girl", "sprite": "girl", "at": [12, 15], "facing": "left", "dialogue": "favours#fern_girl_in", "wander": 2},
+    {"id": "bex", "sprite": "bex", "at": [16, 18], "facing": "left", "dialogue": "rounds#bex", "errand": "cup"}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 17], "to": {"map": "fern_magic", "at": [5, 7], "facing": "up"}},

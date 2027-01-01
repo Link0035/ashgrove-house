@@ -48,7 +48,8 @@
   ],
   "npcs": [
     {"id": "ottoline", "sprite": "ottoline", "at": [13, 14], "facing": "down", "dialogue": "emberholt"},
-    {"id": "ember_man", "sprite": "villager", "at": [8, 12], "facing": "right", "dialogue": "favours#ember_man_in", "wander": 2, "errand": "bridge"}
+    {"id": "ember_man", "sprite": "villager", "at": [8, 12], "facing": "right", "dialogue": "favours#ember_man_in", "wander": 2, "errand": "bridge"},
+    {"id": "dagny", "sprite": "dagny", "at": [16, 10], "facing": "left", "dialogue": "rounds#dagny", "errand": "list"}
   ],
   "triggers": [
     {"kind": "door", "at": [5, 16], "to": {"map": "ember_magic", "at": [5, 7], "facing": "up"}},

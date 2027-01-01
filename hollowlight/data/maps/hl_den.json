@@ -1,0 +1,135 @@
+{
+  "id": "hl_den",
+  "name": "Past the Last Fence",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#605470"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [11, 9],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "sign",
+      "at": [3, 10],
+      "dialogue": "rounds#den_mark"
+    },
+    {
+      "type": "shipribs",
+      "at": [4, 2]
+    },
+    {
+      "type": "chest",
+      "at": [12, 11],
+      "item": "bone_charm",
+      "count": 1,
+      "flag": "chest_r7"
+    },
+    {
+      "type": "chest",
+      "at": [3, 13],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_r8"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "talk",
+      "at": [6, 17],
+      "size": [4, 1],
+      "dialogue": "rounds#den_out"
+    },
+    {
+      "kind": "battle",
+      "at": [8, 4],
+      "size": [5, 1],
+      "if": {
+        "nameless_down": false
+      },
+      "before": "rounds#nameless_before",
+      "after": "rounds#nameless_after",
+      "flag": "nameless_down",
+      "battle": {
+        "enemies": [
+          "nameless"
+        ],
+        "backdrop": "cave",
+        "music": "boss",
+        "boss": true
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [4, 4],
+      "size": [4, 1],
+      "if": {
+        "nameless_down": false
+      },
+      "before": "rounds#nameless_before",
+      "after": "rounds#nameless_after",
+      "flag": "nameless_down",
+      "battle": {
+        "enemies": [
+          "nameless"
+        ],
+        "backdrop": "cave",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "iron_husk",
+          "weld_wisp"
+        ],
+        [
+          "cinderback"
+        ],
+        [
+          "wirethorn",
+          "forgebat",
+          "forgebat"
+        ],
+        [
+          "iron_husk",
+          "bellowmoth"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "################",
+    "################",
+    "####_________###",
+    "####_________###",
+    "####_________###",
+    "####_________###",
+    "####_________###",
+    "###__________###",
+    "###___####___###",
+    "###___####___###",
+    "###_____##___###",
+    "###_____##___###",
+    "###_____########",
+    "###_____########",
+    "######____######",
+    "######____######",
+    "######____######",
+    "######____######",
+    "################"
+  ]
+}

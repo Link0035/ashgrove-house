@@ -67,5 +67,6 @@
   "patience_log": {"name": "Log of the Patience", "key": true, "desc": "The last page is addressed to the harbour."},
   "harbour_oil": {"name": "Harbour Oil", "key": true, "desc": "One flask, paid for twice. It smells of weather."},
   "post_bag": {"name": "Nell's Letters", "key": true, "desc": "Eight letters for eight towns. Every one of them is late."},
-  "goat_bells": {"name": "Six Small Bells", "key": true, "desc": "One for each of them, from Anni."}
+  "goat_bells": {"name": "Six Small Bells", "key": true, "desc": "One for each of them, from Anni."},
+  "map_corner": {"name": "Corner of a Map", "key": true, "desc": "One of eight. There is a small sad face on it."}
 }

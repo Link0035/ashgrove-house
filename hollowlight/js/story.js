@@ -26,7 +26,7 @@ export function tally(arts) {
   return errands().filter(e => e.state === 'taken' && e.step.slay).flatMap(({ id, step, title }) => {
     const n = arts.filter(a => a === step.slay.art).length, key = `${id}_slain`; if (!n) return [];
     const have = game.flags[key] = Math.min(step.slay.count, (game.flags[key] || 0) + n);
-    if (have < step.slay.count) return [`${title}: ${have} of ${step.slay.count}.`]; step.done.forEach(f => { game.flags[f] = true; }); return [`${title}: that is all of them.`];
+    if (have < step.slay.count) return [`${title}: ${have} of ${step.slay.count}.`]; step.done.forEach(f => { game.flags[f] = true; }); game.flags[key] = 0; return [`${title}: that is all of them.`];
   });
 }
 export const worldMap = () => Object.values(db.maps).find(m => m.overworld);

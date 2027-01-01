@@ -399,5 +399,7 @@
   "drowned_girl": {"head": "long", "body": "robe", "hair": ["#304858", "#587c88", "#a0c4bc"], "cloth": ["#403458", "#705c88", "#b098b8"], "boots": "#282c40", "trim": "#d0e8e0"},
   "salt_digger": {"head": "long", "body": "coat", "hair": ["#382030", "#704038", "#b87850"], "cloth": ["#685040", "#a88860", "#e8d0a0"], "boots": "#483038", "trim": "#d06048"},
   "nell": {"head": "short", "body": "coat", "hair": ["#48202c", "#a04830", "#e89858"], "cloth": ["#183060", "#3060a0", "#78a8d8"], "boots": "#483028", "trim": "#d84850"},
-  "tobb": {"head": "sailor", "body": "shirt", "hair": ["#383048", "#706878", "#b8b0b0"], "cloth": ["#303848", "#586c80", "#98b0b8"], "legs": "#485060", "boots": "#302838", "trim": "#d8c8a0"}
+  "tobb": {"head": "sailor", "body": "shirt", "hair": ["#383048", "#706878", "#b8b0b0"], "cloth": ["#303848", "#586c80", "#98b0b8"], "legs": "#485060", "boots": "#302838", "trim": "#d8c8a0"},
+  "bex": {"head": "spiky", "body": "tunic", "hair": ["#202848", "#3868a0", "#88c8e0"], "cloth": ["#70281c", "#d06830", "#f8c868"], "legs": "#584058", "boots": "#3c2438", "trim": "#f8f0d0"},
+  "dagny": {"head": "hood", "body": "coat", "hair": ["#48202c", "#904838", "#d09068"], "cloth": ["#182c38", "#38604c", "#88a870"], "legs": "#584850", "boots": "#302028", "trim": "#d8b060"}
 }

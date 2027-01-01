@@ -3,21 +3,12 @@
   "name": "Oathkeep",
   "music": "cave",
   "encounters": [
-    {
-      "tiles": ["snow"],
-      "rate": 0.05,
-      "backdrop": "snow",
-      "groups": [
-        ["oathless", "grave_candle"],
-        ["grave_candle", "grave_candle"],
-        ["oathless", "belfry_bat"],
-        ["tombback"],
-        ["ironthorn", "vowgloop"],
-        ["shroudmoth", "shroudmoth"]
-      ]
-    }
+    {"tiles": ["snow"], "rate": 0.05, "backdrop": "snow", "groups": [["oathless", "grave_candle"], ["grave_candle", "grave_candle"], ["oathless", "belfry_bat"], ["tombback"], ["ironthorn", "vowgloop"], ["shroudmoth", "shroudmoth"]]}
   ],
-  "light": [{"if": {"chapter6_done": true}, "ambient": "#c8c0c8"}, {"ambient": "#7888b8"}],
+  "light": [
+    {"if": {"chapter6_done": true}, "ambient": "#c8c0c8"},
+    {"ambient": "#7888b8"}
+  ],
   "rows": [
     "SSSSSSSSSSSSSSSSSSSSS",
     "SSSSSSSSSSSSSSSSSSSSS",
@@ -47,100 +38,23 @@
     {"type": "chest", "at": [1, 13], "item": "spark_dust", "count": 2, "flag": "chest_keep"}
   ],
   "npcs": [
-    {
-      "id": "frost17",
-      "sprite": "frost_guard",
-      "at": [7, 6],
-      "facing": "down",
-      "dialogue": "bram#frost1",
-      "if": {"chapter6_done": false}
-    },
-    {
-      "id": "thaw17",
-      "sprite": "keep_guard",
-      "at": [7, 6],
-      "facing": "down",
-      "dialogue": "bram#thaw1",
-      "if": {"chapter6_done": true}
-    },
-    {
-      "id": "frost213",
-      "sprite": "frost_guard",
-      "at": [13, 6],
-      "facing": "down",
-      "dialogue": "bram#frost2",
-      "if": {"chapter6_done": false}
-    },
-    {
-      "id": "thaw213",
-      "sprite": "keep_guard",
-      "at": [13, 6],
-      "facing": "down",
-      "dialogue": "bram#thaw2",
-      "if": {"chapter6_done": true}
-    },
-    {
-      "id": "frost35",
-      "sprite": "frost_guard",
-      "at": [5, 4],
-      "facing": "right",
-      "dialogue": "bram#frost3",
-      "if": {"chapter6_done": false}
-    },
-    {
-      "id": "thaw35",
-      "sprite": "keep_guard",
-      "at": [5, 4],
-      "facing": "right",
-      "dialogue": "bram#thaw3",
-      "if": {"chapter6_done": true}
-    },
-    {
-      "id": "frost115",
-      "sprite": "frost_guard",
-      "at": [15, 4],
-      "facing": "left",
-      "dialogue": "bram#frost1",
-      "if": {"chapter6_done": false}
-    },
-    {
-      "id": "thaw115",
-      "sprite": "keep_guard",
-      "at": [15, 4],
-      "facing": "left",
-      "dialogue": "bram#thaw1",
-      "if": {"chapter6_done": true}
-    },
-    {
-      "id": "ilse",
-      "sprite": "ilse",
-      "at": [10, 5],
-      "facing": "down",
-      "dialogue": "bram#ilse_after",
-      "if": {"chapter6_done": true}
-    }
+    {"id": "frost17", "sprite": "frost_guard", "at": [7, 6], "facing": "down", "dialogue": "bram#frost1", "if": {"chapter6_done": false}},
+    {"id": "thaw17", "sprite": "keep_guard", "at": [7, 6], "facing": "down", "dialogue": "bram#thaw1", "if": {"chapter6_done": true}},
+    {"id": "frost213", "sprite": "frost_guard", "at": [13, 6], "facing": "down", "dialogue": "bram#frost2", "if": {"chapter6_done": false}},
+    {"id": "thaw213", "sprite": "keep_guard", "at": [13, 6], "facing": "down", "dialogue": "bram#thaw2", "if": {"chapter6_done": true}},
+    {"id": "frost35", "sprite": "frost_guard", "at": [5, 4], "facing": "right", "dialogue": "bram#frost3", "if": {"chapter6_done": false}},
+    {"id": "thaw35", "sprite": "keep_guard", "at": [5, 4], "facing": "right", "dialogue": "bram#thaw3", "if": {"chapter6_done": true}},
+    {"id": "frost115", "sprite": "frost_guard", "at": [15, 4], "facing": "left", "dialogue": "bram#frost1", "if": {"chapter6_done": false}},
+    {"id": "thaw115", "sprite": "keep_guard", "at": [15, 4], "facing": "left", "dialogue": "rounds#jory", "if": {"chapter6_done": true}, "errand": "watch"},
+    {"id": "ilse", "sprite": "ilse", "at": [10, 5], "facing": "down", "dialogue": "bram#ilse_after", "if": {"chapter6_done": true}}
   ],
-  "spots": [{"at": [12, 1], "size": [4, 1], "dialogue": "bram#names"}],
+  "spots": [
+    {"at": [12, 1], "size": [4, 1], "dialogue": "bram#names"}
+  ],
   "triggers": [
     {"kind": "stairs", "at": [19, 2], "to": {"map": "ok_cistern", "at": [9, 18], "facing": "up"}},
     {"kind": "stairs", "at": [1, 2], "if": {"muster_down": true}, "to": {"map": "ok_barracks", "at": [24, 3], "facing": "down"}},
     {"kind": "edge", "at": [10, 14], "to": {"map": "world", "at": [403, 26], "facing": "down"}},
-    {
-      "kind": "battle",
-      "at": [9, 7],
-      "size": [3, 1],
-      "if": {"beacon_laid": true, "gate_held": false},
-      "battle": {
-        "enemies": ["sentinel"],
-        "backdrop": "snow",
-        "music": "boss",
-        "party": ["bram"],
-        "hold": {"turns": 12, "label": "Beacon", "end": "Behind Bram, the beacon roars into life!"}
-      },
-      "before": "bram#before",
-      "after": "bram#after",
-      "flag": "gate_held",
-      "retry": {"at": [10, 5], "facing": "down", "dialogue": "bram#again"}
-    }
+    {"kind": "battle", "at": [9, 7], "size": [3, 1], "if": {"beacon_laid": true, "gate_held": false}, "battle": {"enemies": ["sentinel"], "backdrop": "snow", "music": "boss", "party": ["bram"], "hold": {"turns": 12, "label": "Beacon", "end": "Behind Bram, the beacon roars into life!"}}, "before": "bram#before", "after": "bram#after", "flag": "gate_held", "retry": {"at": [10, 5], "facing": "down", "dialogue": "bram#again"}}
   ]
 }

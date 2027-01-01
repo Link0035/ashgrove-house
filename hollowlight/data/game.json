@@ -162,7 +162,22 @@
     "gm_town",
     "dl_hall",
     "dl_stacks",
-    "dl_desk"
+    "dl_desk",
+    "rt_passage",
+    "rt_room",
+    "tv_store",
+    "hl_den",
+    "qn_cellar",
+    "nw_wall",
+    "ux_wren",
+    "ux_sable",
+    "ux_bram",
+    "ux_maeve",
+    "un_wren",
+    "un_sable",
+    "un_bram",
+    "un_maeve",
+    "ur_under"
   ],
   "dialogues": [
     "osric",
@@ -189,7 +204,8 @@
     "crown",
     "harbour",
     "post",
-    "favours"
+    "favours",
+    "rounds"
   ],
   "data": [
     "tiles",

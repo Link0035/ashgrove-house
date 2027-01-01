@@ -5,6 +5,7 @@ import { sfx, music } from './audio.js';
 import { dialogueRef } from './data.js';
 import { game, check, addItem, itemDef, restParty, saveGame, gainExp, charOf } from './party.js';
 import { withDirections } from './story.js';
+import { startRace } from './race.js';
 import { drawPortrait } from './sprites.js';
 import { win, text, wrap, textWidth, List, COL } from './ui.js';
 
@@ -15,13 +16,16 @@ let d, node, pages, page, shown, list;
 function find(id) { if (id?.includes('#')) { const r = dialogueRef(id); d = r.dialogue; id = r.node; } return id && d.nodes[id]; }
 function goTo(id) {
   node = find(id);
-  while (node?.branch) node = find(node.branch.find(b => check(b.if))?.goto);         // silent routing node
+  while (node?.branch) { flip(node); node = find(node.branch.find(b => check(b.if))?.goto); }         // silent routing node
   if (!node) { machine.pop(); return; }
   open(node);
 }
+/** "flip": story flags that turn over, for lamps and levers that change their neighbours. */
+const flip = n => { if (!n.flip) return; n.flip.forEach(f => { game.flags[f] = !game.flags[f]; }); sfx(n.sfx || 'confirm'); };
 /** Apply a node's effects and lay out its text. */
 function open(n) {
   if (n.set) Object.assign(game.flags, n.set);
+  flip(n); if (n.race) startRace(n.race);
   if (n.heal === 'hp') game.party.forEach(h => { h.hp = h.stats.hp; }); else if (n.heal) restParty();
   if (n.pay) { game.gold -= n.pay; sfx('coin'); }
   const notes = [], saved = n.save && saveGame(); if (n.save) sfx(saved ? 'save' : 'deny');

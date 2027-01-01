@@ -111,6 +111,7 @@ export function validate(art) {
   }
   (art.glooms || []).forEach(p => need(false, p));
   const places = Object.values(db.maps).find(m => m.overworld)?.places || [];
+  for (const m of Object.values(db.maps)) for (const [id, r] of Object.entries(m.races || {})) for (const ref of [r.won, r.lost, r.stop]) { const q = dialogueRef(ref || ''); need(q.dialogue?.nodes[q.node], `maps/${m.id}.json: race ${id} has an unknown dialogue "${ref}"`); }
   for (const [id, t] of Object.entries(db.tales)) {
     const W = `tales.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))); has('characters', id, 'tales.json');
     for (const s of t.steps) { s.done.forEach(f => need(set(f), `${W}: nothing ever sets "${f}"`)); need(places.some(p => p.id === s.place), `${W}: "${s.place}" is not a place on the world map`); }
@@ -118,11 +119,11 @@ export function validate(art) {
   }
   for (const [id, e] of Object.entries(db.errands)) {
     const W = `errands.json ${id}`, set = f => Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => n.set?.[f] || n.choices?.some(c => c.set?.[f]))) || Object.values(db.maps).some(m => m.triggers.some(t => t.flag === f) || m.push?.flag === f || m.twin?.flag === f);
-    need(set(e.took), `${W}: nothing ever sets "${e.took}"`); need(Object.values(db.maps).some(m => m.npcs.some(n => n.errand === id)), `${W}: nobody asks for it (an NPC needs "errand": "${id}")`);
+    need(set(e.took), `${W}: nothing ever sets "${e.took}"`); need(Object.values(db.maps).some(m => m.npcs.some(n => [].concat(n.errand).includes(id))), `${W}: nobody asks for it (an NPC needs "errand": "${id}")`);
     for (const s of e.steps) { if (s.slay) need(s.done.length === 1 && art.monsters.includes(s.slay.art), `${W}: a hunt needs one flag and a known enemy design`); else s.done.forEach(f => need(set(f), `${W}: nothing ever sets "${f}"`)); need(s.places.length === 1 || s.places.length === s.done.length, `${W}: name one place, or one for each flag`); }
     for (const p of [e.place, ...e.steps.flatMap(s => s.places)]) need(places.some(q => q.id === p), `${W}: "${p}" is not a place on the world map`);
   }
-  for (const m of Object.values(db.maps)) for (const n of m.npcs) if (n.errand) need(db.errands[n.errand], `maps/${m.id}.json: unknown errand "${n.errand}"`);
+  for (const m of Object.values(db.maps)) for (const n of m.npcs) for (const e of [].concat(n.errand || [])) need(db.errands[e], `maps/${m.id}.json: unknown errand "${e}"`);
   need(db.game.party.every(p => db.tales[p]), 'tales.json: every hero needs a tale');
   db.ending.cards.forEach((c, i) => {
     const W = `ending.json card ${i + 1}`, m = db.maps[c.map]; need(m, `${W}: unknown map "${c.map}"`); flagsOnly(c.if, W);
@@ -146,6 +147,7 @@ export function validate(art) {
       for (const g of [node.give, node.take]) if (g?.item) bagHas(g.item, `${W} ${n}`);
       if (node.travel) landing(node.travel, `${W}: node "${n}"`);
       if (node.ending) need(!node.goto && !node.choices, `${W}: node "${n}" ends the game, so nothing can follow it`);
+      if (node.race) need(Object.values(db.maps).some(m => m.overworld && m.races?.[node.race]), `${W}: node "${n}" starts an unknown race "${node.race}"`), need(db.maps[node.travel?.map]?.overworld, `${W}: node "${n}" starts a race, so it should travel to the starting line`);
       if (node.shop) has('shops', node.shop, `${W} ${n}`);
       if (node.pay) need([...Object.values(d.nodes)].flatMap(m => m.choices || []).filter(c => c.goto === n).every(c => c.if?.[`gold:${node.pay}`] === true), `${W}: node "${n}" costs ${node.pay}, so every choice leading to it needs the condition "gold:${node.pay}"`);
       if (node.portrait) has('sprites', node.portrait, `${W} ${n}`);

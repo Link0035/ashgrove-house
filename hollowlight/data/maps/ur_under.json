@@ -1,0 +1,122 @@
+{
+  "id": "ur_under",
+  "name": "Under the Ring of Nine",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#505088"
+    }
+  ],
+  "lantern": 56,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [6, 12],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsdown",
+      "at": [9, 15]
+    },
+    {
+      "type": "camp",
+      "at": [9, 6]
+    },
+    {
+      "type": "candles",
+      "at": [3, 3]
+    },
+    {
+      "type": "candles",
+      "at": [15, 3]
+    },
+    {
+      "type": "candles",
+      "at": [3, 11]
+    },
+    {
+      "type": "candles",
+      "at": [15, 11]
+    },
+    {
+      "type": "farlight",
+      "at": [6, 8],
+      "if": {
+        "four_done": true
+      }
+    },
+    {
+      "type": "farlight",
+      "at": [8, 8],
+      "if": {
+        "four_done": true
+      }
+    },
+    {
+      "type": "farlight",
+      "at": [10, 8],
+      "if": {
+        "four_done": true
+      }
+    },
+    {
+      "type": "farlight",
+      "at": [12, 8],
+      "if": {
+        "four_done": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [9, 15],
+      "to": {
+        "map": "ring_stones",
+        "at": [7, 9],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [8, 10],
+      "size": [3, 1],
+      "if": {
+        "four_met": false
+      },
+      "before": "rounds#four_before",
+      "after": "rounds#four_after",
+      "flag": "four_met",
+      "battle": {
+        "enemies": [
+          "four_wren",
+          "four_bram",
+          "four_sable",
+          "four_maeve"
+        ],
+        "backdrop": "night",
+        "music": "final",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNQQQQQQQQQQQQQNNN",
+    "NNNNNQQQQQQQQQNNNNN",
+    "NNNNNQQQQQQQQQNNNNN",
+    "NNNNNNNNQQQNNNNNNNN",
+    "NNNNNNNNQQQNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNN"
+  ]
+}

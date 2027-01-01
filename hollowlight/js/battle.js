@@ -27,7 +27,7 @@ function makeUnits(ids) {
     hero, slot: i, name: charOf(hero).name, sprite: charOf(hero).sprite, stats: hero.stats, status: {}, x: i % 2 ? 230 : 198 + i, y: 78 + i * 22, dx: 0, oy: 0,
     get hp() { return hero.hp; }, set hp(v) { hero.hp = v; }, get mp() { return hero.mp; }, set mp(v) { hero.mp = v; },
   })).filter(u => !B.party || B.party.includes(u.hero.id));
-  const seen = {}, spots = [[[84, 146]], [[50, 128], [120, 148]], [[36, 112], [140, 116], [88, 150]]][ids.length - 1];
+  const seen = {}, spots = [[[84, 146]], [[50, 128], [120, 148]], [[36, 112], [140, 116], [88, 150]], [[74, 116], [152, 118], [44, 152], [120, 152]]][ids.length - 1];
   B.enemies = ids.map((id, i) => {
     const def = db.enemies[id], n = seen[id] = (seen[id] || 0) + 1, many = ids.filter(j => j === id).length > 1;
     const k = B.power || 1, stats = k === 1 ? def.stats : Object.fromEntries(Object.entries(def.stats).map(([s, v]) => [s, 'hp str mag'.includes(s) ? Math.round(v * k) : v]));

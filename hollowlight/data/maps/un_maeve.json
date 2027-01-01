@@ -1,0 +1,91 @@
+{
+  "id": "un_maeve",
+  "name": "The Sky, Frozen",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#9098d0"
+    }
+  ],
+  "alone": "maeve",
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [4, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 16]
+    },
+    {
+      "type": "chest",
+      "at": [8, 9],
+      "item": "star_tonic",
+      "count": 3,
+      "flag": "chest_um0"
+    },
+    {
+      "type": "chest",
+      "at": [2, 13],
+      "item": "moon_oil",
+      "count": 3,
+      "flag": "chest_um1"
+    },
+    {
+      "type": "chest",
+      "at": [12, 8],
+      "item": "spark_dust",
+      "count": 5,
+      "flag": "chest_um2"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 2],
+      "to": {
+        "map": "ux_maeve",
+        "at": [7, 12],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [7, 16],
+      "to": {
+        "map": "star_cave",
+        "at": [9, 8],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [6, 14],
+      "size": [3, 1],
+      "dialogue": "rounds#un_in_m",
+      "if": {
+        "u_m_in": false
+      }
+    }
+  ],
+  "rows": [
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNNNQNNNNNNNNNN",
+    "NiiiiiiNiiiiiiN",
+    "NiiiiiiiiiiiiiN",
+    "NiiiiiiiiiiiiiN",
+    "NNiiiiiiiiNiiiN",
+    "NiiiiiiiiiiiiiN",
+    "NiiiiiNiiiiiiiN",
+    "NiiiiiiiiiiiiiN",
+    "NiiNiiiiiiiNiiN",
+    "NiiiiiiiiiiiiiN",
+    "NiNiiiiiiiiiiiN",
+    "NiiiiiiiiNiiNiN",
+    "NNNNNNQQQNNNNNN",
+    "NNNNNNQQQNNNNNN",
+    "NNNNNNQQQNNNNNN",
+    "NNNNNNNNNNNNNNN"
+  ]
+}

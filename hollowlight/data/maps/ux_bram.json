@@ -1,0 +1,92 @@
+{
+  "id": "ux_bram",
+  "name": "What Was Kept for Bram",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#585888"
+    }
+  ],
+  "lantern": 56,
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [4, 11],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "stairsup",
+      "at": [7, 13]
+    },
+    {
+      "type": "candles",
+      "at": [2, 3]
+    },
+    {
+      "type": "candles",
+      "at": [12, 3]
+    },
+    {
+      "type": "candles",
+      "at": [2, 10]
+    },
+    {
+      "type": "candles",
+      "at": [12, 10]
+    },
+    {
+      "type": "chest",
+      "at": [10, 12],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_ub"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 13],
+      "to": {
+        "map": "un_bram",
+        "at": [13, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [6, 8],
+      "size": [3, 1],
+      "if": {
+        "u_b_down": false
+      },
+      "before": "rounds#un_b_b",
+      "after": "rounds#un_a_b",
+      "flag": "u_b_down",
+      "battle": {
+        "enemies": [
+          "nob_bram"
+        ],
+        "backdrop": "night",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSSgggggggggSSS",
+    "SSSgggggggggSSS",
+    "SSSSSSgggSSSSSS",
+    "SSSSSSSSSSSSSSS"
+  ]
+}

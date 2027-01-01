@@ -5,9 +5,7 @@
   "save": true,
   "rest": true,
   "light": [
-    {
-      "ambient": "#a098a8"
-    }
+    {"ambient": "#a098a8"}
   ],
   "rows": [
     "OOOOOOOOOOOOOOOOOOOO",
@@ -27,211 +25,33 @@
     "OOOOOOOOaaaaOOOOOOOO"
   ],
   "props": [
-    {
-      "type": "lamp",
-      "at": [
-        9,
-        6
-      ]
-    },
-    {
-      "type": "savelamp",
-      "at": [
-        11,
-        8
-      ],
-      "dialogue": "signs#save"
-    },
-    {
-      "type": "sign",
-      "at": [
-        7,
-        10
-      ],
-      "dialogue": "unlit#town_sign"
-    },
-    {
-      "type": "camp",
-      "at": [
-        4,
-        3
-      ],
-      "dialogue": "unlit#tent"
-    },
-    {
-      "type": "rack",
-      "at": [
-        2,
-        3
-      ]
-    },
-    {
-      "type": "armor",
-      "at": [
-        6,
-        3
-      ]
-    },
-    {
-      "type": "anvil",
-      "at": [
-        3,
-        5
-      ]
-    },
-    {
-      "type": "camp",
-      "at": [
-        14,
-        3
-      ],
-      "dialogue": "unlit#tent"
-    },
-    {
-      "type": "potions",
-      "at": [
-        11,
-        2
-      ]
-    },
-    {
-      "type": "barrel",
-      "at": [
-        12,
-        4
-      ]
-    },
-    {
-      "type": "crate",
-      "at": [
-        16,
-        4
-      ]
-    },
-    {
-      "type": "camp",
-      "at": [
-        4,
-        8
-      ],
-      "dialogue": "unlit#tent"
-    },
-    {
-      "type": "orb",
-      "at": [
-        2,
-        8
-      ]
-    },
-    {
-      "type": "tomes",
-      "at": [
-        5,
-        10
-      ]
-    },
-    {
-      "type": "camp",
-      "at": [
-        15,
-        8
-      ],
-      "dialogue": "unlit#tent"
-    },
-    {
-      "type": "camp",
-      "at": [
-        17,
-        9
-      ],
-      "dialogue": "unlit#tent"
-    },
-    {
-      "type": "firewood",
-      "at": [
-        13,
-        9
-      ]
-    },
-    {
-      "type": "chest",
-      "at": [
-        3,
-        2
-      ],
-      "item": "goldherb",
-      "count": 5,
-      "flag": "chest_last_light"
-    }
+    {"type": "lamp", "at": [9, 6]},
+    {"type": "savelamp", "at": [11, 8], "dialogue": "signs#save"},
+    {"type": "sign", "at": [7, 10], "dialogue": "unlit#town_sign"},
+    {"type": "camp", "at": [4, 3], "dialogue": "unlit#tent"},
+    {"type": "rack", "at": [2, 3]},
+    {"type": "armor", "at": [6, 3]},
+    {"type": "anvil", "at": [3, 5]},
+    {"type": "camp", "at": [14, 3], "dialogue": "unlit#tent"},
+    {"type": "potions", "at": [11, 2]},
+    {"type": "barrel", "at": [12, 4]},
+    {"type": "crate", "at": [16, 4]},
+    {"type": "camp", "at": [4, 8], "dialogue": "unlit#tent"},
+    {"type": "orb", "at": [2, 8]},
+    {"type": "tomes", "at": [5, 10]},
+    {"type": "camp", "at": [15, 8], "dialogue": "unlit#tent"},
+    {"type": "camp", "at": [17, 9], "dialogue": "unlit#tent"},
+    {"type": "firewood", "at": [13, 9]},
+    {"type": "chest", "at": [3, 2], "item": "goldherb", "count": 5, "flag": "chest_last_light"}
   ],
   "npcs": [
-    {
-      "id": "last_smith",
-      "sprite": "bone_smith",
-      "at": [
-        4,
-        5
-      ],
-      "facing": "down",
-      "dialogue": "shops#last_gear"
-    },
-    {
-      "id": "last_grocer",
-      "sprite": "ash_grocer",
-      "at": [
-        13,
-        4
-      ],
-      "facing": "down",
-      "dialogue": "shops#last_item"
-    },
-    {
-      "id": "last_mage",
-      "sprite": "night_scholar",
-      "at": [
-        4,
-        9
-      ],
-      "facing": "right",
-      "dialogue": "shops#last_magic"
-    },
-    {
-      "id": "last_keeper",
-      "sprite": "fire_keeper",
-      "at": [
-        14,
-        9
-      ],
-      "facing": "down",
-      "dialogue": "shops#last_inn"
-    },
-    {
-      "id": "last_guide",
-      "sprite": "traveller",
-      "at": [
-        10,
-        10
-      ],
-      "facing": "down",
-      "dialogue": "unlit#guide"
-    }
+    {"id": "last_smith", "sprite": "bone_smith", "at": [4, 5], "facing": "down", "dialogue": "rounds#last_smith_in", "errand": ["un_blade", "un_rapier", "un_mace", "un_staff", "four"]},
+    {"id": "last_grocer", "sprite": "ash_grocer", "at": [13, 4], "facing": "down", "dialogue": "shops#last_item"},
+    {"id": "last_mage", "sprite": "night_scholar", "at": [4, 9], "facing": "right", "dialogue": "shops#last_magic"},
+    {"id": "last_keeper", "sprite": "fire_keeper", "at": [14, 9], "facing": "down", "dialogue": "shops#last_inn"},
+    {"id": "last_guide", "sprite": "traveller", "at": [10, 10], "facing": "down", "dialogue": "unlit#guide"}
   ],
   "triggers": [
-    {
-      "kind": "edge",
-      "at": [
-        8,
-        14
-      ],
-      "size": [
-        4,
-        1
-      ],
-      "to": {
-        "map": "world",
-        "at": [261, 283],
-        "facing": "down"
-      }
-    }
+    {"kind": "edge", "at": [8, 14], "size": [4, 1], "to": {"map": "world", "at": [261, 283], "facing": "down"}}
   ]
 }

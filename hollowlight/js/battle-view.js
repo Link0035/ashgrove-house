@@ -56,9 +56,9 @@ function drawHero(c, u, ending) {
 function drawStatuses(c, u, x, y) {
   let i = 0; for (const [k, col] of [['poison', '#c060f0'], ['guard', '#80b0f8'], ['cover', '#f8d860'], ['oath', '#f8f0b0']]) if (u.status[k]) { c.fillStyle = '#181828'; c.fillRect(x + i * 6, y, 5, 5); c.fillStyle = col; c.fillRect(x + i * 6 + 1, y + 1, 3, 3); i++; }
 }
-function drawIntent(c, e) {
+function drawIntent(c, e, crowd) {
   const who = { enemies: ' > All', self: '' }[e.act.target] ?? ` > ${e.aim?.name}`, label = e.act.name + who, w = textWidth(label) + 8;
-  const top = e.y - monsterCanvas(look(e)).height - 12, x = Math.max(2, Math.min(178 - w, e.x - w / 2 | 0)), y = Math.max(STRIP + 3, top);
+  const top = e.y - monsterCanvas(look(e)).height - 12, side = crowd && e.x > 98, x = crowd ? (side ? Math.max(92, 186 - w) : 2) : Math.max(2, Math.min(178 - w, e.x - w / 2 | 0)), y = (crowd && e.y > 130 ? e.y - 40 : Math.max(STRIP + 3, top)) + (side ? 11 : 0);
   c.fillStyle = 'rgba(24,16,48,.82)'; c.fillRect(x, y, w, 11); text(c, label, x + 4, y + 2, '#d8b8f8');
 }
 
@@ -106,12 +106,12 @@ export function drawBattle(c, B, { passive }) {
   c.restore();
   for (const e of B.enemies) if (e.hp > 0) {
     drawStatuses(c, e, e.x - 8, e.y);
-    if (e.def.boss && !B.hold && !e.phase?.mend) gauge(c, e.x - 45, PANEL - 6, 90, e.hp / e.def.stats.hp, COL.bad);
+    if (e.def.boss && !B.hold && !e.phase?.mend) B.enemies.length > 3 ? gauge(c, 4 + B.enemies.filter(o => o.x < e.x).length * 48, PANEL - 6, 42, e.hp / e.def.stats.hp, COL.bad) : gauge(c, e.x - 45, PANEL - 6, 90, e.hp / e.def.stats.hp, COL.bad);
   }
   const count = B.hold ? `${B.hold.label} ${B.hold.done}/${B.hold.turns}` : B.doom && `${B.doom.label} ${B.doom.left}`;
   if (count && !B.ending) { const w = textWidth(count) + 8; c.fillStyle = 'rgba(24,16,48,.86)'; c.fillRect(134, PANEL - 13, w, 11); text(c, count, 138, PANEL - 11, B.doom?.left <= 3 ? COL.bad : COL.gold); }
   const described = B.menu?.list.items[B.menu.list.i]?.desc;   // a description banner needs that space
-  if (!B.message && !B.fx && !B.ending && !described && !B.menu?.root && !B.targets && B.foresight) for (const e of B.enemies) if (e.hp > 0 && e.act) drawIntent(c, e);
+  if (!B.message && !B.fx && !B.ending && !described && !B.menu?.root && !B.targets && B.foresight) for (const e of B.enemies) if (e.hp > 0 && e.act) drawIntent(c, e, B.enemies.length > 3);
   if (B.targets && (B.targets.length === 1 || blink(3))) for (const t of B.targets) hand(c, t.x - (t.hero ? 34 : t.def.boss ? 56 : 34) + blink(4), t.y - (t.hero ? 16 : 32));
   for (const p of B.pops) if (p.t >= 0) text(c, p.s, p.x, p.y - Math.min(12, p.t * 1.5) + Math.max(0, p.t - 8) * .1, p.color, 'center');
   if (B.active && !B.ending) drawOrder(c, B);
