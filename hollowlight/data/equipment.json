@@ -781,5 +781,12 @@
   "golden_feather": {"name": "Golden Feather", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 12, "spd": 3}, "unique": true, "desc": "Biscuit will want it back. Biscuit can want."},
   "moth_veil": {"name": "Moth Veil", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 4, "res": 7, "mp": 5}, "unique": true, "desc": "It settles on your shoulders by itself."},
   "brass_spindle": {"name": "Brass Spindle", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 8, "mp": 14}, "unique": true, "desc": "Turns a quarter at a time, the way a clock goes."},
-  "keepers_coat": {"name": "Keeper's Coat", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 8, "res": 5, "hp": 10}, "unique": true, "desc": "Dry at last."}
+  "keepers_coat": {"name": "Keeper's Coat", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 8, "res": 5, "hp": 10}, "unique": true, "desc": "Dry at last."},
+  "founders_ladle": {"name": "Founder's Ladle", "slot": "weapon", "for": ["bram"], "stats": {"str": 11, "mag": 3}, "unique": true, "desc": "Still warm. It is best not to ask it for soup."},
+  "bellmetal_mail": {"name": "Bell-Metal Mail", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 11, "res": 5}, "unique": true, "desc": "Rings very slightly when you are lying."},
+  "quiet_bell": {"name": "Quiet Bell", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"res": 4, "spd": 3}, "unique": true, "desc": "Number 213. Nearly!"},
+  "red_pencil": {"name": "Red Pencil", "slot": "weapon", "for": ["sable"], "stats": {"str": 10, "mag": 10, "spd": 1}, "unique": true, "desc": "Mightier than the sword, and a good deal sharper."},
+  "two_toned_gloves": {"name": "Two-Toned Gloves", "slot": "accessory", "for": ["sable"], "stats": {"mag": 5, "mp": 10}, "unique": true, "desc": "One black, one white. They were always a pair."},
+  "exam_gown": {"name": "Examination Gown", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 8, "res": 11, "mp": 6}, "unique": true, "desc": "It has deep pockets, for no reason at all."},
+  "reflected_sabre": {"name": "Reflected Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 15, "spd": 3}, "unique": true, "desc": "It is engraved \"nerW\". Hold it up to a mirror."}
 }

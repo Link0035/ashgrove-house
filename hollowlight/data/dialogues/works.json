@@ -1,0 +1,770 @@
+{
+  "id": "works",
+  "start": [
+    {
+      "goto": "start"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "text": [
+        "Nobody answers."
+      ]
+    },
+    "leave": {
+      "text": [
+        "They leave it alone."
+      ]
+    },
+    "belt_sign": {
+      "text": [
+        "BELT HALL. Step on, and the belt does the rest. It is no use arguing with a belt.",
+        "Each lever turns half of them round. To cast a gate key: copper, tin, and a wax pattern. Bring all three to the crucible."
+      ]
+    },
+    "sort_sign": {
+      "text": [
+        "SORTING FLOOR. Three levers. The last man to sort this floor out was called Arthur. He is still on it somewhere."
+      ]
+    },
+    "gate": {
+      "text": [
+        "A grate across the stairs, with a keyhole in it the size of a fist. There is no key. There is a notice: \"MAKE ONE.\""
+      ]
+    },
+    "copper": {
+      "text": [
+        "Bars of copper, still warm after all this time. Bram takes one, and pretends that it is not heavy."
+      ],
+      "set": {
+        "fy_copper": true
+      },
+      "sfx": "chest"
+    },
+    "tin": {
+      "text": [
+        "Bars of tin. They creak when they are bent. It sounds a little like crying."
+      ],
+      "set": {
+        "fy_tin": true
+      },
+      "sfx": "chest"
+    },
+    "wax": {
+      "text": [
+        "A key made out of wax, as long as an arm. Somebody has pressed a thumb into the handle, very lightly, as if to say goodbye."
+      ],
+      "set": {
+        "fy_wax": true
+      },
+      "sfx": "chest"
+    },
+    "cast": {
+      "branch": [
+        {
+          "if": {
+            "fy_key": true
+          },
+          "goto": "cast_done"
+        },
+        {
+          "if": {
+            "fy_copper": true,
+            "fy_tin": true,
+            "fy_wax": true
+          },
+          "goto": "cast_now"
+        },
+        {
+          "goto": "cast_no"
+        }
+      ]
+    },
+    "cast_no": {
+      "branch": [
+        {
+          "if": {
+            "fy_copper": false
+          },
+          "goto": "no_copper"
+        },
+        {
+          "if": {
+            "fy_tin": false
+          },
+          "goto": "no_tin"
+        },
+        {
+          "goto": "no_wax"
+        }
+      ]
+    },
+    "no_copper": {
+      "text": [
+        "The crucible is hot, and it is hungry. There is no copper in it yet."
+      ]
+    },
+    "no_tin": {
+      "text": [
+        "The crucible is hot, and it is hungry. It still wants tin."
+      ]
+    },
+    "no_wax": {
+      "text": [
+        "The metal is all here, but there is no shape to pour it into. It wants a pattern."
+      ]
+    },
+    "cast_now": {
+      "text": [
+        "The copper goes in, and then the tin. Maeve packs the wax in sand, and reads the next bit out of her book before anybody has asked.",
+        "The wax runs out. The bronze runs in. Sable blows on it, which is not in the book."
+      ],
+      "sfx": "fire",
+      "goto": "cast_2"
+    },
+    "cast_2": {
+      "text": [
+        "One gate key, as long as an arm. There is a thumbprint in the handle, in bronze now. The grate swings open."
+      ],
+      "sfx": "door",
+      "set": {
+        "fy_key": true
+      }
+    },
+    "cast_done": {
+      "text": [
+        "The crucible has gone quiet. There is a thin gold line around the lip of it."
+      ]
+    },
+    "mould": {
+      "text": [
+        "Half a mould for a bell. The maker pressed a face into the clay, so that the bell would have a voice.",
+        "It is a different face on every one. None of them look as if they were asked."
+      ]
+    },
+    "founder_book": {
+      "text": [
+        "A casting book. \"Bell 211: flat. Bell 212: flat. Bell 213: nearly! Wants a little more metal.\"",
+        "\"Bell 214: no more metal to be had. Have had an idea.\""
+      ]
+    },
+    "found_before": {
+      "text": [
+        "Something is hanging over the pit from two chains. It is a bell. It is also, from the shoulders up, a man.",
+        "Gold runs down from under his hair, and he is smiling. He has been waiting to play it to somebody.",
+        "He swings himself back."
+      ]
+    },
+    "found_after": {
+      "text": [
+        "The crack goes all the way round. For one moment the bell rings true, and it is the most beautiful sound that any of them has ever heard.",
+        "Then it is only metal, cooling on a floor."
+      ],
+      "goto": "found_2"
+    },
+    "found_2": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "He got it. He did get it, in the end."
+      ],
+      "goto": "found_3"
+    },
+    "found_3": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "Nobody speaks until we are on the stairs, please."
+      ]
+    },
+    "hoist": {
+      "text": [
+        "A coal hoist, big enough for four if nobody minds elbows. It goes all the way to the front door."
+      ],
+      "choices": [
+        {
+          "text": "Ride it up.",
+          "goto": "hoist_up"
+        },
+        {
+          "text": "Not yet.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "hoist_up": {
+      "text": [
+        "Somebody minds elbows."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "foundry_1",
+        "at": [
+          8,
+          10
+        ],
+        "facing": "down"
+      }
+    },
+    "exam_sign": {
+      "text": [
+        "CANDIDATES: before the court will hear you, you must pass. Everything you need to know is on the shelves. Nobody ever looks.",
+        "A wrong answer takes you back to this door. There is no limit to the number of wrong answers."
+      ]
+    },
+    "shut": {
+      "text": [
+        "A grate. It will open for the right answer, and it does not accept bribes. Sable has checked."
+      ]
+    },
+    "passed": {
+      "text": [
+        "The lectern is satisfied. It has stamped itself."
+      ]
+    },
+    "wrong": {
+      "text": [
+        "\"INCORRECT\", says the lectern, with some pleasure. A bell rings, and the floor turns over like a page."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "cn_rooms",
+        "at": [
+          3,
+          12
+        ],
+        "facing": "up"
+      }
+    },
+    "book1": {
+      "text": [
+        "\"The Two Founders.\" Ona and Ilva were sisters. Ona struck the first lamp, and it went out at once. Ona struck it again, and Ilva put her hands around it.",
+        "\"The schools have argued ever since over which of them lit it. Nobody has thought to ask the lamp.\""
+      ]
+    },
+    "book_x": {
+      "text": [
+        "\"Ona: A Life.\" Written by the Black School. It says that Ona lit the lamp alone. Somebody has drawn a moustache on her."
+      ]
+    },
+    "book2": {
+      "text": [
+        "\"Rules of Examination. ONE: no talking. TWO: this rule has been withdrawn. THREE: no asking what happened to rule two.\""
+      ]
+    },
+    "book_y": {
+      "text": [
+        "\"Rules of Examination, Second Edition.\" All of the pages are blank but one. \"See First Edition.\""
+      ]
+    },
+    "book3": {
+      "text": [
+        "The pass list. Two hundred years of names, and a red line through every one of them. One name has no line.",
+        "It says \"Sable\", and then, in different ink: \"Passed. Expelled the same afternoon. Kindly do not mention this.\""
+      ]
+    },
+    "book_z": {
+      "text": [
+        "\"Provost Hale: My Student Years.\" There is a chapter called \"Why I Never Sat the Examination\"."
+      ]
+    },
+    "q1": {
+      "branch": [
+        {
+          "if": {
+            "ex_1": true
+          },
+          "goto": "passed"
+        },
+        {
+          "goto": "q1_ask"
+        }
+      ]
+    },
+    "q1_ask": {
+      "text": [
+        "The lectern clears its throat. \"QUESTION ONE. Who lit the first lamp?\""
+      ],
+      "choices": [
+        {
+          "text": "Ona.",
+          "goto": "wrong"
+        },
+        {
+          "text": "Ilva.",
+          "goto": "wrong"
+        },
+        {
+          "text": "Both of them.",
+          "goto": "q1_ok"
+        },
+        {
+          "text": "We will look it up.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "q1_ok": {
+      "text": [
+        "The lectern is silent for a long time. \"THAT\", it says at last, \"IS NOT THE ANSWER I WAS GIVEN. But I have always wondered.\""
+      ],
+      "sfx": "door",
+      "set": {
+        "ex_1": true
+      }
+    },
+    "q2": {
+      "branch": [
+        {
+          "if": {
+            "ex_2": true
+          },
+          "goto": "passed"
+        },
+        {
+          "goto": "q2_ask"
+        }
+      ]
+    },
+    "q2_ask": {
+      "text": [
+        "\"QUESTION TWO. How many rules of examination are there?\""
+      ],
+      "choices": [
+        {
+          "text": "Three.",
+          "goto": "wrong"
+        },
+        {
+          "text": "Two.",
+          "goto": "q2_ok"
+        },
+        {
+          "text": "What happened to rule two?",
+          "goto": "wrong"
+        },
+        {
+          "text": "We will look it up.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "q2_ok": {
+      "text": [
+        "\"CORRECT. One and three. Well done for not asking.\""
+      ],
+      "sfx": "door",
+      "set": {
+        "ex_2": true
+      }
+    },
+    "q3": {
+      "branch": [
+        {
+          "if": {
+            "ex_3": true
+          },
+          "goto": "passed"
+        },
+        {
+          "goto": "q3_ask"
+        }
+      ]
+    },
+    "q3_ask": {
+      "text": [
+        "\"QUESTION THREE. Who is the only pupil ever to pass this examination?\""
+      ],
+      "choices": [
+        {
+          "text": "Nobody.",
+          "goto": "wrong"
+        },
+        {
+          "text": "Provost Hale.",
+          "goto": "wrong"
+        },
+        {
+          "text": "Sable.",
+          "goto": "q3_ok"
+        },
+        {
+          "text": "We will look it up.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "q3_ok": {
+      "text": [
+        "\"CORRECT.\" And then, much more quietly: \"Hello, Sable. You have got taller.\""
+      ],
+      "sfx": "door",
+      "set": {
+        "ex_3": true
+      },
+      "goto": "q3_2"
+    },
+    "q3_2": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "I have got older. It looks the same from down there."
+      ]
+    },
+    "seals": {
+      "text": [
+        "A grate. Over it there are two figures in silver, each one standing on a seal, each one looking at the other.",
+        "There is a seal on this side of the glass. There is one on the other side too, and only your reflection is over there."
+      ]
+    },
+    "nobody": {
+      "text": [
+        "THE THIRD GLASS. For candidates of unusual patience. Nobody has ever passed. Prizes are kept upstairs, and dusted weekly."
+      ]
+    },
+    "prize": {
+      "text": [
+        "\"FIRST PRIZE, for whoever it turns out to be.\" The label is very old. Somebody has dusted it this morning."
+      ]
+    },
+    "register": {
+      "text": [
+        "A register. Today's page is already filled in. \"Present: one fighter. One mage. One paladin. One sage.\"",
+        "\"Talking: all of them.\""
+      ]
+    },
+    "inv_before": {
+      "text": [
+        "There is a desk at the end of the shelves, and something is rising up from behind it, and it goes on rising.",
+        "It lifts one long finger to where its mouth is sewn shut. All over its gown, one after the other, eyes are opening."
+      ]
+    },
+    "inv_after": {
+      "text": [
+        "It looks at the clock in its left eye, and then at the clock in its right. For the first time in two hundred years, they agree.",
+        "It writes a mark on a slip of paper, folds it up small, and puts it in Sable's hand. Then there is only a gown on the back of a chair."
+      ],
+      "goto": "inv_2"
+    },
+    "inv_2": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": [
+        "What did you get?"
+      ],
+      "goto": "inv_3"
+    },
+    "inv_3": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "\"Could do better.\" ...I am going to have it framed."
+      ]
+    },
+    "fb_la": {
+      "branch": [
+        {
+          "if": {
+            "fb_a": true
+          },
+          "goto": "fb_a_un"
+        },
+        {
+          "goto": "fb_a_go"
+        }
+      ]
+    },
+    "fb_a_go": {
+      "text": [
+        "A lever marked A."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "fb_a_1"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fb_a_un": {
+      "text": [
+        "The lever marked A is down."
+      ],
+      "choices": [
+        {
+          "text": "Push it back up.",
+          "goto": "fb_a_0"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fb_a_1": {
+      "text": [
+        "Everything stops, and thinks about it. Half of the belts begin to run the other way."
+      ],
+      "sfx": "door",
+      "set": {
+        "fb_a": true
+      }
+    },
+    "fb_a_0": {
+      "text": [
+        "The belts stop, and then run back the way they did before."
+      ],
+      "sfx": "door",
+      "set": {
+        "fb_a": false
+      }
+    },
+    "fb_lb": {
+      "branch": [
+        {
+          "if": {
+            "fb_b": true
+          },
+          "goto": "fb_b_un"
+        },
+        {
+          "goto": "fb_b_go"
+        }
+      ]
+    },
+    "fb_b_go": {
+      "text": [
+        "A lever marked B."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "fb_b_1"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fb_b_un": {
+      "text": [
+        "The lever marked B is down."
+      ],
+      "choices": [
+        {
+          "text": "Push it back up.",
+          "goto": "fb_b_0"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fb_b_1": {
+      "text": [
+        "Everything stops, and thinks about it. Half of the belts begin to run the other way."
+      ],
+      "sfx": "door",
+      "set": {
+        "fb_b": true
+      }
+    },
+    "fb_b_0": {
+      "text": [
+        "The belts stop, and then run back the way they did before."
+      ],
+      "sfx": "door",
+      "set": {
+        "fb_b": false
+      }
+    },
+    "fs_la": {
+      "branch": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "goto": "fs_a_un"
+        },
+        {
+          "goto": "fs_a_go"
+        }
+      ]
+    },
+    "fs_a_go": {
+      "text": [
+        "A lever marked A."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "fs_a_1"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fs_a_un": {
+      "text": [
+        "The lever marked A is down."
+      ],
+      "choices": [
+        {
+          "text": "Push it back up.",
+          "goto": "fs_a_0"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fs_a_1": {
+      "text": [
+        "Everything stops, and thinks about it. Half of the belts begin to run the other way."
+      ],
+      "sfx": "door",
+      "set": {
+        "fs_a": true
+      }
+    },
+    "fs_a_0": {
+      "text": [
+        "The belts stop, and then run back the way they did before."
+      ],
+      "sfx": "door",
+      "set": {
+        "fs_a": false
+      }
+    },
+    "fs_lb": {
+      "branch": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "goto": "fs_b_un"
+        },
+        {
+          "goto": "fs_b_go"
+        }
+      ]
+    },
+    "fs_b_go": {
+      "text": [
+        "A lever marked B."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "fs_b_1"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fs_b_un": {
+      "text": [
+        "The lever marked B is down."
+      ],
+      "choices": [
+        {
+          "text": "Push it back up.",
+          "goto": "fs_b_0"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fs_b_1": {
+      "text": [
+        "Everything stops, and thinks about it. Half of the belts begin to run the other way."
+      ],
+      "sfx": "door",
+      "set": {
+        "fs_b": true
+      }
+    },
+    "fs_b_0": {
+      "text": [
+        "The belts stop, and then run back the way they did before."
+      ],
+      "sfx": "door",
+      "set": {
+        "fs_b": false
+      }
+    },
+    "fs_lc": {
+      "branch": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "goto": "fs_c_un"
+        },
+        {
+          "goto": "fs_c_go"
+        }
+      ]
+    },
+    "fs_c_go": {
+      "text": [
+        "A lever marked C."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "fs_c_1"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fs_c_un": {
+      "text": [
+        "The lever marked C is down."
+      ],
+      "choices": [
+        {
+          "text": "Push it back up.",
+          "goto": "fs_c_0"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "fs_c_1": {
+      "text": [
+        "Everything stops, and thinks about it. Half of the belts begin to run the other way."
+      ],
+      "sfx": "door",
+      "set": {
+        "fs_c": true
+      }
+    },
+    "fs_c_0": {
+      "text": [
+        "The belts stop, and then run back the way they did before."
+      ],
+      "sfx": "door",
+      "set": {
+        "fs_c": false
+      }
+    }
+  }
+}

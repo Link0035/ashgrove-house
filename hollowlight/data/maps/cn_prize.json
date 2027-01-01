@@ -1,0 +1,75 @@
+{
+  "id": "cn_prize",
+  "name": "The Prize Cupboard",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#a8a0c8"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [5, 8]
+    },
+    {
+      "type": "chest",
+      "at": [4, 4],
+      "item": "reflected_sabre",
+      "count": 1,
+      "flag": "chest_cp1"
+    },
+    {
+      "type": "chest",
+      "at": [6, 4],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_cp2"
+    },
+    {
+      "type": "tallmirror",
+      "at": [2, 3]
+    },
+    {
+      "type": "tallmirror",
+      "at": [8, 3]
+    },
+    {
+      "type": "candles",
+      "at": [2, 6]
+    },
+    {
+      "type": "candles",
+      "at": [8, 6]
+    },
+    {
+      "type": "sign",
+      "at": [7, 6],
+      "dialogue": "works#prize"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [5, 8],
+      "to": {
+        "map": "cn_mirror_3",
+        "at": [2, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSS",
+    "SSSSSSSSSSS",
+    "SSSSSSSSSSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSgggggggSS",
+    "SSSSSgSSSSS",
+    "SSSSSSSSSSS"
+  ]
+}

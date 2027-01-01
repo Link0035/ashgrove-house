@@ -1,0 +1,194 @@
+{
+  "id": "cn_mirror_1",
+  "name": "The Hall of Second Looks",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#6c70a8"
+    }
+  ],
+  "lantern": 64,
+  "twin": {
+    "at": [12, 11],
+    "axis": "x",
+    "flag": "mr_1",
+    "seals": [
+      [5, 6],
+      [14, 7]
+    ]
+  },
+  "props": [
+    {
+      "type": "desk",
+      "at": [5, 3]
+    },
+    {
+      "type": "desk",
+      "at": [3, 6]
+    },
+    {
+      "type": "desk",
+      "at": [2, 7]
+    },
+    {
+      "type": "desk",
+      "at": [5, 7]
+    },
+    {
+      "type": "desk",
+      "at": [6, 8]
+    },
+    {
+      "type": "desk",
+      "at": [1, 9]
+    },
+    {
+      "type": "desk",
+      "at": [2, 9]
+    },
+    {
+      "type": "desk",
+      "at": [4, 9]
+    },
+    {
+      "type": "desk",
+      "at": [7, 9]
+    },
+    {
+      "type": "desk",
+      "at": [1, 10]
+    },
+    {
+      "type": "desk",
+      "at": [4, 10]
+    },
+    {
+      "type": "desk",
+      "at": [5, 10]
+    },
+    {
+      "type": "desk",
+      "at": [2, 11]
+    },
+    {
+      "type": "desk",
+      "at": [11, 3]
+    },
+    {
+      "type": "desk",
+      "at": [12, 3]
+    },
+    {
+      "type": "desk",
+      "at": [14, 3]
+    },
+    {
+      "type": "desk",
+      "at": [10, 5]
+    },
+    {
+      "type": "desk",
+      "at": [9, 6]
+    },
+    {
+      "type": "desk",
+      "at": [15, 6]
+    },
+    {
+      "type": "desk",
+      "at": [13, 9]
+    },
+    {
+      "type": "desk",
+      "at": [12, 10]
+    },
+    {
+      "type": "desk",
+      "at": [9, 11]
+    },
+    {
+      "type": "desk",
+      "at": [11, 11]
+    },
+    {
+      "type": "tallmirror",
+      "at": [8, 3]
+    },
+    {
+      "type": "tallmirror",
+      "at": [8, 5]
+    },
+    {
+      "type": "tallmirror",
+      "at": [8, 7]
+    },
+    {
+      "type": "tallmirror",
+      "at": [8, 9]
+    },
+    {
+      "type": "tallmirror",
+      "at": [8, 11]
+    },
+    {
+      "type": "seal",
+      "at": [5, 6]
+    },
+    {
+      "type": "seal",
+      "at": [14, 7]
+    },
+    {
+      "type": "grate",
+      "at": [4, 2],
+      "dialogue": "works#seals",
+      "if": {
+        "mr_1": false
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [4, 1]
+    },
+    {
+      "type": "stairsdown",
+      "at": [4, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 1],
+      "to": {
+        "map": "cn_mirror_2",
+        "at": [4, 11],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [4, 12],
+      "to": {
+        "map": "cn_rooms",
+        "at": [28, 12],
+        "facing": "up"
+      }
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSgSSSSSSSSSSSS",
+    "SSSSgSSSSSSSSSSSS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SgggggggSgggggggS",
+    "SSSSgSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS"
+  ]
+}

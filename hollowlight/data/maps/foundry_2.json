@@ -21,6 +21,7 @@
     "##################"
   ],
   "props": [
+    {"type": "cart", "at": [3, 7], "dialogue": "works#hoist", "if": {"golem_down": true}},
     {"type": "savelamp", "at": [11, 7], "dialogue": "signs#save"},
     {"type": "stairsup", "at": [14, 12]},
     {"type": "furnace", "at": [7, 2], "if": {"golem_down": false}},
@@ -29,7 +30,7 @@
     {"type": "spring", "at": [8, 8], "dialogue": "signs#spring"}
   ],
   "triggers": [
-    {"kind": "stairs", "at": [14, 12], "to": {"map": "foundry_1", "at": [3, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [14, 12], "to": {"map": "fy_moulds", "at": [13, 3], "facing": "down"}},
     {
       "kind": "battle",
       "at": [8, 5],

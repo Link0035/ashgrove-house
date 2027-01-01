@@ -75,6 +75,17 @@ async function player(browser, name) {
 const calm = async (g, ...weak) => { await g.start(); await g.idle(); await g.p.evaluate(w => { Math.random = () => .99; for (const n of w) Object.assign(hollowlight.db.enemies[n].stats, { hp: 5, str: 1, mag: 1 }); }, weak); };
 const user = g => async (key, ...picks) => { await g.tap(key); await g.tap('z'); await g.talkTo('OVERWORLD', ...picks); };
 const boss = async g => { while (await g.state() === 'DIALOGUE') await g.tap('z'); await g.fight(); if (await g.state() === 'DIALOGUE') await g.talk(); };
+/** One step at a time, as U, D, L and R. */
+const steps = async (g, path) => { for (const c of path) { const key = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }[c], { x, y } = await g.at(); await g.p.keyboard.down(key); await g.p.waitForFunction(([x, y]) => { const s = hollowlight.overworld.peek(); return s.x !== x || s.y !== y; }, [x, y]); await g.p.keyboard.up(key); await g.p.waitForFunction(() => !hollowlight.overworld.peek().moving); } };
+/** Through the belt halls: "9r" rides right into room 9, "pull" works the lever in this room. Rooms are 5 by 4, in rows of four. */
+const ride = async (g, plan) => {
+  for (const s of plan.split(' ')) {
+    const { x, y } = await g.at(), rx = 1 + 8 * ((x - 1) >> 3), ry = 2 + 7 * Math.floor((y - 2) / 7);
+    if (s === 'pull') { await g.walk(rx + 3, ry + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talkTo('OVERWORLD', (await g.flags())[await g.p.evaluate(([a, b]) => { const h = hollowlight, p = h.db.maps[h.overworld.peek().map].props.find(p => p.type === 'lever' && p.at[0] === a && p.at[1] === b); return Object.keys(p.state[0].if)[0]; }, [rx + 3, ry])] ? 'Push it back up.' : 'Pull it.'); continue; }
+    const n = parseInt(s), d = s.slice(-1), tx = 1 + 8 * (n % 4), ty = 2 + 7 * (n >> 2), [fx, fy, key] = { r: [rx + 4, ry + 1, 'ArrowRight'], l: [rx, ry + 1, 'ArrowLeft'], d: [rx + 2, ry + 3, 'ArrowDown'], u: [rx + 2, ry, 'ArrowUp'] }[d];
+    await g.walk(fx, fy); await g.p.keyboard.down(key); await g.p.waitForFunction(([x, y]) => { const s = hollowlight.overworld.peek(); return s.x >= x && s.x < x + 5 && s.y >= y && s.y < y + 4; }, [tx, ty]); await g.p.keyboard.up(key); await g.p.waitForFunction(() => !hollowlight.overworld.peek().moving);
+  }
+};
 
 const SCENARIOS = {
   async 'collision, doors and signs'(g) {
@@ -217,7 +228,8 @@ const SCENARIOS = {
     await g.place('world', await g.spot('conclave')); await g.walk(...await g.spot('conclave', 0, 0)); assert.equal((await g.at()).map, 'conclave_hall');
     await g.walk(8, 2); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert.equal((await g.at()).map, 'conclave_hall', 'the court opened too early');
     await g.place('conclave_hall', [2, 4], 'up'); await g.tap('z'); await g.talk('Cast Fire on it.'); assert(!(await g.flags()).seal_black); await g.tap('z'); await g.talk('Cast Mend on it.');
-    await g.place('conclave_hall', [14, 4], 'up'); await g.tap('z'); await g.talk('Cast Fire on it.'); await g.shot('conclave'); await g.place('conclave_hall', [8, 2], 'up'); await g.tap('z'); await g.talk(); await g.idle(); assert.equal((await g.at()).map, 'conclave_court');
+    await g.place('conclave_hall', [14, 4], 'up'); await g.tap('z'); await g.talk('Cast Fire on it.'); await g.shot('conclave'); await g.place('conclave_hall', [8, 2], 'up'); await g.tap('z'); await g.talk(); await g.idle(); assert.equal((await g.at()).map, 'cn_rooms', 'the examination comes before the court');
+    await g.p.evaluate(() => { hollowlight.party.game.flags.invigilator_down = true; }); await g.place('conclave_hall', [8, 2], 'up'); await g.tap('z'); await g.talk('To the court.'); await g.idle(); assert.equal((await g.at()).map, 'conclave_court');
     await g.walk(7, 7, async () => await g.state() !== 'OVERWORLD'); await g.p.evaluate(() => { const s = hollowlight.db.enemies.examiner.stats; s.str = s.mag = 1; }); await g.talkTo('BATTLE', '"Busy."');
     const hit = async () => { await g.turnOf('Sable'); const a = (await g.p.evaluate(() => hollowlight.battle.peek().enemies))[0]; await g.choose('Attack'); await g.choose('The Examiner'); await g.p.waitForFunction(x => hollowlight.battle.peek().enemies[0] < x, a); return a - (await g.p.evaluate(() => hollowlight.battle.peek().enemies))[0]; };
     const first = await hit(), second = await hit(); assert(second < first * .4, `a repeated action should be expected: ${first}, ${second}`);
@@ -445,6 +457,32 @@ const SCENARIOS = {
     await calm(g, 'oldkeeper'); await g.place('light_bell', [8, 8], 'up'); await g.walk(8, 6); await boss(g); assert((await g.flags()).oldkeeper_down); await g.walk(14, 2); assert.equal((await g.at()).map, 'light_3');
     await g.p.evaluate(() => { hollowlight.party.game.flags.angler_down = true; }); await g.place('light_bell', [8, 10], 'down'); await g.walk(8, 12); assert.equal((await g.at()).map, 'light_1');
   },
+  async 'older dungeons: belts, and a key to cast'(g) {
+    await calm(g); const use = user(g); await g.place('fy_belts', [2, 18], 'up'); await g.walk(2, 17); await use('ArrowUp'); assert(!(await g.flags()).fy_key);
+    await ride(g, '9r pull 5u 1u 0l 4d pull 5r 6r 2u 3r 7d 11d 10l'); await g.walk(21, 17); await use('ArrowUp'); await g.shot('belts');
+    await ride(g, '11r'); await g.walk(29, 18); await use('ArrowDown'); await ride(g, '10l 6u 2u 3r 7d'); await g.walk(29, 10); await use('ArrowUp'); await ride(g, '6l 2u 1l 0l 4d pull 8d');
+    await g.walk(2, 17); await use('ArrowUp'); assert((await g.flags()).fy_key); await g.walk(5, 21); assert.equal((await g.at()).map, 'fy_sort');
+  },
+  async 'older dungeons: three levers and the founder'(g) {
+    await calm(g, 'founder'); const use = user(g); await g.place('fy_sort', [2, 18], 'up'); await ride(g, '4u 5r pull 6r 7r 11d 10l pull 6u 2u 1l 5d pull 4l 8d 9r 10r 11r 7u 3u'); await g.walk(29, 2); assert.equal((await g.at()).map, 'fy_moulds');
+    await g.walk(13, 8); await boss(g); assert((await g.flags()).founder_down); await g.walk(13, 2); assert.equal((await g.at()).map, 'foundry_2');
+    await g.p.evaluate(() => { hollowlight.party.game.flags.golem_down = true; }); await g.place('foundry_2', [4, 7], 'left'); await use('ArrowLeft', 'Ride it up.'); await g.idle(); assert.equal((await g.at()).map, 'foundry_1');
+  },
+  async 'older dungeons: the examination'(g) {
+    await calm(g); const use = user(g); await g.place('cn_rooms', [10, 7], 'right'); assert.equal(await g.p.evaluate(() => hollowlight.overworld.canEnter(11, 7)), false);
+    await g.walk(10, 6); await use('ArrowUp', 'Ona.'); await g.idle(); assert.deepEqual([(await g.at()).x, (await g.at()).y], [3, 12], 'a wrong answer leads back to the door');
+    await g.walk(10, 6); await use('ArrowUp', 'Both of them.'); await g.walk(21, 6); await use('ArrowUp', 'Two.'); await g.shot('exam'); await g.walk(26, 11); await use('ArrowDown', 'Sable.'); await g.walk(28, 14); assert.equal((await g.at()).map, 'cn_mirror_1');
+  },
+  async 'older dungeons: the mirror halls'(g) {
+    await calm(g); await g.place('cn_mirror_1', [4, 11], 'up'); await steps(g, 'L'); assert.deepEqual((await g.at()).twin, [13, 11], 'the reflection goes the other way'); await g.place('cn_mirror_1', [4, 11], 'up');
+    await steps(g, 'RRURLULULUUR'); assert((await g.flags()).mr_1, 'both seals'); await g.walk(4, 1); assert.equal((await g.at()).map, 'cn_mirror_2');
+    await steps(g, 'LLLUURLUURURDLLDDDUR'); await g.shot('mirror'); assert((await g.flags()).mr_2); await g.walk(1, 1); assert.equal((await g.at()).map, 'cn_stacks');
+  },
+  async 'older dungeons: the third glass and the invigilator'(g) {
+    await calm(g, 'invigilator'); await g.place('cn_stacks', [24, 5], 'up'); await g.walk(24, 4); assert.equal((await g.at()).map, 'cn_mirror_3'); await steps(g, 'UUUUUULULULDRLURRR'); assert((await g.flags()).mr_3);
+    await g.walk(2, 1); assert.equal((await g.at()).map, 'cn_prize'); await g.walk(4, 5); await user(g)('ArrowUp'); assert(await g.p.evaluate(() => hollowlight.party.game.items.reflected_sabre));
+    await g.place('cn_stacks', [14, 9], 'up'); await g.walk(14, 8); await boss(g); assert((await g.flags()).invigilator_down); await g.walk(14, 2); assert.equal((await g.at()).map, 'conclave_court');
+  },
   async 'hidden wall and secret boss'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { Math.random = () => .99; Object.assign(hollowlight.db.enemies.tide_rose.stats, { hp: 40, str: 1, mag: 1 }); });
     await g.place('light_1', [1, 4], 'right'); await g.shot('wall'); await g.walk(4, 4); assert.equal((await g.at()).map, 'light_0'); await g.shot('tide');
@@ -487,7 +525,7 @@ const SCENARIOS = {
     await g.start(); await g.idle(); await g.p.evaluate(() => { Math.random = () => .99; const h = hollowlight; Object.assign(h.party.game.flags, { chapter1_done: true, has_strider: true, chapter3_done: true }); h.party.addItem('great_lens', 1); h.db.enemies.furnace_golem.stats.hp = 40; });
     assert.equal(await g.p.evaluate(() => hollowlight.overworld.peek().mooring), null);
     await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk('Is it finished?'); assert(!(await g.flags()).has_airship);
-    await g.place('world', await g.spot('foundry'), 'up'); await g.walk(...await g.spot('foundry', 0, 0)); await g.walk(3, 2); assert.equal((await g.at()).map, 'foundry_2');
+    await g.place('world', await g.spot('foundry'), 'up'); await g.walk(...await g.spot('foundry', 0, 0)); await g.walk(3, 2); assert.equal((await g.at()).map, 'fy_belts'); await g.place('fy_moulds', [13, 4], 'up'); await g.walk(13, 2); assert.equal((await g.at()).map, 'foundry_2');
     await g.walk(8, 5); while (await g.state() === 'DIALOGUE') await g.tap('z'); await g.p.waitForFunction(() => hollowlight.machine.current === 'BATTLE' && hollowlight.battle.peek().menu); await g.shot('golem'); await g.fight(); await g.talk();
     await g.walk(9, 2); await g.tap('ArrowUp'); await g.tap('z'); await g.talk();
     await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk(); assert(!(await g.flags()).has_airship, 'nothing to hang her from yet'); await g.p.evaluate(() => hollowlight.party.addItem('lampcloth', 1));

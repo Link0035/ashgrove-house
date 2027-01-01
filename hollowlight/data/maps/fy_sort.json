@@ -1,0 +1,719 @@
+{
+  "id": "fy_sort",
+  "name": "Old Foundry, the Sorting Floor",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#605058"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "belt",
+      "at": [3, 6],
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [3, 7],
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [3, 8],
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [14, 3],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [15, 3],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [16, 3],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [22, 3],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [23, 3],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [24, 3],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [27, 6],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [27, 7],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [27, 8],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [14, 10],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [15, 10],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [16, 10],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [22, 10],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [23, 10],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [24, 10],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [19, 13],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "up"
+        },
+        {
+          "if": {},
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [19, 14],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "up"
+        },
+        {
+          "if": {},
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [19, 15],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "up"
+        },
+        {
+          "if": {},
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [27, 13],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [27, 14],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [27, 15],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        },
+        {
+          "if": {},
+          "state": "up"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [6, 17],
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [7, 17],
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [8, 17],
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "right"
+        },
+        {
+          "if": {},
+          "state": "left"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [14, 17],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "left"
+        },
+        {
+          "if": {},
+          "state": "right"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [15, 17],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "left"
+        },
+        {
+          "if": {},
+          "state": "right"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [16, 17],
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "left"
+        },
+        {
+          "if": {},
+          "state": "right"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [22, 17],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "left"
+        },
+        {
+          "if": {},
+          "state": "right"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [23, 17],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "left"
+        },
+        {
+          "if": {},
+          "state": "right"
+        }
+      ]
+    },
+    {
+      "type": "belt",
+      "at": [24, 17],
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "left"
+        },
+        {
+          "if": {},
+          "state": "right"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [20, 16],
+      "dialogue": "works#fs_la",
+      "state": [
+        {
+          "if": {
+            "fs_a": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [12, 16],
+      "dialogue": "works#fs_lb",
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [12, 9],
+      "dialogue": "works#fs_lc",
+      "state": [
+        {
+          "if": {
+            "fs_c": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [25, 2],
+      "dialogue": "works#fs_lb",
+      "state": [
+        {
+          "if": {
+            "fs_b": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "stairsup",
+      "at": [1, 19]
+    },
+    {
+      "type": "stairsdown",
+      "at": [29, 2]
+    },
+    {
+      "type": "sign",
+      "at": [4, 16],
+      "dialogue": "works#sort_sign"
+    },
+    {
+      "type": "chest",
+      "at": [25, 19],
+      "item": "goldherb",
+      "count": 1,
+      "flag": "chest_fs1"
+    },
+    {
+      "type": "chest",
+      "at": [17, 2],
+      "item": "spark_dust",
+      "count": 3,
+      "flag": "chest_fs2"
+    },
+    {
+      "type": "chest",
+      "at": [29, 12],
+      "item": "bellmetal_mail",
+      "count": 1,
+      "flag": "chest_fs3"
+    },
+    {
+      "type": "barrel",
+      "at": [5, 9]
+    },
+    {
+      "type": "crate",
+      "at": [13, 19]
+    },
+    {
+      "type": "ingots",
+      "at": [17, 9],
+      "facing": "grey"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [1, 19],
+      "to": {
+        "map": "fy_belts",
+        "at": [5, 19],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [29, 2],
+      "to": {
+        "map": "fy_moulds",
+        "at": [3, 17],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.035,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "iron_husk",
+          "weld_wisp"
+        ],
+        [
+          "cinderback"
+        ],
+        [
+          "iron_husk",
+          "forgebat"
+        ],
+        [
+          "moltgloop",
+          "moltgloop"
+        ],
+        [
+          "wirethorn"
+        ],
+        [
+          "bellowmoth",
+          "weld_wisp"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "#################################",
+    "#################################",
+    "#____#####____###_____###_____###",
+    "#_____________________________###",
+    "#_____###_____###_____###_____###",
+    "#_____###_____###____####_____###",
+    "###_#######_#######_#######_#####",
+    "###_#######_#######_#######_#####",
+    "###_#######_#######_#######_#####",
+    "##____###_____###____#####____###",
+    "#_____________________________###",
+    "#_____###_____###_____###_____###",
+    "#____####_____####____###_____###",
+    "###_###############_#######_#####",
+    "###_###############_#######_#####",
+    "###_###############_#######_#####",
+    "#_____###_____####____###_____###",
+    "#_____________________________###",
+    "#_____###_____###_____###_____###",
+    "#_____####____###_____###____####",
+    "#################################",
+    "#################################",
+    "#################################",
+    "#################################"
+  ]
+}

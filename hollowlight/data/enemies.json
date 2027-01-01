@@ -1359,6 +1359,7 @@
     ],
     "drops": [{"item": "spark_dust", "chance": 0.08}]
   },
+  "founder": {"name": "The Founder", "art": "founder", "stats": {"hp": 3000, "str": 92, "mag": 70, "def": 20, "res": 14, "spd": 11}, "exp": 620, "gold": 700, "weak": ["ice"], "resist": ["fire"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.5, "actions": [{"name": "Hook and Chain", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "Ladleful", "target": "enemies", "fx": "fire", "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "fire"}]}, {"name": "Strikes the Hour", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 8, "stat": "str", "element": "none"}]}], "pattern": [0, 1, 0, 2]}, {"until": 0, "message": "The crack opens all the way down. \"MORE METAL\", says every face at once.", "stats": {"spd": 14}, "actions": [{"name": "Hook and Chain", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]}, {"name": "Ladleful", "target": "enemies", "fx": "fire", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "fire"}]}, {"name": "Draws Breath to Toll", "target": "self", "fx": "guard", "delay": 0.7, "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}], "tell": "The bell is swinging back. Brace, or knock him off his stride!"}, {"name": "The Perfect Note", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "none"}], "delay": 1.3}], "pattern": [0, 1, 2, 3]}], "drops": [{"item": "sunherb", "chance": 1}]},
   "cinderback": {
     "name": "Cinderback",
     "art": "crag",
@@ -1566,6 +1567,7 @@
     ],
     "drops": [{"item": "sunherb", "chance": 0.16}]
   },
+  "invigilator": {"name": "The Invigilator", "art": "invigilator", "stats": {"hp": 4200, "str": 108, "mag": 92, "def": 19, "res": 21, "spd": 16}, "exp": 780, "gold": 800, "weak": ["fire"], "resist": ["ice"], "immune": ["poison"], "boss": true, "actions": [], "phases": [{"until": 0.55, "actions": [{"name": "Red Mark", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]}, {"name": "Sees You Looking", "target": "enemy", "fx": "light", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.5}]}, {"name": "Pop Quiz", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 7, "stat": "mag", "element": "none"}]}], "pattern": [0, 2, 1, 0]}, {"until": 0, "message": "All of its eyes open. There were more of them than you thought.", "stats": {"spd": 20}, "actions": [{"name": "Red Mark", "target": "enemy", "fx": "hurt", "effects": [{"type": "damage", "power": 13, "stat": "str", "element": "none"}]}, {"name": "Nine Eyes", "target": "enemies", "fx": "light", "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "light"}]}, {"name": "Looks at the Clock", "target": "self", "fx": "guard", "delay": 0.7, "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}], "tell": "Both of its faces say one minute to. Brace, or knock it off its stride!"}, {"name": "Pens Down", "target": "enemies", "fx": "dust", "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "none"}], "delay": 1.3}, {"name": "Detention", "target": "enemy", "fx": "dust", "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.5}]}], "pattern": [0, 1, 2, 3, 4]}], "drops": [{"item": "bright_oil", "chance": 1}]},
   "marbleback": {
     "name": "Marbleback",
     "art": "crag",
@@ -2792,7 +2794,7 @@
   "furnace_golem": {
     "name": "Furnace Golem",
     "art": "golem",
-    "stats": {"hp": 3100, "str": 84, "mag": 60, "def": 24, "res": 14, "spd": 9},
+    "stats": {"hp": 3500, "str": 100, "mag": 72, "def": 24, "res": 14, "spd": 9},
     "exp": 700,
     "gold": 800,
     "weak": ["ice"],

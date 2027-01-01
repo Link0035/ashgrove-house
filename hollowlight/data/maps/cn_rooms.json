@@ -1,0 +1,256 @@
+{
+  "id": "cn_rooms",
+  "name": "The Examination Rooms",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#70689c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "desk",
+      "at": [4, 4]
+    },
+    {
+      "type": "desk",
+      "at": [7, 4]
+    },
+    {
+      "type": "desk",
+      "at": [4, 7]
+    },
+    {
+      "type": "desk",
+      "at": [7, 7]
+    },
+    {
+      "type": "desk",
+      "at": [4, 10]
+    },
+    {
+      "type": "desk",
+      "at": [7, 10]
+    },
+    {
+      "type": "desk",
+      "at": [15, 4]
+    },
+    {
+      "type": "desk",
+      "at": [18, 4]
+    },
+    {
+      "type": "desk",
+      "at": [15, 7]
+    },
+    {
+      "type": "desk",
+      "at": [18, 10]
+    },
+    {
+      "type": "desk",
+      "at": [15, 10]
+    },
+    {
+      "type": "desk",
+      "at": [26, 4]
+    },
+    {
+      "type": "desk",
+      "at": [29, 4]
+    },
+    {
+      "type": "desk",
+      "at": [26, 10]
+    },
+    {
+      "type": "desk",
+      "at": [29, 10]
+    },
+    {
+      "type": "desk",
+      "at": [29, 7]
+    },
+    {
+      "type": "grate",
+      "at": [11, 7],
+      "dialogue": "works#shut",
+      "if": {
+        "ex_1": false
+      }
+    },
+    {
+      "type": "grate",
+      "at": [22, 7],
+      "dialogue": "works#shut",
+      "if": {
+        "ex_2": false
+      }
+    },
+    {
+      "type": "grate",
+      "at": [28, 13],
+      "dialogue": "works#shut",
+      "if": {
+        "ex_3": false
+      }
+    },
+    {
+      "type": "sign",
+      "at": [3, 11],
+      "dialogue": "works#exam_sign"
+    },
+    {
+      "type": "lectern",
+      "at": [10, 5],
+      "dialogue": "works#q1"
+    },
+    {
+      "type": "lectern",
+      "at": [21, 5],
+      "dialogue": "works#q2"
+    },
+    {
+      "type": "lectern",
+      "at": [26, 12],
+      "dialogue": "works#q3"
+    },
+    {
+      "type": "tomes",
+      "at": [3, 2],
+      "dialogue": "works#book1"
+    },
+    {
+      "type": "tomes",
+      "at": [8, 2],
+      "dialogue": "works#book_x"
+    },
+    {
+      "type": "tomes",
+      "at": [14, 2],
+      "dialogue": "works#book2"
+    },
+    {
+      "type": "tomes",
+      "at": [19, 2],
+      "dialogue": "works#book_y"
+    },
+    {
+      "type": "tomes",
+      "at": [25, 2],
+      "dialogue": "works#book3"
+    },
+    {
+      "type": "tomes",
+      "at": [30, 2],
+      "dialogue": "works#book_z"
+    },
+    {
+      "type": "candles",
+      "at": [2, 7]
+    },
+    {
+      "type": "candles",
+      "at": [17, 7]
+    },
+    {
+      "type": "candles",
+      "at": [28, 7]
+    },
+    {
+      "type": "chest",
+      "at": [13, 12],
+      "item": "goldherb",
+      "count": 1,
+      "flag": "chest_ce1"
+    },
+    {
+      "type": "chest",
+      "at": [32, 12],
+      "item": "red_pencil",
+      "count": 1,
+      "flag": "chest_ce2"
+    },
+    {
+      "type": "stairsdown",
+      "at": [28, 14]
+    },
+    {
+      "type": "stairsup",
+      "at": [2, 12]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "door",
+      "at": [2, 12],
+      "to": {
+        "map": "conclave_hall",
+        "at": [8, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [28, 14],
+      "to": {
+        "map": "cn_mirror_1",
+        "at": [4, 11],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.03,
+      "backdrop": "tower",
+      "groups": [
+        [
+          "glassgloop",
+          "quillbat"
+        ],
+        [
+          "proctor_husk",
+          "quillbat"
+        ],
+        [
+          "sealfire",
+          "sealfire"
+        ],
+        [
+          "silkmoth",
+          "glassgloop"
+        ],
+        [
+          "marbleback"
+        ],
+        [
+          "inkthorn",
+          "sealfire"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggggggggggggggggggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSgggggggggSSgggggggggSSgggggggggSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSgSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSSSSSSSSSgSSSSSS"
+  ]
+}

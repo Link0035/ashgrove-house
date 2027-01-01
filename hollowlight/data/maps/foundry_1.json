@@ -27,7 +27,7 @@
   ],
   "triggers": [
     {"kind": "cave", "at": [8, 12], "to": {"map": "world", "at": [223, 59], "facing": "down"}},
-    {"kind": "stairs", "at": [3, 2], "to": {"map": "foundry_2", "at": [14, 11], "facing": "up"}}
+    {"kind": "stairs", "at": [3, 2], "to": {"map": "fy_belts", "at": [2, 19], "facing": "up"}}
   ],
   "encounters": [
     {

@@ -1,0 +1,189 @@
+{
+  "id": "fy_moulds",
+  "name": "Old Foundry, the Mould Loft",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#685058"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [3, 18]
+    },
+    {
+      "type": "stairsdown",
+      "at": [13, 2]
+    },
+    {
+      "type": "savelamp",
+      "at": [10, 12],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "bellmould",
+      "at": [5, 14],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [9, 15],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [15, 14],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [19, 14],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [17, 17],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [21, 16],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [10, 3],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "bellmould",
+      "at": [15, 3],
+      "dialogue": "works#mould"
+    },
+    {
+      "type": "lectern",
+      "at": [22, 13],
+      "dialogue": "works#founder_book"
+    },
+    {
+      "type": "chest",
+      "at": [5, 5],
+      "item": "quiet_bell",
+      "count": 1,
+      "flag": "chest_fm1"
+    },
+    {
+      "type": "chest",
+      "at": [23, 6],
+      "item": "bright_oil",
+      "count": 2,
+      "flag": "chest_fm2"
+    },
+    {
+      "type": "chest",
+      "at": [21, 4],
+      "item": "goldherb",
+      "count": 1,
+      "flag": "chest_fm3"
+    },
+    {
+      "type": "chest",
+      "at": [23, 17],
+      "item": "sunherb",
+      "count": 4,
+      "flag": "chest_fm4"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [3, 18],
+      "to": {
+        "map": "fy_sort",
+        "at": [28, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [13, 2],
+      "to": {
+        "map": "foundry_2",
+        "at": [14, 11],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [9, 8],
+      "size": [9, 1],
+      "if": {
+        "founder_down": false
+      },
+      "before": "works#found_before",
+      "after": "works#found_after",
+      "flag": "founder_down",
+      "battle": {
+        "enemies": [
+          "founder"
+        ],
+        "backdrop": "cave",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.025,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "iron_husk",
+          "iron_husk"
+        ],
+        [
+          "weld_wisp",
+          "weld_wisp",
+          "forgebat"
+        ],
+        [
+          "bellowmoth",
+          "moltgloop"
+        ],
+        [
+          "wirethorn",
+          "wirethorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "###########################",
+    "###########################",
+    "#########________##########",
+    "#########_________##____###",
+    "####___##_________##_____##",
+    "####___##________________##",
+    "####______________##_____##",
+    "####___##_________##_____##",
+    "#####__##_________##_____##",
+    "##########________#########",
+    "############___############",
+    "##_______###___############",
+    "##______________________###",
+    "##_______________________##",
+    "##_______________________##",
+    "##_______________________##",
+    "##_______________________##",
+    "##_______________________##",
+    "###_____________________###",
+    "###########################",
+    "###########################"
+  ]
+}

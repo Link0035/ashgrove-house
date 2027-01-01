@@ -125,16 +125,17 @@
     },
     "brazier_lit": {"text": ["It burns gently, and a little smugly."]},
     "font_lit": {"text": ["The water is warm. It looks back at you with interest."]},
-    "door": {"branch": [{"if": {"seal_black": true, "seal_white": true}, "goto": "door_open"}, {"goto": "door_shut"}]},
+    "door": {"branch": [{"if": {"chapter5_done": true}, "goto": "door_pick"}, {"if": {"invigilator_down": true, "seal_black": true, "seal_white": true}, "goto": "door_pick"}, {"if": {"seal_black": true, "seal_white": true}, "goto": "door_open"}, {"goto": "door_shut"}]},
     "door_shut": {
       "text": [
         "The court doors: one half black, one half white, and an eye in the middle that is firmly closed. Both schools must be lit."
       ]
     },
-    "door_open": {
-      "text": ["The eye opens, looks at Sable, and rolls. The doors swing wide."],
-      "travel": {"map": "conclave_court", "at": [7, 9], "facing": "up"}
-    },
+    "door_open": {"text": ["The eye opens, looks at Sable, and rolls. The doors swing wide.", "Behind them there is no court. There is a staircase, and a great many little desks."], "travel": {"map": "cn_rooms", "at": [3, 12], "facing": "up"}},
+    "door_pick": {"text": ["The doors stand open. The eye looks at Sable fondly, and pretends that it was not."], "choices": [{"text": "To the court.", "goto": "door_court"}, {"text": "To the examination rooms.", "goto": "door_rooms"}, {"text": "Not now.", "goto": "door_stay"}]},
+    "door_court": {"text": ["Up the stairs, and up again."], "travel": {"map": "conclave_court", "at": [7, 9], "facing": "up"}},
+    "door_rooms": {"text": ["It smells of ink and nerves."], "travel": {"map": "cn_rooms", "at": [3, 12], "facing": "up"}},
+    "door_stay": {"text": ["The eye closes again. It was up late."]},
     "hearing": {
       "speaker": "Provost Hale",
       "portrait": "provost",

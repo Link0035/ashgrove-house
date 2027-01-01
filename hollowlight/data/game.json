@@ -117,7 +117,16 @@
     "light_t1",
     "light_t2",
     "light_t3",
-    "light_bell"
+    "light_bell",
+    "fy_belts",
+    "fy_sort",
+    "fy_moulds",
+    "cn_rooms",
+    "cn_mirror_1",
+    "cn_mirror_2",
+    "cn_mirror_3",
+    "cn_prize",
+    "cn_stacks"
   ],
   "dialogues": [
     "osric",
@@ -138,7 +147,8 @@
     "unlit",
     "glass",
     "mill",
-    "deep"
+    "deep",
+    "works"
   ],
   "data": [
     "tiles",
