@@ -1,0 +1,952 @@
+{
+  "id": "mill",
+  "start": [
+    {
+      "goto": "start"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "text": [
+        "Water, and cloth, and nobody talking."
+      ]
+    },
+    "leave": {
+      "text": [
+        "They leave it alone."
+      ]
+    },
+    "town_sign": {
+      "text": [
+        "MILLRACE. We made that. Whatever you are wearing, we probably made that."
+      ]
+    },
+    "town_bird": {
+      "text": [
+        "STRIDERS: please do not eat the washing."
+      ]
+    },
+    "stall": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "stall_2"
+        },
+        {
+          "goto": "stall_1"
+        }
+      ]
+    },
+    "stall_1": {
+      "text": [
+        "Bolts of cloth in every colour. The price tags are eleven days old."
+      ]
+    },
+    "stall_2": {
+      "text": [
+        "Bolts of cloth in every colour, and a queue."
+      ]
+    },
+    "dummy": {
+      "text": [
+        "A dressmaker's dummy. Somebody has sewn a face on it. They did it with their eyes shut."
+      ]
+    },
+    "weaver": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "weaver_2"
+        },
+        {
+          "goto": "weaver_1"
+        }
+      ]
+    },
+    "weaver_1": {
+      "text": [
+        "\"The wheel stopped, so the looms stopped, so we stopped. I do not know what to do with my hands.\"",
+        "\"The mill is {way:millrace:mill}, up the other arm of the river. Tamsin goes and stands there. Her sister never came out.\""
+      ]
+    },
+    "weaver_2": {
+      "text": [
+        "\"Hear that? Clack, clack, clack. I complained about that noise for thirty years. I am never complaining again.\""
+      ]
+    },
+    "bridge": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "bridge_2"
+        },
+        {
+          "goto": "bridge_1"
+        }
+      ]
+    },
+    "bridge_1": {
+      "text": [
+        "\"Do not lean over. It is not that you would fall in.\"",
+        "\"It is that somebody is already looking up.\""
+      ]
+    },
+    "bridge_2": {
+      "text": [
+        "\"I leaned over this morning. Just me down there, with my hat on. I waved.\""
+      ]
+    },
+    "child": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "child_2"
+        },
+        {
+          "goto": "child_1"
+        }
+      ]
+    },
+    "child_1": {
+      "text": [
+        "\"A man in a long coat mended all our lamps. Forty-one! I counted. He let me hold the oil.\"",
+        "\"He said to keep the one on the bridge lit whatever happened. It went out anyway.\""
+      ]
+    },
+    "child_2": {
+      "text": [
+        "\"I am holding the oil myself now.\""
+      ]
+    },
+    "old": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "old_2"
+        },
+        {
+          "goto": "old_1"
+        }
+      ]
+    },
+    "old_1": {
+      "speaker": "Hob",
+      "portrait": "old_miller",
+      "text": [
+        "Sixty years I kept that wheel. A river has to be let past. You cannot hold on to it, and it must not hold on to you.",
+        "The night the lamps went, it got hold of the wheel. I felt it in my teeth. I put the brakes on, all three, and I ran. I have been ashamed of the running."
+      ]
+    },
+    "old_2": {
+      "speaker": "Hob",
+      "portrait": "old_miller",
+      "text": [
+        "You took the brakes off. I would never have dared. Listen to her turn!"
+      ]
+    },
+    "guest": {
+      "text": [
+        "\"There is a dress in my room, hanging on the door. It was not there when I went to bed.\"",
+        "\"It fits.\""
+      ]
+    },
+    "yard_sign": {
+      "text": [
+        "MILLRACE MILL. Spinning, weaving, dyeing. Visitors: if it is moving, do not touch it. If it has stopped, run."
+      ]
+    },
+    "tamsin": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "tam_after"
+        },
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "goto": "tam_cloth"
+        },
+        {
+          "if": {
+            "met_tamsin": true
+          },
+          "goto": "tam_again"
+        },
+        {
+          "goto": "tam_1"
+        }
+      ]
+    },
+    "tam_1": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "We are shut. Look at it. River going past as if nothing had happened, and the wheel stood still in it.",
+        "It is not stuck. I know stuck. Something has hold of it."
+      ],
+      "goto": "tam_2"
+    },
+    "tam_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "We are looking for a man in a long coat. Burnt fingers. He gives people biscuits."
+      ],
+      "goto": "tam_3"
+    },
+    "tam_3": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "HIM. He mended every lamp in town, forty-one of them, and would not take a coin. He took it in cloth. Nine hundred yards of lampcloth, for some madwoman's balloon in Emberholt.",
+        "My sister Edda was finishing it the night it all went dark. She said, \"Just the last seam.\" That was eleven nights ago, and there is still a needle going in there."
+      ],
+      "goto": "tam_4",
+      "set": {
+        "met_tamsin": true
+      }
+    },
+    "tam_4": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "Is there, by any chance, a great deal of deep water in there?"
+      ],
+      "goto": "tam_5"
+    },
+    "tam_5": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "It is a watermill."
+      ],
+      "goto": "tam_6"
+    },
+    "tam_6": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "Yes. I was hoping it might be a figure of speech."
+      ]
+    },
+    "tam_again": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "Up the stairs and through the sluices. There is only ever water enough for one basin at a time. Turn a wheel and it goes on to the next.",
+        "If Edda is still at her table, tell her it is finished. Even if it is not."
+      ]
+    },
+    "tam_cloth": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "It is turning. I had my hand on the wall, and it jumped.",
+        "The big loom ran out the last forty yards by itself, and Edda sewed the last seam with her eyes open. Here. It weighs less than you would think."
+      ],
+      "goto": "tam_label"
+    },
+    "tam_label": {
+      "text": [
+        "There is a label on it, in a hand that Wren knows.",
+        "\"Make it strong enough for four. Each of them will tell you they can walk.\""
+      ],
+      "goto": "tam_wren"
+    },
+    "tam_wren": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "He is so annoying."
+      ],
+      "goto": "tam_hand"
+    },
+    "tam_hand": {
+      "branch": [
+        {
+          "if": {
+            "river_hand": "held"
+          },
+          "goto": "tam_held"
+        },
+        {
+          "goto": "tam_line"
+        }
+      ]
+    },
+    "tam_held": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "You may have your hand back now, by the way."
+      ],
+      "goto": "tam_give"
+    },
+    "tam_line": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "For the record, I was very brave at the back. Somebody write that down. Maeve, write that down."
+      ],
+      "goto": "tam_give"
+    },
+    "tam_give": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "Follow the road south and round, then up the dry side: {way:millrace:emberholt}. Tell your madwoman it is paid for."
+      ],
+      "give": {
+        "item": "lampcloth",
+        "count": 1
+      },
+      "set": {
+        "mill_done": true
+      },
+      "sfx": "fanfare"
+    },
+    "tam_after": {
+      "speaker": "Tamsin",
+      "portrait": "tamsin",
+      "text": [
+        "We have orders up to midsummer. Edda has taken on two girls, and she makes them go home when it gets dark."
+      ]
+    },
+    "edda": {
+      "branch": [
+        {
+          "if": {
+            "mill_done": true
+          },
+          "goto": "edda_2"
+        },
+        {
+          "goto": "edda_1"
+        }
+      ]
+    },
+    "edda_1": {
+      "speaker": "Edda",
+      "portrait": "edda",
+      "text": [
+        "I knew that it was you four as soon as you came in. I had your measurements."
+      ]
+    },
+    "edda_2": {
+      "speaker": "Edda",
+      "portrait": "edda",
+      "text": [
+        "It does not hurt. It is only that my hands keep going when I am asleep."
+      ]
+    },
+    "edda_town": {
+      "speaker": "Edda",
+      "portrait": "edda",
+      "text": [
+        "I am going round unpicking things. I seem to have left a dress at the inn.",
+        "Nobody sews in the dark here now. I light the lamp, I look at it, and then I thread the needle."
+      ]
+    },
+    "sluice_sign": {
+      "text": [
+        "SLUICE HALLS. One river, three basins. There is never water enough for two.",
+        "A full basin floats its boards. An empty one can be walked. Each wheel sends the water on to the next basin, and from the last one back to the first."
+      ]
+    },
+    "valve": {
+      "branch": [
+        {
+          "if": {
+            "ml_w3": true
+          },
+          "goto": "v_3"
+        },
+        {
+          "if": {
+            "ml_w2": true
+          },
+          "goto": "v_2"
+        },
+        {
+          "goto": "v_1"
+        }
+      ]
+    },
+    "v_1": {
+      "text": [
+        "A red iron wheel. The pointer says FIRST BASIN."
+      ],
+      "choices": [
+        {
+          "text": "Turn it.",
+          "goto": "v_1_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "v_2": {
+      "text": [
+        "A red iron wheel. The pointer says SECOND BASIN."
+      ],
+      "choices": [
+        {
+          "text": "Turn it.",
+          "goto": "v_2_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "v_3": {
+      "text": [
+        "A red iron wheel. The pointer says THIRD BASIN."
+      ],
+      "choices": [
+        {
+          "text": "Turn it.",
+          "goto": "v_3_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "v_1_go": {
+      "text": [
+        "The first basin empties with a long, rude noise. The second one fills."
+      ],
+      "set": {
+        "ml_w2": true,
+        "ml_w3": false
+      },
+      "sfx": "door"
+    },
+    "v_2_go": {
+      "text": [
+        "The second basin drains away. Water climbs the walls of the third."
+      ],
+      "set": {
+        "ml_w2": false,
+        "ml_w3": true
+      },
+      "sfx": "door"
+    },
+    "v_3_go": {
+      "text": [
+        "The third basin sinks out of sight. Far back, the first one fills again."
+      ],
+      "set": {
+        "ml_w2": false,
+        "ml_w3": false
+      },
+      "sfx": "door"
+    },
+    "key": {
+      "branch": [
+        {
+          "if": {
+            "ml_key": true
+          },
+          "goto": "key_after"
+        },
+        {
+          "goto": "key_1"
+        }
+      ]
+    },
+    "key_after": {
+      "text": [
+        "The sluice keeper's book. There is nothing after that line."
+      ]
+    },
+    "key_1": {
+      "text": [
+        "The sluice keeper's book, and a key on a loop of red thread. The last entry says:",
+        "\"It looks up when I look down. I have stopped looking down. I can hear it waiting for me to.\""
+      ],
+      "set": {
+        "ml_key": true
+      },
+      "sfx": "chest"
+    },
+    "door": {
+      "branch": [
+        {
+          "if": {
+            "ml_key": true
+          },
+          "goto": "door_open"
+        },
+        {
+          "goto": "door_shut"
+        }
+      ]
+    },
+    "door_shut": {
+      "text": [
+        "The door to the weaving floor, locked. Through the keyhole: snip. Snip. Snip.",
+        "There is a hook for a key. The label says \"with the book, above the first basin\"."
+      ]
+    },
+    "door_open": {
+      "text": [
+        "The key turns. On the other side the snipping stops."
+      ],
+      "set": {
+        "ml_door": true
+      },
+      "sfx": "door"
+    },
+    "loom_sign": {
+      "text": [
+        "WEAVING FLOOR. Red cloth and blue cloth hang from the same rope. Pull a cord, and what was down goes up, and what was up comes down.",
+        "Underneath, in red thread: \"please stand still while i pin you\""
+      ]
+    },
+    "red": {
+      "text": [
+        "Red cloth, hung from the beam to the floor. It is much heavier than it looks, and it is sewn to the boards."
+      ]
+    },
+    "blue": {
+      "text": [
+        "Blue cloth, hung from the beam to the floor. Something on the other side is standing just as close to it as you are."
+      ]
+    },
+    "cord": {
+      "branch": [
+        {
+          "if": {
+            "ml_cloth": true
+          },
+          "goto": "cord_b"
+        },
+        {
+          "goto": "cord_r"
+        }
+      ]
+    },
+    "cord_r": {
+      "text": [
+        "A cord with a red tassel. The red cloths are down."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "cord_r_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "cord_b": {
+      "text": [
+        "A cord with a blue tassel. The blue cloths are down."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "cord_b_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "cord_r_go": {
+      "text": [
+        "All over the floor red goes up, and blue comes down."
+      ],
+      "set": {
+        "ml_cloth": true
+      },
+      "sfx": "door"
+    },
+    "cord_b_go": {
+      "text": [
+        "All over the floor blue goes up, and red comes down."
+      ],
+      "set": {
+        "ml_cloth": false
+      },
+      "sfx": "door"
+    },
+    "loom": {
+      "branch": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "goto": "loom_2"
+        },
+        {
+          "goto": "loom_1"
+        }
+      ]
+    },
+    "loom_1": {
+      "text": [
+        "A loom, stopped in the middle of a row. The threads are as tight as harp strings. One of them hums."
+      ]
+    },
+    "loom_2": {
+      "text": [
+        "Clack, clack, clack. It does not seem to need anybody."
+      ]
+    },
+    "seam_before": {
+      "text": [
+        "There is a table, and a lamp that is not lit, and somebody sewing.",
+        "She has sewn her own sleeves to the cloth, and the cloth to the floor, and then she must have needed more hands.",
+        "\"Nearly\", she says. \"Just the last seam. Hold still. I have your measurements.\""
+      ]
+    },
+    "seam_after": {
+      "text": [
+        "The thread goes slack, all of it at once. Four of her hands are only gloves, sewn to a shawl.",
+        "Underneath there is a tired woman with pins in her mouth."
+      ],
+      "goto": "seam_2"
+    },
+    "seam_2": {
+      "speaker": "Edda",
+      "portrait": "edda",
+      "text": [
+        "Is it finished?"
+      ],
+      "goto": "seam_3"
+    },
+    "seam_3": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "It is finished. It is beautiful. Put the needle down."
+      ],
+      "goto": "seam_4"
+    },
+    "seam_4": {
+      "speaker": "Edda",
+      "portrait": "edda",
+      "text": [
+        "It is not, though. There are forty yards still on the loom, and the wheel has stopped. It is under there. It came up the race when the lamps went out, and it took hold, and it will not let go.",
+        "It is not angry. That is what frightened me. It is holding on like a child who does not want to go home."
+      ]
+    },
+    "hole_sign": {
+      "text": [
+        "MIND THE HOLE. We lost the good scissors down it.",
+        "Underneath: \"And Peter.\" Underneath that: \"Peter is fine.\""
+      ]
+    },
+    "scissors": {
+      "text": [
+        "A crate. In it are the good scissors, and a note: \"Was fine. Left by the ladder. P.\""
+      ]
+    },
+    "rest": {
+      "text": [
+        "A heap of folded blankets, still smelling of soap and wind."
+      ],
+      "choices": [
+        {
+          "text": "Rest here a while.",
+          "goto": "rest_yes"
+        },
+        {
+          "text": "Not now.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "rest_yes": {
+      "text": [
+        "The cloths breathe in and out above you, all night. In the morning somebody has tucked Maeve in, and nobody admits to it.",
+        "HP and MP are full."
+      ],
+      "rest": true
+    },
+    "brake_sign": {
+      "text": [
+        "THREE BRAKES hold the wheel. One by the millstones, one over the tail race, one in the keeper's closet. The pit stays shut until all three are off.",
+        "Good. Leave it shut."
+      ]
+    },
+    "brake_off": {
+      "text": [
+        "This brake is off."
+      ]
+    },
+    "b1": {
+      "branch": [
+        {
+          "if": {
+            "ml_b1": true
+          },
+          "goto": "brake_off"
+        },
+        {
+          "goto": "b1_ask"
+        }
+      ]
+    },
+    "b1_ask": {
+      "text": [
+        "An iron brake beside the millstones, jammed down by somebody in a great hurry."
+      ],
+      "choices": [
+        {
+          "text": "Let it go.",
+          "goto": "b1_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b1_go": {
+      "text": [
+        "The brake comes off with a bang, and somewhere below, something large shifts its grip."
+      ],
+      "sfx": "door",
+      "set": {
+        "ml_b1": true
+      },
+      "goto": "brakes"
+    },
+    "b2": {
+      "branch": [
+        {
+          "if": {
+            "ml_b2": true
+          },
+          "goto": "brake_off"
+        },
+        {
+          "goto": "b2_ask"
+        }
+      ]
+    },
+    "b2_ask": {
+      "text": [
+        "An iron brake over the tail race. There is a handprint on it. It is wet."
+      ],
+      "choices": [
+        {
+          "text": "Let it go.",
+          "goto": "b2_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b2_go": {
+      "text": [
+        "The brake comes off with a bang, and somewhere below, something large shifts its grip."
+      ],
+      "sfx": "door",
+      "set": {
+        "ml_b2": true
+      },
+      "goto": "brakes"
+    },
+    "b3": {
+      "branch": [
+        {
+          "if": {
+            "ml_b3": true
+          },
+          "goto": "brake_off"
+        },
+        {
+          "goto": "b3_ask"
+        }
+      ]
+    },
+    "b3_ask": {
+      "text": [
+        "An iron brake in a closet, behind some coats. Hob's name is scratched on it, sixty times, once for every year."
+      ],
+      "choices": [
+        {
+          "text": "Let it go.",
+          "goto": "b3_go"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "leave"
+        }
+      ]
+    },
+    "b3_go": {
+      "text": [
+        "The brake comes off with a bang, and somewhere below, something large shifts its grip."
+      ],
+      "sfx": "door",
+      "set": {
+        "ml_b3": true
+      },
+      "goto": "brakes"
+    },
+    "brakes": {
+      "branch": [
+        {
+          "if": {
+            "ml_b1": true,
+            "ml_b2": true,
+            "ml_b3": true
+          },
+          "goto": "brakes_all"
+        },
+        {
+          "goto": "brakes_some"
+        }
+      ]
+    },
+    "brakes_some": {
+      "text": [
+        "There is still a brake on."
+      ]
+    },
+    "brakes_all": {
+      "text": [
+        "That was the last one. In the hall, the door to the wheel pit swings open by itself.",
+        "It is raining down there. It is raining upwards."
+      ],
+      "set": {
+        "ml_open": true
+      },
+      "sfx": "chest"
+    },
+    "pit_door": {
+      "text": [
+        "The door to the wheel pit. It is shut, and it is sweating."
+      ]
+    },
+    "wheel": {
+      "branch": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "goto": "wheel_on"
+        },
+        {
+          "goto": "wheel_off"
+        }
+      ]
+    },
+    "wheel_on": {
+      "text": [
+        "The great wheel, going round. Every blade comes up shining and goes down again."
+      ]
+    },
+    "wheel_off": {
+      "text": [
+        "The great wheel. There are fingers round it."
+      ]
+    },
+    "boss_before": {
+      "text": [
+        "The wheel stands in black water, as tall as a house. All round it there are hands, holding on.",
+        "Sable has stopped on the bottom step. She is looking very hard at the ceiling."
+      ],
+      "goto": "boss_sable"
+    },
+    "boss_sable": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "I can not swim. I thought somebody ought to know. I thought now would be the worst possible moment, so here we are."
+      ],
+      "choices": [
+        {
+          "text": "\"Hold my hand.\"",
+          "goto": "boss_held",
+          "set": {
+            "river_hand": "held"
+          }
+        },
+        {
+          "text": "\"Then stand behind Bram.\"",
+          "goto": "boss_line",
+          "set": {
+            "river_hand": "line"
+          }
+        }
+      ]
+    },
+    "boss_held": {
+      "text": [
+        "She takes it. She has a grip like a gate. \"If you mention this\", says Sable, \"I shall deny it in writing.\""
+      ],
+      "goto": "boss_up"
+    },
+    "boss_line": {
+      "text": [
+        "Bram holds out his shield arm, like a rail on a staircase. She takes hold of the strap. Nobody says anything, and it is a kind thing not to say."
+      ],
+      "goto": "boss_up"
+    },
+    "boss_up": {
+      "text": [
+        "Wren leans over the rail and looks down. Somebody looks up.",
+        "Then it stands."
+      ]
+    },
+    "boss_after": {
+      "text": [
+        "One finger at a time, it lets go.",
+        "It does not sink. It goes past them, and under the arch, and on, the way a river is supposed to, with all those faces in it. One or two of them look surprised. One of them looks up at Wren, and nods."
+      ],
+      "goto": "boss_2"
+    },
+    "boss_2": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": [
+        "Nobody had looked in this river for eleven days. They were all too frightened. I think it only wanted to know whether anyone was still there."
+      ],
+      "goto": "boss_3"
+    },
+    "boss_3": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "\"It only wants to be looked at.\" That is what he said in Saltmere."
+      ],
+      "goto": "boss_4"
+    },
+    "boss_4": {
+      "text": [
+        "The wheel creaks. It thinks about it. And then, with a noise like the whole world clearing its throat, it turns.",
+        "The stairs on the left lead back up to the yard."
+      ],
+      "sfx": "door"
+    }
+  }
+}

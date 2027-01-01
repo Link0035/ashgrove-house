@@ -1,0 +1,352 @@
+{
+  "id": "ml_looms",
+  "name": "The Weaving Floor",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "mill_done": true
+      },
+      "ambient": "#c8b8ac"
+    },
+    {
+      "ambient": "#80789c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "bluecloth",
+      "at": [6, 5],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "redcloth",
+      "at": [3, 7],
+      "dialogue": "mill#red",
+      "if": {
+        "ml_cloth": false
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [12, 5],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [18, 5],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "redcloth",
+      "at": [15, 7],
+      "dialogue": "mill#red",
+      "if": {
+        "ml_cloth": false
+      }
+    },
+    {
+      "type": "redcloth",
+      "at": [6, 10],
+      "dialogue": "mill#red",
+      "if": {
+        "ml_cloth": false
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [3, 12],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [9, 12],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [18, 10],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "redcloth",
+      "at": [15, 12],
+      "dialogue": "mill#red",
+      "if": {
+        "ml_cloth": false
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [21, 12],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "redcloth",
+      "at": [6, 15],
+      "dialogue": "mill#red",
+      "if": {
+        "ml_cloth": false
+      }
+    },
+    {
+      "type": "bluecloth",
+      "at": [18, 15],
+      "dialogue": "mill#blue",
+      "if": {
+        "ml_cloth": true
+      }
+    },
+    {
+      "type": "cord",
+      "at": [5, 3],
+      "dialogue": "mill#cord",
+      "state": [
+        {
+          "if": {
+            "ml_cloth": true
+          },
+          "state": "blue"
+        }
+      ]
+    },
+    {
+      "type": "cord",
+      "at": [5, 13],
+      "dialogue": "mill#cord",
+      "state": [
+        {
+          "if": {
+            "ml_cloth": true
+          },
+          "state": "blue"
+        }
+      ]
+    },
+    {
+      "type": "cord",
+      "at": [17, 13],
+      "dialogue": "mill#cord",
+      "state": [
+        {
+          "if": {
+            "ml_cloth": true
+          },
+          "state": "blue"
+        }
+      ]
+    },
+    {
+      "type": "cord",
+      "at": [11, 13],
+      "dialogue": "mill#cord",
+      "state": [
+        {
+          "if": {
+            "ml_cloth": true
+          },
+          "state": "blue"
+        }
+      ]
+    },
+    {
+      "type": "stairsdown",
+      "at": [1, 16]
+    },
+    {
+      "type": "sign",
+      "at": [1, 13],
+      "dialogue": "mill#loom_sign"
+    },
+    {
+      "type": "loom",
+      "at": [7, 8],
+      "dialogue": "mill#loom",
+      "state": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "loom",
+      "at": [14, 8],
+      "dialogue": "mill#loom",
+      "state": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "bolts",
+      "at": [19, 8]
+    },
+    {
+      "type": "dummy",
+      "at": [1, 8],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "dummy",
+      "at": [23, 13],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "chest",
+      "at": [11, 6],
+      "item": "patchwork_coat",
+      "count": 1,
+      "flag": "chest_ml6"
+    },
+    {
+      "type": "chest",
+      "at": [13, 3],
+      "item": "bright_oil",
+      "count": 2,
+      "flag": "chest_ml7"
+    },
+    {
+      "type": "chest",
+      "at": [19, 16],
+      "item": "sunherb",
+      "count": 3,
+      "flag": "chest_ml8"
+    },
+    {
+      "type": "dummy",
+      "at": [20, 3],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "stairsup",
+      "at": [23, 3]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [1, 16],
+      "to": {
+        "map": "ml_sluice",
+        "at": [37, 6],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [23, 3],
+      "if": {
+        "seamstress_down": true
+      },
+      "to": {
+        "map": "ml_loft",
+        "at": [4, 6],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [19, 6],
+      "size": [5, 1],
+      "if": {
+        "seamstress_down": false
+      },
+      "before": "mill#seam_before",
+      "after": "mill#seam_after",
+      "flag": "seamstress_down",
+      "battle": {
+        "enemies": [
+          "seamstress"
+        ],
+        "backdrop": "mill",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "millfloor"
+      ],
+      "rate": 0.04,
+      "backdrop": "mill",
+      "groups": [
+        [
+          "cloth_moth",
+          "cloth_moth"
+        ],
+        [
+          "flour_husk",
+          "cloth_moth"
+        ],
+        [
+          "chaffwing",
+          "cloth_moth",
+          "chaffwing"
+        ],
+        [
+          "flour_husk",
+          "flour_husk"
+        ],
+        [
+          "pond_light",
+          "cloth_moth"
+        ],
+        [
+          "grindback"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UuuuuuuuuuuuuuuuuuuuuuuuU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UUUuUUUUUUUUUUUuUUUUUUUUU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UuuuuuuuuuuuuuuuuuuuuuuuU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UUUuUUUUUuUUUUUuUUUUUuUUU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UuuuuuuuuuuuUuuuuuuuuuuuU",
+    "UuuuuuUuuuuuUuuuuuUuuuuuU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU"
+  ]
+}

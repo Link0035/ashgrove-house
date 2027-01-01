@@ -1,0 +1,135 @@
+{
+  "id": "ml_pit",
+  "name": "The Wheel Pit",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "mill_done": true
+      },
+      "ambient": "#c8b8ac"
+    },
+    {
+      "ambient": "#6078a0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "greatwheel",
+      "at": [9, 6],
+      "dialogue": "mill#wheel",
+      "state": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "savelamp",
+      "at": [5, 14],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [21, 15],
+      "item": "bright_oil",
+      "count": 3,
+      "flag": "chest_ml16"
+    },
+    {
+      "type": "chest",
+      "at": [21, 7],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_ml17",
+      "if": {
+        "undertow_down": true
+      }
+    },
+    {
+      "type": "stairsup",
+      "at": [12, 15]
+    },
+    {
+      "type": "stairsup",
+      "at": [3, 6],
+      "if": {
+        "undertow_down": true
+      }
+    },
+    {
+      "type": "barrel",
+      "at": [20, 15]
+    },
+    {
+      "type": "crate",
+      "at": [3, 15]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "battle",
+      "at": [3, 9],
+      "size": [19, 1],
+      "if": {
+        "undertow_down": false
+      },
+      "before": "mill#boss_before",
+      "after": "mill#boss_after",
+      "flag": "undertow_down",
+      "battle": {
+        "enemies": [
+          "undertow"
+        ],
+        "backdrop": "mill",
+        "music": "boss",
+        "boss": true
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [12, 15],
+      "to": {
+        "map": "ml_under",
+        "at": [16, 20],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [3, 6],
+      "if": {
+        "undertow_down": true
+      },
+      "to": {
+        "map": "ml_yard",
+        "at": [4, 9],
+        "facing": "right"
+      }
+    }
+  ],
+  "rows": [
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUuUUUUUUUUUUUUUUUUUUUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUuuuuuuuuuuuuuuuuuuuUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUU"
+  ]
+}

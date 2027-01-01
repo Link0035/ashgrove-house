@@ -1,24 +1,76 @@
 {
   "id": "emberholt",
   "start": [
-    {"if": {"has_airship": true}, "goto": "after"},
-    {"if": {"item:great_lens": true, "item:heart_coil": true}, "goto": "build"},
-    {"if": {"item:heart_coil": true}, "goto": "need_lens"},
-    {"if": {"met_ottoline": true}, "goto": "waiting"},
-    {"goto": "hello"}
+    {
+      "if": {
+        "has_airship": true,
+        "item:lampcloth": true
+      },
+      "goto": "spare"
+    },
+    {
+      "if": {
+        "has_airship": true
+      },
+      "goto": "after"
+    },
+    {
+      "if": {
+        "item:great_lens": true,
+        "item:heart_coil": true,
+        "item:lampcloth": true
+      },
+      "goto": "build"
+    },
+    {
+      "if": {
+        "item:great_lens": true,
+        "item:heart_coil": true
+      },
+      "goto": "need_cloth"
+    },
+    {
+      "if": {
+        "item:lampcloth": true,
+        "item:heart_coil": true
+      },
+      "goto": "need_lens"
+    },
+    {
+      "if": {
+        "met_ottoline": true
+      },
+      "goto": "waiting"
+    },
+    {
+      "goto": "hello"
+    }
   ],
   "nodes": {
     "hello": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["Do not lean on that, it is load-bearing. So. Four of you. He said there would be four."],
+      "text": [
+        "Do not lean on that, it is load-bearing. So. Four of you. He said there would be four."
+      ],
       "goto": "ask"
     },
     "ask": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["Your lamplighter paid me for an airship. Paid in full, in advance, for four seats. He never said who they were for."],
-      "choices": [{"text": "He knew we would come?", "goto": "knew"}, {"text": "Is it finished?", "goto": "finished"}]
+      "text": [
+        "Your lamplighter paid me for an airship. Paid in full, in advance, for four seats. He never said who they were for."
+      ],
+      "choices": [
+        {
+          "text": "He knew we would come?",
+          "goto": "knew"
+        },
+        {
+          "text": "Is it finished?",
+          "goto": "finished"
+        }
+      ]
     },
     "knew": {
       "speaker": "Ottoline",
@@ -27,44 +79,62 @@
         "He counted on his fingers. \"One who will blame herself. One who will argue. One who will stand in front. And one who already knows.\"",
         "Then he laughed, and it was not a good laugh."
       ],
-      "set": {"heard_seats": true},
+      "set": {
+        "heard_seats": true
+      },
       "goto": "ask"
     },
     "finished": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
       "text": [
-        "She wants two things. A lens as big as a cartwheel, to see through the dark. And the heart coil from the Old Foundry, {way:emberholt:foundry} of here.",
+        "She wants three things. A lens as big as a cartwheel, to see through the dark. Nine hundred yards of lampcloth from Millrace, to hold her up. And the heart coil from the Old Foundry, {way:emberholt:foundry} of here.",
         "I would fetch it myself, but the furnace has started walking about."
       ],
-      "set": {"met_ottoline": true}
+      "set": {
+        "met_ottoline": true
+      }
     },
     "waiting": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
       "text": [
-        "One great lens. One heart coil from the Old Foundry, up the {way:emberholt:foundry} road. Then we find out if I am a genius or a warning."
+        "One great lens. Nine hundred yards of lampcloth, from Millrace. One heart coil from the Old Foundry, up the {way:emberholt:foundry} road. Then we find out if I am a genius or a warning."
       ]
     },
     "need_lens": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["That is the coil! Now I only need the lens. Saltmere had a spare, back over the river, if their light is seen to."]
+      "text": [
+        "That is the coil! Now I only need the lens. Saltmere had a spare, back over the river, if their light is seen to."
+      ]
     },
     "build": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["Both? Both! Stand over there. No, further. Further than that."],
-      "take": {"item": "heart_coil", "count": 1},
+      "text": [
+        "All three? All THREE! Stand over there. No, further. Further than that."
+      ],
+      "take": {
+        "item": "heart_coil",
+        "count": 1
+      },
       "sfx": "guard",
-      "goto": "built"
+      "goto": "build_2"
     },
     "built": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["And there she is. The Skylantern. She will cross any sea, and she can set down on any open ground."],
-      "take": {"item": "great_lens", "count": 1},
-      "set": {"has_airship": true},
+      "text": [
+        "And there she is. The Skylantern. She will cross any sea, and she can set down on any open ground."
+      ],
+      "take": {
+        "item": "great_lens",
+        "count": 1
+      },
+      "set": {
+        "has_airship": true
+      },
       "sfx": "victory",
       "goto": "onward"
     },
@@ -79,8 +149,10 @@
     "after": {
       "speaker": "Ottoline",
       "portrait": "ottoline",
-      "text": ["She is moored wherever you last set her down. Do try to bring back most of her.",
-        "And if you want to be frightened, fly {way:emberholt:last_light}, over the long water. There is a shore there where nobody ever lit a lamp. Hunters go to get strong. Some of them do."]
+      "text": [
+        "She is moored wherever you last set her down. Do try to bring back most of her.",
+        "And if you want to be frightened, fly {way:emberholt:last_light}, over the long water. There is a shore there where nobody ever lit a lamp. Hunters go to get strong. Some of them do."
+      ]
     },
     "before": {
       "text": [
@@ -88,11 +160,80 @@
         "It has been waiting a long time for something to burn."
       ]
     },
-    "after_fight": {"text": ["The furnace settles, ticking as it cools. The coil in the chest behind it is still humming."]},
-    "hull": {
-      "text": ["The hull of an airship, on blocks. Somebody has carved four small notches by the rail, at four different heights."]
+    "after_fight": {
+      "text": [
+        "The furnace settles, ticking as it cools. The coil in the chest behind it is still humming."
+      ]
     },
-    "man": {"text": ["\"We asked her to build a bridge. This is what we got.\""]},
-    "sign": {"text": ["EMBERHOLT. Old Foundry, {way:emberholt:foundry} road. Closed. Really closed."]}
+    "hull": {
+      "text": [
+        "The hull of an airship, on blocks. Somebody has carved four small notches by the rail, at four different heights."
+      ]
+    },
+    "man": {
+      "text": [
+        "\"We asked her to build a bridge. This is what we got.\""
+      ]
+    },
+    "sign": {
+      "text": [
+        "EMBERHOLT. Old Foundry, {way:emberholt:foundry} road. Closed. Really closed."
+      ]
+    },
+    "need_cloth": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": [
+        "A lens! A coil! And nothing to hang them from. He ordered the cloth in Millrace, {way:emberholt:millrace} of here, between the two rivers. It never came. Nothing has come from there since the lamps went out."
+      ]
+    },
+    "build_2": {
+      "branch": [
+        {
+          "if": {
+            "river_hand": "held"
+          },
+          "goto": "build_held"
+        },
+        {
+          "goto": "build_line"
+        }
+      ]
+    },
+    "build_held": {
+      "text": [
+        "Ottoline runs the lampcloth through her fingers, reads the label, and goes quiet for a moment.",
+        "Sable looks at how high the hull is, and then at Wren's hand. Wren holds it out without looking round."
+      ],
+      "take": {
+        "item": "lampcloth",
+        "count": 1
+      },
+      "goto": "built"
+    },
+    "build_line": {
+      "text": [
+        "Ottoline runs the lampcloth through her fingers, reads the label, and goes quiet for a moment.",
+        "\"At least it is not water\", says Sable, looking up. \"How far up does it go? No. Do not tell me.\""
+      ],
+      "take": {
+        "item": "lampcloth",
+        "count": 1
+      },
+      "goto": "built"
+    },
+    "spare": {
+      "speaker": "Ottoline",
+      "portrait": "ottoline",
+      "text": [
+        "So THAT is where it got to! I flew her on bedsheets, you know. Bedsheets! I did not like to say so while you were up there."
+      ],
+      "take": {
+        "item": "lampcloth",
+        "count": 1
+      },
+      "sfx": "guard",
+      "goto": "after"
+    }
   }
 }

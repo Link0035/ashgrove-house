@@ -212,6 +212,8 @@ export function build(seed) {
 const WEST = 258, FAR = 36000, TOWNS = { glassford: [442, 160], hearthmoor: [366, 33], dustwell: [338, 178], ring_stones: [300, 120], salt_cellar: [392, 214], star_cave: [486, 44], glassworks: [464, 154] };
 // the lairs of the twelve great beasts, far from any road, on both continents
 const LAIRS = { mossjaw: [62, 226], lady_thistle: [80, 45], toll_taker: [108, 150], salt_widow: [172, 25], kiln_heart: [178, 200], moonjaw: [246, 185], judge_nobody: [285, 72], winter_marshal: [458, 25], second_draft: [285, 228], verdigris: [480, 228], queen_glass: [490, 140], first_shadow: [439, 185] };
+// Added to the west after it was finished: where, and the tiles of road that lead there from the river road (x = 124).
+const LATER = { millrace: { at: [122, 134], road: [[122, 134], [122, 135], [123, 135]] }, mill: { at: [117, 122], road: [117, 118, 119, 120, 121, 122, 123].map(x => [x, 123]).concat([[117, 122]]) } };
 const ROADS = [['dustwell', 'library'], ['dustwell', 'hearthmoor'], ['hearthmoor', 'oathkeep'], ['glassford', 'library'], ['library', 'spire'], ['glassford', 'glassworks']];
 export function growEast(r, glooms = []) {
   const { hash, fbm } = r.noise, rows = r.rows.map(x => [...x]), get = i => rows[i / W | 0][i % W], set = (i, c) => { rows[i / W | 0][i % W] = c; }, sea = i => '~d'.includes(get(i)), east = i => i % W >= WEST;
@@ -266,6 +268,10 @@ if (process.argv[2] === '--search') {                          // --search from 
   const read = f => JSON.parse(readFileSync(DATA + f, 'utf8'));
   const write = (f, v, rows) => { const flat = JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, '[$1, $2]'); writeFileSync(DATA + f, rows ? `${flat.replace(/\n}$/, '')},\n  "rows": [\n${rows.map(x => `    "${x}"`).join(',\n')}\n  ]\n}\n` : `${flat}\n`); };
   const { rows: old, ...map } = read('world.json'), r = growEast(first, map.glooms.map(g => g.at));
+  for (const [id, { at: [x, y], road }] of Object.entries(LATER)) {
+    r.places[id] = y * W + x;
+    for (const [a, b] of road) { if ('w~d^'.includes(r.rows[b][a])) throw new Error(`${id}: its road runs into water or rock`); r.rows[b] = r.rows[b].slice(0, a) + ':' + r.rows[b].slice(a + 1); }
+  }
   // move every icon, entrance and the airship to where its place now is, and aim each map's exit there too
   map.places.forEach((p, k) => { if (!(p.id in r.places)) return; p.at = pt(r.places[p.id]); map.props[k].at = p.at; map.triggers[k].at = p.at; });
   const free = (x, y) => [[3, 2], [-3, 2], [4, 1], [-4, 1], [2, 3], [-2, 3], [0, 4], [3, 4]].map(([a, b]) => [x + a, y + b]).find(([a, b]) => '.,*'.includes(r.rows[b][a]) && '.,*:'.includes(r.rows[b + 1][a]));

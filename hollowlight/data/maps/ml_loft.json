@@ -1,0 +1,219 @@
+{
+  "id": "ml_loft",
+  "name": "The Drying Loft",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "mill_done": true
+      },
+      "ambient": "#c8b8ac"
+    },
+    {
+      "ambient": "#8c88a8"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [4, 5]
+    },
+    {
+      "type": "redcloth",
+      "at": [14, 5]
+    },
+    {
+      "type": "bluecloth",
+      "at": [15, 5]
+    },
+    {
+      "type": "redcloth",
+      "at": [16, 5]
+    },
+    {
+      "type": "bluecloth",
+      "at": [18, 7]
+    },
+    {
+      "type": "redcloth",
+      "at": [19, 7]
+    },
+    {
+      "type": "bluecloth",
+      "at": [25, 6]
+    },
+    {
+      "type": "redcloth",
+      "at": [26, 6]
+    },
+    {
+      "type": "bluecloth",
+      "at": [27, 6]
+    },
+    {
+      "type": "redcloth",
+      "at": [24, 10]
+    },
+    {
+      "type": "bluecloth",
+      "at": [25, 10]
+    },
+    {
+      "type": "bluecloth",
+      "at": [4, 13]
+    },
+    {
+      "type": "redcloth",
+      "at": [5, 13]
+    },
+    {
+      "type": "redcloth",
+      "at": [7, 12]
+    },
+    {
+      "type": "dummy",
+      "at": [13, 4],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "dummy",
+      "at": [28, 8],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "dummy",
+      "at": [9, 11],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "hole",
+      "at": [16, 14]
+    },
+    {
+      "type": "sign",
+      "at": [18, 12],
+      "dialogue": "mill#hole_sign"
+    },
+    {
+      "type": "savelamp",
+      "at": [7, 5],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [20, 3],
+      "item": "sunherb",
+      "count": 3,
+      "flag": "chest_ml9"
+    },
+    {
+      "type": "chest",
+      "at": [28, 3],
+      "item": "spark_dust",
+      "count": 2,
+      "flag": "chest_ml10"
+    },
+    {
+      "type": "chest",
+      "at": [28, 13],
+      "item": "bright_oil",
+      "count": 2,
+      "flag": "chest_ml11"
+    },
+    {
+      "type": "stairsdown",
+      "at": [3, 14]
+    },
+    {
+      "type": "bed",
+      "at": [2, 8],
+      "dialogue": "mill#rest"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 5],
+      "to": {
+        "map": "ml_looms",
+        "at": [22, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [3, 14],
+      "to": {
+        "map": "ml_under",
+        "at": [14, 5],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "cave",
+      "at": [16, 14],
+      "to": {
+        "map": "ml_under",
+        "at": [25, 4],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "millfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "mill",
+      "groups": [
+        [
+          "chaffwing",
+          "chaffwing"
+        ],
+        [
+          "chaffwing",
+          "cloth_moth",
+          "cloth_moth"
+        ],
+        [
+          "reedthorn",
+          "flour_husk"
+        ],
+        [
+          "cloth_moth",
+          "chaffwing"
+        ],
+        [
+          "pond_light",
+          "pond_light"
+        ],
+        [
+          "flour_husk",
+          "chaffwing"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUuuuuuuuuuUUuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUUuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUuuuuuuUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUuuuuuuUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUUUUUUUUU",
+    "UUuuuuuuuuUUuuuuuuuuuUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU"
+  ]
+}

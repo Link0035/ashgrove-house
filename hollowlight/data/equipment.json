@@ -765,5 +765,15 @@
   "unlit_lamp": {"name": "The Unlit Lamp", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"str": 10, "mag": 10, "res": 8, "spd": 4, "def": 8}, "unique": true, "desc": "It has never been lit. It is waiting to be asked."},
   "mirror_coat": {"name": "Mirror Coat", "slot": "armor", "for": ["sable", "maeve"], "stats": {"res": 15, "mp": 12, "def": 10}, "resist": ["fire", "ice"], "unique": true, "desc": "Halves fire and ice. You can always tell who is behind you."},
   "hand_mirror": {"name": "Honest Mirror", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"mag": 6, "res": 6, "spd": 2}, "unique": true, "desc": "It tells you about the thing in your teeth."},
-  "sandglass_maul": {"name": "Sandglass Maul", "slot": "weapon", "for": ["bram"], "stats": {"str": 17, "spd": 1}, "unique": true, "desc": "Turns over when he swings it. He likes to know how long things take."}
+  "sandglass_maul": {"name": "Sandglass Maul", "slot": "weapon", "for": ["bram"], "stats": {"str": 17, "spd": 1}, "unique": true, "desc": "Turns over when he swings it. He likes to know how long things take."},
+  "shear_sabre": {"name": "Shear Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 12}, "price": 560, "desc": "Half of a very large pair of scissors."},
+  "bodkin": {"name": "Bodkin", "slot": "weapon", "for": ["sable"], "stats": {"str": 7, "mag": 6}, "price": 540, "desc": "For making holes. Politely."},
+  "grist_hammer": {"name": "Grist Hammer", "slot": "weapon", "for": ["bram"], "stats": {"str": 9}, "price": 480, "desc": "Still a little floury."},
+  "spindle_staff": {"name": "Spindle Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 8, "mp": 9}, "price": 520, "desc": "It turns by itself when she is thinking."},
+  "quilted_mail": {"name": "Quilted Mail", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 9, "res": 2}, "price": 540, "desc": "Warm as a bed, and harder to get out of."},
+  "dyed_robe": {"name": "Dyed Robe", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 6, "res": 8}, "price": 500, "desc": "Three times through the blue."},
+  "silver_thimble": {"name": "Silver Thimble", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"def": 3, "spd": 1}, "price": 420, "desc": "A very small helmet."},
+  "silver_shuttle": {"name": "Silver Shuttle", "slot": "weapon", "for": ["sable"], "stats": {"str": 9, "mag": 8, "spd": 1}, "unique": true, "desc": "There and back again, before they have noticed."},
+  "patchwork_coat": {"name": "Patchwork Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 9, "res": 7, "hp": 15}, "unique": true, "desc": "Every patch is from somebody who got home."},
+  "mill_heart": {"name": "Mill Heart", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 20, "str": 3, "mag": 3}, "unique": true, "desc": "A small brass cog. It is always warm, and it always turns."}
 }

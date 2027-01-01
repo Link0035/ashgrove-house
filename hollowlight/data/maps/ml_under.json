@@ -1,0 +1,249 @@
+{
+  "id": "ml_under",
+  "name": "Under the Wheel",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "mill_done": true
+      },
+      "ambient": "#c8b8ac"
+    },
+    {
+      "ambient": "#68789c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [14, 4]
+    },
+    {
+      "type": "lever",
+      "at": [5, 15],
+      "dialogue": "mill#b1",
+      "state": [
+        {
+          "if": {
+            "ml_b1": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [25, 20],
+      "dialogue": "mill#b2",
+      "state": [
+        {
+          "if": {
+            "ml_b2": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [2, 5],
+      "dialogue": "mill#b3",
+      "state": [
+        {
+          "if": {
+            "ml_b3": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "sealdoor",
+      "at": [16, 21],
+      "dialogue": "mill#pit_door",
+      "if": {
+        "ml_open": false
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [16, 22]
+    },
+    {
+      "type": "sign",
+      "at": [17, 6],
+      "dialogue": "mill#brake_sign"
+    },
+    {
+      "type": "chest",
+      "at": [7, 20],
+      "item": "sunherb",
+      "count": 4,
+      "flag": "chest_ml12"
+    },
+    {
+      "type": "chest",
+      "at": [26, 13],
+      "item": "spark_dust",
+      "count": 2,
+      "flag": "chest_ml13"
+    },
+    {
+      "type": "cogs",
+      "at": [11, 5],
+      "state": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "cogs",
+      "at": [4, 18],
+      "state": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "savelamp",
+      "at": [13, 16],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "barrel",
+      "at": [10, 11]
+    },
+    {
+      "type": "crate",
+      "at": [18, 12]
+    },
+    {
+      "type": "chest",
+      "at": [27, 3],
+      "item": "mill_heart",
+      "count": 1,
+      "flag": "chest_ml14"
+    },
+    {
+      "type": "chest",
+      "at": [25, 2],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_ml15"
+    },
+    {
+      "type": "crate",
+      "at": [23, 4],
+      "dialogue": "mill#scissors"
+    },
+    {
+      "type": "stairsup",
+      "at": [23, 2]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [14, 4],
+      "to": {
+        "map": "ml_loft",
+        "at": [4, 14],
+        "facing": "right"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [23, 2],
+      "to": {
+        "map": "ml_loft",
+        "at": [15, 13],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [16, 22],
+      "if": {
+        "ml_open": true
+      },
+      "to": {
+        "map": "ml_pit",
+        "at": [12, 14],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "millfloor"
+      ],
+      "rate": 0.05,
+      "backdrop": "mill",
+      "groups": [
+        [
+          "siltgloop",
+          "siltgloop",
+          "siltgloop"
+        ],
+        [
+          "reedthorn",
+          "reedthorn"
+        ],
+        [
+          "grindback",
+          "siltgloop"
+        ],
+        [
+          "pond_light",
+          "pond_light",
+          "siltgloop"
+        ],
+        [
+          "reedthorn",
+          "grindback"
+        ],
+        [
+          "flour_husk",
+          "siltgloop"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUuuuuuU",
+    "UUUUUUUUUUUUUUUUUUUUUUUuuuuuU",
+    "UUuuuUUUUUuuuuuuuuuUUUUuuuuuU",
+    "UUuuuUUUUUuuuuuuuuuUUUUuuuuuU",
+    "UUuuuUUUUUuuuuuuuuuUUUUUUUUUU",
+    "UUuuuuuuuuuuuuuuuuuUUUUUUUUUU",
+    "UUuuuUUUUUuuuuuuuuuUUUUUUUUUU",
+    "UUuuuUUUUUuuuuuuuuuUUUUuuuuUU",
+    "UUuuuUUUUUuuuuuuuuuuuuuuuuuUU",
+    "UUUuUUUUUUuuuuuuuuuUUUUuuuuUU",
+    "UUUuUUUUUUuuuuuuuuuUUUUuuuuUU",
+    "UUUuUUUUUUUUUUuUUUUUUUUuuuuUU",
+    "UUuuuuuuUUUUUUuUUUUUUUUuuuuUU",
+    "UUuuuuuuUUUUuuuuuuuuuUUuuuuUU",
+    "UUuuuuuuUUUUuuuuuuuuuUUuuuuUU",
+    "UUuuuuuuUUUUuuuuuuuuuUUuuuuUU",
+    "UUuuuuuuUUUUuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuUUUUuuuuuuuuuUUuuuuUU",
+    "UUuuuuuuUUUUuuuuuuuuuUUuuuuUU",
+    "UUUUUUUUUUUUUUUUuuUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUuuUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUUUUUUUU"
+  ]
+}

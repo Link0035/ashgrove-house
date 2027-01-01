@@ -254,7 +254,7 @@ const SCENARIOS = {
     was = await mp(3); await g.choose('Strike Out'); await g.choose('Gloop'); await acted(); await g.turnOf('Wren'); assert.equal(await mp(3), was - 4);
     await g.choose('Attack'); await g.choose('Gloop'); await acted(); await g.turnOf('Wren'); await g.choose('Wickburn'); await g.choose('Gloop'); await acted(); await g.turnOf('Bram'); await g.choose('Long Watch'); await acted();
   },
-  async 'chapter 8: the glassworks, light and mirrors'(g) {
+  async 'chapter 9: the glassworks, light and mirrors'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; });
     await g.place('world', await g.spot('glassworks', 0, 1), 'up'); await g.idle(); await g.walk(...await g.spot('glassworks', 0, 0)); assert.equal((await g.at()).map, 'gw_yard');
     await g.walk(6, 11); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).met_ilse); await g.walk(10, 2); assert.equal((await g.at()).map, 'gw_cooling');
@@ -265,7 +265,7 @@ const SCENARIOS = {
     const step = async x => { await g.walk(x, 3); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Step through.'); await g.idle(); return g.at(); };
     let p = await step(4); assert.deepEqual([p.x, p.y], [7, 9], 'a liar let them through'); p = await step(10); assert.equal(p.x, 20); p = await step(23); assert.equal(p.x, 7); await step(10); p = await step(17); assert.equal(p.map, 'gw_cellars'); await g.shot('gallery');
   },
-  async 'chapter 8: the sand cellars and the Great Furnace'(g) {
+  async 'chapter 9: the sand cellars and the Great Furnace'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, met_ilse: true, gw_eye: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; for (const k of ['reflection', 'glassblower']) Object.assign(hollowlight.db.enemies[k].stats, { hp: 40, str: 1, mag: 1 }); });
     const fight = async () => { await g.talkTo('BATTLE'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.fight(); await g.talk(); };
     await g.place('gw_cellars', [4, 5], 'down'); await g.walk(9, 5, async () => await g.state() === 'DIALOGUE'); await fight(); assert((await g.flags()).reflection_down);
@@ -411,14 +411,47 @@ const SCENARIOS = {
     await g.walk(7, 6); while (await g.state() === 'DIALOGUE') await g.tap('z'); await g.p.waitForFunction(() => hollowlight.machine.current === 'BATTLE' && hollowlight.battle.peek().menu); await g.shot('rose'); await g.fight(); if (await g.state() === 'DIALOGUE') await g.talk(); assert((await g.flags()).rose_down);
     await g.walk(13, 5); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert(await g.p.evaluate(() => hollowlight.party.game.items.tide_crown));
   },
-  async 'chapter 4: the foundry, then the airship'(g) {
+  async 'chapter 4: Millrace, and one river for three basins'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; });
+    await g.place('saltmere', [14, 12], 'up'); await g.tap('z'); await g.talk(); await g.place('world', await g.spot('millrace', 0, 1), 'up'); await g.walk(...await g.spot('millrace', 0, 0)); assert.equal((await g.at()).map, 'millrace');
+    await g.walk(10, 9); await g.walk(10, 5); assert.equal((await g.at()).map, 'mill_gear'); await g.walk(5, 7); await g.walk(22, 21); assert.equal((await g.at()).map, 'world');
+    await g.place('world', await g.spot('mill', 0, 1), 'up'); await g.walk(...await g.spot('mill', 0, 0)); assert.equal((await g.at()).map, 'ml_yard'); await g.walk(8, 11); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).met_tamsin);
+    await g.walk(11, 2); assert.equal((await g.at()).map, 'ml_sluice');
+    const turn = async x => { await g.walk(x, 7); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Turn it.'); }, has = id => g.p.evaluate(id => hollowlight.party.game.items[id] || 0, id);
+    await turn(4); await turn(15); await turn(15); assert(!(await g.flags()).ml_w2 && !(await g.flags()).ml_w3, 'the water should be back in the first basin');
+    await g.walk(10, 2); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).ml_key); await g.shot('sluice');
+    await g.walk(15, 8); await turn(15); await g.walk(26, 8); await turn(26); await g.walk(37, 6); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).ml_door); await g.walk(37, 4); assert.equal((await g.at()).map, 'ml_looms');
+    await g.place('ml_sluice', [16, 10]); await g.walk(21, 13); await g.tap('ArrowDown'); await g.tap('z'); await g.talk(); assert(await has('silver_shuttle'), 'the chest on the bed of the second basin');
+  },
+  async 'chapter 4: red cloth, blue cloth, and a hole in the floor'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, met_tamsin: true, ml_door: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; for (const k of ['seamstress', 'undertow']) Object.assign(hollowlight.db.enemies[k].stats, { hp: 40, str: 1, mag: 1 }); });
+    const fight = async (...picks) => { await g.talkTo('BATTLE', ...picks); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.fight(); await g.talk(); }, pull = async (x, y) => { await g.walk(x, y + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Pull it.'); };
+    await g.place('ml_looms', [2, 15], 'up'); for (const at of [[5, 13], [11, 13], [17, 13], [5, 3]]) await pull(...at);
+    await g.walk(21, 6, async () => await g.state() === 'DIALOGUE'); await g.shot('seam'); await fight(); assert((await g.flags()).seamstress_down); await g.walk(23, 3); assert.equal((await g.at()).map, 'ml_loft');
+    await g.walk(16, 14); assert.equal((await g.at()).map, 'ml_under', 'the hole should drop them under the wheel'); await g.walk(26, 3); await g.tap('ArrowRight'); await g.tap('z'); await g.talk(); assert(await g.p.evaluate(() => hollowlight.party.game.items.mill_heart)); await g.walk(23, 2); assert.equal((await g.at()).map, 'ml_loft');
+  },
+  async 'chapter 4: three brakes, and what has hold of the wheel'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, met_tamsin: true, ml_door: true, seamstress_down: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; for (const k of ['seamstress', 'undertow']) Object.assign(hollowlight.db.enemies[k].stats, { hp: 40, str: 1, mag: 1 }); });
+    const fight = async (...picks) => { await g.talkTo('BATTLE', ...picks); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.fight(); await g.talk(); };
+    await g.place('ml_loft', [4, 13], 'down');
+    await g.walk(3, 14); assert.equal((await g.at()).map, 'ml_under');
+    await g.walk(16, 20); await g.tap('ArrowDown'); await g.tap('z'); await g.talk(); assert.equal((await g.at()).y, 20, 'the pit door should be shut');
+    for (const [x, y, to] of [[5, 16, 'ArrowUp'], [25, 19, 'ArrowDown'], [2, 6, 'ArrowUp']]) { assert(!(await g.flags()).ml_open); await g.walk(x, y); await g.tap(to); await g.tap('z'); await g.talk('Let it go.'); } assert((await g.flags()).ml_open);
+    await g.walk(16, 22); assert.equal((await g.at()).map, 'ml_pit'); await g.walk(12, 9, async () => await g.state() === 'DIALOGUE'); await fight('"Hold my hand."'); assert((await g.flags()).undertow_down && !(await g.flags()).mill_done); await g.shot('wheel');
+    await g.walk(3, 6); assert.equal((await g.at()).map, 'ml_yard'); await g.walk(8, 11); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).mill_done && await g.p.evaluate(() => hollowlight.party.game.items.lampcloth));
+    // a game saved with the airship before this chapter existed is not sent back to it, and may still play it
+    const goal = () => g.p.evaluate(async () => (await import('./js/story.js')).chapter().id); assert.equal(await goal(), 'four_seats'); await g.p.evaluate(() => { Object.assign(hollowlight.party.game.flags, { has_airship: true, mill_done: false }); }); assert.equal(await goal(), 'conclave');
+    await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk(); assert(!await g.p.evaluate(() => hollowlight.party.game.items.lampcloth), 'Ottoline takes the spare cloth');
+  },
+  async 'chapter 5: the foundry, then the airship'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { Math.random = () => .99; const h = hollowlight; Object.assign(h.party.game.flags, { chapter1_done: true, has_strider: true, chapter3_done: true }); h.party.addItem('great_lens', 1); h.db.enemies.furnace_golem.stats.hp = 40; });
     assert.equal(await g.p.evaluate(() => hollowlight.overworld.peek().mooring), null);
     await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk('Is it finished?'); assert(!(await g.flags()).has_airship);
     await g.place('world', await g.spot('foundry'), 'up'); await g.walk(...await g.spot('foundry', 0, 0)); await g.walk(3, 2); assert.equal((await g.at()).map, 'foundry_2');
     await g.walk(8, 5); while (await g.state() === 'DIALOGUE') await g.tap('z'); await g.p.waitForFunction(() => hollowlight.machine.current === 'BATTLE' && hollowlight.battle.peek().menu); await g.shot('golem'); await g.fight(); await g.talk();
     await g.walk(9, 2); await g.tap('ArrowUp'); await g.tap('z'); await g.talk();
-    await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk(); const items = await g.p.evaluate(() => hollowlight.party.game.items); assert((await g.flags()).has_airship && !items.great_lens && !items.heart_coil);
+    await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk(); assert(!(await g.flags()).has_airship, 'nothing to hang her from yet'); await g.p.evaluate(() => hollowlight.party.addItem('lampcloth', 1));
+    await g.place('emberholt', [13, 15], 'up'); await g.tap('z'); await g.talk(); const items = await g.p.evaluate(() => hollowlight.party.game.items); assert((await g.flags()).has_airship && !items.great_lens && !items.heart_coil && !items.lampcloth);
     await g.walk(10, 19); const [sx, sy] = (await g.at()).mooring; await g.walk(sx, sy + 1); await g.tap('ArrowUp'); await g.shot('moored'); await g.tap('z'); await g.idle(); assert.equal((await g.at()).ride, 'air');
   },
   async 'airship: flies, refuses bad ground, lands anywhere open'(g) {

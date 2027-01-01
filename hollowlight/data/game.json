@@ -93,7 +93,18 @@
     "gw_cooling",
     "gw_gallery",
     "gw_cellars",
-    "gw_furnace"
+    "gw_furnace",
+    "millrace",
+    "mill_inn",
+    "mill_gear",
+    "mill_item",
+    "mill_magic",
+    "ml_yard",
+    "ml_sluice",
+    "ml_looms",
+    "ml_loft",
+    "ml_under",
+    "ml_pit"
   ],
   "dialogues": [
     "osric",
@@ -112,7 +123,8 @@
     "east",
     "hunts",
     "unlit",
-    "glass"
+    "glass",
+    "mill"
   ],
   "data": [
     "tiles",

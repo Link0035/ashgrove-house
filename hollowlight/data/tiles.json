@@ -47,5 +47,8 @@
   "blackwater": {"char": "K", "solid": true, "blend": ["blackwater"], "animated": true},
   "kilnfloor": {"char": "q"},
   "kilnsand": {"char": "h"},
-  "kilnwall": {"char": "B", "solid": true}
+  "kilnwall": {"char": "B", "solid": true},
+  "millfloor": {"char": "u"},
+  "millbed": {"char": "v"},
+  "millwall": {"char": "U", "solid": true}
 }

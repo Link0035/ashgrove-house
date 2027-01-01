@@ -1,0 +1,170 @@
+{
+  "id": "ml_yard",
+  "name": "The Stilled Mill",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "mill_done": true
+      },
+      "ambient": "#c8b8ac"
+    },
+    {
+      "ambient": "#9098b0"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [11, 2]
+    },
+    {
+      "type": "cogs",
+      "at": [6, 6],
+      "state": [
+        {
+          "if": {
+            "undertow_down": true
+          },
+          "state": "on"
+        }
+      ]
+    },
+    {
+      "type": "bolts",
+      "at": [14, 6]
+    },
+    {
+      "type": "dummy",
+      "at": [20, 7]
+    },
+    {
+      "type": "crate",
+      "at": [2, 12]
+    },
+    {
+      "type": "barrel",
+      "at": [2, 11]
+    },
+    {
+      "type": "crate",
+      "at": [20, 13]
+    },
+    {
+      "type": "barrel",
+      "at": [19, 13]
+    },
+    {
+      "type": "savelamp",
+      "at": [15, 9],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "sign",
+      "at": [9, 7],
+      "dialogue": "mill#yard_sign"
+    },
+    {
+      "type": "chest",
+      "at": [2, 3],
+      "item": "lamp_oil",
+      "count": 3,
+      "flag": "chest_ml1"
+    },
+    {
+      "type": "dummy",
+      "at": [6, 2],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "chest",
+      "at": [20, 3],
+      "item": "sunherb",
+      "count": 4,
+      "flag": "chest_ml2"
+    },
+    {
+      "type": "crate",
+      "at": [17, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [3, 9],
+      "if": {
+        "undertow_down": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [10, 16],
+      "size": [3, 1],
+      "to": {
+        "map": "world",
+        "at": [117, 123],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [11, 2],
+      "to": {
+        "map": "ml_sluice",
+        "at": [3, 13],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [3, 9],
+      "if": {
+        "undertow_down": true
+      },
+      "to": {
+        "map": "ml_pit",
+        "at": [3, 7],
+        "facing": "down"
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "tamsin",
+      "sprite": "tamsin",
+      "at": [8, 10],
+      "facing": "down",
+      "dialogue": "mill#tamsin"
+    },
+    {
+      "id": "edda",
+      "sprite": "edda",
+      "at": [10, 10],
+      "facing": "left",
+      "dialogue": "mill#edda",
+      "if": {
+        "undertow_down": true
+      }
+    }
+  ],
+  "rows": [
+    "UUUUUUUUUUUUUUUUUUUUUUU",
+    "UUUUUUUUUUUUUUUUUUUUUUU",
+    "UUuuuuuUUuuuuuUUUuuuuUU",
+    "UUuuuuuUUuuuuuUUUuuuuUU",
+    "UUuuuuuUUuuuuuUUUuuuuUU",
+    "UUUUuUUUUuuuuuUUUUuUUUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUuuuuuuuuuuuuuuuuuuuUU",
+    "UUUUUUUUUUuuuUUUUUUUUUU",
+    "UUUUUUUUUUuuuUUUUUUUUUU",
+    "UUUUUUUUUUuuuUUUUUUUUUU"
+  ]
+}

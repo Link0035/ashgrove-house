@@ -1,0 +1,73 @@
+{
+  "id": "mill_magic",
+  "name": "The Quiet Needle",
+  "music": "town",
+  "save": true,
+  "light": [
+    {
+      "ambient": "#c8b0a8"
+    }
+  ],
+  "props": [
+    {
+      "type": "orb",
+      "at": [1, 2]
+    },
+    {
+      "type": "tomes",
+      "at": [2, 2]
+    },
+    {
+      "type": "tomes",
+      "at": [7, 2]
+    },
+    {
+      "type": "orb",
+      "at": [9, 2]
+    },
+    {
+      "type": "candles",
+      "at": [1, 5]
+    },
+    {
+      "type": "candles",
+      "at": [9, 5]
+    },
+    {
+      "type": "candles",
+      "at": [7, 4],
+      "offset": [0, -8]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "mill_magic_keeper",
+      "sprite": "hedge_mage",
+      "at": [5, 3],
+      "facing": "down",
+      "dialogue": "shops#mill_magic"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "door",
+      "at": [5, 8],
+      "to": {
+        "map": "millrace",
+        "at": [28, 6],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "WkkkkkkkkkW",
+    "W---------W",
+    "W---rrr---W",
+    "W---rrr---W",
+    "WWWWW-WWWWW"
+  ]
+}

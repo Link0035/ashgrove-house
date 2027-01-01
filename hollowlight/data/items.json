@@ -62,5 +62,6 @@
   },
   "star_tonic": {"name": "Star Tonic", "target": "ally", "fx": "heal", "effects": [{"type": "heal", "amount": 600}], "price": 420, "desc": "Restores 600 HP. Fizzes."},
   "moon_oil": {"name": "Moon Oil", "target": "ally", "fx": "light", "effects": [{"type": "restore_mp", "amount": 120}], "price": 460, "desc": "Restores 120 MP."},
-  "clear_pane": {"name": "Clear Pane", "key": true, "desc": "Lantern glass, and not a crack in it. Paid for."}
+  "clear_pane": {"name": "Clear Pane", "key": true, "desc": "Lantern glass, and not a crack in it. Paid for."},
+  "lampcloth": {"name": "Lampcloth", "key": true, "desc": "Nine hundred yards, folded very small. Strong enough for four."}
 }

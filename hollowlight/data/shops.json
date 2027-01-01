@@ -148,5 +148,8 @@
   "dust_magic": {"name": "Letters in Sand", "kind": "magic", "stock": ["sunder", "first_light", "starfall", "flare", "vow_blow"]},
   "last_gear": {"name": "Bone and Sons", "kind": "gear", "stock": ["rib_sabre", "thorn_of_night", "tomb_mace", "hollow_staff", "shell_plate", "spider_silk", "iron_heart", "kite_feather"]},
   "last_item": {"name": "What Dot Has Got", "kind": "item", "stock": ["goldherb", "star_tonic", "bitterleaf", "bright_oil", "moon_oil", "spark_dust"]},
-  "last_magic": {"name": "Nine Years of Notes", "kind": "magic", "stock": ["white_night", "black_sun", "last_word", "starfall", "sunder", "first_light"]}
+  "last_magic": {"name": "Nine Years of Notes", "kind": "magic", "stock": ["white_night", "black_sun", "last_word", "starfall", "sunder", "first_light"]},
+  "mill_gear": {"name": "Warp and Weapon", "kind": "gear", "stock": ["shear_sabre", "bodkin", "grist_hammer", "spindle_staff", "quilted_mail", "dyed_robe", "silver_thimble"]},
+  "mill_item": {"name": "Odds and Ends", "kind": "item", "stock": ["herb", "sunherb", "bitterleaf", "lamp_oil", "spark_dust", "bright_oil", "warm_stone"]},
+  "mill_magic": {"name": "The Quiet Needle", "kind": "magic", "stock": ["tide_cut", "great_mend", "flare", "lull", "hail", "tailwind", "rekindle"]}
 }

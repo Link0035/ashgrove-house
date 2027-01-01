@@ -16,7 +16,7 @@ Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** open
 
 Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
-The story has nine chapters, listed under **Map** in the menu, and all nine can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
+The story has ten chapters, listed under **Map** in the menu, and all ten can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
 
 ## How it fits together
 
@@ -100,13 +100,15 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 145: 11 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 98 regular ones. The regular ones are 7 designs in 14 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 154: 13 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 105 regular ones. The regular ones are 7 designs in 15 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## The three continents
 
 The story begins on the western continent and ends on the eastern one, which is about nine tenths as large. `tools/build-world.mjs` builds the west first and then grows the east around its old coast (`growEast`), so the west never changes. Glassford, Hearthmoor and Dustwell are the eastern towns: each has an inn, shops with stronger gear than Emberholt's, and new lessons. Three secret places lie between them: the Ring of Nine, the Salt Cellar and Where It Fell.
 
-**The glassworks**, outside Glassford, is the largest story dungeon: a yard, the Cooling Halls (turn mirrors until daylight reaches the door), the Mirror Gallery (only an honest mirror lets you through), the Sand Cellars (three levers, one right order) and the Great Furnace, with two bosses (`tools/glassworks.mjs`) and eleven chests. The Spire stays shut until its lantern has clear glass.
+**The stilled mill**, near the weaving town of Millrace, comes before the airship and has six floors: the yard, the Sluice Halls (one river for three basins: a full one floats its boards, an empty one can be walked), the Weaving Floor (every cord swaps red cloth for blue), the Drying Loft (mind the hole), three brakes under the wheel, and the Wheel Pit, with two bosses (`tools/mill.mjs`) and seventeen chests. Millrace and the mill were added after the west was finished: `LATER` in `tools/build-world.mjs` holds their places and roads. A chapter's `passed` flag in `story.json` keeps older saves that are already further on from being sent back.
+
+**The glassworks**, outside Glassford, has five floors: a yard, the Cooling Halls (turn mirrors until daylight reaches the door), the Mirror Gallery (only an honest mirror lets you through), the Sand Cellars (three levers, one right order) and the Great Furnace, with two bosses (`tools/glassworks.mjs`) and eleven chests. The Spire stays shut until its lantern has clear glass.
 
 The third, the **Unlit Shore**, lies to the south and is only for training: the story never needs it, and only the airship reaches it. `tools/unlit-shore.mjs` grows it in 128 new rows below the older map, so nothing else moves. It has one town, Last Light (bone gear, star tonics, three new lessons), and seven hunting grounds. Each has its own ground tile, its own enemies and a camp with a lamp to save at, a free bed and two chests:
 

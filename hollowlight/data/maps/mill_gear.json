@@ -1,0 +1,80 @@
+{
+  "id": "mill_gear",
+  "name": "Warp and Weapon",
+  "music": "town",
+  "save": true,
+  "light": [
+    {
+      "ambient": "#c8b0a8"
+    }
+  ],
+  "props": [
+    {
+      "type": "rack",
+      "at": [1, 2]
+    },
+    {
+      "type": "rack",
+      "at": [7, 2]
+    },
+    {
+      "type": "armor",
+      "at": [10, 2]
+    },
+    {
+      "type": "armor",
+      "at": [4, 2]
+    },
+    {
+      "type": "robe",
+      "at": [10, 5]
+    },
+    {
+      "type": "barrel",
+      "at": [1, 5]
+    },
+    {
+      "type": "crate",
+      "at": [1, 6]
+    },
+    {
+      "type": "scales",
+      "at": [7, 4],
+      "offset": [0, -8]
+    },
+    {
+      "type": "bolts",
+      "at": [8, 6]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "mill_gear_keeper",
+      "sprite": "mill_smith",
+      "at": [5, 3],
+      "facing": "down",
+      "dialogue": "shops#mill_gear"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "door",
+      "at": [5, 7],
+      "to": {
+        "map": "millrace",
+        "at": [10, 6],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "WWWWW-WWWWWW"
+  ]
+}

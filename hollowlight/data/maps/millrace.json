@@ -1,0 +1,225 @@
+{
+  "id": "millrace",
+  "name": "Millrace",
+  "music": "town",
+  "light": [
+    {
+      "if": {
+        "mill_done": true
+      },
+      "ambient": "#f0e0cc"
+    },
+    {
+      "ambient": "#a8a8c0"
+    }
+  ],
+  "save": true,
+  "rest": true,
+  "spots": [
+    {
+      "at": [26, 11],
+      "size": [2, 1],
+      "dialogue": "signs#well"
+    }
+  ],
+  "props": [
+    {
+      "type": "savelamp",
+      "at": [20, 11],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "house",
+      "at": [2, 3],
+      "roof": "blue",
+      "sign": "inn"
+    },
+    {
+      "type": "house",
+      "at": [8, 3],
+      "sign": "gear"
+    },
+    {
+      "type": "house",
+      "at": [20, 3],
+      "roof": "moss",
+      "sign": "item"
+    },
+    {
+      "type": "house",
+      "at": [26, 3],
+      "roof": "violet",
+      "sign": "magic"
+    },
+    {
+      "type": "lamp",
+      "at": [13, 10]
+    },
+    {
+      "type": "lamp",
+      "at": [21, 15]
+    },
+    {
+      "type": "sign",
+      "at": [24, 16],
+      "dialogue": "mill#town_sign"
+    },
+    {
+      "type": "bolts",
+      "at": [8, 13],
+      "dialogue": "mill#stall"
+    },
+    {
+      "type": "bolts",
+      "at": [11, 13],
+      "dialogue": "mill#stall"
+    },
+    {
+      "type": "dummy",
+      "at": [5, 12],
+      "dialogue": "mill#dummy"
+    },
+    {
+      "type": "well",
+      "at": [26, 11]
+    },
+    {
+      "type": "boat",
+      "at": [16, 16]
+    },
+    {
+      "type": "barrel",
+      "at": [12, 7]
+    },
+    {
+      "type": "crate",
+      "at": [30, 7]
+    },
+    {
+      "type": "chest",
+      "at": [13, 17],
+      "item": "sunherb",
+      "count": 3,
+      "flag": "chest_millrace"
+    },
+    {
+      "type": "sign",
+      "at": [20, 18],
+      "dialogue": "mill#town_bird"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "door",
+      "at": [4, 5],
+      "to": {
+        "map": "mill_inn",
+        "at": [9, 8],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "door",
+      "at": [10, 5],
+      "to": {
+        "map": "mill_gear",
+        "at": [5, 6],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "door",
+      "at": [22, 5],
+      "to": {
+        "map": "mill_item",
+        "at": [6, 6],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "door",
+      "at": [28, 5],
+      "to": {
+        "map": "mill_magic",
+        "at": [5, 7],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [22, 21],
+      "size": [2, 1],
+      "to": {
+        "map": "world",
+        "at": [122, 135],
+        "facing": "down"
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "mr_woman",
+      "sprite": "woman",
+      "at": [9, 15],
+      "facing": "up",
+      "dialogue": "mill#weaver",
+      "wander": 1
+    },
+    {
+      "id": "mr_man",
+      "sprite": "villager",
+      "at": [16, 9],
+      "facing": "down",
+      "dialogue": "mill#bridge"
+    },
+    {
+      "id": "mr_girl",
+      "sprite": "girl",
+      "at": [25, 13],
+      "facing": "left",
+      "dialogue": "mill#child",
+      "wander": 2
+    },
+    {
+      "id": "mr_old",
+      "sprite": "old_miller",
+      "at": [24, 10],
+      "facing": "down",
+      "dialogue": "mill#old"
+    },
+    {
+      "id": "mr_edda",
+      "sprite": "edda",
+      "at": [10, 11],
+      "facing": "down",
+      "dialogue": "mill#edda_town",
+      "if": {
+        "mill_done": true
+      }
+    }
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTT~~~~TTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTT~~~~TTTTTTTTTTTTTT",
+    "TTT............~~~~............TT",
+    "TT...........*.~~~~............TT",
+    "TT.............~~~~.*..........TT",
+    "TT.............~~~~............TT",
+    "TT..:.....:....~~~~...:.....:..TT",
+    "TT..:.....:....~~~~...:.....:..TT",
+    "TT..:::::::::::====::::::::::..TT",
+    "TT..:::::::::::====::::::::::..TT",
+    "TT....::.......~~~~...::.......TT",
+    "TT....::...*...~~~~...::.......TT",
+    "TT.*..::......,~~~~,..::......TTT",
+    "TT....::......,~~~~,*.::...*..TTT",
+    "TT....::......,~~~~,..::.......TT",
+    "TT....:::::::..~~~~...::.......TT",
+    "TT.............~~~~...::.......TT",
+    "TT.............~~~~...::.....*.TT",
+    "TT..........*TT~~~~...::.T.....TT",
+    "TTTT...........~~~~...::..T....TT",
+    "TTTTTTTTTTTTTTT~~~~TTT::TTTTTTTTT",
+    "TTTTTTTTTTTTTTT~~~~TTT::TTTTTTTTT"
+  ]
+}

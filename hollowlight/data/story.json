@@ -26,9 +26,18 @@
       "travel": "bird"
     },
     {
+      "id": "stilled_mill",
+      "title": "The Stilled Mill",
+      "goal": "Ride the river road {way:saltmere:millrace} to Millrace, where the lamplighter ordered something large.",
+      "done": "mill_done",
+      "passed": "has_airship",
+      "places": ["millrace", "mill"],
+      "travel": "bird"
+    },
+    {
       "id": "four_seats",
       "title": "Four Seats",
-      "goal": "Cross the last river {way:saltmere:emberholt} to Emberholt and find what Ottoline needs.",
+      "goal": "Cross the last river {way:millrace:emberholt} to Emberholt and find what Ottoline needs.",
       "done": "has_airship",
       "places": ["emberholt", "foundry"],
       "travel": "bird",

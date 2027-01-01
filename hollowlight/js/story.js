@@ -3,8 +3,8 @@ import { db } from './data.js';
 import { game, check } from './party.js';
 
 export const chapters = () => db.story.chapters;
-/** The first unfinished chapter, or null when the story is over. */
-export const chapter = () => chapters().find(c => !game.flags[c.done]) || null;
+/** The first unfinished chapter, or null when the story is over. A chapter added later names the flag ("passed") of older saves that are already beyond it. */
+export const chapter = () => chapters().find(c => !game.flags[c.done] && !game.flags[c.passed]) || null;
 /** Where one hero's own tale stands: { title, n: steps done, of, step: the next one or null, open: can it be done yet }. */
 export function tale(id) {
   const t = db.tales[id], over = s => s.done.every(f => game.flags[f]), i = t.steps.findIndex(s => !over(s)), step = i < 0 ? null : t.steps[i];

@@ -65,13 +65,13 @@
       "speaker": "Pell",
       "portrait": "pell",
       "text": [
-        "He wanted it for a woman named Ottoline, in Emberholt. Head {way:saltmere:emberholt}, over the last river, to the dry side of the mountains. She builds things that the sensible part of town does not discuss."
+        "He wanted it for a woman named Ottoline, in Emberholt, on the dry side of the mountains. She builds things that the sensible part of town does not discuss.","The road goes by Millrace, {way:saltmere:millrace} of here, between the rivers. Stop there first. He had ordered something from the weavers, and we have not had a boat down from them since the dark."
       ]
     },
     "after": {
       "speaker": "Pell",
       "portrait": "pell",
-      "text": ["Emberholt is {way:saltmere:emberholt}, over the last river. Ask for Ottoline, or just follow the hammering."]
+      "text": ["Millrace is {way:saltmere:millrace}, between the rivers. Emberholt is {way:saltmere:emberholt}, over the last one. Ask for Ottoline, or just follow the hammering."]
     },
     "before": {
       "text": [
