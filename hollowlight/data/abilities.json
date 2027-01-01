@@ -254,5 +254,71 @@
     "for": ["maeve"],
     "price": 800,
     "desc": "Heals the whole party and cures poison."
+  },
+  "starfall": {
+    "name": "Starfall",
+    "mp": 20,
+    "target": "enemies",
+    "school": "black",
+    "fx": "light",
+    "effects": [{"type": "damage", "power": 22, "stat": "mag", "element": "light"}],
+    "for": ["sable", "maeve"],
+    "price": 1100,
+    "desc": "Heavy light damage to all enemies."
+  },
+  "glass_wall": {
+    "name": "Glass Wall",
+    "mp": 15,
+    "target": "allies",
+    "school": "white",
+    "fx": "guard",
+    "effects": [{"type": "status", "status": "guard", "turns": 1}],
+    "for": ["bram", "maeve"],
+    "price": 950,
+    "desc": "Halves the next blows for the whole party."
+  },
+  "snowblind": {
+    "name": "Snowblind",
+    "mp": 18,
+    "target": "enemies",
+    "school": "black",
+    "fx": "ice",
+    "effects": [{"type": "damage", "power": 16, "stat": "mag", "element": "ice"}, {"type": "delay", "amount": 0.2}],
+    "for": ["sable", "maeve"],
+    "price": 1250,
+    "desc": "Ice damage to all, and pushes their turns back."
+  },
+  "bear_up": {
+    "name": "Bear Up",
+    "mp": 12,
+    "target": "self",
+    "school": "white",
+    "fx": "heal",
+    "effects": [{"type": "heal", "power": 34, "stat": "mag"}, {"type": "status", "status": "guard", "turns": 1}],
+    "for": ["bram"],
+    "price": 1000,
+    "desc": "Bram heals himself and braces."
+  },
+  "sunder": {
+    "name": "Sunder",
+    "mp": 13,
+    "target": "enemy",
+    "school": "blade",
+    "fx": "slash",
+    "effects": [{"type": "damage", "power": 34, "stat": "str", "element": "none"}],
+    "for": ["wren"],
+    "price": 1350,
+    "desc": "One blow with everything behind it."
+  },
+  "first_light": {
+    "name": "First Light",
+    "mp": 26,
+    "target": "fallen",
+    "school": "white",
+    "fx": "light",
+    "effects": [{"type": "revive", "ratio": 0.9}],
+    "for": ["maeve"],
+    "price": 1500,
+    "desc": "Revives a fallen ally almost whole."
   }
 }

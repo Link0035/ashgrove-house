@@ -51,5 +51,13 @@
   "strider_whistle": {"name": "Strider Whistle", "key": true, "desc": "Press Z on open ground outside to call them."},
   "great_lens": {"name": "Great Lens", "key": true, "desc": "As big as a cartwheel. Everything looks further away."},
   "heart_coil": {"name": "Heart Coil", "key": true, "desc": "It hums louder when somebody lies."},
-  "bent_plate": {"name": "Bent Name Plate", "key": true, "desc": "Brass, with bent nail holes. It says BRAM."}
+  "bent_plate": {"name": "Bent Name Plate", "key": true, "desc": "Brass, with bent nail holes. It says BRAM."},
+  "goldherb": {
+    "name": "Goldherb",
+    "target": "ally",
+    "fx": "heal",
+    "effects": [{"type": "heal", "amount": 260}],
+    "price": 130,
+    "desc": "Restores 260 HP."
+  }
 }

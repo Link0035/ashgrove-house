@@ -415,6 +415,25 @@ const SCENARIOS = {
     const ms = await g.p.evaluate(() => { const h = hollowlight; h.party.game.ride = 'air'; h.machine.change('OVERWORLD', { map: 'world', at: [100, 120], facing: 'up' }); h.flight.start(h.db.maps.world, [100, 120]); const c = document.createElement('canvas'); c.width = 256; c.height = 224; const x = c.getContext('2d'); for (let i = 0; i < 20; i++) h.flight.draw(x); const t = performance.now(); for (let i = 0; i < 100; i++) h.flight.draw(x); x.getImageData(0, 0, 1, 1); return (performance.now() - t) / 100; });
     console.log(`   airship view: ${ms.toFixed(2)} ms per draw`); assert(ms < 10);
   },
+  ...Object.fromEntries([['glassford', 'glass', 55], ['hearthmoor', 'hearth', 60], ['dustwell', 'dust', 65]].map(([town, k, bed]) => [`the far continent: ${town}, its shops and inn`, async g => {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { const { game } = hollowlight.party; game.gold = 9000; for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
+    const gold = () => g.p.evaluate(() => hollowlight.party.game.gold);
+      await g.place('world', await g.spot(town, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(town, 0, 0)); assert.equal((await g.at()).map, town); await g.shot(town);
+      for (const kind of ['gear', 'item', 'magic', 'inn']) {
+        const [door, keeper] = await g.p.evaluate(([t, r]) => [hollowlight.db.maps[t].triggers.find(q => q.to.map === r).at, hollowlight.db.maps[r].npcs[0].at], [town, `${k}_${kind}`]);
+        await g.walk(...door); assert.equal((await g.at()).map, `${k}_${kind}`); await g.walk(keeper[0], keeper[1] + 2); await g.tap('ArrowUp'); await g.tap('z');
+        if (kind === 'inn') { const had = await gold(); await g.talkTo('OVERWORLD', `Stay the night (${bed} gold)`); assert.equal(await gold(), had - bed); } else { await g.talkTo('SHOP'); for (let i = 0; i < 4 && await g.state() === 'SHOP'; i++) await g.tap('x'); await g.talk(); }
+        const out = await g.p.evaluate(r => hollowlight.db.maps[r].triggers[0].at, `${k}_${kind}`); await g.walk(...out); assert.equal((await g.at()).map, town);
+      }
+      const edge = await g.p.evaluate(t => hollowlight.db.maps[t].triggers.find(q => q.to.map === 'world').at, town); await g.walk(...edge); const p = await g.at(); assert.deepEqual([p.map, p.x, p.y], ['world', ...await g.spot(town)]);
+  }])),
+  async 'the far continent: three secrets'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { const { game } = hollowlight.party; game.gold = 9000; for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
+    for (const [cave, item] of [['ring_stones', 'stone_ring'], ['salt_cellar', 'salt_mail'], ['star_cave', 'star_rapier']]) {
+      await g.place('world', await g.spot(cave, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(cave, 0, 0)); assert.equal((await g.at()).map, cave);
+      const [x, y] = await g.p.evaluate(([m, i]) => hollowlight.db.maps[m].props.find(q => q.item === i).at, [cave, item]); if (cave === 'ring_stones') { await g.walk(x + 1, y); await g.tap('ArrowLeft'); } else { await g.walk(x, y + 1); await g.tap('ArrowUp'); } await g.tap('z'); await g.talk(); assert(await g.p.evaluate(i => hollowlight.party.game.items[i], item), `${item} not found`);
+    }
+  },
   async 'a save from before the new world map'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.version = 1; s.where = { map: 'world', at: [20, 28], facing: 'down' }; for (const f of ['ride', 'home', 'airship']) delete s[f]; localStorage[k] = JSON.stringify(s); });
     await g.start('#continue'); await g.idle(); const p = await g.at(); assert.deepEqual([p.map, p.x, p.y], ['world', ...await g.spot('wickhollow')]);

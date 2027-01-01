@@ -177,12 +177,12 @@ export function drawTall(c, def, tx, ty, sx, sy) {
 // Neighbour bits for blending tiles: N1 E2 S4 W8 NE16 SE32 SW64 NW128. The map edge counts as more of the same.
 const BIT = [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8], [1, -1, 16], [1, 1, 32], [-1, 1, 64], [-1, -1, 128]];
 export function tileMask(map, def, x, y) {
-  let mask = 0, beside = 0;
+  let mask = 0, beside = 0, corner = 0;
   for (const [dx, dy, b] of BIT) {
     const t = tileAt(map, x + dx, y + dy); if (!t || def.blend.includes(t.name)) { mask |= b; continue; }
-    if (b < 16) beside = Math.max(beside, BESIDE.findIndex(g => g?.tile === t.name));
+    const g = BESIDE.findIndex(q => q?.tile === t.name); if (b < 16) beside = Math.max(beside, g); else corner = Math.max(corner, g);
   }
-  return mask | Math.max(0, beside) << 8;
+  return mask | ((mask & 15) === 15 ? corner : beside) << 8;      // only a cut corner asks its diagonal neighbours
 }
 /** One 16x16 picture of a tile as RGBA bytes, standing tiles seen from above. Used by the airship view. */
 export function tilePixels(def, mask) {

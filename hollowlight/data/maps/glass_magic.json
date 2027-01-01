@@ -1,0 +1,37 @@
+{
+  "id": "glass_magic",
+  "name": "The Long Lens",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#c8c0c0"}],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "WkkkkkkkkkW",
+    "W---------W",
+    "W---rrr---W",
+    "W---rrr---W",
+    "WWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "orb", "at": [9, 2]},
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "tomes", "at": [2, 2]},
+    {"type": "orb", "at": [1, 2]},
+    {"type": "candles", "at": [9, 5]},
+    {"type": "candles", "at": [1, 5]},
+    {"type": "candles", "at": [3, 4], "offset": [0, -8]}
+  ],
+  "npcs": [
+    {
+      "id": "glass_magic_keeper",
+      "sprite": "lens_mage",
+      "at": [5, 3],
+      "facing": "down",
+      "dialogue": "shops#glass_magic"
+    }
+  ],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "glassford", "at": [5, 13], "facing": "down"}}]
+}

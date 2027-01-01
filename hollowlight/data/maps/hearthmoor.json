@@ -1,0 +1,68 @@
+{
+  "id": "hearthmoor",
+  "name": "Hearthmoor",
+  "music": "town",
+  "save": true,
+  "rest": true,
+  "light": [{"ambient": "#b8c0dc"}],
+  "rows": [
+    "!!!!!!!!!!!!!!!!!!!!!!!!",
+    "!!!!!!!!!!!!!!!!!!!!!!!!",
+    "!!pooooooooooooooooopp!!",
+    "!!oooooooooooooooooooo!!",
+    "!!oooooooooooooooooooo!!",
+    "!!oooooooooooooooooooo!!",
+    "!!ooo:ooooo:oooooo:ooo!!",
+    "!!oo:::::::::::::::ooo!!",
+    "!!oo:::::::::::::::ooo!!",
+    "!!ooooooooo::ooooooooo!!",
+    "!!oopoooooo::ooooooooo!!",
+    "!!ooooooooo::ooooooopo!!",
+    "!!ooooooooo::ooooooooo!!",
+    "!!poopooooo::ooooo:ooo!!",
+    "!!ooooooooo::::::::ooo!!",
+    "!!poooooooo::ooooooopp!!",
+    "!!!!!!!!!!!::!!!!!!!!!!!",
+    "!!!!!!!!!!!::!!!!!!!!!!!"
+  ],
+  "props": [
+    {"type": "house", "at": [3, 3], "sign": "inn"},
+    {"type": "house", "at": [9, 3], "roof": "moss", "sign": "item"},
+    {"type": "house", "at": [16, 3], "roof": "ochre", "sign": "gear"},
+    {"type": "house", "at": [16, 10], "roof": "blue", "sign": "magic"},
+    {"type": "savelamp", "at": [9, 10], "dialogue": "signs#save"},
+    {"type": "lamp", "at": [13, 9]},
+    {"type": "lamp", "at": [10, 15]},
+    {"type": "sign", "at": [13, 15], "dialogue": "east#hearth_sign"},
+    {"type": "firewood", "at": [8, 6]},
+    {"type": "firewood", "at": [14, 6]},
+    {"type": "barrel", "at": [21, 6]},
+    {"type": "chest", "at": [3, 15], "item": "bright_oil", "count": 2, "flag": "chest_hearthmoor"}
+  ],
+  "spots": [],
+  "npcs": [
+    {
+      "id": "hearth_man",
+      "sprite": "feed_man",
+      "at": [8, 12],
+      "facing": "right",
+      "dialogue": "east#hearth_man",
+      "wander": 2
+    },
+    {
+      "id": "hearth_girl",
+      "sprite": "girl",
+      "at": [7, 9],
+      "facing": "down",
+      "dialogue": "east#hearth_girl",
+      "wander": 2
+    }
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 5], "to": {"map": "hearth_inn", "at": [4, 8], "facing": "up"}},
+    {"kind": "door", "at": [11, 5], "to": {"map": "hearth_item", "at": [5, 6], "facing": "up"}},
+    {"kind": "door", "at": [18, 5], "to": {"map": "hearth_gear", "at": [5, 7], "facing": "up"}},
+    {"kind": "door", "at": [18, 12], "to": {"map": "hearth_magic", "at": [4, 7], "facing": "up"}},
+    {"kind": "edge", "at": [11, 17], "size": [2, 1], "to": {"map": "world", "at": [372, 32], "facing": "down"}}
+  ]
+}

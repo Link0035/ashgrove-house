@@ -1,0 +1,65 @@
+{
+  "id": "glassford",
+  "name": "Glassford",
+  "music": "town",
+  "save": true,
+  "rest": true,
+  "light": [{"ambient": "#c8c0c0"}],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT.....T..ww....T......TTT",
+    "TT........ww............TT",
+    "TT........ww............TT",
+    "TT........ww............TT",
+    "TT........ww............TT",
+    "TT...:....ww..:.....:...TT",
+    "TT..::::::==::::::::::..TT",
+    "TT..::::::==::::::::::..TT",
+    "TT....,...ww...::.......TT",
+    "TT........ww...::...*...TT",
+    "TT........ww...::.......TT",
+    "TT...,....ww...::.......TT",
+    "TT...:....ww...::...,...TT",
+    "TT..::::::==:::::::::...TT",
+    "ssssssssssww==::sssssssTTT",
+    "~~~~~~~~~~~~~~==~~~~~~~~~~",
+    "~~~~~~~~~~~~~~==~~~~~~~~~~",
+    "~~~~~~~~~~~~~~==~~~~~~~~~~"
+  ],
+  "props": [
+    {"type": "house", "at": [3, 3], "roof": "blue", "sign": "inn"},
+    {"type": "house", "at": [12, 3], "sign": "gear"},
+    {"type": "house", "at": [18, 3], "roof": "ochre", "sign": "item"},
+    {"type": "house", "at": [3, 10], "roof": "violet", "sign": "magic"},
+    {"type": "savelamp", "at": [14, 9], "dialogue": "signs#save"},
+    {"type": "lamp", "at": [9, 9]},
+    {"type": "lamp", "at": [17, 13]},
+    {"type": "sign", "at": [17, 9], "dialogue": "east#glass_sign"},
+    {"type": "boat", "at": [19, 16]},
+    {"type": "boat", "at": [6, 17]},
+    {"type": "crate", "at": [20, 12]},
+    {"type": "crate", "at": [21, 12]},
+    {"type": "barrel", "at": [21, 11]},
+    {"type": "chest", "at": [22, 2], "item": "goldherb", "count": 2, "flag": "chest_glassford"}
+  ],
+  "spots": [{"at": [19, 16], "size": [2, 1], "dialogue": "east#glass_boat"}],
+  "npcs": [
+    {
+      "id": "glass_man",
+      "sprite": "shipwright",
+      "at": [18, 11],
+      "facing": "left",
+      "dialogue": "east#glass_man",
+      "wander": 2
+    },
+    {"id": "glass_girl", "sprite": "girl", "at": [7, 9], "facing": "down", "dialogue": "east#glass_girl", "wander": 2},
+    {"id": "glass_old", "sprite": "chandler", "at": [13, 13], "facing": "right", "dialogue": "east#glass_old"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 5], "to": {"map": "glass_inn", "at": [4, 8], "facing": "up"}},
+    {"kind": "door", "at": [14, 5], "to": {"map": "glass_gear", "at": [6, 6], "facing": "up"}},
+    {"kind": "door", "at": [20, 5], "to": {"map": "glass_item", "at": [5, 6], "facing": "up"}},
+    {"kind": "door", "at": [5, 12], "to": {"map": "glass_magic", "at": [5, 7], "facing": "up"}},
+    {"kind": "edge", "at": [14, 18], "size": [2, 1], "to": {"map": "world", "at": [436, 161], "facing": "down"}}
+  ]
+}

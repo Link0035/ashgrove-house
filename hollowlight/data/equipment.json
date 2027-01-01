@@ -41,7 +41,14 @@
     "desc": "Attacks burn.",
     "price": 220
   },
-  "mace": {"name": "Mace", "slot": "weapon", "for": ["bram"], "stats": {"str": 2}, "desc": "Plain, blunt and honest.", "price": 20},
+  "mace": {
+    "name": "Mace",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 2},
+    "desc": "Plain, blunt and honest.",
+    "price": 20
+  },
   "morningstar": {
     "name": "Morningstar",
     "slot": "weapon",
@@ -51,7 +58,14 @@
     "desc": "Attacks strike with light.",
     "price": 200
   },
-  "willow_staff": {"name": "Willow Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 2}, "desc": "Leans toward water.", "price": 20},
+  "willow_staff": {
+    "name": "Willow Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 2},
+    "desc": "Leans toward water.",
+    "price": 20
+  },
   "rime_staff": {
     "name": "Rime Staff",
     "slot": "weapon",
@@ -61,8 +75,22 @@
     "desc": "Attacks freeze.",
     "price": 200
   },
-  "travel_coat": {"name": "Travel Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 2}, "desc": "Good pockets.", "price": 20},
-  "robe": {"name": "Robe", "slot": "armor", "for": ["maeve"], "stats": {"def": 1, "res": 2}, "desc": "Ink on both cuffs.", "price": 20},
+  "travel_coat": {
+    "name": "Travel Coat",
+    "slot": "armor",
+    "for": ["wren", "sable"],
+    "stats": {"def": 2},
+    "desc": "Good pockets.",
+    "price": 20
+  },
+  "robe": {
+    "name": "Robe",
+    "slot": "armor",
+    "for": ["maeve"],
+    "stats": {"def": 1, "res": 2},
+    "desc": "Ink on both cuffs.",
+    "price": 20
+  },
   "chain_mail": {
     "name": "Chain Mail",
     "slot": "armor",
@@ -402,5 +430,224 @@
     "element": "light",
     "unique": true,
     "desc": "He was saving it for her birthday."
+  },
+  "mirror_sabre": {
+    "name": "Mirror Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 14},
+    "element": "light",
+    "price": 980,
+    "desc": "Attacks carry light. Do not check your hair in it."
+  },
+  "prism_rapier": {
+    "name": "Prism Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 9, "mag": 9},
+    "price": 1020,
+    "desc": "Every thrust comes in seven colours."
+  },
+  "kiln_maul": {
+    "name": "Kiln Maul",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 12},
+    "element": "fire",
+    "price": 940,
+    "desc": "Attacks burn. It has never fully cooled."
+  },
+  "lantern_staff": {
+    "name": "Lantern Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 9, "mp": 10},
+    "price": 960,
+    "desc": "There is a wick in the end, just in case."
+  },
+  "glazed_mail": {
+    "name": "Glazed Mail",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 11, "res": 3},
+    "price": 920,
+    "desc": "Rings like a wine glass."
+  },
+  "silk_robe": {
+    "name": "Spun Glass Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 7, "res": 10},
+    "price": 900,
+    "desc": "Softer than it has any right to be."
+  },
+  "smoked_lenses": {
+    "name": "Smoked Lenses",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"res": 3},
+    "resist": ["light"],
+    "price": 600,
+    "desc": "Halves light damage. Very mysterious."
+  },
+  "winter_sabre": {
+    "name": "Winter Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 14, "spd": 1},
+    "element": "ice",
+    "price": 1250,
+    "desc": "Attacks freeze."
+  },
+  "icicle_rapier": {
+    "name": "Icicle Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 10, "mag": 10},
+    "element": "ice",
+    "price": 1300,
+    "desc": "Attacks freeze. Store point down."
+  },
+  "ram_mace": {
+    "name": "Ram's Horn Mace",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 13},
+    "price": 1200,
+    "desc": "The ram is fine. It grew another."
+  },
+  "antler_staff": {
+    "name": "Antler Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 10, "mp": 12},
+    "price": 1250,
+    "desc": "Somebody has hung a small bell on it."
+  },
+  "lined_plate": {
+    "name": "Wool-Lined Plate",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 12, "res": 4},
+    "resist": ["ice"],
+    "price": 1200,
+    "desc": "Halves ice damage. Smells of sheep."
+  },
+  "moor_cloak": {
+    "name": "Moor Cloak",
+    "slot": "armor",
+    "for": ["wren", "sable", "maeve"],
+    "stats": {"def": 8, "res": 8},
+    "price": 1150,
+    "desc": "The wind goes round it."
+  },
+  "thick_mittens": {
+    "name": "Thick Mittens",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"hp": 25, "def": 1},
+    "price": 700,
+    "desc": "Knitted by someone who worries."
+  },
+  "sun_sabre": {
+    "name": "Sun Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 15, "spd": 1},
+    "element": "fire",
+    "price": 1600,
+    "desc": "Attacks burn."
+  },
+  "sting_rapier": {
+    "name": "Scorpion Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 11, "mag": 11},
+    "price": 1650,
+    "desc": "The point is always somewhere else."
+  },
+  "bell_mace": {
+    "name": "Bell Mace",
+    "slot": "weapon",
+    "for": ["bram"],
+    "stats": {"str": 14},
+    "element": "light",
+    "price": 1550,
+    "desc": "It tolls. Attacks carry light."
+  },
+  "dry_staff": {
+    "name": "Driftwood Staff",
+    "slot": "weapon",
+    "for": ["maeve"],
+    "stats": {"mag": 12, "mp": 14},
+    "price": 1650,
+    "desc": "There has been no sea here for a thousand years."
+  },
+  "dune_plate": {
+    "name": "Dune Plate",
+    "slot": "armor",
+    "for": ["bram", "wren"],
+    "stats": {"def": 13, "res": 4},
+    "resist": ["fire"],
+    "price": 1500,
+    "desc": "Halves fire damage. Full of sand, always."
+  },
+  "scribe_robe": {
+    "name": "Scribe's Robe",
+    "slot": "armor",
+    "for": ["sable", "maeve"],
+    "stats": {"def": 8, "res": 12},
+    "price": 1450,
+    "desc": "Ink stains in useful places."
+  },
+  "hourglass": {
+    "name": "Hourglass",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"spd": 4},
+    "price": 1100,
+    "desc": "Turns come around sooner."
+  },
+  "stone_ring": {
+    "name": "Ring of Stones",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"mag": 4, "spd": 3, "mp": 10},
+    "unique": true,
+    "desc": "Nine small stones on a wire. They hum together."
+  },
+  "salt_mail": {
+    "name": "Salt Mail",
+    "slot": "armor",
+    "for": ["bram"],
+    "stats": {"def": 14, "res": 7},
+    "resist": ["ice"],
+    "unique": true,
+    "desc": "Older than the sea it came from. Halves ice damage."
+  },
+  "star_rapier": {
+    "name": "Star Rapier",
+    "slot": "weapon",
+    "for": ["sable"],
+    "stats": {"str": 12, "mag": 12},
+    "element": "light",
+    "unique": true,
+    "desc": "It fell. She caught it, as she tells it. Attacks carry light."
+  },
+  "wanderers_knot": {
+    "name": "Wanderer's Knot",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"hp": 20, "spd": 2},
+    "unique": true,
+    "desc": "Tied by someone who kept going."
+  },
+  "old_compass": {
+    "name": "Old Compass",
+    "slot": "accessory",
+    "for": ["wren", "sable", "bram", "maeve"],
+    "stats": {"str": 3, "mag": 3, "spd": 1},
+    "unique": true,
+    "desc": "It points to wherever you have not been."
   }
 }

@@ -1,0 +1,37 @@
+{
+  "id": "glass_gear",
+  "name": "The Hot End",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#c8c0c0"}],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "WWWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "rack", "at": [9, 2]},
+    {"type": "rack", "at": [3, 2]},
+    {"type": "armor", "at": [1, 2]},
+    {"type": "armor", "at": [7, 2]},
+    {"type": "robe", "at": [1, 5]},
+    {"type": "barrel", "at": [10, 5]},
+    {"type": "crate", "at": [10, 6]},
+    {"type": "scales", "at": [4, 4], "offset": [0, -8]}
+  ],
+  "npcs": [
+    {
+      "id": "glass_gear_keeper",
+      "sprite": "kiln_woman",
+      "at": [6, 3],
+      "facing": "down",
+      "dialogue": "shops#glass_gear"
+    }
+  ],
+  "triggers": [{"kind": "door", "at": [6, 7], "to": {"map": "glassford", "at": [14, 6], "facing": "down"}}]
+}

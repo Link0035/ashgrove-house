@@ -1,0 +1,36 @@
+{
+  "id": "hearth_magic",
+  "name": "Nine Bells",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#b8c0dc"}],
+  "rows": [
+    "          ",
+    "WWWWWWWWWW",
+    "W--------W",
+    "W--------W",
+    "WkkkkkkkkW",
+    "W--------W",
+    "W--rrr---W",
+    "W--rrr---W",
+    "WWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "cauldron", "at": [5, 2]},
+    {"type": "orb", "at": [1, 5]},
+    {"type": "tomes", "at": [7, 6]},
+    {"type": "candles", "at": [2, 4], "offset": [0, -8]}
+  ],
+  "npcs": [
+    {
+      "id": "hearth_magic_keeper",
+      "sprite": "bell_mage",
+      "at": [4, 3],
+      "facing": "down",
+      "dialogue": "shops#hearth_magic"
+    }
+  ],
+  "triggers": [{"kind": "door", "at": [4, 8], "to": {"map": "hearthmoor", "at": [18, 13], "facing": "down"}}]
+}

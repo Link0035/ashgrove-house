@@ -1,0 +1,39 @@
+{
+  "id": "hearth_item",
+  "name": "The Wool Shed",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#b8c0dc"}],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "WWWWW-WWWWWW"
+  ],
+  "props": [
+    {"type": "potions", "at": [9, 2]},
+    {"type": "crate", "at": [7, 2]},
+    {"type": "crate", "at": [4, 2]},
+    {"type": "potions", "at": [1, 2]},
+    {"type": "barrel", "at": [10, 5]},
+    {"type": "barrel", "at": [9, 5]},
+    {"type": "crate", "at": [1, 5]},
+    {"type": "crate", "at": [1, 6]},
+    {"type": "barrel", "at": [2, 5]},
+    {"type": "ledger", "at": [3, 4], "offset": [0, -8]}
+  ],
+  "npcs": [
+    {
+      "id": "hearth_item_keeper",
+      "sprite": "goat_girl",
+      "at": [5, 3],
+      "facing": "down",
+      "dialogue": "shops#hearth_item"
+    }
+  ],
+  "triggers": [{"kind": "door", "at": [5, 7], "to": {"map": "hearthmoor", "at": [11, 6], "facing": "down"}}]
+}

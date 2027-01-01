@@ -1,0 +1,29 @@
+{
+  "id": "dust_gear",
+  "name": "The Dry Forge",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#e0c8b0"}],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "WkkkkkkkkkW",
+    "W---------W",
+    "W---------W",
+    "W---------W",
+    "WWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "hearth", "at": [8, 2]},
+    {"type": "rack", "at": [2, 2]},
+    {"type": "armor", "at": [6, 2]},
+    {"type": "anvil", "at": [9, 6]},
+    {"type": "barrel", "at": [1, 5]},
+    {"type": "robe", "at": [1, 7]},
+    {"type": "scales", "at": [3, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "dust_gear_keeper", "sprite": "sand_smith", "at": [5, 3], "facing": "down", "dialogue": "shops#dust_gear"}],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "dustwell", "at": [11, 6], "facing": "down"}}]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "glass_item",
+  "name": "Beads and Bottles",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#c8c0c0"}],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "WWWWW-WWWWWW"
+  ],
+  "props": [
+    {"type": "potions", "at": [9, 2]},
+    {"type": "tomes", "at": [4, 2]},
+    {"type": "potions", "at": [1, 2]},
+    {"type": "barrel", "at": [10, 5]},
+    {"type": "barrel", "at": [1, 5]},
+    {"type": "barrel", "at": [1, 6]},
+    {"type": "crate", "at": [2, 5]},
+    {"type": "ledger", "at": [5, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "glass_item_keeper", "sprite": "bead_boy", "at": [7, 3], "facing": "down", "dialogue": "shops#glass_item"}],
+  "triggers": [{"kind": "door", "at": [5, 7], "to": {"map": "glassford", "at": [20, 6], "facing": "down"}}]
+}

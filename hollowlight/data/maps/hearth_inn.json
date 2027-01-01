@@ -1,0 +1,36 @@
+{
+  "id": "hearth_inn",
+  "name": "The Long Blanket",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#b8c0dc"}],
+  "rows": [
+    "              ",
+    "WWWWWWWWWWWWWW",
+    "W------W-----W",
+    "W------W-----W",
+    "Wkkkkk-W-----W",
+    "W------W-----W",
+    "W--------rrrrW",
+    "W--------rrrrW",
+    "W------------W",
+    "WWWW-WWWWWWWWW"
+  ],
+  "props": [
+    {"type": "potions", "at": [1, 2]},
+    {"type": "ledger", "at": [4, 4], "offset": [0, -7]},
+    {"type": "hearth", "at": [4, 2]},
+    {"type": "bed", "at": [8, 2]},
+    {"type": "bed", "at": [10, 2]},
+    {"type": "bed", "at": [12, 2]},
+    {"type": "candles", "at": [9, 2]},
+    {"type": "table", "at": [9, 6]},
+    {"type": "barrel", "at": [1, 8]}
+  ],
+  "npcs": [
+    {"id": "hearth_inn_keeper", "sprite": "woman", "at": [3, 3], "facing": "down", "dialogue": "shops#hearth_inn"},
+    {"id": "hearth_inn_guest", "sprite": "villager", "at": [8, 7], "facing": "left", "dialogue": "shops#hearth_guest"}
+  ],
+  "rest": true,
+  "triggers": [{"kind": "door", "at": [4, 9], "to": {"map": "hearthmoor", "at": [5, 6], "facing": "down"}}]
+}

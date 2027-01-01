@@ -1,0 +1,53 @@
+{
+  "id": "east",
+  "start": [{"goto": "glass_sign"}],
+  "nodes": {
+    "glass_sign": {"text": ["GLASSFORD. Ships repaired, windows made, hearts not our department."]},
+    "glass_man": {
+      "text": [
+        "\"Sand comes in, glass goes out. My father did it, and his. The furnaces went cold the same night as the lamps did everywhere. We burn driftwood now.\""
+      ]
+    },
+    "glass_girl": {"text": ["\"I am making a marble with a whole town in it! It is this town. I am in it, making a marble.\""]},
+    "glass_old": {
+      "text": [
+        "\"Stones in a ring, across the country to the {way:glassford:ring_stones}, where the land sticks out into the sea. My gran left honey there. She never said who for.\""
+      ]
+    },
+    "glass_boat": {"text": ["A fishing boat, waiting for a calm day and somebody brave."]},
+    "hearth_sign": {"text": ["HEARTHMOOR. Shut the gate. SHUT THE GATE. Signed, the goats."]},
+    "hearth_man": {
+      "text": [
+        "\"Oathkeep is two days {way:hearthmoor:oathkeep}, if you walk. Their beacon used to light our road home. Now we put lamps in the windows and count heads.\""
+      ]
+    },
+    "hearth_girl": {"text": ["\"Gerald ate my hat. Then he ate my other hat. I am not even angry. He looks so warm.\""]},
+    "hearth_goat": {"text": ["A very large goat made of snow. Someone has given it a real scarf."]},
+    "dust_sign": {"text": ["DUSTWELL. One well. One dust. Please take only water."]},
+    "dust_man": {"text": ["\"The desert moves. Last year the well was outside the wall. We did not move the well.\""]},
+    "dust_scribe": {
+      "text": [
+        "\"I copied books in the Unwritten Library for thirty years. One day I opened a new one and it had my name in it, and tomorrow in it. I walked here the same night.\"",
+        "\"If your friend with the staff has read that far, be kind to her.\""
+      ]
+    },
+    "dust_girl": {
+      "text": [
+        "\"If you put your ear to the well you can hear the sea. Papa says it is just my ear. But my ear does not have gulls.\""
+      ]
+    },
+    "ring": {
+      "text": [
+        "Nine standing stones, warm to the touch. Each one hums a slightly different note.",
+        "Between them it is easy to breathe."
+      ]
+    },
+    "ring_spring": {"text": ["Water wells up in the middle of the ring. Everyone feels restored."], "heal": true, "sfx": "heal"},
+    "salt_note": {
+      "text": [
+        "\"Day 40. We have dug through to the old sea bed. There are footprints in the salt. They are fresh. We are going up.\""
+      ]
+    },
+    "star_note": {"text": ["Something fell here once and went deep. The ice has kept the shape of it, like a hand in a glove."]}
+  }
+}

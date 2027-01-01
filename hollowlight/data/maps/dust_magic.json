@@ -1,0 +1,28 @@
+{
+  "id": "dust_magic",
+  "name": "Letters in Sand",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#e0c8b0"}],
+  "rows": [
+    "         ",
+    "WWWWWWWWW",
+    "W-------W",
+    "W-------W",
+    "WkkkkkkkW",
+    "W-------W",
+    "W--rrr--W",
+    "W--rrr--W",
+    "WWWW-WWWW"
+  ],
+  "props": [
+    {"type": "tomes", "at": [6, 2]},
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "orb", "at": [7, 5]},
+    {"type": "candles", "at": [1, 5]},
+    {"type": "cauldron", "at": [1, 7]},
+    {"type": "candles", "at": [2, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "dust_magic_keeper", "sprite": "scribe", "at": [4, 3], "facing": "down", "dialogue": "shops#dust_magic"}],
+  "triggers": [{"kind": "door", "at": [4, 8], "to": {"map": "dustwell", "at": [5, 13], "facing": "down"}}]
+}

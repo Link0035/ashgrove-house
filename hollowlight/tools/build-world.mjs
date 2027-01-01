@@ -203,7 +203,54 @@ export function build(seed) {
   for (const p of want.air) if (wing[places[p]]) return fail(`${p} reachable by bird`);
   const count = {}; for (const r of g) for (const c of r) count[c] = (count[c] || 0) + 1;
   const main = reach(places.wickhollow, i => isLand(i)).count;
-  return { rows: g.map(r => r.join('')), places, count, main, bridges, isles: isles.length };
+  return { elev, noise, rows: g.map(r => r.join('')), places, count, main, bridges, isles: isles.length };
+}
+
+// 6. THE FAR SIDE. The land across the sea is grown outwards from its old coast until it is nearly as large as the first
+// continent: new ranges, weather, rivers and beaches by the rules above. Nothing west of WEST is touched.
+const WEST = 258, FAR = 36000, TOWNS = { glassford: [442, 160], hearthmoor: [366, 33], dustwell: [338, 178], ring_stones: [300, 120], salt_cellar: [392, 214], star_cave: [486, 44] };
+const ROADS = [['dustwell', 'library'], ['dustwell', 'hearthmoor'], ['hearthmoor', 'oathkeep'], ['glassford', 'library'], ['library', 'spire']];
+export function growEast(r) {
+  const { hash, fbm } = r.noise, rows = r.rows.map(x => [...x]), get = i => rows[i / W | 0][i % W], set = (i, c) => { rows[i / W | 0][i % W] = c; }, sea = i => '~d'.includes(get(i)), east = i => i % W >= WEST;
+  const conclave = flood([r.places.conclave], i => !sea(i)), main = flood([r.places.spire], i => !sea(i)), toMain = distance(i => main[i]), toOther = distance(i => !sea(i) && !main[i] && (!east(i) || conclave[i] || i === r.places.lone_isle || i === r.places.glass_isle)), old = Uint8Array.from({ length: N }, (_, i) => !sea(i));
+  // how willing each tile of sea is to become land; take the best until the continent is big enough
+  const want = new Float32Array(N).fill(-99), pool = [];
+  for (let i = 0; i < N; i++) if (sea(i) && east(i)) {
+    const x = i % W, y = i / W | 0, rim = Math.min(x - WEST, W - 1 - x, y, H - 1 - y); if (rim < 9 || toOther[i] < 7) continue;
+    want[i] = -toMain[i] * .016 + fbm(x, y, 46, 1000) * .9 + fbm(x, y, 13, 1040, 4) * .28 - (1 - smooth(9, 26, rim)) * .7 - (1 - smooth(7, 15, toOther[i])) * .6; pool.push(want[i]);
+  }
+  pool.sort((a, b) => b - a); const line = pool[FAR - main.count], fresh = new Uint8Array(N); for (let i = 0; i < N; i++) if (want[i] > line) fresh[i] = 1;
+  // drop new specks and fill new puddles
+  const part = (test, min, then) => { const seen = new Uint8Array(N); for (let i = 0; i < N; i++) if (east(i) && !seen[i] && test(i)) { const f = flood([i], j => east(j) && test(j)); let touched = false; for (let j = 0; j < N; j++) if (f[j]) { seen[j] = 1; if (old[j]) touched = true; } if (f.count < min && !touched) for (let j = 0; j < N; j++) if (f[j]) then(j); } };
+  const land = i => old[i] || fresh[i]; part(land, 40, i => { fresh[i] = 0; }); part(i => !land(i), 60, i => { fresh[i] = 1; });
+  // height of the new ground: low at the coast, with folded ranges inland
+  const elev = r.elev.slice(), toSea = distance(i => !land(i)), fold = i => { const x = i % W, y = i / W | 0; return 1 - Math.abs(fbm(x, y, 74, 1100, 3)) * 5; }, ridge = new Float32Array(N);
+  for (let i = 0; i < N; i++) if (fresh[i]) { const x = i % W, y = i / W | 0; ridge[i] = Math.max(0, fold(i)) * smooth(3, 9, toSea[i]) * smooth(-.42, -.05, fbm(x, y, 40, 1150, 2)); elev[i] = .04 + Math.min(toSea[i], 14) * .018 + fbm(x, y, 22, 1200) * .12 + ridge[i] * .75; if (elev[i] <= 0) elev[i] = .02; } else if (!land(i)) elev[i] = Math.min(elev[i], -.02); else elev[i] = Math.max(.01, elev[i]);
+  const water = Uint8Array.from({ length: N }, (_, i) => !land(i)), rain = rainfall(r.noise, elev), next = drainage(r.noise, elev, water), toLand = distance(land, 99);
+  const beach = i => get(i) === 's' && old[i] && main[i] && toSea[i] > 3, rock = i => fresh[i] && ridge[i] > .62 && elev[i] > .6;
+  for (let i = 0; i < N; i++) {
+    const x = i % W, y = i / W | 0; if (!east(i)) continue;
+    if (!land(i)) { if (x > WEST + 6) set(i, toLand[i] > 4 + fbm(x, y, 20, 820, 3) * 4 ? 'd' : '~'); continue; }
+    if (!fresh[i] && !beach(i)) continue;
+    const h = elev[i], wet = rain[i], temp = clamp((y + 6) / 110 + fbm(x, y, 44, 800, 4) * .34 - Math.max(0, h - .5) * .5), cold = temp < .36, clump = fbm(x, y, 9, 810, 3) * .7 + fbm(x, y, 28, 815, 2) * .6, fine = hash(x, y, 5), dry = fbm(x, y, 60, 1300, 3) - .16 > 0 && y > 90;
+    set(i, rock(i) ? (cold ? '!' : '^') : toSea[i] <= (fbm(x, y, 12, 830, 3) > .05 ? 2 : 1) && !cold ? 's' : ridge[i] > .42 ? (cold ? 'o' : 'n') : cold ? (wet + clump * .3 > .5 ? 'p' : 'o') : dry ? 'e' : wet > .66 && h < .24 && temp > .5 && clump > .05 ? 'm' : wet * .9 + clump * .55 > .62 ? 'f' : fine > .95 ? '*' : clump < -.3 && fine > .5 ? ',' : '.');
+  }
+  // rivers: old ones carry on from the old shore to the new one, and new springs rise in the new ranges
+  const springs = [], run = i => { let n = 0; for (; i >= 0 && land(i); i = next[i]) { n++; for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const j = i + b * W + a; if (land(j) && !'^!G'.includes(get(j)) && Object.values(r.places).every(p => Math.hypot(p % W - j % W, (p / W | 0) - (j / W | 0)) > 6)) set(j, 'w'); } } return n; };
+  for (let i = 0; i < N; i++) if (old[i] && main[i] && get(i) === 'w' && DIR4.some(([a, b]) => fresh[i + b * W + a])) run(i);
+  const tops = []; for (let i = 0; i < N; i++) if (rock(i)) tops.push(i); tops.sort((a, b) => hash(a, 3, 19) - hash(b, 3, 19));
+  for (const i of tops) if (springs.length < 9 && springs.every(s => Math.hypot(s % W - i % W, (s / W | 0) - (i / W | 0)) > 30)) { springs.push(i); run(i); }
+  // places: the nearest roomy ground to where each was meant to be
+  const walk = i => !SOLID.includes(get(i)), places = { ...r.places }, clear = i => { for (let b = -2; b <= 3; b++) for (let a = -2; a <= 2; a++) if (!walk(i + b * W + a) || 'mp'.includes(get(i + b * W + a))) return false; return true; };
+  for (const [id, [x, y]] of Object.entries(TOWNS)) { let best = 1e9; for (let i = W * 6; i < N - W * 6; i++) { const d = Math.hypot(i % W - x, (i / W | 0) - y); if (east(i) && d < best && clear(i) && Object.values(places).every(p => Math.hypot(p % W - i % W, (p / W | 0) - (i / W | 0)) > 12)) { best = d; places[id] = i; } } if (best > 30) throw new Error(`No room for ${id}`); }
+  for (const [a, b] of ROADS) {
+    const from = places[a] + W, to = places[b] + W, best = new Float32Array(N).fill(1e9), prev = new Int32Array(N).fill(-1), bucket = [[from]]; best[from] = 0;
+    for (let k = 0; k < bucket.length && best[to] * 2 >= k; k++) for (const i of bucket[k] || []) if ((best[i] * 2 | 0) === k) for (const [dx, dy] of DIR4) { const j = i + dy * W + dx, t = get(j), c = sea(j) || '^!'.includes(t) ? 0 : ':='.includes(t) ? .5 : t === 'w' ? 9 : ('nfpm'.includes(t) ? 2.5 : 1) + fbm(j % W, j / W | 0, 9, 1400, 2) * 1.2 + hash(j, 8, 8) * .6; if (c > 0 && best[i] + c < best[j] - 1e-3) { best[j] = best[i] + c; prev[j] = i; (bucket[best[j] * 2 | 0] ||= []).push(j); } }
+    if (best[to] > 1e8) { console.log(`no road ${a}-${b}`); continue; }
+    for (let i = to; i >= 0; i = prev[i]) if (get(i) !== '=') set(i, get(i) === 'w' ? '=' : ':');
+  }
+  const out = rows.map(x => x.join('')), size = flood([places.spire], land).count;
+  return { ...r, rows: out, places, size };
 }
 
 const pt = i => [i % W, i / W | 0];
@@ -211,7 +258,8 @@ if (process.argv[2] === '--search') {                          // --search from 
   const why = {}; for (let s = +process.argv[3]; s < +process.argv[4]; s++) { const r = build(s); if (r.fail) { why[r.fail] = (why[r.fail] || 0) + 1; continue; } console.log(JSON.stringify({ seed: s, ...r.count, main: r.main, isles: r.isles })); if (process.argv[5]) writeFileSync(`${process.argv[5]}/seed${s}.json`, JSON.stringify({ rows: r.rows, places: Object.fromEntries(Object.entries(r.places).map(([k, i]) => [k, pt(i)])) })); }
   console.error(JSON.stringify(why));
 } else {
-  const r = build(+process.argv[2] || SEED); if (r.fail) throw new Error(`Seed fails: ${r.fail}`);
+  const first = build(+process.argv[2] || SEED); if (first.fail) throw new Error(`Seed fails: ${first.fail}`);
+  const r = growEast(first);
   const read = f => JSON.parse(readFileSync(DATA + f, 'utf8'));
   const write = (f, v, rows) => { const flat = JSON.stringify(v, null, 2).replace(/\[\n\s+(-?\d+),\n\s+(-?\d+)\n\s+\]/g, '[$1, $2]'); writeFileSync(DATA + f, rows ? `${flat.replace(/\n}$/, '')},\n  "rows": [\n${rows.map(x => `    "${x}"`).join(',\n')}\n  ]\n}\n` : `${flat}\n`); };
   const { rows: old, ...map } = read('world.json');

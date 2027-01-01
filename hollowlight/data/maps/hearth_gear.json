@@ -1,0 +1,38 @@
+{
+  "id": "hearth_gear",
+  "name": "Horn and Hide",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#b8c0dc"}],
+  "rows": [
+    "            ",
+    "WWWWWWWWWWWW",
+    "W----------W",
+    "W----------W",
+    "WkkkkkkkkkkW",
+    "W----------W",
+    "W----------W",
+    "W----------W",
+    "WWWWW-WWWWWW"
+  ],
+  "props": [
+    {"type": "rack", "at": [9, 2]},
+    {"type": "rack", "at": [1, 2]},
+    {"type": "armor", "at": [7, 2]},
+    {"type": "robe", "at": [8, 2]},
+    {"type": "barrel", "at": [10, 5]},
+    {"type": "crate", "at": [1, 5]},
+    {"type": "anvil", "at": [1, 7]},
+    {"type": "scales", "at": [3, 4], "offset": [0, -8]}
+  ],
+  "npcs": [
+    {
+      "id": "hearth_gear_keeper",
+      "sprite": "wool_man",
+      "at": [5, 3],
+      "facing": "down",
+      "dialogue": "shops#hearth_gear"
+    }
+  ],
+  "triggers": [{"kind": "door", "at": [5, 8], "to": {"map": "hearthmoor", "at": [18, 6], "facing": "down"}}]
+}

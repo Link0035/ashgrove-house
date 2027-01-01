@@ -302,5 +302,87 @@
     "legs": "#544868",
     "boots": "#3c2440",
     "trim": "#f4cc58"
+  },
+  "kiln_woman": {
+    "head": "goggles",
+    "body": "apron",
+    "hair": ["#1c1c40", "#3c3460", "#7c70a0"],
+    "cloth": ["#1c4460", "#2c8498", "#88d0d0"],
+    "legs": "#544868",
+    "boots": "#3c2438",
+    "trim": "#c87850",
+    "skin": ["#74404c", "#c08058"]
+  },
+  "bead_boy": {
+    "head": "short",
+    "body": "shirt",
+    "hair": ["#905030", "#d8a838", "#f8ec90"],
+    "cloth": ["#70285c", "#cc5c70", "#f8b098"],
+    "legs": "#5c5c84",
+    "boots": "#3c2c40",
+    "trim": "#f4f0e0"
+  },
+  "lens_mage": {
+    "head": "hood",
+    "body": "robe",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#1c4c5c", "#48a0a8", "#b8ecd8"],
+    "boots": "#3c2448",
+    "trim": "#f4ecd8"
+  },
+  "wool_man": {
+    "head": "elder",
+    "body": "apron",
+    "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"],
+    "cloth": ["#5c3050", "#a06038", "#e0a860"],
+    "legs": "#686c98",
+    "boots": "#4c2c38",
+    "trim": "#f4f0e0"
+  },
+  "goat_girl": {
+    "head": "pigtails",
+    "body": "shirt",
+    "hair": ["#6c1c40", "#c84828", "#f8a048"],
+    "cloth": ["#24483c", "#5c8840", "#b8c868"],
+    "legs": "#80603c",
+    "boots": "#4c2c38",
+    "trim": "#f4ecd8"
+  },
+  "bell_mage": {
+    "head": "bun",
+    "body": "robe",
+    "hair": ["#1c1c40", "#3c3460", "#7c70a0"],
+    "cloth": ["#303868", "#6878b8", "#c0d0f0"],
+    "boots": "#3c2448",
+    "trim": "#e0a838"
+  },
+  "sand_smith": {
+    "head": "ponytail",
+    "body": "apron",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#744040", "#c08c3c", "#f4d880"],
+    "legs": "#544868",
+    "boots": "#3c2438",
+    "trim": "#7c5040",
+    "skin": ["#74404c", "#c08058"]
+  },
+  "well_keeper": {
+    "head": "sailor",
+    "body": "coat",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#744040", "#b87848", "#f0c890"],
+    "legs": "#94704c",
+    "boots": "#4c2c38",
+    "trim": "#4878b8",
+    "skin": ["#74404c", "#c08058"]
+  },
+  "scribe": {
+    "head": "long",
+    "body": "robe",
+    "hair": ["#34203c", "#644434", "#a47c50"],
+    "cloth": ["#402c58", "#8c5c7c", "#e0b0b0"],
+    "boots": "#4c2c58",
+    "trim": "#f4ecd8",
+    "skin": ["#74404c", "#c08058"]
   }
 }

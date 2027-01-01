@@ -1,0 +1,29 @@
+{
+  "id": "dust_item",
+  "name": "Shade for Sale",
+  "music": "town",
+  "save": true,
+  "light": [{"ambient": "#e0c8b0"}],
+  "rows": [
+    "           ",
+    "WWWWWWWWWWW",
+    "W---------W",
+    "W---------W",
+    "WkkkkkkkkkW",
+    "W---------W",
+    "W---------W",
+    "WWWWW-WWWWW"
+  ],
+  "props": [
+    {"type": "potions", "at": [8, 2]},
+    {"type": "potions", "at": [5, 2]},
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "crate", "at": [9, 5]},
+    {"type": "crate", "at": [9, 6]},
+    {"type": "barrel", "at": [1, 5]},
+    {"type": "barrel", "at": [1, 6]},
+    {"type": "ledger", "at": [3, 4], "offset": [0, -8]}
+  ],
+  "npcs": [{"id": "dust_item_keeper", "sprite": "ash_boy", "at": [5, 3], "facing": "down", "dialogue": "shops#dust_item"}],
+  "triggers": [{"kind": "door", "at": [5, 7], "to": {"map": "dustwell", "at": [17, 6], "facing": "down"}}]
+}

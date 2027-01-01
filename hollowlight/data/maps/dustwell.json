@@ -1,0 +1,62 @@
+{
+  "id": "dustwell",
+  "name": "Dustwell",
+  "music": "town",
+  "save": true,
+  "rest": true,
+  "light": [{"ambient": "#e0c8b0"}],
+  "rows": [
+    "^^^^^^^^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^^^^^^^^",
+    "^^eeeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeeee^^",
+    "^^eee:eeeee:eeeee:eee^^",
+    "^^ee::::::::::::::eee^^",
+    "^^eeeeeeee:::eeeeeeee^^",
+    "^^eeeeeeee:::eeeeeeee^^",
+    "^^eeeeeeee:::eeeeeeee^^",
+    "^^eeeeeeee:::eeeeeeee^^",
+    "^^eeeeeeee:::eeeeeeee^^",
+    "^^eee:eeee:::eeeeeeee^^",
+    "^^ee:::::::::eeeeeeee^^",
+    "^^eeeeeeee:::eeeeeeee^^",
+    "^^^^^^^^^^:::^^^^^^^^^^",
+    "^^^^^^^^^^:::^^^^^^^^^^"
+  ],
+  "props": [
+    {"type": "house", "at": [3, 3], "roof": "ochre", "sign": "inn"},
+    {"type": "house", "at": [9, 3], "sign": "gear"},
+    {"type": "house", "at": [15, 3], "roof": "blue", "sign": "item"},
+    {"type": "house", "at": [3, 10], "roof": "violet", "sign": "magic"},
+    {"type": "savelamp", "at": [14, 8], "dialogue": "signs#save"},
+    {"type": "well", "at": [15, 11]},
+    {"type": "lamp", "at": [9, 9]},
+    {"type": "lamp", "at": [13, 15]},
+    {"type": "sign", "at": [9, 15], "dialogue": "east#dust_sign"},
+    {"type": "barrel", "at": [19, 6]},
+    {"type": "crate", "at": [2, 6]},
+    {"type": "chest", "at": [20, 15], "item": "spark_dust", "count": 3, "flag": "chest_dustwell"}
+  ],
+  "spots": [{"at": [15, 11], "size": [2, 1], "dialogue": "signs#well"}],
+  "npcs": [
+    {
+      "id": "dust_man",
+      "sprite": "villager",
+      "at": [18, 9],
+      "facing": "left",
+      "dialogue": "east#dust_man",
+      "wander": 2
+    },
+    {"id": "dust_scribe", "sprite": "hedge_mage", "at": [9, 11], "facing": "down", "dialogue": "east#dust_scribe"},
+    {"id": "dust_girl", "sprite": "girl", "at": [16, 12], "facing": "up", "dialogue": "east#dust_girl"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 5], "to": {"map": "dust_inn", "at": [9, 8], "facing": "up"}},
+    {"kind": "door", "at": [11, 5], "to": {"map": "dust_gear", "at": [5, 7], "facing": "up"}},
+    {"kind": "door", "at": [17, 5], "to": {"map": "dust_item", "at": [5, 6], "facing": "up"}},
+    {"kind": "door", "at": [5, 12], "to": {"map": "dust_magic", "at": [4, 7], "facing": "up"}},
+    {"kind": "edge", "at": [10, 17], "size": [3, 1], "to": {"map": "world", "at": [342, 180], "facing": "down"}}
+  ]
+}

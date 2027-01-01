@@ -1,0 +1,70 @@
+{
+  "id": "salt_cellar",
+  "name": "The Salt Cellar",
+  "music": "cave",
+  "light": [{"ambient": "#8890a8"}],
+  "lantern": 64,
+  "spots": [{"at": [6, 7], "dialogue": "east#salt_note"}],
+  "rows": [
+    "###################",
+    "####_____####____##",
+    "###__x____##__x__##",
+    "##________#______##",
+    "##__####_____##__##",
+    "##__#  ##___###__##",
+    "##__#####___####_##",
+    "##____x_____#____##",
+    "###_____##____x_###",
+    "####___####____####",
+    "#####_######_######",
+    "#####_######_######",
+    "#####_______#######",
+    "########_##########"
+  ],
+  "props": [
+    {"type": "chest", "at": [15, 1], "item": "salt_mail", "count": 1, "flag": "chest_salt"},
+    {"type": "chest", "at": [2, 3], "item": "spark_dust", "count": 3, "flag": "chest_salt2"},
+    {"type": "crate", "at": [9, 7]},
+    {"type": "note", "at": [6, 7]}
+  ],
+  "triggers": [{"kind": "cave", "at": [8, 13], "to": {"map": "world", "at": [386, 217], "facing": "down"}}],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.06,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "tombback",
+          "grave_candle"
+        ],
+        [
+          "oathless",
+          "grave_candle",
+          "belfry_bat"
+        ],
+        [
+          "ironthorn",
+          "ironthorn",
+          "vowgloop"
+        ],
+        [
+          "shroudmoth",
+          "shroudmoth",
+          "grave_candle"
+        ],
+        [
+          "vowgloop",
+          "vowgloop",
+          "grave_candle"
+        ],
+        [
+          "tombback",
+          "belfry_bat"
+        ]
+      ]
+    }
+  ]
+}

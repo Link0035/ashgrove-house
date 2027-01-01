@@ -23,14 +23,18 @@
     "wick_gear_1": {
       "speaker": "Hob",
       "portrait": "smith",
-      "text": ["Lamp's lit. I can see my own work again. Some of it is better than I thought."],
+      "text": [
+        "Lamp's lit. I can see my own work again. Some of it is better than I thought."
+      ],
       "shop": "wick_gear",
       "goto": "wick_gear_bye"
     },
     "wick_gear_2": {
       "speaker": "Hob",
       "portrait": "smith",
-      "text": ["I hammer by feel, these days. Mind the ones that are still hot."],
+      "text": [
+        "I hammer by feel, these days. Mind the ones that are still hot."
+      ],
       "shop": "wick_gear",
       "goto": "wick_gear_bye"
     },
@@ -56,14 +60,18 @@
     "wick_item_1": {
       "speaker": "Tilly",
       "portrait": "grocer",
-      "text": ["Four customers before noon! I have put out the good herbs."],
+      "text": [
+        "Four customers before noon! I have put out the good herbs."
+      ],
       "shop": "wick_item",
       "goto": "wick_item_bye"
     },
     "wick_item_2": {
       "speaker": "Tilly",
       "portrait": "grocer",
-      "text": ["Take a herb. Pay for the herb. But take it."],
+      "text": [
+        "Take a herb. Pay for the herb. But take it."
+      ],
       "shop": "wick_item",
       "goto": "wick_item_bye"
     },
@@ -89,11 +97,19 @@
     "wick_magic_1": {
       "speaker": "Quill",
       "portrait": "hedge_mage",
-      "text": ["Two schools on one shelf. Do tell the Conclave. I would love a visit."],
+      "text": [
+        "Two schools on one shelf. Do tell the Conclave. I would love a visit."
+      ],
       "shop": "wick_magic",
       "goto": "wick_magic_bye"
     },
-    "wick_magic_bye": {"speaker": "Quill", "portrait": "hedge_mage", "text": ["You learned nothing here. That is the official position."]},
+    "wick_magic_bye": {
+      "speaker": "Quill",
+      "portrait": "hedge_mage",
+      "text": [
+        "You learned nothing here. That is the official position."
+      ]
+    },
     "fern_gear": {
       "branch": [
         {"if": {"met_fern_gear": false}, "goto": "fern_gear_first"},
@@ -104,7 +120,9 @@
     "fern_gear_first": {
       "speaker": "Maud",
       "portrait": "saddler",
-      "text": ["Saddles on the left, steel on the right. People do mix them up."],
+      "text": [
+        "Saddles on the left, steel on the right. People do mix them up."
+      ],
       "set": {"met_fern_gear": true},
       "shop": "fern_gear",
       "goto": "fern_gear_bye"
@@ -112,14 +130,18 @@
     "fern_gear_1": {
       "speaker": "Maud",
       "portrait": "saddler",
-      "text": ["Is that Biscuit's whistle? Then you will want the padded vest. Trust me."],
+      "text": [
+        "Is that Biscuit's whistle? Then you will want the padded vest. Trust me."
+      ],
       "shop": "fern_gear",
       "goto": "fern_gear_bye"
     },
     "fern_gear_2": {
       "speaker": "Maud",
       "portrait": "saddler",
-      "text": ["No bird yet? Then you walk, and what walks wants armour."],
+      "text": [
+        "No bird yet? Then you walk, and what walks wants armour."
+      ],
       "shop": "fern_gear",
       "goto": "fern_gear_bye"
     },
@@ -139,7 +161,9 @@
     "fern_item_1": {
       "speaker": "Old Bartle",
       "portrait": "feed_man",
-      "text": ["Herbs, oil and oats. We are out of oats."],
+      "text": [
+        "Herbs, oil and oats. We are out of oats."
+      ],
       "shop": "fern_item",
       "goto": "fern_item_bye"
     },
@@ -155,7 +179,9 @@
     "fern_magic_first": {
       "speaker": "Wen",
       "portrait": "moss_mage",
-      "text": ["The moss grows on the books it likes. I only sell those."],
+      "text": [
+        "The moss grows on the books it likes. I only sell those."
+      ],
       "set": {"met_fern_magic": true},
       "shop": "fern_magic",
       "goto": "fern_magic_bye"
@@ -163,14 +189,18 @@
     "fern_magic_1": {
       "speaker": "Wen",
       "portrait": "moss_mage",
-      "text": ["You smell of strider. The books do not mind."],
+      "text": [
+        "You smell of strider. The books do not mind."
+      ],
       "shop": "fern_magic",
       "goto": "fern_magic_bye"
     },
     "fern_magic_2": {
       "speaker": "Wen",
       "portrait": "moss_mage",
-      "text": ["Speak softly. The third shelf is sleeping."],
+      "text": [
+        "Speak softly. The third shelf is sleeping."
+      ],
       "shop": "fern_magic",
       "goto": "fern_magic_bye"
     },
@@ -185,7 +215,9 @@
     "salt_gear_first": {
       "speaker": "Corrie",
       "portrait": "shipwright",
-      "text": ["Nobody is buying boats. So I beat the anchors into something people need."],
+      "text": [
+        "Nobody is buying boats. So I beat the anchors into something people need."
+      ],
       "set": {"met_salt_gear": true},
       "shop": "salt_gear",
       "goto": "salt_gear_bye"
@@ -193,14 +225,18 @@
     "salt_gear_1": {
       "speaker": "Corrie",
       "portrait": "shipwright",
-      "text": ["You lit it. I had three boat orders this morning. You are still getting the good prices."],
+      "text": [
+        "You lit it. I had three boat orders this morning. You are still getting the good prices."
+      ],
       "shop": "salt_gear",
       "goto": "salt_gear_bye"
     },
     "salt_gear_2": {
       "speaker": "Corrie",
       "portrait": "shipwright",
-      "text": ["Up the lighthouse? Take a coat. The dark in there is wet."],
+      "text": [
+        "Up the lighthouse? Take a coat. The dark in there is wet."
+      ],
       "shop": "salt_gear",
       "goto": "salt_gear_bye"
     },
@@ -226,14 +262,18 @@
     "salt_item_1": {
       "speaker": "Mr. Ebb",
       "portrait": "chandler",
-      "text": ["With ships coming in I can get the bright oil again. And warm stones."],
+      "text": [
+        "With ships coming in I can get the bright oil again. And warm stones."
+      ],
       "shop": "salt_item",
       "goto": "salt_item_bye"
     },
     "salt_item_2": {
       "speaker": "Mr. Ebb",
       "portrait": "chandler",
-      "text": ["The note on the door says back when it is light. I got bored."],
+      "text": [
+        "The note on the door says back when it is light. I got bored."
+      ],
       "shop": "salt_item",
       "goto": "salt_item_bye"
     },
@@ -248,7 +288,9 @@
     "salt_magic_first": {
       "speaker": "Isolde",
       "portrait": "glass_mage",
-      "text": ["I net the glass that washes in, and I read what is in it. Spells, mostly. Some shopping lists."],
+      "text": [
+        "I net the glass that washes in, and I read what is in it. Spells, mostly. Some shopping lists."
+      ],
       "set": {"met_salt_magic": true},
       "shop": "salt_magic",
       "goto": "salt_magic_bye"
@@ -256,7 +298,9 @@
     "salt_magic_1": {
       "speaker": "Isolde",
       "portrait": "glass_mage",
-      "text": ["The sea is a poor librarian. Everything comes back damp, but it comes back."],
+      "text": [
+        "The sea is a poor librarian. Everything comes back damp, but it comes back."
+      ],
       "shop": "salt_magic",
       "goto": "salt_magic_bye"
     },
@@ -282,14 +326,18 @@
     "ember_gear_1": {
       "speaker": "Rivet",
       "portrait": "riveter",
-      "text": ["I watched it go up. My rivets! In the sky!"],
+      "text": [
+        "I watched it go up. My rivets! In the sky!"
+      ],
       "shop": "ember_gear",
       "goto": "ember_gear_bye"
     },
     "ember_gear_2": {
       "speaker": "Rivet",
       "portrait": "riveter",
-      "text": ["Foundry ore, foundry heat, none of the foundry's opinions."],
+      "text": [
+        "Foundry ore, foundry heat, none of the foundry's opinions."
+      ],
       "shop": "ember_gear",
       "goto": "ember_gear_bye"
     },
@@ -298,7 +346,10 @@
     "ember_item_first": {
       "speaker": "Pim",
       "portrait": "ash_boy",
-      "text": ["My mother runs this. She is not dead, she is just at lunch.", "I am allowed to sell everything except the cat."],
+      "text": [
+        "My mother runs this. She is not dead, she is just at lunch.",
+        "I am allowed to sell everything except the cat."
+      ],
       "set": {"met_ember_item": true},
       "shop": "ember_item",
       "goto": "ember_item_bye"
@@ -306,7 +357,9 @@
     "ember_item_1": {
       "speaker": "Pim",
       "portrait": "ash_boy",
-      "text": ["Everything has ash on it. That is how you know it is fresh."],
+      "text": [
+        "Everything has ash on it. That is how you know it is fresh."
+      ],
       "shop": "ember_item",
       "goto": "ember_item_bye"
     },
@@ -333,14 +386,18 @@
     "ember_magic_1": {
       "speaker": "Cole",
       "portrait": "fire_mage",
-      "text": ["Warm hands, long road. What will you take up there with you?"],
+      "text": [
+        "Warm hands, long road. What will you take up there with you?"
+      ],
       "shop": "ember_magic",
       "goto": "ember_magic_bye"
     },
     "ember_magic_2": {
       "speaker": "Cole",
       "portrait": "fire_mage",
-      "text": ["Sit. Listen. It takes an evening, and it lasts a lifetime."],
+      "text": [
+        "Sit. Listen. It takes an evening, and it lasts a lifetime."
+      ],
       "shop": "ember_magic",
       "goto": "ember_magic_bye"
     },
@@ -348,7 +405,9 @@
     "wick_inn": {
       "speaker": "Marta",
       "portrait": "innkeeper",
-      "text": ["Welcome to the Quiet Wick. Three beds, four of you. You will work it out."],
+      "text": [
+        "Welcome to the Quiet Wick. Three beds, four of you. You will work it out."
+      ],
       "choices": [
         {"text": "Stay the night (10 gold)", "goto": "wick_inn_stay", "if": {"gold:10": true}, "gold": true},
         {"text": "We cannot pay.", "goto": "wick_inn_stable", "if": {"gold:10": false}, "gold": true},
@@ -358,7 +417,9 @@
     "wick_inn_stay": {
       "speaker": "Marta",
       "portrait": "innkeeper",
-      "text": ["Up the hall, blankets in the chest. Sleep well."],
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
       "pay": 10,
       "rest": true,
       "goto": "wick_inn_night"
@@ -367,7 +428,9 @@
     "wick_inn_stable": {
       "speaker": "Marta",
       "portrait": "innkeeper",
-      "text": ["Then sweep the hearth and we are even. Go on, up you go."],
+      "text": [
+        "Then sweep the hearth and we are even. Go on, up you go."
+      ],
       "rest": true,
       "goto": "wick_inn_night"
     },
@@ -375,7 +438,9 @@
     "fern_inn": {
       "speaker": "Nan Osk",
       "portrait": "host",
-      "text": ["The Perch. The beds are soft, and the birds outside start at dawn. I will not hear complaints about either."],
+      "text": [
+        "The Perch. The beds are soft, and the birds outside start at dawn. I will not hear complaints about either."
+      ],
       "choices": [
         {"text": "Stay the night (18 gold)", "goto": "fern_inn_stay", "if": {"gold:18": true}, "gold": true},
         {"text": "We cannot pay.", "goto": "fern_inn_stable", "if": {"gold:18": false}, "gold": true},
@@ -385,7 +450,9 @@
     "fern_inn_stay": {
       "speaker": "Nan Osk",
       "portrait": "host",
-      "text": ["Up the hall, blankets in the chest. Sleep well."],
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
       "pay": 18,
       "rest": true,
       "goto": "fern_inn_night"
@@ -394,7 +461,9 @@
     "fern_inn_stable": {
       "speaker": "Nan Osk",
       "portrait": "host",
-      "text": ["No money? You can sleep in the loft. The birds will not charge you."],
+      "text": [
+        "No money? You can sleep in the loft. The birds will not charge you."
+      ],
       "rest": true,
       "goto": "fern_inn_night"
     },
@@ -402,7 +471,9 @@
     "salt_inn": {
       "speaker": "Joss",
       "portrait": "innkeeper",
-      "text": ["The Fog Bell. If it rings in the night, it is only the wind. That is what we say."],
+      "text": [
+        "The Fog Bell. If it rings in the night, it is only the wind. That is what we say."
+      ],
       "choices": [
         {"text": "Stay the night (28 gold)", "goto": "salt_inn_stay", "if": {"gold:28": true}, "gold": true},
         {"text": "We cannot pay.", "goto": "salt_inn_stable", "if": {"gold:28": false}, "gold": true},
@@ -412,7 +483,9 @@
     "salt_inn_stay": {
       "speaker": "Joss",
       "portrait": "innkeeper",
-      "text": ["Up the hall, blankets in the chest. Sleep well."],
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
       "pay": 28,
       "rest": true,
       "goto": "salt_inn_night"
@@ -421,7 +494,9 @@
     "salt_inn_stable": {
       "speaker": "Joss",
       "portrait": "innkeeper",
-      "text": ["Keep it. Half the town is out of work. There is soup, too."],
+      "text": [
+        "Keep it. Half the town is out of work. There is soup, too."
+      ],
       "rest": true,
       "goto": "salt_inn_night"
     },
@@ -429,7 +504,9 @@
     "ember_inn": {
       "speaker": "Greta",
       "portrait": "woman",
-      "text": ["Every bed is heated from below. Do not ask from how far below."],
+      "text": [
+        "Every bed is heated from below. Do not ask from how far below."
+      ],
       "choices": [
         {"text": "Stay the night (40 gold)", "goto": "ember_inn_stay", "if": {"gold:40": true}, "gold": true},
         {"text": "We cannot pay.", "goto": "ember_inn_stable", "if": {"gold:40": false}, "gold": true},
@@ -439,7 +516,9 @@
     "ember_inn_stay": {
       "speaker": "Greta",
       "portrait": "woman",
-      "text": ["Up the hall, blankets in the chest. Sleep well."],
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
       "pay": 40,
       "rest": true,
       "goto": "ember_inn_night"
@@ -448,7 +527,9 @@
     "ember_inn_stable": {
       "speaker": "Greta",
       "portrait": "woman",
-      "text": ["Put your purse away, there is nothing in it. Beds are warm anyway."],
+      "text": [
+        "Put your purse away, there is nothing in it. Beds are warm anyway."
+      ],
       "rest": true,
       "goto": "ember_inn_night"
     },
@@ -456,16 +537,342 @@
     "wick_guest": {"branch": [{"if": {"lamp_lit": true}, "goto": "wick_guest_2"}, {"goto": "wick_guest_1"}]},
     "wick_guest_1": {"text": ["\"I came for one night. That was before the lamp went out. I do not like to leave in the dark.\""]},
     "wick_guest_2": {"text": ["\"I could go home now. But the beds are quite good.\""]},
-    "fern_guest": {"text": ["\"Buy your herbs before you cross water. The shops get dearer the further you go, but so does being wrong.\""]},
+    "fern_guest": {
+      "text": [
+        "\"Buy your herbs before you cross water. The shops get dearer the further you go, but so does being wrong.\""
+      ]
+    },
     "fern_kid": {"text": ["\"I am guarding the oats. There are no oats. I am very good at it.\""]},
     "salt_guest": {"branch": [{"if": {"chapter3_done": true}, "goto": "salt_guest_2"}, {"goto": "salt_guest_1"}]},
     "salt_guest_1": {"text": ["\"The man in the coat had your chair. He sat all night with his back to the window.\""]},
     "salt_guest_2": {"text": ["\"I slept with the curtains open. First time in twelve nights.\""]},
-    "ember_guest": {"text": ["\"I sell to every shop on the coast. They all pay half. If you find something you cannot use, take the half.\""]},
+    "ember_guest": {
+      "text": [
+        "\"I sell to every shop on the coast. They all pay half. If you find something you cannot use, take the half.\""
+      ]
+    },
     "ember_guest2": {"text": ["\"Something in the foundry knocks. Three knocks, then it waits. Nobody has knocked back.\""]},
-    "wick_inn_night": {"branch": [{"if": {"chapter1_done": true, "night_wren": false}, "goto": "wren#night"}, {"goto": "wick_inn_wake"}]},
+    "wick_inn_night": {
+      "branch": [{"if": {"chapter1_done": true, "night_wren": false}, "goto": "wren#night"}, {"goto": "wick_inn_wake"}]
+    },
     "fern_inn_night": {"branch": [{"if": {"has_strider": true, "night_bram": false}, "goto": "bram#night"}, {"goto": "fern_inn_wake"}]},
-    "salt_inn_night": {"branch": [{"if": {"chapter3_done": true, "night_sable": false}, "goto": "sable#night"}, {"goto": "salt_inn_wake"}]},
-    "ember_inn_night": {"branch": [{"if": {"met_ottoline": true, "night_maeve": false}, "goto": "maeve#night"}, {"goto": "ember_inn_wake"}]}
+    "salt_inn_night": {
+      "branch": [{"if": {"chapter3_done": true, "night_sable": false}, "goto": "sable#night"}, {"goto": "salt_inn_wake"}]
+    },
+    "ember_inn_night": {
+      "branch": [{"if": {"met_ottoline": true, "night_maeve": false}, "goto": "maeve#night"}, {"goto": "ember_inn_wake"}]
+    },
+    "glass_gear": {"branch": [{"if": {"met_glass_gear": false}, "goto": "glass_gear_first"}, {"goto": "glass_gear_1"}]},
+    "glass_gear_first": {
+      "speaker": "Vetra",
+      "portrait": "kiln_woman",
+      "text": [
+        "Mind the floor. Some of it is still deciding whether to be glass.",
+        "You came over the sea? On purpose? Then you need better swords."
+      ],
+      "set": {"met_glass_gear": true},
+      "shop": "glass_gear",
+      "goto": "glass_gear_bye"
+    },
+    "glass_gear_1": {
+      "speaker": "Vetra",
+      "portrait": "kiln_woman",
+      "text": [
+        "Every blade here has been hotter than you will ever be. I hope."
+      ],
+      "shop": "glass_gear",
+      "goto": "glass_gear_bye"
+    },
+    "glass_gear_bye": {
+      "speaker": "Vetra",
+      "portrait": "kiln_woman",
+      "text": [
+        "If it cracks, bring it back. If you crack, also bring it back."
+      ]
+    },
+    "glass_item": {"branch": [{"if": {"met_glass_item": false}, "goto": "glass_item_first"}, {"goto": "glass_item_1"}]},
+    "glass_item_first": {
+      "speaker": "Tam",
+      "portrait": "bead_boy",
+      "text": [
+        "Beads, bottles, and things in bottles. The gold ones are herbs. I checked. Mostly."
+      ],
+      "set": {"met_glass_item": true},
+      "shop": "glass_item",
+      "goto": "glass_item_bye"
+    },
+    "glass_item_1": {
+      "speaker": "Tam",
+      "portrait": "bead_boy",
+      "text": [
+        "Goldherb grows where lightning hits the beach. That is why it costs that."
+      ],
+      "shop": "glass_item",
+      "goto": "glass_item_bye"
+    },
+    "glass_item_bye": {"speaker": "Tam", "portrait": "bead_boy", "text": ["The bottles are extra. No, I am joking. They are not."]},
+    "glass_magic": {"branch": [{"if": {"met_glass_magic": false}, "goto": "glass_magic_first"}, {"goto": "glass_magic_1"}]},
+    "glass_magic_first": {
+      "speaker": "Orrin",
+      "portrait": "lens_mage",
+      "text": [
+        "Look through this one. That dark patch by the spire was not there when I ground the lens.",
+        "It is bigger tonight. Let us sell you something."
+      ],
+      "set": {"met_glass_magic": true},
+      "shop": "glass_magic",
+      "goto": "glass_magic_bye"
+    },
+    "glass_magic_1": {
+      "speaker": "Orrin",
+      "portrait": "lens_mage",
+      "text": [
+        "I have measured the dark. It is not night. Night has edges."
+      ],
+      "shop": "glass_magic",
+      "goto": "glass_magic_bye"
+    },
+    "glass_magic_bye": {"speaker": "Orrin", "portrait": "lens_mage", "text": ["Keep the lens cap on your hopes."]},
+    "hearth_gear": {"branch": [{"if": {"met_hearth_gear": false}, "goto": "hearth_gear_first"}, {"goto": "hearth_gear_1"}]},
+    "hearth_gear_first": {
+      "speaker": "Dunmore",
+      "portrait": "wool_man",
+      "text": [
+        "We make plate for the cold and wool for the plate. Nobody from Oathkeep ever complained. Nobody from Oathkeep ever said anything."
+      ],
+      "set": {"met_hearth_gear": true},
+      "shop": "hearth_gear",
+      "goto": "hearth_gear_bye"
+    },
+    "hearth_gear_1": {
+      "speaker": "Dunmore",
+      "portrait": "wool_man",
+      "text": [
+        "Horn bends before it breaks. Good lesson. Two hundred gold for a longer one."
+      ],
+      "shop": "hearth_gear",
+      "goto": "hearth_gear_bye"
+    },
+    "hearth_gear_bye": {"speaker": "Dunmore", "portrait": "wool_man", "text": ["Shut the door! Were you born on the moor? Well. I was."]},
+    "hearth_item": {"branch": [{"if": {"met_hearth_item": false}, "goto": "hearth_item_first"}, {"goto": "hearth_item_1"}]},
+    "hearth_item_first": {
+      "speaker": "Nessa",
+      "portrait": "goat_girl",
+      "text": [
+        "I count the goats and mind the shop. The goats are easier."
+      ],
+      "set": {"met_hearth_item": true},
+      "shop": "hearth_item",
+      "goto": "hearth_item_bye"
+    },
+    "hearth_item_1": {
+      "speaker": "Nessa",
+      "portrait": "goat_girl",
+      "text": [
+        "One of them ate a lamp last week. Now he hums."
+      ],
+      "shop": "hearth_item",
+      "goto": "hearth_item_bye"
+    },
+    "hearth_item_bye": {"speaker": "Nessa", "portrait": "goat_girl", "text": ["Mind Gerald on the way out. He bites coats."]},
+    "hearth_magic": {"branch": [{"if": {"met_hearth_magic": false}, "goto": "hearth_magic_first"}, {"goto": "hearth_magic_1"}]},
+    "hearth_magic_first": {
+      "speaker": "Morwen",
+      "portrait": "bell_mage",
+      "text": [
+        "Nine bells for nine passes. When snow closes one, I ring it. Eight are ringing now."
+      ],
+      "set": {"met_hearth_magic": true},
+      "shop": "hearth_magic",
+      "goto": "hearth_magic_bye"
+    },
+    "hearth_magic_1": {
+      "speaker": "Morwen",
+      "portrait": "bell_mage",
+      "text": [
+        "A bell is a spell that everyone can cast. These are the other kind."
+      ],
+      "shop": "hearth_magic",
+      "goto": "hearth_magic_bye"
+    },
+    "hearth_magic_bye": {"speaker": "Morwen", "portrait": "bell_mage", "text": ["If you hear ten, run."]},
+    "dust_gear": {"branch": [{"if": {"met_dust_gear": false}, "goto": "dust_gear_first"}, {"goto": "dust_gear_1"}]},
+    "dust_gear_first": {
+      "speaker": "Hakim",
+      "portrait": "sand_smith",
+      "text": [
+        "No river, no coal, no patience. The sun does my forging. Noon is the good hour."
+      ],
+      "set": {"met_dust_gear": true},
+      "shop": "dust_gear",
+      "goto": "dust_gear_bye"
+    },
+    "dust_gear_1": {
+      "speaker": "Hakim",
+      "portrait": "sand_smith",
+      "text": [
+        "A scorpion gave me the idea for the rapier. She wants no royalties."
+      ],
+      "shop": "dust_gear",
+      "goto": "dust_gear_bye"
+    },
+    "dust_gear_bye": {"speaker": "Hakim", "portrait": "sand_smith", "text": ["Walk in the shade of your own shield."]},
+    "dust_item": {"branch": [{"if": {"met_dust_item": false}, "goto": "dust_item_first"}, {"goto": "dust_item_1"}]},
+    "dust_item_first": {
+      "speaker": "Lio",
+      "portrait": "ash_boy",
+      "text": [
+        "I sell shade. It comes with a free herb. The herb is what you pay for."
+      ],
+      "set": {"met_dust_item": true},
+      "shop": "dust_item",
+      "goto": "dust_item_bye"
+    },
+    "dust_item_1": {
+      "speaker": "Lio",
+      "portrait": "ash_boy",
+      "text": [
+        "Business is slow. Everyone has enough sun to share."
+      ],
+      "shop": "dust_item",
+      "goto": "dust_item_bye"
+    },
+    "dust_item_bye": {"speaker": "Lio", "portrait": "ash_boy", "text": ["Drink first. Then leave."]},
+    "dust_magic": {"branch": [{"if": {"met_dust_magic": false}, "goto": "dust_magic_first"}, {"goto": "dust_magic_1"}]},
+    "dust_magic_first": {
+      "speaker": "Zahra",
+      "portrait": "scribe",
+      "text": [
+        "The Library's old scribes live here now. We write on sand, so nobody can steal it.",
+        "The wind keeps the archive."
+      ],
+      "set": {"met_dust_magic": true},
+      "shop": "dust_magic",
+      "goto": "dust_magic_bye"
+    },
+    "dust_magic_1": {
+      "speaker": "Zahra",
+      "portrait": "scribe",
+      "text": [
+        "I wrote a spell this morning. Be quick, there is a breeze."
+      ],
+      "shop": "dust_magic",
+      "goto": "dust_magic_bye"
+    },
+    "dust_magic_bye": {"speaker": "Zahra", "portrait": "scribe", "text": ["Remember it. That is the whole trick."]},
+    "glass_inn": {
+      "speaker": "Pella",
+      "portrait": "host",
+      "text": [
+        "The Cooling Room. Everything here has to rest overnight or it shatters. Guests too."
+      ],
+      "choices": [
+        {"text": "Stay the night (55 gold)", "goto": "glass_inn_stay", "if": {"gold:55": true}, "gold": true},
+        {"text": "We cannot pay.", "goto": "glass_inn_stable", "if": {"gold:55": false}, "gold": true},
+        {"text": "Not tonight.", "goto": "glass_inn_no"}
+      ]
+    },
+    "glass_inn_stay": {
+      "speaker": "Pella",
+      "portrait": "host",
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
+      "pay": 55,
+      "rest": true,
+      "goto": "glass_inn_wake"
+    },
+    "glass_inn_wake": {"text": ["The sea is loud and the beds are warm. Somebody has dusted Bram.", "HP and MP are full."]},
+    "glass_inn_stable": {
+      "speaker": "Pella",
+      "portrait": "host",
+      "text": [
+        "Then help me carry sand tomorrow. Sleep now."
+      ],
+      "rest": true,
+      "goto": "glass_inn_wake"
+    },
+    "glass_inn_no": {"speaker": "Pella", "portrait": "host", "text": ["The door is open until it is not."]},
+    "hearth_inn": {
+      "speaker": "Old Maren",
+      "portrait": "woman",
+      "text": [
+        "The Long Blanket. It is one blanket. It goes all the way round."
+      ],
+      "choices": [
+        {"text": "Stay the night (60 gold)", "goto": "hearth_inn_stay", "if": {"gold:60": true}, "gold": true},
+        {"text": "We cannot pay.", "goto": "hearth_inn_stable", "if": {"gold:60": false}, "gold": true},
+        {"text": "Not tonight.", "goto": "hearth_inn_no"}
+      ]
+    },
+    "hearth_inn_stay": {
+      "speaker": "Old Maren",
+      "portrait": "woman",
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
+      "pay": 60,
+      "rest": true,
+      "goto": "hearth_inn_wake"
+    },
+    "hearth_inn_wake": {"text": ["Snow up to the sill. Maeve is already outside, standing in it, smiling.", "HP and MP are full."]},
+    "hearth_inn_stable": {
+      "speaker": "Old Maren",
+      "portrait": "woman",
+      "text": [
+        "Nobody pays in a storm, and there is always a storm."
+      ],
+      "rest": true,
+      "goto": "hearth_inn_wake"
+    },
+    "hearth_inn_no": {"speaker": "Old Maren", "portrait": "woman", "text": ["The door is open until it is not."]},
+    "dust_inn": {
+      "speaker": "Idris",
+      "portrait": "innkeeper",
+      "text": [
+        "We sleep by day and talk by night. You are early, or late. Sit."
+      ],
+      "choices": [
+        {"text": "Stay the night (65 gold)", "goto": "dust_inn_stay", "if": {"gold:65": true}, "gold": true},
+        {"text": "We cannot pay.", "goto": "dust_inn_stable", "if": {"gold:65": false}, "gold": true},
+        {"text": "Not tonight.", "goto": "dust_inn_no"}
+      ]
+    },
+    "dust_inn_stay": {
+      "speaker": "Idris",
+      "portrait": "innkeeper",
+      "text": [
+        "Up the hall, blankets in the chest. Sleep well."
+      ],
+      "pay": 65,
+      "rest": true,
+      "goto": "dust_inn_wake"
+    },
+    "dust_inn_wake": {"text": ["The stars were so low that Wren tried to light one. It was worth trying.", "HP and MP are full."]},
+    "dust_inn_stable": {
+      "speaker": "Idris",
+      "portrait": "innkeeper",
+      "text": [
+        "Water is dear. Beds are only sand with manners. Lie down."
+      ],
+      "rest": true,
+      "goto": "dust_inn_wake"
+    },
+    "dust_inn_no": {"speaker": "Idris", "portrait": "innkeeper", "text": ["The door is open until it is not."]},
+    "glass_guest": {
+      "text": [
+        "\"My brother sails to Saltmere and back. He says their lighthouse is lit again. Ours is a candle in a jar.\""
+      ]
+    },
+    "hearth_guest": {
+      "text": [
+        "\"There is a crack in the ice, far {way:hearthmoor:star_cave} past the mountains. Something in it shines on the nights the sky does not.\""
+      ]
+    },
+    "dust_guest": {
+      "text": [
+        "\"The old sea left its salt under the hills, {way:dustwell:salt_cellar} of here. Miners went down for it. They came up rich, or they did not come up.\""
+      ]
+    }
   }
 }

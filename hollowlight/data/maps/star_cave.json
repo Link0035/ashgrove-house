@@ -1,0 +1,65 @@
+{
+  "id": "star_cave",
+  "name": "Where It Fell",
+  "music": "cave",
+  "light": [{"ambient": "#606898"}],
+  "lantern": 64,
+  "spots": [{"at": [9, 4], "dialogue": "east#star_note"}],
+  "rows": [
+    "###################",
+    "#######_____#######",
+    "#####__x___x__#####",
+    "####___________####",
+    "###__x__###__x__###",
+    "###____#####____###",
+    "##___x__###__x___##",
+    "##_______________##",
+    "###__###___###__###",
+    "###__####_####__###",
+    "##__x_###_###_x__##",
+    "##____###_###____##",
+    "#########_#########"
+  ],
+  "props": [
+    {"type": "chest", "at": [9, 2], "item": "star_rapier", "count": 1, "flag": "chest_star"},
+    {"type": "chest", "at": [3, 11], "item": "goldherb", "count": 3, "flag": "chest_star2"},
+    {"type": "chest", "at": [15, 11], "item": "bright_oil", "count": 3, "flag": "chest_star3"},
+    {"type": "light", "at": [9, 3]}
+  ],
+  "triggers": [{"kind": "cave", "at": [9, 12], "to": {"map": "world", "at": [483, 39], "facing": "down"}}],
+  "encounters": [
+    {
+      "tiles": [
+        "cavefloor"
+      ],
+      "rate": 0.06,
+      "backdrop": "cave",
+      "groups": [
+        [
+          "shelfback",
+          "desk_light"
+        ],
+        [
+          "hushguard",
+          "desk_light",
+          "pagewing"
+        ],
+        [
+          "bookmoth",
+          "bookmoth",
+          "desk_light"
+        ],
+        [
+          "spinethorn",
+          "blotgloop",
+          "desk_light"
+        ],
+        [
+          "frost_wisp",
+          "frost_wisp",
+          "glacierback"
+        ]
+      ]
+    }
+  ]
+}
