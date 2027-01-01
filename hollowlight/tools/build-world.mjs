@@ -209,10 +209,10 @@ export function build(seed) {
 
 // 6. THE FAR SIDE. The land across the sea is grown outwards from its old coast until it is nearly as large as the first
 // continent: new ranges, weather, rivers and beaches by the rules above. Nothing west of WEST is touched.
-const WEST = 258, FAR = 36000, TOWNS = { glassford: [442, 160], hearthmoor: [366, 33], dustwell: [338, 178], ring_stones: [300, 120], salt_cellar: [392, 214], star_cave: [486, 44] };
+const WEST = 258, FAR = 36000, TOWNS = { glassford: [442, 160], hearthmoor: [366, 33], dustwell: [338, 178], ring_stones: [300, 120], salt_cellar: [392, 214], star_cave: [486, 44], glassworks: [464, 154] };
 // the lairs of the twelve great beasts, far from any road, on both continents
 const LAIRS = { mossjaw: [62, 226], lady_thistle: [80, 45], toll_taker: [108, 150], salt_widow: [172, 25], kiln_heart: [178, 200], moonjaw: [246, 185], judge_nobody: [285, 72], winter_marshal: [458, 25], second_draft: [285, 228], verdigris: [480, 228], queen_glass: [490, 140], first_shadow: [439, 185] };
-const ROADS = [['dustwell', 'library'], ['dustwell', 'hearthmoor'], ['hearthmoor', 'oathkeep'], ['glassford', 'library'], ['library', 'spire']];
+const ROADS = [['dustwell', 'library'], ['dustwell', 'hearthmoor'], ['hearthmoor', 'oathkeep'], ['glassford', 'library'], ['library', 'spire'], ['glassford', 'glassworks']];
 export function growEast(r, glooms = []) {
   const { hash, fbm } = r.noise, rows = r.rows.map(x => [...x]), get = i => rows[i / W | 0][i % W], set = (i, c) => { rows[i / W | 0][i % W] = c; }, sea = i => '~d'.includes(get(i)), east = i => i % W >= WEST;
   const conclave = flood([r.places.conclave], i => !sea(i)), main = flood([r.places.spire], i => !sea(i)), toMain = distance(i => main[i]), toOther = distance(i => !sea(i) && !main[i] && (!east(i) || conclave[i] || i === r.places.lone_isle || i === r.places.glass_isle)), old = Uint8Array.from({ length: N }, (_, i) => !sea(i));

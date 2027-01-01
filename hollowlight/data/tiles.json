@@ -44,5 +44,8 @@
   "palecaps": {"char": "c", "base": "palemoss", "blend": ["palemoss", "palecaps"]},
   "blackglass": {"char": "O", "solid": true, "base": "ash"},
   "lava": {"char": "L", "solid": true, "blend": ["lava"], "animated": true},
-  "blackwater": {"char": "K", "solid": true, "blend": ["blackwater"], "animated": true}
+  "blackwater": {"char": "K", "solid": true, "blend": ["blackwater"], "animated": true},
+  "kilnfloor": {"char": "q"},
+  "kilnsand": {"char": "h"},
+  "kilnwall": {"char": "B", "solid": true}
 }

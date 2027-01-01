@@ -1,0 +1,877 @@
+{
+  "id": "glass",
+  "start": [
+    {
+      "goto": "start"
+    }
+  ],
+  "nodes": {
+    "start": {
+      "text": [
+        "Glass, and the sound of glass."
+      ]
+    },
+    "yard_sign": {
+      "text": [
+        "GLASSFORD WORKS. Lamps, lenses, windows. Mind the sand. Mind the heat. Somebody has crossed out \"heat\"."
+      ]
+    },
+    "crates": {
+      "text": [
+        "Lamp glasses, packed in straw. Every one of them is cracked from top to bottom, in the same place."
+      ]
+    },
+    "ilse": {
+      "branch": [
+        {
+          "if": {
+            "glass_done": true
+          },
+          "goto": "ilse_after"
+        },
+        {
+          "if": {
+            "met_ilse": true
+          },
+          "goto": "ilse_again"
+        },
+        {
+          "goto": "ilse_1"
+        }
+      ]
+    },
+    "ilse_1": {
+      "speaker": "Ilse",
+      "portrait": "fire_keeper",
+      "text": [
+        "You should not be here. I should not be here. I am the last one with a key, and I come and stand in the yard.",
+        "Hale built the Great Furnace. Ninety years it never went out. Then, the same night as the lamps, it did. He sent us all home and said he would just get it going again.",
+        "That was a long time ago. We can still hear him blowing."
+      ],
+      "set": {
+        "met_ilse": true
+      },
+      "goto": "ilse_2"
+    },
+    "ilse_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "We need glass for a lantern. Clear, and not cracked."
+      ],
+      "goto": "ilse_3"
+    },
+    "ilse_3": {
+      "speaker": "Ilse",
+      "portrait": "fire_keeper",
+      "text": [
+        "Then you need the furnace, and him out of the way of it. Up through the cooling halls. He turned the mirrors so nobody could follow. The light has to reach the eye over the door.",
+        "If you find anything left of him, be kind. And be quick."
+      ]
+    },
+    "ilse_again": {
+      "speaker": "Ilse",
+      "portrait": "fire_keeper",
+      "text": [
+        "Up the stairs, and mind the mirrors. Listen. He is still at it."
+      ]
+    },
+    "ilse_after": {
+      "speaker": "Ilse",
+      "portrait": "fire_keeper",
+      "text": [
+        "It is quiet. And it is warm. I had forgotten that it could be both.",
+        "There will be lamps again with our name on them. His name. I am going to put his name on them."
+      ]
+    },
+    "cool_sign": {
+      "text": [
+        "COOLING HALLS. Glass must cool slowly or it will break. So must glassmakers.",
+        "Underneath, scratched with a nail: \"The eye over the door only opens for daylight. There is a small eye too. It is lower, and it looks west.\""
+      ]
+    },
+    "eye": {
+      "text": [
+        "A glass eye over a shut door, as wide as a plate. It is waiting for some light."
+      ]
+    },
+    "grate": {
+      "text": [
+        "An iron grate, with a small glass eye set in the middle of it. There is something behind it."
+      ]
+    },
+    "m_done": {
+      "text": [
+        "The light is where it should be. Better not to touch anything."
+      ]
+    },
+    "m_no": {
+      "text": [
+        "They leave it as it is."
+      ]
+    },
+    "m1": {
+      "branch": [
+        {
+          "if": {
+            "gw_eye": true
+          },
+          "goto": "m_done"
+        },
+        {
+          "if": {
+            "gw_m1": true
+          },
+          "goto": "m1_off"
+        },
+        {
+          "goto": "m1_on"
+        }
+      ]
+    },
+    "m1_on": {
+      "text": [
+        "A mirror on an iron foot, taller than Bram. It turns, if two people lean on it."
+      ],
+      "choices": [
+        {
+          "text": "Turn it.",
+          "goto": "m1_set"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "m1_off": {
+      "text": [
+        "The mirror has been turned. It could be turned back."
+      ],
+      "choices": [
+        {
+          "text": "Turn it back.",
+          "goto": "m1_unset"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "m1_set": {
+      "text": [
+        "It grinds round a quarter turn."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_m1": true
+      },
+      "goto": "beam"
+    },
+    "m1_unset": {
+      "text": [
+        "It grinds round, back to where it was."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_m1": false
+      },
+      "goto": "beam"
+    },
+    "m2": {
+      "branch": [
+        {
+          "if": {
+            "gw_eye": true
+          },
+          "goto": "m_done"
+        },
+        {
+          "if": {
+            "gw_m2": true
+          },
+          "goto": "m2_off"
+        },
+        {
+          "goto": "m2_on"
+        }
+      ]
+    },
+    "m2_on": {
+      "text": [
+        "A mirror on an iron foot, taller than Bram. It turns, if two people lean on it."
+      ],
+      "choices": [
+        {
+          "text": "Turn it.",
+          "goto": "m2_set"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "m2_off": {
+      "text": [
+        "The mirror has been turned. It could be turned back."
+      ],
+      "choices": [
+        {
+          "text": "Turn it back.",
+          "goto": "m2_unset"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "m2_set": {
+      "text": [
+        "It grinds round a quarter turn."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_m2": true
+      },
+      "goto": "beam"
+    },
+    "m2_unset": {
+      "text": [
+        "It grinds round, back to where it was."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_m2": false
+      },
+      "goto": "beam"
+    },
+    "m3": {
+      "branch": [
+        {
+          "if": {
+            "gw_eye": true
+          },
+          "goto": "m_done"
+        },
+        {
+          "if": {
+            "gw_m3": true
+          },
+          "goto": "m3_off"
+        },
+        {
+          "goto": "m3_on"
+        }
+      ]
+    },
+    "m3_on": {
+      "text": [
+        "A mirror on an iron foot, taller than Bram. It turns, if two people lean on it."
+      ],
+      "choices": [
+        {
+          "text": "Turn it.",
+          "goto": "m3_set"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "m3_off": {
+      "text": [
+        "The mirror has been turned. It could be turned back."
+      ],
+      "choices": [
+        {
+          "text": "Turn it back.",
+          "goto": "m3_unset"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "m3_set": {
+      "text": [
+        "It grinds round a quarter turn."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_m3": true
+      },
+      "goto": "beam"
+    },
+    "m3_unset": {
+      "text": [
+        "It grinds round, back to where it was."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_m3": false
+      },
+      "goto": "beam"
+    },
+    "beam": {
+      "branch": [
+        {
+          "if": {
+            "gw_m1": true,
+            "gw_m2": true,
+            "gw_m3": true
+          },
+          "goto": "beam_eye"
+        },
+        {
+          "if": {
+            "gw_m1": true,
+            "gw_m2": false,
+            "gw_west": false
+          },
+          "goto": "beam_west"
+        },
+        {
+          "goto": "beam_else"
+        }
+      ]
+    },
+    "beam_eye": {
+      "text": [
+        "The light goes down, across and up, and the eye over the door opens. It looks at each of them in turn. Then it lets them in."
+      ],
+      "set": {
+        "gw_eye": true
+      },
+      "sfx": "chest"
+    },
+    "beam_west": {
+      "text": [
+        "The light swings west and finds the small eye in the grate. The grate goes up into the wall with a sigh."
+      ],
+      "set": {
+        "gw_west": true
+      },
+      "sfx": "chest"
+    },
+    "beam_else": {
+      "text": [
+        "The light moves, and lands on nothing in particular."
+      ]
+    },
+    "gal_sign": {
+      "text": [
+        "MIRROR GALLERY. Every mirror made here was hung for a year, to see whether it would start to lie. Most of them do.",
+        "Only an honest one will let you through."
+      ]
+    },
+    "honest": {
+      "text": [
+        "The glass is cold, and then it is not there."
+      ]
+    },
+    "r1a": {
+      "text": [
+        "All four of them, lit from in front. Wren is holding a lantern, and it is burning. She looks so pleased."
+      ],
+      "choices": [
+        {
+          "text": "Step through.",
+          "goto": "lie1"
+        },
+        {
+          "text": "Step back.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "r1b": {
+      "text": [
+        "Four people look back. Behind them stands a fifth, with a hand on Bram's shoulder.",
+        "Bram does not turn round."
+      ],
+      "choices": [
+        {
+          "text": "Step through.",
+          "goto": "lie1"
+        },
+        {
+          "text": "Step back.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "r1c": {
+      "text": [
+        "Four tired people with straw in their hair. There is a smear on the glass, just where somebody would lean to look at their teeth."
+      ],
+      "choices": [
+        {
+          "text": "Step through.",
+          "goto": "true1"
+        },
+        {
+          "text": "Step back.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "true1": {
+      "text": [
+        "The glass is cold, and then it is not there."
+      ],
+      "travel": {
+        "map": "gw_gallery",
+        "at": [
+          20,
+          9
+        ],
+        "facing": "up"
+      }
+    },
+    "lie1": {
+      "text": [
+        "They step through. They step out again, where they came in. The mirror is laughing, a little, with their mouths."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "gw_gallery",
+        "at": [
+          7,
+          9
+        ],
+        "facing": "up"
+      }
+    },
+    "r2a": {
+      "text": [
+        "Wren frowns at it, looking for the catch. The Wren in the glass is looking for the catch too, a little to the left.",
+        "Sable has something in her teeth. Nobody mentions it."
+      ],
+      "choices": [
+        {
+          "text": "Step through.",
+          "goto": "true2"
+        },
+        {
+          "text": "Step back.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "r2b": {
+      "text": [
+        "They are all smiling.",
+        "None of them is smiling."
+      ],
+      "choices": [
+        {
+          "text": "Step through.",
+          "goto": "lie2"
+        },
+        {
+          "text": "Step back.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "r2c": {
+      "text": [
+        "The room, and the lamp, and the far wall. Every single thing is there, except for them."
+      ],
+      "choices": [
+        {
+          "text": "Step through.",
+          "goto": "lie2"
+        },
+        {
+          "text": "Step back.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "true2": {
+      "text": [
+        "The glass is cold, and then it is not there. Something goes past them, the other way."
+      ],
+      "travel": {
+        "map": "gw_cellars",
+        "at": [
+          4,
+          4
+        ],
+        "facing": "down"
+      }
+    },
+    "lie2": {
+      "text": [
+        "They step through, and out, into the first room. \"Again\", says Maeve, and sharpens her pencil."
+      ],
+      "sfx": "fall",
+      "travel": {
+        "map": "gw_gallery",
+        "at": [
+          7,
+          9
+        ],
+        "facing": "up"
+      }
+    },
+    "back": {
+      "text": [
+        "The back of an honest mirror. From here it is only a door."
+      ],
+      "choices": [
+        {
+          "text": "Go back to the gallery.",
+          "goto": "back_go"
+        },
+        {
+          "text": "Stay.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "back_go": {
+      "text": [
+        "The glass is cold, and then it is not there."
+      ],
+      "travel": {
+        "map": "gw_gallery",
+        "at": [
+          17,
+          4
+        ],
+        "facing": "down"
+      }
+    },
+    "refl_before": {
+      "text": [
+        "There is a mirror standing in the passage, where there was no mirror before.",
+        "Wren lifts her hand. In the glass, she does not."
+      ]
+    },
+    "refl_after": {
+      "text": [
+        "The frame falls, with nothing in it. Wren picks up a splinter, looks into it, pulls a face, and the splinter pulls one back.",
+        "\"That is me\", she says. \"Good.\""
+      ]
+    },
+    "sand_sign": {
+      "text": [
+        "SAND CELLARS. Three falls, three levers. Opening a gate takes the weight off the next one down, and drops it shut.",
+        "So begin at the top, and follow the sand. The first is the middle lever, then the one by the far wall. The last is the one you passed."
+      ]
+    },
+    "fall": {
+      "text": [
+        "Sand, pouring down out of the ceiling as if it had somewhere to be. Nobody is getting through that."
+      ]
+    },
+    "l_done": {
+      "text": [
+        "All three falls have stopped. Nobody wants to touch this lever again."
+      ]
+    },
+    "l1": {
+      "branch": [
+        {
+          "if": {
+            "gw_f1": true,
+            "gw_f2": true,
+            "gw_f3": true
+          },
+          "goto": "l_done"
+        },
+        {
+          "goto": "l1_ask"
+        }
+      ]
+    },
+    "l1_ask": {
+      "text": [
+        "A lever, wrapped in a hundred years of string."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "l1_pull"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "l1_pull": {
+      "text": [
+        "The first fall thins, and stops. Somewhere under it another one starts to roar."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_f1": true,
+        "gw_f2": false
+      },
+      "goto": "sand"
+    },
+    "l2": {
+      "branch": [
+        {
+          "if": {
+            "gw_f1": true,
+            "gw_f2": true,
+            "gw_f3": true
+          },
+          "goto": "l_done"
+        },
+        {
+          "goto": "l2_ask"
+        }
+      ]
+    },
+    "l2_ask": {
+      "text": [
+        "A lever, wrapped in a hundred years of string."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "l2_pull"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "l2_pull": {
+      "text": [
+        "The second fall stops. The third one does not like that at all."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_f2": true,
+        "gw_f3": false
+      },
+      "goto": "sand"
+    },
+    "l3": {
+      "branch": [
+        {
+          "if": {
+            "gw_f1": true,
+            "gw_f2": true,
+            "gw_f3": true
+          },
+          "goto": "l_done"
+        },
+        {
+          "goto": "l3_ask"
+        }
+      ]
+    },
+    "l3_ask": {
+      "text": [
+        "A lever, wrapped in a hundred years of string."
+      ],
+      "choices": [
+        {
+          "text": "Pull it.",
+          "goto": "l3_pull"
+        },
+        {
+          "text": "Leave it.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "l3_pull": {
+      "text": [
+        "The last fall runs dry."
+      ],
+      "sfx": "door",
+      "set": {
+        "gw_f3": true
+      },
+      "goto": "sand"
+    },
+    "sand": {
+      "branch": [
+        {
+          "if": {
+            "gw_f1": true,
+            "gw_f2": true,
+            "gw_f3": true
+          },
+          "goto": "sand_all"
+        },
+        {
+          "goto": "sand_some"
+        }
+      ]
+    },
+    "sand_all": {
+      "text": [
+        "It is suddenly very quiet. The way down is open."
+      ],
+      "sfx": "chest"
+    },
+    "sand_some": {
+      "text": [
+        "Below, sand is still falling."
+      ]
+    },
+    "rest": {
+      "text": [
+        "A bedroll by the cold furnace, folded by somebody who never came back to it."
+      ],
+      "choices": [
+        {
+          "text": "Rest here a while.",
+          "goto": "rest_yes"
+        },
+        {
+          "text": "Not now.",
+          "goto": "m_no"
+        }
+      ]
+    },
+    "rest_yes": {
+      "text": [
+        "They sleep badly, in turns, to the sound of somebody breathing out.",
+        "HP and MP are full."
+      ],
+      "rest": true
+    },
+    "furnace": {
+      "branch": [
+        {
+          "if": {
+            "glassblower_down": true
+          },
+          "goto": "furnace_lit"
+        },
+        {
+          "goto": "furnace_cold"
+        }
+      ]
+    },
+    "furnace_lit": {
+      "text": [
+        "The Great Furnace is burning by itself, low and steady, like something asleep."
+      ]
+    },
+    "furnace_cold": {
+      "text": [
+        "The Great Furnace. It is as cold as a well."
+      ]
+    },
+    "boss_before": {
+      "text": [
+        "He is sitting with his back to the cold furnace, and he is blowing. He has been blowing for so long that there is hardly anything left of him but breath.",
+        "At the end of the pipe the glass has grown a face.",
+        "\"Nearly\", he says, without stopping. \"Nearly caught. Do not let the cold in.\""
+      ]
+    },
+    "boss_after": {
+      "text": [
+        "The pipe rolls away over the floor. He looks at his hands as if somebody had just given them back.",
+        "\"It went out\", says Hale. \"It was my watch, and it went out.\""
+      ],
+      "goto": "boss_2"
+    },
+    "boss_2": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": [
+        "It was everyone's watch. It went out everywhere. You can stand down."
+      ],
+      "goto": "boss_3"
+    },
+    "boss_3": {
+      "text": [
+        "He breathes in. He has not done that for a long time. Then he leans over and breathes out, once, gently, into the furnace.",
+        "It catches.",
+        "When they look round, there is an apron on the floor, and it is still warm."
+      ]
+    },
+    "crate": {
+      "branch": [
+        {
+          "if": {
+            "glass_done": true
+          },
+          "goto": "crate_empty"
+        },
+        {
+          "if": {
+            "glassblower_down": true
+          },
+          "goto": "crate_1"
+        },
+        {
+          "goto": "crate_wait"
+        }
+      ]
+    },
+    "crate_wait": {
+      "text": [
+        "A crate, addressed and never sent. He is between them and it."
+      ]
+    },
+    "crate_empty": {
+      "text": [
+        "Straw, and one empty hollow the shape of a lantern glass. There is a second hollow beside it. That one was always empty."
+      ]
+    },
+    "crate_1": {
+      "text": [
+        "A small crate, addressed and never sent. The label is in a hand that Wren knows.",
+        "\"One clear pane, for a travelling lantern. For W. Paid: forty gold. She will drop the first one, so please make two.\""
+      ],
+      "goto": "crate_2"
+    },
+    "crate_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "Forty gold. That was the money for the new glass. Osric thought he had run off with it.",
+        "He ordered it before any of this. He was going to give me a lantern."
+      ],
+      "goto": "crate_3"
+    },
+    "crate_3": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": [
+        "There is only one pane in here."
+      ],
+      "goto": "crate_4"
+    },
+    "crate_4": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "Then I will not drop it."
+      ],
+      "goto": "crate_5"
+    },
+    "crate_5": {
+      "text": [
+        "The stairs beside the furnace are clear now. They lead back up to the yard."
+      ],
+      "give": {
+        "item": "clear_pane",
+        "count": 1
+      },
+      "set": {
+        "glass_done": true
+      },
+      "sfx": "fanfare"
+    }
+  }
+}

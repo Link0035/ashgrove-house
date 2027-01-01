@@ -1,0 +1,156 @@
+{
+  "id": "gw_yard",
+  "name": "The Glassworks",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "glass_done": true
+      },
+      "ambient": "#c0a89c"
+    },
+    {
+      "ambient": "#8c8ca8"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [10, 2]
+    },
+    {
+      "type": "bottles",
+      "at": [6, 6]
+    },
+    {
+      "type": "bottles",
+      "at": [13, 6]
+    },
+    {
+      "type": "crate",
+      "at": [2, 12]
+    },
+    {
+      "type": "crate",
+      "at": [3, 12]
+    },
+    {
+      "type": "barrel",
+      "at": [2, 11]
+    },
+    {
+      "type": "crate",
+      "at": [18, 12]
+    },
+    {
+      "type": "savelamp",
+      "at": [14, 9],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "sign",
+      "at": [8, 7],
+      "dialogue": "glass#yard_sign"
+    },
+    {
+      "type": "chest",
+      "at": [2, 2],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_gw1"
+    },
+    {
+      "type": "chest",
+      "at": [5, 2],
+      "item": "lamp_oil",
+      "count": 4,
+      "flag": "chest_gw2"
+    },
+    {
+      "type": "crate",
+      "at": [15, 2],
+      "dialogue": "glass#crates"
+    },
+    {
+      "type": "crate",
+      "at": [17, 2],
+      "dialogue": "glass#crates"
+    },
+    {
+      "type": "chest",
+      "at": [18, 3],
+      "item": "bright_oil",
+      "count": 3,
+      "flag": "chest_gw3"
+    },
+    {
+      "type": "stairsup",
+      "at": [18, 8],
+      "if": {
+        "glass_done": true
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "edge",
+      "at": [9, 16],
+      "size": [3, 1],
+      "to": {
+        "map": "world",
+        "at": [464, 154],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [10, 2],
+      "to": {
+        "map": "gw_cooling",
+        "at": [12, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [18, 8],
+      "if": {
+        "glass_done": true
+      },
+      "to": {
+        "map": "gw_furnace",
+        "at": [4, 8],
+        "facing": "down"
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "ilse",
+      "sprite": "fire_keeper",
+      "at": [6, 10],
+      "facing": "down",
+      "dialogue": "glass#ilse"
+    }
+  ],
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBB",
+    "BBqqqqBBBqqqBBBqqqqBB",
+    "BBqqqqBBBqqqBBBqqqqBB",
+    "BBqqqqBBBqqqBBBqqqqBB",
+    "BBBqBBBBBqqqBBBBqBBBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqqqqqqqBB",
+    "BBBBBBBBBqqqBBBBBBBBB",
+    "BBBBBBBBBqqqBBBBBBBBB",
+    "BBBBBBBBBqqqBBBBBBBBB"
+  ]
+}

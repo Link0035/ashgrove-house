@@ -1,0 +1,143 @@
+{
+  "id": "gw_furnace",
+  "name": "The Great Furnace",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "glass_done": true
+      },
+      "ambient": "#c0a89c"
+    },
+    {
+      "ambient": "#6c6480"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "glassfurnace",
+      "at": [8, 4],
+      "dialogue": "glass#furnace",
+      "state": [
+        {
+          "if": {
+            "glassblower_down": true
+          },
+          "state": "lit"
+        }
+      ]
+    },
+    {
+      "type": "savelamp",
+      "at": [6, 13],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "crate",
+      "at": [15, 6],
+      "dialogue": "glass#crate"
+    },
+    {
+      "type": "bottles",
+      "at": [5, 5]
+    },
+    {
+      "type": "bottles",
+      "at": [16, 5]
+    },
+    {
+      "type": "chest",
+      "at": [17, 15],
+      "item": "spark_dust",
+      "count": 3,
+      "flag": "chest_gw11"
+    },
+    {
+      "type": "bed",
+      "at": [14, 13],
+      "dialogue": "glass#rest"
+    },
+    {
+      "type": "stairsup",
+      "at": [10, 16]
+    },
+    {
+      "type": "stairsdown",
+      "at": [3, 5],
+      "if": {
+        "glass_done": true
+      }
+    },
+    {
+      "type": "barrel",
+      "at": [3, 14]
+    },
+    {
+      "type": "crate",
+      "at": [3, 15]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "battle",
+      "at": [3, 9],
+      "size": [15, 1],
+      "if": {
+        "glassblower_down": false
+      },
+      "before": "glass#boss_before",
+      "after": "glass#boss_after",
+      "flag": "glassblower_down",
+      "battle": {
+        "enemies": [
+          "glassblower"
+        ],
+        "backdrop": "glassworks",
+        "music": "boss",
+        "boss": true
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [10, 16],
+      "to": {
+        "map": "gw_cellars",
+        "at": [17, 20],
+        "facing": "left"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [3, 5],
+      "if": {
+        "glass_done": true
+      },
+      "to": {
+        "map": "gw_yard",
+        "at": [18, 9],
+        "facing": "down"
+      }
+    }
+  ],
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBB",
+    "BBBqqBBBBBBBBBBBBBBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBqqqqqqqqqqqqqqqBBB",
+    "BBBBBBBBBqqqBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

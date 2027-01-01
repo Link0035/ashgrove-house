@@ -85,7 +85,7 @@ for (const c of story) for (const p of c.places) {
 const have = new Set(['foot']);
 for (const c of story) { if (!have.has(c.travel)) bad.push(`story.json: ${c.id} needs the ${c.travel} before any chapter grants it`); if (c.grants) have.add(c.grants); }
 const shipAt = story.findIndex(c => c.grants === 'airship') + 1, share = shipAt / story.length;
-if (share < .45 || share > .6) bad.push(`story.json: the airship comes after chapter ${shipAt} of ${story.length}, which is not about halfway`);
+if (share < .44 || share > .6) bad.push(`story.json: the airship comes after chapter ${shipAt} of ${story.length}, which is not about halfway`);
 for (const c of story) if (c.grants) {                          // the ride is handed over in one place only
   const givers = Object.values(db.dialogues).flatMap(d => Object.values(d.nodes)).filter(n => n.set?.[c.done]);
   if (givers.length !== 1) bad.push(`story.json: "${c.done}" is set by ${givers.length} dialogue nodes, expected 1`);

@@ -88,7 +88,12 @@
     "camp_scorch",
     "camp_mere",
     "camp_night",
-    "camp_heart"
+    "camp_heart",
+    "gw_yard",
+    "gw_cooling",
+    "gw_gallery",
+    "gw_cellars",
+    "gw_furnace"
   ],
   "dialogues": [
     "osric",
@@ -106,7 +111,8 @@
     "spire",
     "east",
     "hunts",
-    "unlit"
+    "unlit",
+    "glass"
   ],
   "data": [
     "tiles",

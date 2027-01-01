@@ -59,6 +59,14 @@
       "travel": "airship"
     },
     {
+      "id": "glassworks",
+      "title": "The Cold Furnace",
+      "goal": "Fly {way:library:glassworks} to the glassworks outside Glassford, and find clear glass for the lantern at the Spire.",
+      "done": "glass_done",
+      "places": ["glassworks"],
+      "travel": "airship"
+    },
+    {
       "id": "spire",
       "title": "Hollow Spire",
       "goal": "Find Wren's master at the top of Hollow Spire.",

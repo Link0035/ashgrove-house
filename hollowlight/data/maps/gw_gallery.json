@@ -1,0 +1,142 @@
+{
+  "id": "gw_gallery",
+  "name": "Mirror Gallery",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "glass_done": true
+      },
+      "ambient": "#c0a89c"
+    },
+    {
+      "ambient": "#8480b8"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "tallmirror",
+      "at": [4, 2],
+      "dialogue": "glass#r1a"
+    },
+    {
+      "type": "tallmirror",
+      "at": [7, 2],
+      "dialogue": "glass#r1b"
+    },
+    {
+      "type": "tallmirror",
+      "at": [10, 2],
+      "dialogue": "glass#r1c"
+    },
+    {
+      "type": "tallmirror",
+      "at": [17, 2],
+      "dialogue": "glass#r2a"
+    },
+    {
+      "type": "tallmirror",
+      "at": [20, 2],
+      "dialogue": "glass#r2b"
+    },
+    {
+      "type": "tallmirror",
+      "at": [23, 2],
+      "dialogue": "glass#r2c"
+    },
+    {
+      "type": "stairsdown",
+      "at": [7, 10]
+    },
+    {
+      "type": "sign",
+      "at": [4, 8],
+      "dialogue": "glass#gal_sign"
+    },
+    {
+      "type": "chest",
+      "at": [12, 10],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_gw6"
+    },
+    {
+      "type": "chest",
+      "at": [25, 10],
+      "item": "hand_mirror",
+      "count": 1,
+      "flag": "chest_gw7"
+    },
+    {
+      "type": "bottles",
+      "at": [2, 6]
+    },
+    {
+      "type": "bottles",
+      "at": [24, 6]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [7, 10],
+      "to": {
+        "map": "gw_cooling",
+        "at": [16, 3],
+        "facing": "down"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "kilnfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "glassworks",
+      "groups": [
+        [
+          "pane_moth",
+          "pane_moth"
+        ],
+        [
+          "cold_hand",
+          "pilot_light"
+        ],
+        [
+          "shardbat",
+          "shardbat",
+          "pane_moth"
+        ],
+        [
+          "glassthorn",
+          "pilot_light"
+        ],
+        [
+          "pane_moth",
+          "shardbat"
+        ],
+        [
+          "cold_hand",
+          "pane_moth"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBqqqqqqqqqqqBBqqqqqqqqqqqBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

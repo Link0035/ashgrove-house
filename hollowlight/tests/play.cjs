@@ -254,11 +254,33 @@ const SCENARIOS = {
     was = await mp(3); await g.choose('Strike Out'); await g.choose('Gloop'); await acted(); await g.turnOf('Wren'); assert.equal(await mp(3), was - 4);
     await g.choose('Attack'); await g.choose('Gloop'); await acted(); await g.turnOf('Wren'); await g.choose('Wickburn'); await g.choose('Gloop'); await acted(); await g.turnOf('Bram'); await g.choose('Long Watch'); await acted();
   },
+  async 'chapter 8: the glassworks, light and mirrors'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; });
+    await g.place('world', await g.spot('glassworks', 0, 1), 'up'); await g.idle(); await g.walk(...await g.spot('glassworks', 0, 0)); assert.equal((await g.at()).map, 'gw_yard');
+    await g.walk(6, 11); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).met_ilse); await g.walk(10, 2); assert.equal((await g.at()).map, 'gw_cooling');
+    const turn = async (x, y, what) => { await g.walk(x, y + 1); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(what); };
+    await turn(8, 7, 'Turn it.'); let f = await g.flags(); assert(f.gw_west && !f.gw_eye, 'the small eye should have seen the light'); await g.walk(3, 11); await g.tap('ArrowLeft'); await g.tap('z'); await g.talk(); assert(await g.p.evaluate(() => hollowlight.party.game.items.mirror_coat));
+    await turn(8, 12, 'Turn it.'); await turn(16, 12, 'Turn it.'); assert((await g.flags()).gw_eye, 'the door stayed shut'); await g.shot('beam');
+    await g.walk(16, 2); assert.equal((await g.at()).map, 'gw_gallery');
+    const step = async x => { await g.walk(x, 3); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Step through.'); await g.idle(); return g.at(); };
+    let p = await step(4); assert.deepEqual([p.x, p.y], [7, 9], 'a liar let them through'); p = await step(10); assert.equal(p.x, 20); p = await step(23); assert.equal(p.x, 7); await step(10); p = await step(17); assert.equal(p.map, 'gw_cellars'); await g.shot('gallery');
+  },
+  async 'chapter 8: the sand cellars and the Great Furnace'(g) {
+    await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, met_ilse: true, gw_eye: true }); await g.p.evaluate(() => { for (const m of Object.values(hollowlight.db.maps)) m.encounters = []; for (const k of ['reflection', 'glassblower']) Object.assign(hollowlight.db.enemies[k].stats, { hp: 40, str: 1, mag: 1 }); });
+    const fight = async () => { await g.talkTo('BATTLE'); await g.p.waitForFunction(() => hollowlight.battle.peek().menu); await g.fight(); await g.talk(); };
+    await g.place('gw_cellars', [4, 5], 'down'); await g.walk(9, 5, async () => await g.state() === 'DIALOGUE'); await fight(); assert((await g.flags()).reflection_down);
+    const pull = async x => { await g.walk(x, 4); await g.tap('ArrowUp'); await g.tap('z'); await g.talk('Pull it.'); }, falls = async () => { const f = await g.flags(); return [!!f.gw_f1, !!f.gw_f2, !!f.gw_f3].join(); };
+    await pull(13); await pull(23); assert.equal(await falls(), 'false,true,false'); await pull(18); assert.equal(await falls(), 'true,false,false'); await pull(23); await pull(13); assert.equal(await falls(), 'true,true,true'); await g.shot('cellars');
+    await g.walk(18, 20); assert.equal((await g.at()).map, 'gw_furnace'); await g.walk(10, 9, async () => await g.state() === 'DIALOGUE'); await g.shot('hale'); await fight(); assert(!(await g.flags()).glass_done);
+    await g.walk(15, 7); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).glass_done && await g.p.evaluate(() => hollowlight.party.game.items.clear_pane)); await g.shot('furnace');
+    await g.walk(3, 5); assert.equal((await g.at()).map, 'gw_yard'); await g.walk(6, 11); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); await g.walk(10, 16); assert.equal((await g.at()).map, 'world');
+  },
   async 'finale: up the Spire'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true });
     await g.p.evaluate(() => { Math.random = () => .9; }); const [sx, sy] = await g.spot('spire', 0, 0);
     await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk(); assert.equal((await g.at()).map, 'world', 'the Spire opened before every lamp was lit');
     await g.p.evaluate(() => Object.assign(hollowlight.party.game.flags, { wren_done: true, sable_path: 'chair', bram_path: 'gate', maeve_path: 'torn' }));
+    await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk(); assert.equal((await g.at()).map, 'world', 'the Spire opened with a cracked lantern'); await g.p.evaluate(() => { hollowlight.party.game.flags.glass_done = true; });
     await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk('Go in.'); await g.idle(); assert.equal((await g.at()).map, 'spire_1');
     const light = async (map, x, y, f = 'up') => { await g.place(map, [x, y], f); await g.tap('z'); await g.talk('Light it.'); };
     await light('spire_1', 2, 4); await light('spire_1', 14, 4); await light('spire_1', 2, 9, 'down'); assert(!(await g.p.evaluate(() => hollowlight.party.check({ sp_ember: true })))); await light('spire_1', 14, 9, 'down');

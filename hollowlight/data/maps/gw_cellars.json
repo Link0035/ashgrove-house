@@ -1,0 +1,225 @@
+{
+  "id": "gw_cellars",
+  "name": "Sand Cellars",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "glass_done": true
+      },
+      "ambient": "#c0a89c"
+    },
+    {
+      "ambient": "#94887c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "tallmirror",
+      "at": [4, 2],
+      "dialogue": "glass#back"
+    },
+    {
+      "type": "lever",
+      "at": [13, 3],
+      "dialogue": "glass#l3",
+      "state": [
+        {
+          "if": {
+            "gw_f3": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [18, 3],
+      "dialogue": "glass#l1",
+      "state": [
+        {
+          "if": {
+            "gw_f1": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "lever",
+      "at": [23, 3],
+      "dialogue": "glass#l2",
+      "state": [
+        {
+          "if": {
+            "gw_f2": true
+          },
+          "state": "down"
+        }
+      ]
+    },
+    {
+      "type": "sandfall",
+      "at": [12, 13],
+      "dialogue": "glass#fall",
+      "if": {
+        "gw_f1": false
+      }
+    },
+    {
+      "type": "sandfall",
+      "at": [12, 15],
+      "dialogue": "glass#fall",
+      "if": {
+        "gw_f2": false
+      }
+    },
+    {
+      "type": "sandfall",
+      "at": [12, 17],
+      "dialogue": "glass#fall",
+      "if": {
+        "gw_f3": false
+      }
+    },
+    {
+      "type": "sign",
+      "at": [16, 6],
+      "dialogue": "glass#sand_sign"
+    },
+    {
+      "type": "chest",
+      "at": [24, 11],
+      "item": "sandglass_maul",
+      "count": 1,
+      "flag": "chest_gw8"
+    },
+    {
+      "type": "chest",
+      "at": [2, 7],
+      "item": "bright_oil",
+      "count": 2,
+      "flag": "chest_gw9"
+    },
+    {
+      "type": "chest",
+      "at": [4, 21],
+      "item": "goldherb",
+      "count": 4,
+      "flag": "chest_gw10"
+    },
+    {
+      "type": "savelamp",
+      "at": [6, 4],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "crate",
+      "at": [21, 9]
+    },
+    {
+      "type": "barrel",
+      "at": [22, 9]
+    },
+    {
+      "type": "bucket",
+      "at": [14, 10]
+    },
+    {
+      "type": "stairsdown",
+      "at": [18, 20]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "battle",
+      "at": [9, 5],
+      "if": {
+        "reflection_down": false
+      },
+      "before": "glass#refl_before",
+      "after": "glass#refl_after",
+      "flag": "reflection_down",
+      "battle": {
+        "enemies": [
+          "reflection"
+        ],
+        "backdrop": "glassworks",
+        "music": "boss",
+        "boss": true
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [18, 20],
+      "to": {
+        "map": "gw_furnace",
+        "at": [10, 15],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "kilnsand"
+      ],
+      "rate": 0.05,
+      "backdrop": "glassworks",
+      "groups": [
+        [
+          "bottleback",
+          "slaggloop_kiln"
+        ],
+        [
+          "glassthorn",
+          "glassthorn"
+        ],
+        [
+          "slaggloop_kiln",
+          "slaggloop_kiln",
+          "pilot_light"
+        ],
+        [
+          "cold_hand",
+          "bottleback"
+        ],
+        [
+          "bottleback",
+          "pilot_light"
+        ],
+        [
+          "cold_hand",
+          "glassthorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBqqqqqqBBBhhhhhhhhhhhhhhBB",
+    "BBqqqqqqBBBhhhhhhhhhhhhhhBB",
+    "BBqqqqqqqqqhhhhhhhhhhhhhhBB",
+    "BBqqqqqqBBBhhhhhhhhhhhhhhBB",
+    "BBqqqqqqBBBhhhhhhhhhhhhhhBB",
+    "BBBBBBBBBBBhhhhhhhhhhhhhhBB",
+    "BBBBBBBBBBBhhhhhhhhhhhhhhBB",
+    "BBBBBBBBBBBhhhhhhhhhhhhhhBB",
+    "BBBBBBBBBBBhhhhhhhhhhhhhhBB",
+    "BBBBBBBBBBBBqBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBqBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBqBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBqBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBqBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBqBBBBBBBBBBBBBB",
+    "BBBBhhhhhhhhhhhhhhhhhBBBBBB",
+    "BBBBhhhhhhhhhhhhhhhhhBBBBBB",
+    "BBBBhhhhhhhhhhhhhhhhhBBBBBB",
+    "BBBBhhhhhhhhhhhhhhhhhBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

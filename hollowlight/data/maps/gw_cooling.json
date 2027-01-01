@@ -1,0 +1,515 @@
+{
+  "id": "gw_cooling",
+  "name": "Cooling Halls",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "glass_done": true
+      },
+      "ambient": "#c0a89c"
+    },
+    {
+      "ambient": "#74809c"
+    }
+  ],
+  "lantern": 64,
+  "props": [
+    {
+      "type": "beamh",
+      "at": [6, 7]
+    },
+    {
+      "type": "beamh",
+      "at": [7, 7]
+    },
+    {
+      "type": "beamh",
+      "at": [9, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [10, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [11, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [12, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [13, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [14, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [15, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [16, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [17, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [18, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [19, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [20, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [21, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [22, 7],
+      "if": {
+        "gw_m1": false
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [8, 8],
+      "if": {
+        "gw_m1": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [8, 9],
+      "if": {
+        "gw_m1": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [8, 10],
+      "if": {
+        "gw_m1": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [8, 11],
+      "if": {
+        "gw_m1": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [5, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [6, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [7, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": false
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [9, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [10, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [11, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [12, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [13, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [14, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamh",
+      "at": [15, 12],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 13],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": false
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 14],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": false
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 15],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": false
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 5],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 6],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 7],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 8],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 9],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 10],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "beamv",
+      "at": [16, 11],
+      "if": {
+        "gw_m1": true,
+        "gw_m2": true,
+        "gw_m3": true
+      }
+    },
+    {
+      "type": "sunport",
+      "at": [5, 7]
+    },
+    {
+      "type": "turnmirror",
+      "at": [8, 7],
+      "dialogue": "glass#m1",
+      "state": [
+        {
+          "if": {
+            "gw_m1": true
+          },
+          "state": "turned"
+        }
+      ]
+    },
+    {
+      "type": "turnmirror",
+      "at": [8, 12],
+      "dialogue": "glass#m2",
+      "state": [
+        {
+          "if": {
+            "gw_m2": true
+          },
+          "state": "turned"
+        }
+      ]
+    },
+    {
+      "type": "turnmirror",
+      "at": [16, 12],
+      "dialogue": "glass#m3",
+      "state": [
+        {
+          "if": {
+            "gw_m3": true
+          },
+          "state": "turned"
+        }
+      ]
+    },
+    {
+      "type": "sealdoor",
+      "at": [16, 4],
+      "dialogue": "glass#eye",
+      "if": {
+        "gw_eye": false
+      }
+    },
+    {
+      "type": "grate",
+      "at": [4, 12],
+      "dialogue": "glass#grate",
+      "if": {
+        "gw_west": false
+      }
+    },
+    {
+      "type": "chest",
+      "at": [2, 11],
+      "item": "mirror_coat",
+      "count": 1,
+      "flag": "chest_gw4"
+    },
+    {
+      "type": "chest",
+      "at": [2, 13],
+      "item": "spark_dust",
+      "count": 2,
+      "flag": "chest_gw5"
+    },
+    {
+      "type": "stairsup",
+      "at": [16, 2]
+    },
+    {
+      "type": "stairsdown",
+      "at": [12, 15]
+    },
+    {
+      "type": "bottles",
+      "at": [11, 5]
+    },
+    {
+      "type": "bottles",
+      "at": [19, 5]
+    },
+    {
+      "type": "bottles",
+      "at": [21, 10]
+    },
+    {
+      "type": "crate",
+      "at": [5, 15]
+    },
+    {
+      "type": "crate",
+      "at": [22, 15]
+    },
+    {
+      "type": "barrel",
+      "at": [21, 15]
+    },
+    {
+      "type": "sign",
+      "at": [10, 13],
+      "dialogue": "glass#cool_sign"
+    },
+    {
+      "type": "firewood",
+      "at": [19, 14]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [12, 15],
+      "to": {
+        "map": "gw_yard",
+        "at": [10, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [16, 2],
+      "if": {
+        "gw_eye": true
+      },
+      "to": {
+        "map": "gw_gallery",
+        "at": [7, 9],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "kilnfloor"
+      ],
+      "rate": 0.045,
+      "backdrop": "glassworks",
+      "groups": [
+        [
+          "slaggloop_kiln",
+          "pilot_light"
+        ],
+        [
+          "shardbat",
+          "shardbat"
+        ],
+        [
+          "cold_hand",
+          "pane_moth"
+        ],
+        [
+          "glassthorn",
+          "shardbat"
+        ],
+        [
+          "bottleback"
+        ],
+        [
+          "slaggloop_kiln",
+          "pane_moth",
+          "shardbat"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "BBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBqqBBBBBBBB",
+    "BBBBBBBBBBBBBBBBqqBBBBBBBB",
+    "BBBBBBBBBBBBBBBBqqBBBBBBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBqqBqqqqqqqqqqqqqqqqqqBBB",
+    "BBqqqqqqqqqqqqqqqqqqqqqBBB",
+    "BBqqBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBqqqqqqqqqqqqqqqqqqBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "BBBBBBBBBBBBBBBBBBBBBBBBBB"
+  ]
+}

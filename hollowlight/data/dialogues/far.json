@@ -1,11 +1,57 @@
 {
   "id": "far",
-  "start": [{"goto": "spire"}],
+  "start": [
+    {
+      "goto": "spire"
+    }
+  ],
   "nodes": {
     "spire": {
       "branch": [
-        {"if": {"chapter5_done": true, "chapter6_done": true, "chapter7_done": true, "wren_done": true}, "goto": "spire#gate"},
-        {"goto": "spire_far"}
+        {
+          "if": {
+            "chapter8_done": true
+          },
+          "goto": "spire#gate"
+        },
+        {
+          "if": {
+            "sp_wick": true
+          },
+          "goto": "spire#gate"
+        },
+        {
+          "if": {
+            "lantern_glazed": true,
+            "chapter5_done": true,
+            "chapter6_done": true,
+            "chapter7_done": true,
+            "wren_done": true
+          },
+          "goto": "spire#gate"
+        },
+        {
+          "if": {
+            "glass_done": true,
+            "chapter5_done": true,
+            "chapter6_done": true,
+            "chapter7_done": true,
+            "wren_done": true
+          },
+          "goto": "spire_glaze"
+        },
+        {
+          "if": {
+            "chapter5_done": true,
+            "chapter6_done": true,
+            "chapter7_done": true,
+            "wren_done": true
+          },
+          "goto": "spire_cracked"
+        },
+        {
+          "goto": "spire_far"
+        }
       ]
     },
     "spire_far": {
@@ -13,6 +59,23 @@
         "Hollow Spire. There is no door at all, only a lantern on the ground, still warm.",
         "Wren picks it up. The other lamps will have to come first."
       ]
+    },
+    "spire_cracked": {
+      "text": [
+        "Hollow Spire. The lantern on the ground is hot now, and something in it is trying to burn. But its glass is cracked from top to bottom, and every time the flame stands up, it leans out of the crack and is gone.",
+        "Maeve looks it up. \"Glassford. Nobody else ever made them clear enough.\""
+      ]
+    },
+    "spire_glaze": {
+      "text": [
+        "Wren kneels down and fits the clear pane into the lantern. She does not drop it.",
+        "The flame stands up. This time it stays."
+      ],
+      "set": {
+        "lantern_glazed": true
+      },
+      "sfx": "heal",
+      "goto": "spire#gate"
     }
   }
 }
