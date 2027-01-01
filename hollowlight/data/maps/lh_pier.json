@@ -1,0 +1,180 @@
+{
+  "id": "lh_pier",
+  "name": "The Dry Pier",
+  "music": "world",
+  "light": [
+    {
+      "ambient": "#e0c8b0"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [10, 5]
+    },
+    {
+      "type": "savelamp",
+      "at": [14, 15],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "sign",
+      "at": [8, 16],
+      "dialogue": "harbour#pier_sign"
+    },
+    {
+      "type": "pierpost",
+      "at": [8, 7]
+    },
+    {
+      "type": "pierpost",
+      "at": [13, 7]
+    },
+    {
+      "type": "pierpost",
+      "at": [8, 10]
+    },
+    {
+      "type": "pierpost",
+      "at": [13, 10]
+    },
+    {
+      "type": "pierpost",
+      "at": [8, 13]
+    },
+    {
+      "type": "pierpost",
+      "at": [13, 13]
+    },
+    {
+      "type": "rowboat",
+      "at": [3, 8],
+      "dialogue": "harbour#boat"
+    },
+    {
+      "type": "rowboat",
+      "at": [16, 11],
+      "dialogue": "harbour#boat"
+    },
+    {
+      "type": "anchor",
+      "at": [5, 13]
+    },
+    {
+      "type": "shipribs",
+      "at": [3, 16]
+    },
+    {
+      "type": "mast",
+      "at": [17, 17]
+    },
+    {
+      "type": "crate",
+      "at": [15, 18]
+    },
+    {
+      "type": "barrel",
+      "at": [16, 18]
+    },
+    {
+      "type": "stairsdown",
+      "at": [17, 6],
+      "if": {
+        "watch_down": true
+      }
+    },
+    {
+      "type": "stairsdown",
+      "at": [4, 6],
+      "if": {
+        "harbour_done": true
+      }
+    },
+    {
+      "type": "chest",
+      "at": [19, 19],
+      "item": "goldherb",
+      "count": 2,
+      "flag": "chest_lh0"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [10, 5],
+      "to": {
+        "map": "lh_flats",
+        "at": [2, 18],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [17, 6],
+      "if": {
+        "watch_down": true
+      },
+      "to": {
+        "map": "lh_hold",
+        "at": [13, 18],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [4, 6],
+      "if": {
+        "harbour_done": true
+      },
+      "to": {
+        "map": "lh_light",
+        "at": [5, 6],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [10, 22],
+      "size": [2, 1],
+      "to": {
+        "map": "world",
+        "at": [358, 197],
+        "facing": "down"
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "nour",
+      "sprite": "salt_digger",
+      "at": [12, 17],
+      "facing": "down",
+      "dialogue": "harbour#nour"
+    }
+  ],
+  "rows": [
+    "^^^^^^^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^^^^^^^^^^^^^^",
+    "^^^^^^^^^zzzz^^^^^^^^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeezzzzeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeee^^",
+    "^^eeeeeeeeeeeeeeeeee^^",
+    "^^^^^^^^^^ee^^^^^^^^^^",
+    "^^^^^^^^^^ee^^^^^^^^^^",
+    "^^^^^^^^^^ee^^^^^^^^^^"
+  ]
+}

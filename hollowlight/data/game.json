@@ -140,7 +140,15 @@
     "lb_returns",
     "lb_drafts",
     "lb_reshelving",
-    "lb_bindery"
+    "lb_bindery",
+    "lh_pier",
+    "lh_flats",
+    "lh_wrecks",
+    "lh_hold",
+    "lh_fog",
+    "lh_town",
+    "lh_deep",
+    "lh_light"
   ],
   "dialogues": [
     "osric",
@@ -164,7 +172,8 @@
     "deep",
     "works",
     "cold",
-    "crown"
+    "crown",
+    "harbour"
   ],
   "data": [
     "tiles",

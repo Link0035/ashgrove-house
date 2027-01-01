@@ -151,5 +151,7 @@
   "last_magic": {"name": "Nine Years of Notes", "kind": "magic", "stock": ["white_night", "black_sun", "last_word", "starfall", "sunder", "first_light"]},
   "mill_gear": {"name": "Warp and Weapon", "kind": "gear", "stock": ["shear_sabre", "bodkin", "grist_hammer", "spindle_staff", "quilted_mail", "dyed_robe", "silver_thimble"]},
   "mill_item": {"name": "Odds and Ends", "kind": "item", "stock": ["herb", "sunherb", "bitterleaf", "lamp_oil", "spark_dust", "bright_oil", "warm_stone"]},
-  "mill_magic": {"name": "The Quiet Needle", "kind": "magic", "stock": ["tide_cut", "great_mend", "flare", "lull", "hail", "tailwind", "rekindle"]}
+  "mill_magic": {"name": "The Quiet Needle", "kind": "magic", "stock": ["tide_cut", "great_mend", "flare", "lull", "hail", "tailwind", "rekindle"]},
+  "harbour_gear": {"name": "The Last Chandler", "kind": "gear", "stock": ["harpoon_sabre", "marlinspike", "capstan_maul", "driftwood_staff", "oilcloth_mail", "tidal_robe", "brass_compass"]},
+  "harbour_item": {"name": "Ship Stores", "kind": "item", "stock": ["sunherb", "goldherb", "star_tonic", "bitterleaf", "bright_oil", "spark_dust"]}
 }

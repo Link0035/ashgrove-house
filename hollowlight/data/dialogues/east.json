@@ -64,20 +64,10 @@
         "DUSTWELL. One well. One dust. Please take only water."
       ]
     },
-    "dust_man": {
-      "text": [
-        "\"The desert moves. Last year the well was outside the wall. We did not move the well.\""
-      ]
-    },
     "dust_scribe": {
       "text": [
         "\"I copied books in the Unwritten Library for thirty years. One day I opened a new one and it had my name in it, and tomorrow in it. I walked here the same night.\"",
         "\"If your friend with the staff has read that far, be kind to her.\""
-      ]
-    },
-    "dust_girl": {
-      "text": [
-        "\"If you put your ear to the well you can hear the sea. Papa says it is just my ear. But my ear does not have gulls.\""
       ]
     },
     "ring": {
@@ -112,6 +102,53 @@
     "glass_man_2": {
       "text": [
         "\"Smoke! Look, smoke, from the works! I never thought I would be so glad to cough.\""
+      ]
+    },
+    "dust_girl": {
+      "branch": [
+        {
+          "if": {
+            "harbour_done": true
+          },
+          "goto": "dust_girl_2"
+        },
+        {
+          "goto": "dust_girl_1"
+        }
+      ]
+    },
+    "dust_girl_1": {
+      "text": [
+        "\"If you put your ear to the well you can hear the sea. Papa says it is just my ear. But my ear does not have gulls.\""
+      ]
+    },
+    "dust_girl_2": {
+      "text": [
+        "\"GULLS! Papa heard them too! He said a word!\""
+      ]
+    },
+    "dust_man": {
+      "branch": [
+        {
+          "if": {
+            "harbour_done": true
+          },
+          "goto": "dust_man_2"
+        },
+        {
+          "goto": "dust_man_1"
+        }
+      ]
+    },
+    "dust_man_1": {
+      "text": [
+        "\"The desert moves. Last year the well was outside the wall. We did not move the well.\"",
+        "\"And this year a pier came up out of the sand, {way:dustwell:low_harbour} of here. A pier. We do not have a boat. We do not have a WORD for boat.\""
+      ]
+    },
+    "dust_man_2": {
+      "text": [
+        "\"The desert has stopped. I measured the wall this morning and it was where I left it. I hardly know what to do with my day.\""
       ]
     }
   }

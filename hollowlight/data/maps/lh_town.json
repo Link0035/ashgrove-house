@@ -1,0 +1,208 @@
+{
+  "id": "lh_town",
+  "name": "Low Harbour",
+  "music": "town",
+  "light": [
+    {
+      "if": {
+        "harbour_done": true
+      },
+      "ambient": "#b8c8d0"
+    },
+    {
+      "ambient": "#6484a4"
+    }
+  ],
+  "lantern": 60,
+  "props": [
+    {
+      "type": "house",
+      "at": [3, 5],
+      "roof": "blue",
+      "sign": "inn"
+    },
+    {
+      "type": "house",
+      "at": [22, 5],
+      "roof": "blue"
+    },
+    {
+      "type": "house",
+      "at": [4, 14],
+      "roof": "blue"
+    },
+    {
+      "type": "house",
+      "at": [21, 14],
+      "roof": "violet"
+    },
+    {
+      "type": "stairsup",
+      "at": [2, 20]
+    },
+    {
+      "type": "stairsup",
+      "at": [29, 3]
+    },
+    {
+      "type": "savelamp",
+      "at": [15, 13],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "lamp",
+      "at": [10, 11],
+      "dialogue": "harbour#dead_lamp"
+    },
+    {
+      "type": "lamp",
+      "at": [20, 12],
+      "dialogue": "harbour#dead_lamp"
+    },
+    {
+      "type": "rowboat",
+      "at": [12, 18],
+      "dialogue": "harbour#ready"
+    },
+    {
+      "type": "rowboat",
+      "at": [16, 18],
+      "dialogue": "harbour#ready"
+    },
+    {
+      "type": "anchor",
+      "at": [20, 18]
+    },
+    {
+      "type": "coral",
+      "at": [31, 20]
+    },
+    {
+      "type": "coral",
+      "at": [31, 8]
+    },
+    {
+      "type": "coral",
+      "at": [2, 12]
+    },
+    {
+      "type": "sign",
+      "at": [5, 19],
+      "dialogue": "harbour#town_sign"
+    },
+    {
+      "type": "barrel",
+      "at": [13, 7]
+    },
+    {
+      "type": "crate",
+      "at": [19, 7]
+    },
+    {
+      "type": "potions",
+      "at": [16, 7]
+    },
+    {
+      "type": "rack",
+      "at": [14, 7]
+    },
+    {
+      "type": "chest",
+      "at": [31, 14],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_lh16"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 20],
+      "to": {
+        "map": "lh_fog",
+        "at": [11, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [29, 3],
+      "to": {
+        "map": "lh_deep",
+        "at": [2, 30],
+        "facing": "up"
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "lh_inn",
+      "sprite": "drowned_man",
+      "at": [6, 9],
+      "facing": "down",
+      "dialogue": "harbour#inn"
+    },
+    {
+      "id": "lh_smith",
+      "sprite": "drowned_man",
+      "at": [14, 8],
+      "facing": "down",
+      "dialogue": "harbour#gear"
+    },
+    {
+      "id": "lh_stores",
+      "sprite": "drowned_girl",
+      "at": [18, 8],
+      "facing": "down",
+      "dialogue": "harbour#item"
+    },
+    {
+      "id": "lh_child",
+      "sprite": "drowned_girl",
+      "at": [11, 15],
+      "facing": "down",
+      "dialogue": "harbour#child",
+      "wander": 2
+    },
+    {
+      "id": "lh_wife",
+      "sprite": "drowned_man",
+      "at": [24, 11],
+      "facing": "left",
+      "dialogue": "harbour#wife"
+    },
+    {
+      "id": "lh_old",
+      "sprite": "drowned_man",
+      "at": [8, 18],
+      "facing": "right",
+      "dialogue": "harbour#old"
+    }
+  ],
+  "rows": [
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYyyyYYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyykkkkkkkyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+  ]
+}

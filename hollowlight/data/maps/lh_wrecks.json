@@ -1,0 +1,174 @@
+{
+  "id": "lh_wrecks",
+  "name": "Where the Ships Lie",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#6c84b0"
+    }
+  ],
+  "lantern": 70,
+  "tide": {
+    "dry": 10,
+    "wet": 5,
+    "flag": "harbour_done",
+    "dialogue": "harbour#swept"
+  },
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [2, 27]
+    },
+    {
+      "type": "stairsup",
+      "at": [30, 1]
+    },
+    {
+      "type": "coral",
+      "at": [6, 10]
+    },
+    {
+      "type": "pierpost",
+      "at": [26, 10]
+    },
+    {
+      "type": "anchor",
+      "at": [22, 18]
+    },
+    {
+      "type": "coral",
+      "at": [26, 18]
+    },
+    {
+      "type": "rowboat",
+      "at": [22, 26]
+    },
+    {
+      "type": "mast",
+      "at": [26, 26]
+    },
+    {
+      "type": "chest",
+      "at": [14, 22],
+      "item": "bright_oil",
+      "count": 4,
+      "flag": "chest_lh3"
+    },
+    {
+      "type": "chest",
+      "at": [6, 25],
+      "item": "sailcloth_coat",
+      "count": 1,
+      "flag": "chest_lh4"
+    },
+    {
+      "type": "chest",
+      "at": [30, 21],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_lh5"
+    },
+    {
+      "type": "chest",
+      "at": [29, 26],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_lh6"
+    },
+    {
+      "type": "chest",
+      "at": [22, 13],
+      "item": "gull_rapier",
+      "count": 1,
+      "flag": "chest_lh7"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 27],
+      "to": {
+        "map": "lh_flats",
+        "at": [22, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [30, 1],
+      "to": {
+        "map": "lh_hold",
+        "at": [15, 19],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "seabed",
+        "saltrock"
+      ],
+      "rate": 0.022,
+      "backdrop": "seafloor",
+      "groups": [
+        [
+          "brinegloop",
+          "wreckbat"
+        ],
+        [
+          "corpse_light",
+          "corpse_light",
+          "wreckbat"
+        ],
+        [
+          "wrackthorn",
+          "brinegloop"
+        ],
+        [
+          "wreckback",
+          "corpse_light"
+        ],
+        [
+          "wreckbat",
+          "wreckbat",
+          "brinegloop"
+        ],
+        [
+          "lodger"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YlllllllllllllllllllllylYllllyyyY",
+    "YllllyylllyylylllyylllylYyyllyyyY",
+    "YllllyylllyylylllyylllllYllllyyyY",
+    "YlllYlllYlllYlllYlllYlllYYYYYlllY",
+    "YyylllllYlllllllllllYlllYlllllllY",
+    "YyylllllYllllllllyylYlllYllllyylY",
+    "YlllllllYllllllllyylYlllYllllyylY",
+    "YlllYlllYlllYlllYlllYlllYlllYlllY",
+    "YlllllllllylllllllllllllYlllllllY",
+    "YlllllllllylllllllllllllYlllllylY",
+    "YlllllllllllllllllllllllYlllllylY",
+    "YlllYlllYlllYlllYlllYlllYlllYlllY",
+    "YyylYyylYlllllllllllllyyllllllllY",
+    "YyylYlllYlyylyylllllllllllylllllY",
+    "YlllYlllYlyyllllllllllllllylllllY",
+    "YlllYlllYlllYlllYlllYlllYlllYlllY",
+    "YlllllllYlllllllYlllllllllllllllY",
+    "YlyyllyyYlllllllYyllllllllllllllY",
+    "YlyyllyyYlllllllYyllllllllllllllY",
+    "YlllYlllYYYYYlllYlllYlllYlllYlllY",
+    "YyllllllllllYlllYlllllllYyylllyyY",
+    "YyllllllllllYlyyYlyyllyyYyylllllY",
+    "YlllllllllllYlllYlyyllyyYlllllllY",
+    "YlllYYYYYlllYYYYYlllYYYYYlllYYYYY",
+    "YyyyYlyylllllllllyllllllllllllllY",
+    "YyyyYlyyllllllyylylllllllllllyylY",
+    "YyyyYllllllllllllllllllllllllyylY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "id": "lh_fog",
+  "name": "Fog on Deck",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#8c9cac"
+    }
+  ],
+  "lantern": 54,
+  "props": [
+    {
+      "type": "mast",
+      "at": [11, 8],
+      "dialogue": "harbour#shanty"
+    },
+    {
+      "type": "stairsdown",
+      "at": [5, 14]
+    },
+    {
+      "type": "buoy",
+      "at": [5, 5],
+      "state": [
+        {
+          "if": {
+            "fg1": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "harbour#buoy"
+    },
+    {
+      "type": "buoy",
+      "at": [17, 5],
+      "state": [
+        {
+          "if": {
+            "fg2": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "harbour#buoy"
+    },
+    {
+      "type": "buoy",
+      "at": [17, 12],
+      "state": [
+        {
+          "if": {
+            "fg3": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "harbour#buoy"
+    },
+    {
+      "type": "buoy",
+      "at": [8, 13],
+      "state": [
+        {
+          "if": {
+            "fg4": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "harbour#buoy"
+    },
+    {
+      "type": "crate",
+      "at": [15, 4]
+    },
+    {
+      "type": "barrel",
+      "at": [16, 4]
+    },
+    {
+      "type": "helm",
+      "at": [14, 14]
+    },
+    {
+      "type": "chest",
+      "at": [18, 4],
+      "item": "spark_dust",
+      "count": 4,
+      "flag": "chest_lh15"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [5, 14],
+      "to": {
+        "map": "lh_hold",
+        "at": [18, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [10, 2],
+      "size": [3, 1],
+      "dialogue": "harbour#go_n"
+    },
+    {
+      "kind": "talk",
+      "at": [10, 16],
+      "size": [3, 1],
+      "dialogue": "harbour#go_s"
+    },
+    {
+      "kind": "talk",
+      "at": [2, 8],
+      "size": [1, 3],
+      "dialogue": "harbour#go_w"
+    },
+    {
+      "kind": "talk",
+      "at": [20, 8],
+      "size": [1, 3],
+      "dialogue": "harbour#go_e"
+    },
+    {
+      "kind": "talk",
+      "at": [3, 12],
+      "size": [5, 1],
+      "dialogue": "harbour#fog_in",
+      "if": {
+        "fog_seen": false
+      }
+    },
+    {
+      "kind": "talk",
+      "at": [7, 13],
+      "size": [1, 3],
+      "dialogue": "harbour#fog_in",
+      "if": {
+        "fog_seen": false
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "deck"
+      ],
+      "rate": 0.02,
+      "backdrop": "seafloor",
+      "groups": [
+        [
+          "deckhand",
+          "corpse_light"
+        ],
+        [
+          "lodger",
+          "wreckbat"
+        ],
+        [
+          "wrackthorn",
+          "wrackthorn"
+        ],
+        [
+          "deckhand",
+          "deckhand"
+        ],
+        [
+          "brinegloop",
+          "brinegloop",
+          "corpse_light"
+        ],
+        [
+          "wreckback",
+          "lodger"
+        ],
+        [
+          "wreckback",
+          "wrackthorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "                       ",
+    "                       ",
+    "  ZZZZZZZZzzzZZZZZZZZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  zzzzzzzzzzzzzzzzzzz  ",
+    "  zzzzzzzzzzzzzzzzzzz  ",
+    "  zzzzzzzzzzzzzzzzzzz  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZzzzzzzzzzzzzzzzzzZ  ",
+    "  ZZZZZZZZzzzZZZZZZZZ  ",
+    "                       ",
+    "                       "
+  ]
+}

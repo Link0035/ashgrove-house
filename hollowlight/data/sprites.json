@@ -393,5 +393,9 @@
   "edda": {"head": "long", "body": "robe", "hair": ["#481c38", "#a03c48", "#e88850"], "cloth": ["#501028", "#b03848", "#f09080"], "boots": "#3c2028", "trim": "#f8e8d0"},
   "old_miller": {"head": "elder", "body": "apron", "hair": ["#5c5c84", "#a4a4b4", "#e8e4d8"], "cloth": ["#584850", "#a89890", "#f0e8d8"], "legs": "#584860", "boots": "#3c2830", "trim": "#c8a070"},
   "mill_smith": {"head": "short", "body": "apron", "hair": ["#301c28", "#603840", "#a87058"], "cloth": ["#283848", "#587088", "#a8c0c8"], "legs": "#584860", "boots": "#281c30", "trim": "#e0e8e8"},
-  "mill_grocer": {"head": "spiky", "body": "tunic", "hair": ["#584020", "#b08038", "#f0d070"], "cloth": ["#284030", "#50805c", "#a0c890"], "legs": "#a89078", "boots": "#503830"}
+  "mill_grocer": {"head": "spiky", "body": "tunic", "hair": ["#584020", "#b08038", "#f0d070"], "cloth": ["#284030", "#50805c", "#a0c890"], "legs": "#a89078", "boots": "#503830"},
+  "mistress_vale": {"head": "bun", "body": "robe", "hair": ["#485878", "#90a8b8", "#e0ece8"], "cloth": ["#182c48", "#305870", "#78a8a8"], "boots": "#182030", "trim": "#f8e080"},
+  "drowned_man": {"head": "elder", "body": "tunic", "hair": ["#385060", "#6c8c94", "#b0ccc4"], "cloth": ["#203448", "#3c5c70", "#7498a0"], "legs": "#485868", "boots": "#283040"},
+  "drowned_girl": {"head": "long", "body": "robe", "hair": ["#304858", "#587c88", "#a0c4bc"], "cloth": ["#403458", "#705c88", "#b098b8"], "boots": "#282c40", "trim": "#d0e8e0"},
+  "salt_digger": {"head": "long", "body": "coat", "hair": ["#382030", "#704038", "#b87850"], "cloth": ["#685040", "#a88860", "#e8d0a0"], "boots": "#483038", "trim": "#d06048"}
 }

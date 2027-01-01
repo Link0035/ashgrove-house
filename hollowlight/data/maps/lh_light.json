@@ -1,0 +1,210 @@
+{
+  "id": "lh_light",
+  "name": "The Harbour Light",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "harbour_done": true
+      },
+      "ambient": "#e0d0b0"
+    },
+    {
+      "ambient": "#5c78a0"
+    }
+  ],
+  "lantern": 62,
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [3, 23]
+    },
+    {
+      "type": "savelamp",
+      "at": [13, 14],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "greatlamp",
+      "at": [9, 4],
+      "state": [
+        {
+          "if": {
+            "harbour_done": true
+          },
+          "state": "lit"
+        }
+      ],
+      "dialogue": "harbour#lamp"
+    },
+    {
+      "type": "stairsup",
+      "at": [5, 5],
+      "if": {
+        "harbour_done": true
+      }
+    },
+    {
+      "type": "sign",
+      "at": [5, 21],
+      "dialogue": "harbour#light_sign"
+    },
+    {
+      "type": "anchor",
+      "at": [16, 22]
+    },
+    {
+      "type": "crate",
+      "at": [17, 20]
+    },
+    {
+      "type": "barrel",
+      "at": [17, 13]
+    },
+    {
+      "type": "coral",
+      "at": [3, 4]
+    },
+    {
+      "type": "coral",
+      "at": [17, 4]
+    },
+    {
+      "type": "lectern",
+      "at": [13, 6],
+      "dialogue": "harbour#ledger"
+    },
+    {
+      "type": "chest",
+      "at": [18, 23],
+      "item": "goldherb",
+      "count": 4,
+      "flag": "chest_lh17"
+    },
+    {
+      "type": "chest",
+      "at": [17, 16],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_lh18"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [3, 23],
+      "to": {
+        "map": "lh_deep",
+        "at": [34, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [5, 5],
+      "if": {
+        "harbour_done": true
+      },
+      "to": {
+        "map": "lh_pier",
+        "at": [4, 7],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "battle",
+      "at": [10, 11],
+      "if": {
+        "heldsea_down": false
+      },
+      "before": "harbour#sea_before",
+      "after": "harbour#sea_after",
+      "flag": "heldsea_down",
+      "battle": {
+        "enemies": [
+          "heldsea"
+        ],
+        "backdrop": "seafloor",
+        "music": "boss",
+        "boss": true
+      }
+    }
+  ],
+  "npcs": [
+    {
+      "id": "vale",
+      "sprite": "mistress_vale",
+      "at": [12, 7],
+      "facing": "down",
+      "dialogue": "harbour#vale"
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "flagstone"
+      ],
+      "rate": 0.022,
+      "backdrop": "seafloor",
+      "groups": [
+        [
+          "deckhand",
+          "corpse_light"
+        ],
+        [
+          "lodger",
+          "wreckbat"
+        ],
+        [
+          "wrackthorn",
+          "wrackthorn"
+        ],
+        [
+          "deckhand",
+          "deckhand"
+        ],
+        [
+          "brinegloop",
+          "brinegloop",
+          "corpse_light"
+        ],
+        [
+          "wreckback",
+          "lodger"
+        ],
+        [
+          "wreckback",
+          "wrackthorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSSSSSSSSSgSSSSSSSSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSgggggggggggggggSSS",
+    "SSSggggSSSSSSSggggSSS",
+    "SSSggggSSSSSSSggggSSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSgggggggggggggggggSS",
+    "SSSSSSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSSSSSS"
+  ]
+}

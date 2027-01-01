@@ -23,7 +23,7 @@
   "pine": {"char": "p", "base": "snow"},
   "deep": {"char": "d", "solid": true, "blend": ["deep"], "animated": true},
   "snowpeak": {"char": "!", "solid": true, "base": "rock", "blend": ["mountain", "snowpeak"]},
-  "desert": {"char": "e", "blend": ["desert", "path", "bridge", "mountain", "snowpeak"], "land": true},
+  "desert": {"char": "e", "blend": ["desert", "path", "bridge", "deck", "mountain", "snowpeak"], "land": true},
   "swamp": {"char": "m", "land": true},
   "gloom": {"char": "G", "blend": ["gloom"]},
   "falsewall": {"char": "$", "blend": ["wall", "falsewall"]},
@@ -51,5 +51,10 @@
   "millfloor": {"char": "u"},
   "millbed": {"char": "v"},
   "millwall": {"char": "U", "solid": true},
-  "ice": {"char": "i", "blend": ["ice"]}
+  "ice": {"char": "i", "blend": ["ice"]},
+  "seabed": {"char": "l"},
+  "saltrock": {"char": "y"},
+  "reefwall": {"char": "Y", "solid": true, "blend": ["reefwall"]},
+  "deck": {"char": "z"},
+  "hull": {"char": "Z", "solid": true, "blend": ["hull"]}
 }

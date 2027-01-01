@@ -324,12 +324,50 @@ const SCENARIOS = {
     await g.walk(15, 7); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); assert((await g.flags()).glass_done && await g.p.evaluate(() => hollowlight.party.game.items.clear_pane)); await g.shot('furnace');
     await g.walk(3, 5); assert.equal((await g.at()).map, 'gw_yard'); await g.walk(6, 11); await g.tap('ArrowUp'); await g.tap('z'); await g.talk(); await g.walk(10, 16); assert.equal((await g.at()).map, 'world');
   },
+  async 'chapter 10: a pier in the desert, and the first tide'(g) {
+    await calm(g); await g.ready({ has_airship: true, has_strider: true, glass_done: true }); const use = user(g), tide = async () => (await g.at()).tide;
+    await g.place('world', await g.spot('low_harbour', 0, 1), 'up'); await g.idle(); await g.walk(...await g.spot('low_harbour', 0, 0)); assert.equal((await g.at()).map, 'lh_pier'); await g.walk(12, 18); await use('ArrowUp'); assert((await g.flags()).met_nour); await g.shot('pier'); await g.walk(10, 5); assert.equal((await g.at()).map, 'lh_flats');
+    await steps(g, 'UUUUUUUUU'); assert.deepEqual(await tide(), { wet: false, left: 3 }); await g.place('lh_flats', [2, 18], 'up'); await steps(g, 'UUUDUDUDUDU'); await g.shot('ebb'); await g.p.keyboard.down('ArrowDown'); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); await g.p.keyboard.up('ArrowDown'); await g.talk(); await g.idle();
+    const s = await g.at(); assert(s.tide.wet); assert.equal(await g.p.evaluate(([x, y]) => hollowlight.db.tiles.saltrock.char === hollowlight.db.maps.lh_flats.rows[y][x], [s.x, s.y]), true, 'they should be back on the rock'); await g.shot('flood');
+    await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(() => hollowlight.overworld.peek().tide?.wet === false); await g.p.keyboard.up('ArrowUp');       // leaning on the water waits for it
+    await g.place('lh_flats', [2, 18], 'up'); await steps(g, 'UUUUUUUUUUUUUDUDURRRRRRRRRDRRUDUDUUUUURRRRRRRR'); await leave(g, 'lh_wrecks', 'R');
+  },
+  async 'chapter 10: where the ships lie'(g) {
+    await calm(g); await g.place('lh_wrecks', [2, 26], 'up'); await steps(g, 'UDUDUDUDUDUDUDUUUUUUURRRRUDUDRDDDDRRDDLL'); await g.shot('wrecks');
+    await g.place('lh_wrecks', [2, 26], 'up'); await steps(g, 'UDUDUDUDUDUDUDUUUUUUURRRRUDUDRDDDDRRDDLLDUDUDRRRRRRRRRRUDUDUDUUUURRRRRDUDURUUUUUUURRRUDUDUUUURUUUURRUDUDUUUUUU'); await leave(g, 'lh_hold', 'R');
+  },
+  async 'chapter 10: four watches, and the crew'(g) {
+    await calm(g, 'watchbelow'); const use = user(g), ring = async (x, t = 'Ring it.') => { await g.walk(x, 11); await use('ArrowUp', t); };
+    await g.place('lh_hold', [15, 19], 'up'); await g.walk(15, 15, async () => await g.state() === 'DIALOGUE'); await g.talk(); await g.walk(3, 6); await use('ArrowUp');
+    await ring(11); await ring(7); assert(!(await g.flags()).lh_b1, 'the wrong bell should stop the others'); await ring(11); await ring(22); await ring(7); await ring(18); assert((await g.flags()).lh_bells); await g.shot('bells');
+    await g.walk(14, 6, async () => await g.state() === 'DIALOGUE'); await boss(g); assert((await g.flags()).watch_down); await g.walk(11, 4); await use('ArrowUp'); assert(await g.p.evaluate(() => hollowlight.party.game.items.patience_log));
+    await g.walk(13, 17); assert.equal((await g.at()).map, 'lh_pier'); await g.walk(17, 6); assert.equal((await g.at()).map, 'lh_hold');
+  },
+  async 'chapter 10: fog on deck, and the town under it'(g) {
+    await calm(g); const use = user(g), out = async d => { const [x, y] = { n: [11, 2], s: [11, 16], w: [2, 9], e: [20, 9] }[d]; await g.walk(x, y, async () => await g.state() === 'DIALOGUE'); await g.talkTo('OVERWORLD'); await g.idle(); return (await g.at()).map; };
+    await g.place('lh_fog', [5, 13], 'up'); await g.walk(5, 12, async () => await g.state() === 'DIALOGUE'); await g.talk(); await g.walk(11, 9); await use('ArrowUp');
+    await out('e'); await out('s'); assert(!(await g.flags()).fg1, 'a wrong turn should put the buoys out'); for (const d of 'ennw') assert.equal(await out(d), 'lh_fog'); assert((await g.flags()).fg4); await g.shot('fog'); assert.equal(await out('s'), 'lh_town');
+    await g.p.evaluate(() => { const G = hollowlight.party.game; G.gold = 9000; G.party[0].hp = 3; }); await g.walk(6, 10); await use('ArrowUp', 'Stay a while.'); assert(await g.p.evaluate(() => hollowlight.party.game.party[0].hp > 30));
+    await g.walk(14, 10); await g.tap('ArrowUp'); await g.tap('z'); await g.talkTo('SHOP'); await g.shot('chandler'); for (let i = 0; i < 20 && await g.state() === 'SHOP'; i++) await g.tap('x'); await g.talk(); await g.walk(18, 10); await g.tap('ArrowUp'); await g.tap('z'); await g.talkTo('SHOP'); for (let i = 0; i < 20 && await g.state() === 'SHOP'; i++) await g.tap('x'); await g.talk();
+    await g.walk(29, 3); assert.equal((await g.at()).map, 'lh_deep');
+  },
+  async 'chapter 10: the long ebb'(g) {
+    await calm(g); await g.place('lh_deep', [2, 30], 'up'); await steps(g, 'UDUDUDRDRRRUDUDUDUURRRUUULLLRLRLRLDUDUUUURURRRLRLRLDUURRRRUUUURLRLRLRRRRUUURRRRRUDUDUUUUURRRUUUUDUDUDUUURRURRRRRRU'); await g.shot('deep'); await leave(g, 'lh_light', 'R');
+  },
+  async 'chapter 10: the Held Sea, a ledger, and oil'(g) {
+    await calm(g, 'heldsea'); const use = user(g); await g.ready({ has_airship: true, has_log: true, glass_done: true, chapter5_done: true, chapter6_done: true, chapter7_done: true, wren_done: true }); await g.place('lh_light', [3, 22], 'up'); await g.walk(10, 11, async () => await g.state() === 'DIALOGUE'); await boss(g); assert((await g.flags()).heldsea_down);
+    await g.walk(12, 8); await use('ArrowUp', 'Write "Lost, with all hands".'); const f = await g.flags(); assert(f.harbour_done && f.patience_lost && !f.patience_home); assert(await g.p.evaluate(() => { const i = hollowlight.party.game.items; return i.harbour_oil && i.tide_glass; })); await g.shot('light');
+    await g.walk(5, 5); assert.equal((await g.at()).map, 'lh_pier'); await g.walk(10, 5); assert.equal((await g.at()).tide, null, 'the tide should have gone home'); await g.place('dustwell', [16, 13], 'up'); await g.tap('z'); await g.talk();
+    const [sx, sy] = await g.spot('spire', 0, 0); await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk('Go in.'); await g.idle(); assert.equal((await g.at()).map, 'spire_1');
+    assert.equal(await g.p.evaluate(async () => { const { chapter } = await import('./js/story.js'), F = hollowlight.party.game.flags; delete F.harbour_done; return hollowlight.db.story.chapters.find(c => c.id === 'buried_sea').passed in F && chapter()?.id !== 'buried_sea'; }), true, 'a save from before this chapter should not be sent back');
+  },
   async 'finale: up the Spire'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, lamp_lit: true, has_strider: true, chapter3_done: true, has_airship: true, chapter5_done: true, chapter6_done: true, chapter7_done: true });
     await g.p.evaluate(() => { Math.random = () => .9; }); const [sx, sy] = await g.spot('spire', 0, 0);
     await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk(); assert.equal((await g.at()).map, 'world', 'the Spire opened before every lamp was lit');
     await g.p.evaluate(() => Object.assign(hollowlight.party.game.flags, { wren_done: true, sable_path: 'chair', bram_path: 'gate', maeve_path: 'torn' }));
     await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk(); assert.equal((await g.at()).map, 'world', 'the Spire opened with a cracked lantern'); await g.p.evaluate(() => { hollowlight.party.game.flags.glass_done = true; });
+    await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk(); assert.equal((await g.at()).map, 'world', 'the Spire opened with a dry lantern'); assert(!(await g.flags()).lantern_glazed); await g.p.evaluate(() => { hollowlight.party.game.flags.harbour_done = true; });
     await g.place('world', [sx, sy + 1], 'up'); await g.walk(sx, sy, async () => await g.state() === 'DIALOGUE'); await g.talk('Go in.'); await g.idle(); assert.equal((await g.at()).map, 'spire_1');
     const light = async (map, x, y, f = 'up') => { await g.place(map, [x, y], f); await g.tap('z'); await g.talk('Light it.'); };
     await light('spire_1', 2, 4); await light('spire_1', 14, 4); await light('spire_1', 2, 9, 'down'); assert(!(await g.p.evaluate(() => hollowlight.party.check({ sp_ember: true })))); await light('spire_1', 14, 9, 'down');

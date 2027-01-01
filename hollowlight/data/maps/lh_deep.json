@@ -1,0 +1,199 @@
+{
+  "id": "lh_deep",
+  "name": "The Long Ebb",
+  "music": "cave",
+  "light": [
+    {
+      "ambient": "#6c84b0"
+    }
+  ],
+  "lantern": 70,
+  "tide": {
+    "dry": 11,
+    "wet": 6,
+    "flag": "harbour_done",
+    "dialogue": "harbour#swept"
+  },
+  "props": [
+    {
+      "type": "stairsdown",
+      "at": [2, 31]
+    },
+    {
+      "type": "stairsup",
+      "at": [34, 1]
+    },
+    {
+      "type": "coral",
+      "at": [26, 2]
+    },
+    {
+      "type": "pierpost",
+      "at": [6, 6]
+    },
+    {
+      "type": "anchor",
+      "at": [10, 10]
+    },
+    {
+      "type": "coral",
+      "at": [34, 10]
+    },
+    {
+      "type": "rowboat",
+      "at": [2, 22]
+    },
+    {
+      "type": "mast",
+      "at": [6, 22]
+    },
+    {
+      "type": "coral",
+      "at": [22, 26]
+    },
+    {
+      "type": "pierpost",
+      "at": [30, 26]
+    },
+    {
+      "type": "anchor",
+      "at": [30, 30]
+    },
+    {
+      "type": "chest",
+      "at": [13, 26],
+      "item": "sounding_staff",
+      "count": 1,
+      "flag": "chest_lh8"
+    },
+    {
+      "type": "chest",
+      "at": [21, 29],
+      "item": "moon_oil",
+      "count": 2,
+      "flag": "chest_lh9"
+    },
+    {
+      "type": "chest",
+      "at": [1, 26],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_lh10"
+    },
+    {
+      "type": "chest",
+      "at": [21, 13],
+      "item": "bowsprit",
+      "count": 1,
+      "flag": "chest_lh11"
+    },
+    {
+      "type": "chest",
+      "at": [30, 14],
+      "item": "goldherb",
+      "count": 5,
+      "flag": "chest_lh12"
+    },
+    {
+      "type": "sign",
+      "at": [3, 29],
+      "dialogue": "harbour#deep_sign"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [2, 31],
+      "to": {
+        "map": "lh_town",
+        "at": [29, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [34, 1],
+      "to": {
+        "map": "lh_light",
+        "at": [3, 22],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "seabed",
+        "saltrock"
+      ],
+      "rate": 0.022,
+      "backdrop": "seafloor",
+      "groups": [
+        [
+          "deckhand",
+          "corpse_light"
+        ],
+        [
+          "lodger",
+          "wreckbat"
+        ],
+        [
+          "wrackthorn",
+          "wrackthorn"
+        ],
+        [
+          "deckhand",
+          "deckhand"
+        ],
+        [
+          "brinegloop",
+          "brinegloop",
+          "corpse_light"
+        ],
+        [
+          "wreckback",
+          "lodger"
+        ],
+        [
+          "wreckback",
+          "wrackthorn"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY",
+    "YlyyllyyllyyllllYyyllllllllllyyllyyyY",
+    "YlyyllyyllyylyylYllllyyllllllyyllyyyY",
+    "YllllllllllllyylYllllyyllllllllllyyyY",
+    "YlllYlllYlllYlllYlllYlllYlllYlllYlllY",
+    "YlllllllYlllYyylllllllyylylllyylYlllY",
+    "YyllllllYlllYllllyllllyylyllllllYyylY",
+    "YyllllllYlllYllllyllllllllllllllYyylY",
+    "YlllYYYYYlllYlllYlllYYYYYlllYlllYlllY",
+    "YlllllllllllllllllllllllllllllllYlllY",
+    "YlllllllllllllllllllllllllllllllYlllY",
+    "YlllllllllllllllllllllllllllllllYlllY",
+    "YlllYlllYYYYYlllYYYYYlllYlllYlllYlllY",
+    "YlllYlllllllYyylYllllyylllllYlllYyylY",
+    "YlllYyyllyylYyylYllllyylllllYlyyYlllY",
+    "YlllYyylllllYlllYlllllllllllYlllYlllY",
+    "YlllYYYYYlllYlllYlllYlllYlllYlllYlllY",
+    "YlllllllllllYyylllllYyylllllllllYlllY",
+    "YlllllllllyyYlllllllYlllllllllllYlllY",
+    "YlllllllllyyYlllllllYlllllllllllYlllY",
+    "YlllYlllYlllYlllYYYYYYYYYlllYYYYYlllY",
+    "YlllYllllllllyllllllllyyllllllllllllY",
+    "YlllYllllyyllyllllyyllyylyyllyllllllY",
+    "YlllYlllllllllllllyylllllyyllyllllllY",
+    "YlllYlllYYYYYYYYYYYYYlllYlllYYYYYlllY",
+    "YlllllllllllYlllllllYlllllllllllllllY",
+    "YyllllyyllllYyylllllYlllllllllllllllY",
+    "YyllllllllllYlllllllYlllllllllllllllY",
+    "YYYYYYYYYlllYlllYlllYYYYYYYYYlllYlllY",
+    "YyyylllllllllllllllllyylllllllllllllY",
+    "YyyyllylllllllyyllllllllllllllllllllY",
+    "YyyyllylllllllyyllllllllllllllllllllY",
+    "YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY"
+  ]
+}

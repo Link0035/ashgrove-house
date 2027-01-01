@@ -804,5 +804,19 @@
   "blank_staff": {"name": "Blank Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 16, "mp": 20}, "unique": true, "desc": "Nothing is written on it. She checked twice."},
   "starless_gown": {"name": "Starless Gown", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 10, "res": 15, "mp": 10}, "unique": true, "desc": "Very dark blue. If you look for long enough, it is not starless."},
   "lighters_mitten": {"name": "Lamplighter's Mitten", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"str": 5, "mag": 5, "spd": 3}, "unique": true, "desc": "There is only the one. Wren has got the other."},
-  "stonebound_plate": {"name": "Stonebound Plate", "slot": "armor", "for": ["bram"], "stats": {"def": 18, "res": 9}, "unique": true, "desc": "It has been a very good step."}
+  "stonebound_plate": {"name": "Stonebound Plate", "slot": "armor", "for": ["bram"], "stats": {"def": 18, "res": 9}, "unique": true, "desc": "It has been a very good step."},
+  "harpoon_sabre": {"name": "Harpoon Sabre", "slot": "weapon", "for": ["wren"], "stats": {"str": 17, "spd": 1}, "price": 2500, "desc": "It has a line on it, so that it can be asked back."},
+  "marlinspike": {"name": "Marlinspike", "slot": "weapon", "for": ["sable"], "stats": {"str": 12, "mag": 12}, "price": 2550, "desc": "For undoing knots, and people."},
+  "capstan_maul": {"name": "Capstan Maul", "slot": "weapon", "for": ["bram"], "stats": {"str": 16}, "price": 2450, "desc": "It takes four men to turn. Bram has not been told."},
+  "driftwood_staff": {"name": "Driftwood Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 14, "mp": 16}, "price": 2550, "desc": "It has read further than she has."},
+  "oilcloth_mail": {"name": "Oilcloth Mail", "slot": "armor", "for": ["wren", "bram"], "stats": {"def": 15, "res": 6}, "price": 2400, "desc": "Dry inside since before the desert."},
+  "tidal_robe": {"name": "Tidal Robe", "slot": "armor", "for": ["sable", "maeve"], "stats": {"def": 9, "res": 13}, "price": 2350, "desc": "Longer twice a day."},
+  "brass_compass": {"name": "Brass Compass", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"spd": 5, "hp": 20}, "price": 2100, "desc": "It points at whoever is holding it."},
+  "gull_rapier": {"name": "Gull Rapier", "slot": "weapon", "for": ["sable"], "stats": {"str": 13, "mag": 13, "spd": 1}, "unique": true, "desc": "It laughs, a little, on the way in."},
+  "bowsprit": {"name": "Bowsprit", "slot": "weapon", "for": ["bram"], "stats": {"str": 18, "def": 1}, "unique": true, "desc": "The front of a ship. He has the rest in mind."},
+  "sounding_staff": {"name": "Sounding Staff", "slot": "weapon", "for": ["maeve"], "stats": {"mag": 15, "mp": 18}, "unique": true, "desc": "Marked in fathoms, up to the word \"no\"."},
+  "sailcloth_coat": {"name": "Sailcloth Coat", "slot": "armor", "for": ["wren", "sable"], "stats": {"def": 14, "res": 9}, "unique": true, "desc": "Cut from the last whole sail of the Patience."},
+  "barnacle_shield": {"name": "Barnacle Shield", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"def": 7, "res": 4}, "unique": true, "desc": "They hold on for you."},
+  "wreckers_lamp": {"name": "Wrecker's Lamp", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"mag": 6, "mp": 12}, "unique": true, "desc": "It was used to lie to ships. It is sorry."},
+  "tide_glass": {"name": "Tide Glass", "slot": "accessory", "for": ["wren", "sable", "bram", "maeve"], "stats": {"hp": 45, "spd": 4}, "unique": true, "desc": "The sand in it runs out, and then it runs in."}
 }

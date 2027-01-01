@@ -76,6 +76,15 @@
       "travel": "airship"
     },
     {
+      "id": "buried_sea",
+      "title": "The Buried Sea",
+      "goal": "Find oil for the lantern. The girl in Dustwell hears the sea in the well, and there is a pier in the desert, {way:dustwell:low_harbour} of the town.",
+      "done": "harbour_done",
+      "passed": "lantern_glazed",
+      "places": ["dustwell", "low_harbour"],
+      "travel": "airship"
+    },
+    {
       "id": "spire",
       "title": "Hollow Spire",
       "goal": "Find Wren's master at the top of Hollow Spire.",

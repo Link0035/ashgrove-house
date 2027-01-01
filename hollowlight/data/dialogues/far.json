@@ -36,9 +36,20 @@
             "chapter5_done": true,
             "chapter6_done": true,
             "chapter7_done": true,
-            "wren_done": true
+            "wren_done": true,
+            "harbour_done": true
           },
           "goto": "spire_glaze"
+        },
+        {
+          "if": {
+            "glass_done": true,
+            "chapter5_done": true,
+            "chapter6_done": true,
+            "chapter7_done": true,
+            "wren_done": true
+          },
+          "goto": "spire_dry"
         },
         {
           "if": {
@@ -68,7 +79,7 @@
     },
     "spire_glaze": {
       "text": [
-        "Wren kneels down and fits the clear pane into the lantern. She does not drop it.",
+        "Wren kneels down. She fits the clear pane into the lantern, and fills it up from the flask. She does not drop the one, or spill the other.",
         "The flame stands up. This time it stays."
       ],
       "set": {
@@ -76,6 +87,13 @@
       },
       "sfx": "heal",
       "goto": "spire#gate"
+    },
+    "spire_dry": {
+      "text": [
+        "Wren fits the clear pane into the lantern. She does not drop it. The flame stands up, looks around, and goes out. There is nothing left in there for it to drink.",
+        "Maeve turns the lantern over. There is a stamp on the bottom: LOW HARBOUR. She finds it on her map, in the middle of the desert, close to Dustwell.",
+        "She takes the pane out again, to be on the safe side."
+      ]
     }
   }
 }

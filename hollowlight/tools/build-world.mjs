@@ -212,8 +212,9 @@ export function build(seed) {
 const WEST = 258, FAR = 36000, TOWNS = { glassford: [442, 160], hearthmoor: [366, 33], dustwell: [338, 178], ring_stones: [300, 120], salt_cellar: [392, 214], star_cave: [486, 44], glassworks: [464, 154] };
 // the lairs of the twelve great beasts, far from any road, on both continents
 const LAIRS = { mossjaw: [62, 226], lady_thistle: [80, 45], toll_taker: [108, 150], salt_widow: [172, 25], kiln_heart: [178, 200], moonjaw: [246, 185], judge_nobody: [285, 72], winter_marshal: [458, 25], second_draft: [285, 228], verdigris: [480, 228], queen_glass: [490, 140], first_shadow: [439, 185] };
-// Added to the west after it was finished: where, and the tiles of road that lead there from the river road (x = 124).
-const LATER = { millrace: { at: [122, 134], road: [[122, 134], [122, 135], [123, 135]] }, mill: { at: [117, 122], road: [117, 118, 119, 120, 121, 122, 123].map(x => [x, 123]).concat([[117, 122]]) } };
+// Added after the map was finished: where, and the tiles of road that lead there (in the west from the river road at x = 124, in the east from Dustwell).
+const LATER = { millrace: { at: [122, 134], road: [[122, 134], [122, 135], [123, 135]] }, mill: { at: [117, 122], road: [117, 118, 119, 120, 121, 122, 123].map(x => [x, 123]).concat([[117, 122]]) },
+  low_harbour: { at: [358, 196], road: [[342, 180], [342, 181], [342, 182], [342, 183], [342, 184], [342, 185], [342, 186], [342, 187], [342, 188]].concat(Array.from({ length: 16 }, (_, i) => [343 + i, 188]), [189, 190, 191, 192, 193, 194, 195, 196, 197].map(y => [358, y])) } };
 const ROADS = [['dustwell', 'library'], ['dustwell', 'hearthmoor'], ['hearthmoor', 'oathkeep'], ['glassford', 'library'], ['library', 'spire'], ['glassford', 'glassworks']];
 export function growEast(r, glooms = []) {
   const { hash, fbm } = r.noise, rows = r.rows.map(x => [...x]), get = i => rows[i / W | 0][i % W], set = (i, c) => { rows[i / W | 0][i % W] = c; }, sea = i => '~d'.includes(get(i)), east = i => i % W >= WEST;

@@ -16,7 +16,7 @@ Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** open
 
 Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
-The story has ten chapters, listed under **Map** in the menu, and all ten can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
+The story has eleven chapters, listed under **Map** in the menu, and all eleven can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 5 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
 
 ## How it fits together
 
@@ -70,7 +70,7 @@ Every town has four buildings, marked by the sign beside the door: equipment, it
 
 ## The heroes' tales
 
-Each hero has a story of their own, tracked under **Tales** in the menu and listed in `data/tales.json`: three `steps` (a `goal`, the flags that finish it, a `place` for the map, and an `if` for when it opens) and two `paths`. The dialogue is in `data/dialogues/` under the hero's name. The last choice sets `<hero>_path`, and that path changes the hero's special command for good. Sable's, Bram's and Maeve's tales finish chapters 5, 6 and 7.
+Each hero has a story of their own, tracked under **Tales** in the menu and listed in `data/tales.json`: three `steps` (a `goal`, the flags that finish it, a `place` for the map, and an `if` for when it opens) and two `paths`. The dialogue is in `data/dialogues/` under the hero's name. The last choice sets `<hero>_path`, and that path changes the hero's special command for good. Sable's, Bram's and Maeve's tales finish chapters 6, 7 and 8.
 
 Every tale ends in a fight with its own rule, set on the `battle` trigger of the map or on the enemy:
 
@@ -89,7 +89,7 @@ Maps with `"save": true` (every town with its houses, and the overworld) let the
 
 ## The finale
 
-Hollow Spire opens once Wren's tale and chapters 5 to 8 are done. The first two floors, the landing and the top are the maps `spire_1` to `spire_top`, with their words in `data/dialogues/spire.json`; between them are seven more, `sp_*`, with theirs in `data/dialogues/crown.json`. Four of those are walked by one hero alone (`"alone": "wren"`), and two end with a guardian, the Snuffer and the Stairwright, each of whom opens a stair back down to the door. In a watched room (`"watch": {"flag", "start", "area", "keep", "at", "dialogue"}`) the figures at `at` take a step for every step of hers, unless they are in front of her; being caught starts the room again, and every third time there is one fewer. Things that can be pushed slide on `ice`. At the top, and the last fight uses one more rule: `"mend": true` on a boss phase. That form cannot be hurt: Attack becomes Look, and the fight ends after as many looks as the phase asks for (`looks`), with the text in `won`. A phase may also change the boss's `art`. The seven lamps are lit on the way up and have no effect on the fight.
+Hollow Spire opens once Wren's tale and chapters 6 to 10 are done. The first two floors, the landing and the top are the maps `spire_1` to `spire_top`, with their words in `data/dialogues/spire.json`; between them are seven more, `sp_*`, with theirs in `data/dialogues/crown.json`. Four of those are walked by one hero alone (`"alone": "wren"`), and two end with a guardian, the Snuffer and the Stairwright, each of whom opens a stair back down to the door. In a watched room (`"watch": {"flag", "start", "area", "keep", "at", "dialogue"}`) the figures at `at` take a step for every step of hers, unless they are in front of her; being caught starts the room again, and every third time there is one fewer. Things that can be pushed slide on `ice`. At the top, and the last fight uses one more rule: `"mend": true` on a boss phase. That form cannot be hurt: Attack becomes Look, and the fight ends after as many looks as the phase asks for (`looks`), with the text in `won`. A phase may also change the boss's `art`. The seven lamps are lit on the way up and have no effect on the fight.
 
 ## Sprites
 
@@ -100,7 +100,7 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 163: 22 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 105 regular ones. The regular ones are 7 designs in 15 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 172: 24 story bosses, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 112 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea; the others are 7 designs in up to 16 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## The three continents
 
@@ -121,7 +121,11 @@ The words for these two are in `works.json`, and their guardians in `tools/maste
 
 **Oathkeep and the library** go down as well. Under Oathkeep are two floors of ice and the old barracks (`ok_*`), which hold two of the three loads of wood and the Muster. Behind the library's three bolts are two trolley rooms, the Early Drafts and the Bindery (`lb_*`), with the Unbound. Their words are in `data/dialogues/cold.json`. Two things are new for maps: on the tile `ice` (`i`) the party keeps going until something stops it, and `"push": {"type": "trolley", "flag": "...", "at": [[x, y]], "plates": [[x, y]]}` puts things in a room that can be pushed but not pulled. The flag is set once every plate has one. Give such a room a cord that sends the party back to its entrance, which puts everything back.
 
-**The glassworks**, outside Glassford, has five floors: a yard, the Cooling Halls (turn mirrors until daylight reaches the door), the Mirror Gallery (only an honest mirror lets you through), the Sand Cellars (three levers, one right order) and the Great Furnace, with two bosses (`tools/glassworks.mjs`) and eleven chests. The Spire stays shut until its lantern has clear glass.
+**The glassworks**, outside Glassford, has five floors: a yard, the Cooling Halls (turn mirrors until daylight reaches the door), the Mirror Gallery (only an honest mirror lets you through), the Sand Cellars (three levers, one right order) and the Great Furnace, with two bosses (`tools/glassworks.mjs`) and eleven chests. The Spire stays shut until its lantern has clear glass, and oil.
+
+**The Buried Sea**, under a pier in the desert by Dustwell, has eight floors (`lh_*`): the Dry Pier, two stretches of old sea bed, the ship Patience (four bells, one right order), Fog on Deck (a shanty gives the way), the drowned town of Low Harbour with an inn and a shop, the Long Ebb and the Harbour Light, with two bosses (`tools/harbour.mjs`) and nineteen chests. Its words are in `data/dialogues/harbour.json`. A map with `"tide": {"dry", "wet", "flag", "dialogue"}` has a tide: the tile `seabed` (`l`) is bare for `dry` steps and under water for `wet`, over and over, until the flag is set. Whoever is still out there when it comes in is put back on the last high ground. Each step taken counts, and so does leaning on the water. A gap in such a map can be crossed if it is no more than `dry` steps from rock to rock.
+
+Regular enemies in the east were made about two and a half times as strong in attack and half as tough again when this chapter was added, and most fights in the open there are against two or three. At the right level a party now needs a rest after about a dozen.
 
 The third, the **Unlit Shore**, lies to the south and is only for training: the story never needs it, and only the airship reaches it. `tools/unlit-shore.mjs` grows it in 128 new rows below the older map, so nothing else moves. It has one town, Last Light (bone gear, star tonics, three new lessons), and seven hunting grounds. Each has its own ground tile, its own enemies and a camp with a lamp to save at, a free bed and two chests:
 

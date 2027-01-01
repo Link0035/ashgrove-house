@@ -249,6 +249,11 @@
       "id": "mill",
       "name": "The Stilled Mill",
       "at": [117, 122]
+    },
+    {
+      "id": "low_harbour",
+      "name": "The Dry Pier",
+      "at": [358, 196]
     }
   ],
   "props": [
@@ -482,6 +487,11 @@
       "type": "millhouse",
       "at": [117, 122],
       "offset": [-16, 2]
+    },
+    {
+      "type": "low_harbour",
+      "at": [358, 196],
+      "offset": [-8, 2]
     }
   ],
   "triggers": [
@@ -883,6 +893,15 @@
       "to": {
         "map": "ml_yard",
         "at": [11, 14],
+        "facing": "up"
+      }
+    },
+    {
+      "kind": "edge",
+      "at": [358, 196],
+      "to": {
+        "map": "lh_pier",
+        "at": [10, 20],
         "facing": "up"
       }
     }
@@ -1649,11 +1668,13 @@
       "groups": [
         [
           "sleetgloop",
+          "snowbat",
           "snowbat"
         ],
         [
           "frost_wisp",
-          "frost_wisp"
+          "frost_wisp",
+          "hoarmoth"
         ],
         [
           "drift_husk",
@@ -1661,10 +1682,16 @@
         ],
         [
           "hoarmoth",
-          "hoarmoth"
+          "hoarmoth",
+          "sleetgloop"
         ],
         [
-          "glacierback"
+          "glacierback",
+          "frost_wisp"
+        ],
+        [
+          "drift_husk",
+          "drift_husk"
         ]
       ],
       "near": [
@@ -1683,7 +1710,8 @@
       "groups": [
         [
           "icethorn",
-          "icethorn"
+          "icethorn",
+          "snowbat"
         ],
         [
           "icethorn",
@@ -1691,10 +1719,12 @@
         ],
         [
           "drift_husk",
+          "hoarmoth",
           "hoarmoth"
         ],
         [
-          "glacierback"
+          "glacierback",
+          "icethorn"
         ]
       ],
       "near": [
@@ -1717,11 +1747,13 @@
       "groups": [
         [
           "blotgloop",
+          "pagewing",
           "pagewing"
         ],
         [
           "desk_light",
-          "desk_light"
+          "desk_light",
+          "bookmoth"
         ],
         [
           "hushguard",
@@ -1729,7 +1761,12 @@
         ],
         [
           "bookmoth",
-          "bookmoth"
+          "bookmoth",
+          "blotgloop"
+        ],
+        [
+          "hushguard",
+          "desk_light"
         ]
       ],
       "near": [
@@ -1751,10 +1788,16 @@
         ],
         [
           "spinethorn",
-          "blotgloop"
+          "blotgloop",
+          "pagewing"
         ],
         [
-          "shelfback"
+          "shelfback",
+          "bookmoth"
+        ],
+        [
+          "shelfback",
+          "spinethorn"
         ]
       ],
       "near": [
@@ -1776,18 +1819,25 @@
       "groups": [
         [
           "duskgloop",
+          "evenbat",
           "evenbat"
         ],
         [
           "snuffed_wisp",
-          "snuffed_wisp"
+          "snuffed_wisp",
+          "ashen_moth"
         ],
         [
           "hollow_watch",
           "ashen_moth"
         ],
         [
-          "stairback"
+          "stairback",
+          "evenbat"
+        ],
+        [
+          "hollow_watch",
+          "hollow_watch"
         ]
       ],
       "near": [
@@ -1809,11 +1859,13 @@
         ],
         [
           "nightbriar",
+          "evenbat",
           "evenbat"
         ],
         [
           "ashen_moth",
-          "ashen_moth"
+          "ashen_moth",
+          "snuffed_wisp"
         ]
       ],
       "near": [
@@ -1835,11 +1887,13 @@
       "groups": [
         [
           "vowgloop",
+          "belfry_bat",
           "belfry_bat"
         ],
         [
           "grave_candle",
-          "grave_candle"
+          "grave_candle",
+          "shroudmoth"
         ],
         [
           "oathless",
@@ -1850,7 +1904,12 @@
           "belfry_bat"
         ],
         [
-          "tombback"
+          "tombback",
+          "grave_candle"
+        ],
+        [
+          "oathless",
+          "oathless"
         ]
       ],
       "near": [
@@ -1872,15 +1931,57 @@
         ],
         [
           "shroudmoth",
-          "shroudmoth"
+          "shroudmoth",
+          "grave_candle"
         ],
         [
           "oathless",
+          "belfry_bat",
           "belfry_bat"
         ]
       ],
       "near": [
         "dustwell"
+      ]
+    },
+    {
+      "tiles": [
+        "grass",
+        "tallgrass",
+        "flowers",
+        "hill",
+        "sand",
+        "desert",
+        "snow",
+        "forest",
+        "pine",
+        "swamp"
+      ],
+      "rate": 0.05,
+      "backdrop": "field",
+      "groups": [
+        [
+          "brinegloop",
+          "wreckbat"
+        ],
+        [
+          "wreckback",
+          "wreckbat"
+        ],
+        [
+          "corpse_light",
+          "corpse_light"
+        ],
+        [
+          "lodger"
+        ],
+        [
+          "wrackthorn",
+          "brinegloop"
+        ]
+      ],
+      "near": [
+        "low_harbour"
       ]
     },
     {
@@ -1898,22 +1999,30 @@
       "groups": [
         [
           "glassgloop",
+          "quillbat",
           "quillbat"
         ],
         [
           "proctor_husk",
-          "quillbat"
-        ],
-        [
-          "sealfire",
           "sealfire"
         ],
         [
+          "sealfire",
+          "sealfire",
+          "quillbat"
+        ],
+        [
+          "silkmoth",
           "silkmoth",
           "glassgloop"
         ],
         [
-          "marbleback"
+          "marbleback",
+          "quillbat"
+        ],
+        [
+          "proctor_husk",
+          "proctor_husk"
         ]
       ]
     },
@@ -1928,7 +2037,8 @@
       "groups": [
         [
           "inkthorn",
-          "inkthorn"
+          "inkthorn",
+          "quillbat"
         ],
         [
           "inkthorn",
@@ -1937,7 +2047,12 @@
         ],
         [
           "silkmoth",
-          "silkmoth"
+          "silkmoth",
+          "inkthorn"
+        ],
+        [
+          "marbleback",
+          "inkthorn"
         ]
       ]
     }
@@ -2107,7 +2222,7 @@
       "r": 7,
       "level": 14,
       "bonus": 1.5,
-      "power": 1.65,
+      "power": 0.8,
       "rate": 0.1,
       "groups": [
         [
@@ -2147,7 +2262,7 @@
       "r": 7,
       "level": 20,
       "bonus": 1.5,
-      "power": 2.1,
+      "power": 1,
       "rate": 0.1,
       "groups": [
         [
@@ -2369,23 +2484,23 @@
     "ddddddddddddddddddd~~~~~smmmmmm.*.....GGGGGGGGGG......,.......*...........fffffffn^^^^^^^neeeeeeeee.fffs~~~~s~~~s..w.........w...:.fffffffffffffffff*....................^^^^....:......w..........................*...........**................,..,..s~~~~dddddddddddddddddddddddddddd~~~~~seeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnn:^nnnnneeeeeeeeeeeeeeeeennnneewweeeeeeeeeeeeeeeeeeeemmmmffmewwess~~~~d~~~dddddd~~~~~ddddddddddddddddddddddd~~~~~~~~~seeeeeeeeeeeee.......ff*mmmfffffff........s~~dddddddddddddddd",
     "dddddddddddddddddd~~~~~smmmmmmf.......GGGGGGGGGG....,,,..................fffffffn^^^^^^^^^neeeeeeeeffffs~~~~~~~~~s.w..*......w...:.ffffffffffffffffff..............*...*.^^^^....:......w....,...................................................,..,..s~~~~ddddddddddddddddddddddddddd~~~~~seeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnn:::neeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeemmmmmmewwwss~~~~dd~dddddddd~~~ddddddddddddddddddddddd~~~~~~~~~~~sseeeeeeeeee*.......f....m..ffff.........s~~dddddddddddddddd",
     "dddddddddddddddddd~~~~~smmmmmmfff.....GGGGGGGGGG..*.,.,,..............*fffffffn^^^^^^^^^^^^neeeeeeefffs~~~~~~~~~~sfw........*w...:*fffffffffffffffff.............nn......^^^^....:......ww........................*....**..........................*...s~~~~~dddddddddddddddddddddddddd~~~~~seeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnnnn::::::eeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeeeemmmmmmwwwss~~~~~dddddddddddddddddddddd~~ddddddd~~~~~~~sss~~~~~~~sseeeeeeee.........f.**....*............s~~dddddddddddddddd",
-    "dddddddddddddddddd~~~~~smmmmmmffff.....GGGGGGGGG....,..*..............ffffffn^^^^^^^^^^^^^^^neeeeeefffs~~~~~~~~~sfwwf........w...:*.ffffffffffffffff.......*....nnnn.....^^^^....:...,...wwww..............................*.........s......**..........ss~~~~dddddddddddddddddddddddd~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwwweeeeeeeeeeeeeeeeeeeeemmmmmewwww~~~~~ddddddddddddddddddddd~~~~ddddd~~~~~~~~seess~~~~sseeeeeeeee.....*..ff...................s~~ddddddddddddddddd",
-    "dddddddddddddddddd~~~~~smmmmmmffff......GGGGG.G.......,,..............ffffffn^^^^^^^^^^^^^^^^eeeeeeffs~~~~~~~~~sffwfff...*...w...:..ffffffffffffffff.......*....nnn......^^^^....:.,,.......wwwwwww..*.............*.....*.....*....sss.........*.........s~~~~dddddddddddddddddddddd~~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeeeemmmmmewwwww~~~~~ddddddddddddddddddd~~~~~~~~d~~~~~~~~~ssees~~~sseeeeeeeee.........ff...*.............ss~~dddddddddddddddddd",
-    "dddddddddddddddddd~~~~~smmmmmfffff...*..........*.....,.................ffffn^^^^^^^^^^^^^^^^^eeeee.s~~~~~~~~~~sffwff....*...w...:..ffffffffffffffff..*........*.........^^^^....:...,............w.....................ff........ss~~ss..ff..............s~~~~ddddddddddddddddddddd~~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeemmmmeewwwss~~~~~ddddddddddddddddd~~~~~~~~~~~~~~ssssssmmsss~~~~sseeeeeee..........ff............*...s~~~ddddddddddddddddddd",
-    "dddddddddddddddddd~~~~smmmmmmfffffff...........*....,.,............*f....ffffn^^^^^^^^^^^^^^^^eeeee.s~~~~~~~~~~sffwff...**...www.:..ffffffffffffffff.......*.............^^^^...*:.*........,.....w.*..................ffff..*..*s~~~~~ssff..........*.*..s~~~~ddddddddddddddddddddd~~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeemmmmeeeeeess~~~~~ddddddddddddddd~~~~~ss~~~~~~~sfffffmmmffs~~~~ssseeeeee...........fff...f...*......s~~~ddddddddddddddddddd",
-    "dddddddddddddddddd~~~~smmmmmffff..fff..ff.............,........*....f....ffffn^^^^^^^^^^^^^^^^eeeees~~~~~~~~~~wwwwwfff.........w.:..ffffffffffff......f..................^^^^....:.........*.,....w................*..ffffffff.*s~~~~~~ssff*...........*..ss~~~~~ddddddddddddddddddd~~~~~~sseeeeeeneeeeeeeennnnnnnnnnnnneeeeeeeeeennnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeeemmmeeeeeeess~~~~~~~ddddddddddddd~~~~~s,s~~~~~~sfffffffmffs~~~~sssseeeee...........mmmmmfff......**.ss~~ddddddddddddddddddd",
-    "dddddddddddddddddd~~~~ssmmffffff..fffffff...........................f*...ffffn^^^^^^^^^^^^^^^^eeeees~~~~~~~~~~sffffffff........ww:....ffffffffff*....fff.................^^^^....:*.......,.,.,...wwwwwwwwwwww........fffffffff.s~~~~~~ssff.......*.......ss~~~~~ddddddddddddddddddd~~~~~~seeeeeennnnnnnnnnn^^^^^^^^^^nnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeemmmmeeeeeeess~~~~~~~~dd~~~~dddddd~~~~~s..sss~~~ssfffffffffms~~~~~~sseeeffff...ff...mmmmmfff...*..,,.,sss~~ddddddddddddddddd",
-    "dddddddddddddddddd~~~~ssmfffffff.ffffff*.............................fffffffffnnn^^^^^^^^^^^^^eeeeees~~~~~~~~~sffffffff.........w:....fffffffff*..*...ff.................^^^^....:........,.,.,,....,.,.,,...ww...*..*fffffffffs~~~dd~~~ssf...............ss~~~~ddddddddddddddddddd~~~~~~seeeeen^^^^^^^^^^^^^^^^^^^^^^^nnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeemmmmmmeeeeeeess~~~~~~~d~~~~~~~d~d~~~~~~s..,,.ssssfsffffffffms~~~~~~~sseefffff..ffffffmmmmmff........,ss~~~dddddddddddddddddd",
-    "dddddddddddddddddd~~~~ssmfffffffff........*ffff.....*...,*...........ffffffff..*.....n^^^^^^^eeeeeees~~~~~~~~~sfffffff..n...eee.w:....fffffff.....*....f*................^^^^....:*......*,,,,,.,...,,...,,,..www.....fffffssss~~~dddd~~~ssff.........*...ss~~~~ddddddddddddddddddd~~~~~~seeeen^^^^^^^^^^^^^^^^^^^^^^nnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeemmmmmmmmmeeeeesss~~~~~~~~~~~~~~~~~~~~~~ss.,..,..ssmsssmffffffmss~~~~~~~ssemmfffffffffffmmmmmm.....,,..,ss~~ddddddddddddddddddd",
-    "dddddddddddddddddd~~~~ssmffffffff.......fffffff.......*.,.,,,........fffffffff...*....^^^^^^^eeeeeeess~~~~~~~~~sffffff^^^^^neeeew:....ffffff............................^^^^^*.ee:.*.......,.,,.,.,.,..,,,,*.,,.w.....ffffs~~~~~ddddddd~~~ssf.............fss~~~~ddddddddddddddddddd~~~~~seeeen^^^^^^^^^^^^^^^^^^nnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeemmmeeemmmmmmmmmmmmmeeessss~~~~~~~~~~~~~~~~~~~~sssssssssssss~~sffffffmsss~~~~~~ssssmmffffffffffmmm....*.,,...*.ss~~~dddddddddddddddddd",
-    "dddddddddddddddddd~~~~ssmffffffff......ffffffff...*....,..,,,,..*....fffffffff........f^^^^^neeeeeeess~~~~~~~~sffffffn^^^^^^^nnew::..*ffffff............................^^^^^eeee:.........,,..,.,,.,.,.*,,,,,..w,....fffs~~~~~ddddddddd~~~ss.............ss~~~~dddddddddddddddddddd~~~~~seeeen^^^^^^^^^^^nnnnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeefffmmmmmmmmmmmmmmmmmmmeeesss~ss~~~ssss~~~~~~~~~~~~~ssssssss~~~smfffffseess~~~~~~ssssmmmffffffffmmf..,,..,.,..,.*sss~~~dddddddddddddddd",
-    "dddddddddddddddddd~~~~~ssffffffff......ffffffff....*..,.,..,.........ffffffff.........f^^^^^neeeeeeeesss~~~~~~ssfffffn^^^^^^^^^nwe::::ffffff...........................n^^^^^eeee:.........,,,,..,,..*,.*,..,.,.w,.....fffs~~ddddddddddd~~~sff.......*...fss~~~~dddddddddddddddddddd~~~~~seeeeen^^^^^nnwwneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeffffmmmmmmmmmmmffmmmmmmmeeseeses~~sees~~~~~~~~~~~~~~~~~~~~~~~~~smfffsseess~~~~~~~~~~ssmmmfffff..mm...,*,.,..,..,..sss~~~ddddddddddddddd",
-    "dddddddddddddddddd~~~~~ssffffffff.......f.fffff......,.....,,.........fffff.......*..fff^^^^^neeeeeeeesss~~~~ssffffffn^^^^^^^^^^wweee:.ffffff...........................^^^^^eeee:..........,,,..,...*..,,...,,.w.......fs~~dddddddddddd~~~smff.........ffss~~~~dddddddddddddddddddd~~~~~seeeeeennnnnnewweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeffffmmmmmmmmmmffffffffffmmeeeeees~~seees~~~s~~~~~~~~~~~~~~~~~d~~sssfseeeeess~~~~~~~~~~ssmmmffff...f.**,,,..,,,......ss~~~~dddddddddddddd",
-    "dddddddddddddddddd~~~~~smfffffffff......f..ffff.......................ffff...*.....fffff^^^^^^nnnnneeeess~~~~ssffffffn^^^^^^^^^^^weee:.fffff............................n^^^^^eee:.........,.,,.,....*......ssssws.....ffs~~dddddddddddd~~~smmfff.......ffss~~~~ddddddddddddddddddddd~~~~~sseeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeee...fmmmmmmmmfffffffffffffmeeeeeeesseeees~~ss~~~~d~~~d~~dddddddd~~~sseeeeesss~~~~~~~~~~ssmmmff....*m....,,,,..,*.,....ss~~~~ddddddddddddd",
-    "dddddddddddddddddd~~~~~smfffffffff......f.fffff.............*..................fffffffff^^^^^^^^^^^^neeewwwsssfffffff^^^^^^^^^^^^weee:..fff....*.*......................n^^^^^ee::ee...*....,,.,,..........s~~~~~~s....ss~~ddddddddddddd~~~smmmffffffff.ffss~~~~~ddddddddddddddddddd~~~~~sseeeeeeeeeewwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeee....fmmmmmmfffffffffffffffmmeeeeeeeeeeees~s~~~~~~~dddddddddddddd~~seeeeees~~~~~dd~~~~~ssmmmmf.....mf...........,......sss~~~dddddddddddd",
-    "dddddddddddddddddd~~~~~smfffffffff........fffff.............*.......*.........ffffffffff^^^^^^^^^^^^^eeewssssfffffff^^^^^^^^^^^^^weee::::ff......*........*............*^^^^^^ee:eee.........,,.,..........s~~~~~~s...s~~~ddddddddddddddd~~~smmmffffffffffss~~~~~ddddddddddddddddddd~~~~~sseeeeeeeeeewwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwweeeeeef.....mmmmmmfffffffffffffffffeeeeeeeeeeeeess~~~~~~~~~ddddddddddddd~sseeees~~~~ddd~~~~~~~ssmmm..*...m......,*............sss~~~ddddddddddd",
-    "dddddddddddddddddd~~~~~smfffffffff........fffff.*.............................fffffffffn^^^^^^^^^^^^^neewe.*fffffff^^^^^^^^^^^^^^^neeee.:.......................*..**..^^^^^^ee::eeee*........,........ssss~~~~~~~~s.s~~~ddddddddddddddddd~~~ssmmffffffff.fss~~~~dddddddddddddddddddd~~~~~wwwwwewwwwwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewweeeeeemf.ee..mmmmmmfffmmmmmfffffffffmeeeeeeeeeeeees~~~~~~~~~ddddddddddddd~~ssesess~~~ddd~~~~~~~ssmf*....*fm.,..,.,...........ffffss~~~~ddddddddd",
-    "dddddddddddddddddd~~~~~ssffffffffff....*.......................*..............ffffffffn^^^^^^^^^^^^^^neeweefffffffn^^^^^^^^^^^^^^^neeee.:.............................^^^^^^eee:eeeee........*......sss~~~~~~d~~~~~ss~~dddddddddddddddddddd~~~~smmfffffff..ss~~~~dddddddddddddddddddd~~~~~wwwwwewwwwwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwwweeeemmffeeeeemmmmmmmmmmmmmmmfffffffffmeeeeeeeeeeees~~~~~~~~~~ddddddddddddd~~ssss~~~~ddd~~~~sssssmmf.....ff..,................ffffss~~~~ddddddddd",
+    "dddddddddddddddddd~~~~~smmmmmmffff.....GGGGGGGGG....,..*..............ffffffn^^^^^^^^^^^^^^^neeeeeefffs~~~~~~~~~sfwwf........w...:*.ffffffffffffffff.......*....nnnn.....^^^^....:...,...wwww..............................*.........s......**..........ss~~~~dddddddddddddddddddddddd~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnnneeeeeee:eeeeeeeeeeeeeeeeeeeeeewwwweeeeeeeeeeeeeeeeeeeeemmmmmewwww~~~~~ddddddddddddddddddddd~~~~ddddd~~~~~~~~seess~~~~sseeeeeeeee.....*..ff...................s~~ddddddddddddddddd",
+    "dddddddddddddddddd~~~~~smmmmmmffff......GGGGG.G.......,,..............ffffffn^^^^^^^^^^^^^^^^eeeeeeffs~~~~~~~~~sffwfff...*...w...:..ffffffffffffffff.......*....nnn......^^^^....:.,,.......wwwwwww..*.............*.....*.....*....sss.........*.........s~~~~dddddddddddddddddddddd~~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnneeeeeeeee:eeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeeeemmmmmewwwww~~~~~ddddddddddddddddddd~~~~~~~~d~~~~~~~~~ssees~~~sseeeeeeeee.........ff...*.............ss~~dddddddddddddddddd",
+    "dddddddddddddddddd~~~~~smmmmmfffff...*..........*.....,.................ffffn^^^^^^^^^^^^^^^^^eeeee.s~~~~~~~~~~sffwff....*...w...:..ffffffffffffffff..*........*.........^^^^....:...,............w.....................ff........ss~~ss..ff..............s~~~~ddddddddddddddddddddd~~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnnneeeeeeeeeee:eeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeemmmmeewwwss~~~~~ddddddddddddddddd~~~~~~~~~~~~~~ssssssmmsss~~~~sseeeeeee..........ff............*...s~~~ddddddddddddddddddd",
+    "dddddddddddddddddd~~~~smmmmmmfffffff...........*....,.,............*f....ffffn^^^^^^^^^^^^^^^^eeeee.s~~~~~~~~~~sffwff...**...www.:..ffffffffffffffff.......*.............^^^^...*:.*........,.....w.*..................ffff..*..*s~~~~~ssff..........*.*..s~~~~ddddddddddddddddddddd~~~~~~sseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeennnnneeeeeeeeeeeee:eeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeemmmmeeeeeess~~~~~ddddddddddddddd~~~~~ss~~~~~~~sfffffmmmffs~~~~ssseeeeee...........fff...f...*......s~~~ddddddddddddddddddd",
+    "dddddddddddddddddd~~~~smmmmmffff..fff..ff.............,........*....f....ffffn^^^^^^^^^^^^^^^^eeeees~~~~~~~~~~wwwwwfff.........w.:..ffffffffffff......f..................^^^^....:.........*.,....w................*..ffffffff.*s~~~~~~ssff*...........*..ss~~~~~ddddddddddddddddddd~~~~~~sseeeeeeneeeeeeeennnnnnnnnnnnneeeeeeeeeennnneeeeeeeeeeeeeeee:eeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeeemmmeeeeeeess~~~~~~~ddddddddddddd~~~~~s,s~~~~~~sfffffffmffs~~~~sssseeeee...........mmmmmfff......**.ss~~ddddddddddddddddddd",
+    "dddddddddddddddddd~~~~ssmmffffff..fffffff...........................f*...ffffn^^^^^^^^^^^^^^^^eeeees~~~~~~~~~~sffffffff........ww:....ffffffffff*....fff.................^^^^....:*.......,.,.,...wwwwwwwwwwww........fffffffff.s~~~~~~ssff.......*.......ss~~~~~ddddddddddddddddddd~~~~~~seeeeeennnnnnnnnnn^^^^^^^^^^nnnneeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeeeeeeeeeeeeeeeeeewwweeeeeeeeeeeeeeeeeeemmmmeeeeeeess~~~~~~~~dd~~~~dddddd~~~~~s..sss~~~ssfffffffffms~~~~~~sseeeffff...ff...mmmmmfff...*..,,.,sss~~ddddddddddddddddd",
+    "dddddddddddddddddd~~~~ssmfffffff.ffffff*.............................fffffffffnnn^^^^^^^^^^^^^eeeeees~~~~~~~~~sffffffff.........w:....fffffffff*..*...ff.................^^^^....:........,.,.,,....,.,.,,...ww...*..*fffffffffs~~~dd~~~ssf...............ss~~~~ddddddddddddddddddd~~~~~~seeeeen^^^^^^^^^^^^^^^^^^^^^^^nnneeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeeeeeeeeeeeeeeeeeeewweeeeeeeeeeeeeeeeeemmmmmmeeeeeeess~~~~~~~d~~~~~~~d~d~~~~~~s..,,.ssssfsffffffffms~~~~~~~sseefffff..ffffffmmmmmff........,ss~~~dddddddddddddddddd",
+    "dddddddddddddddddd~~~~ssmfffffffff........*ffff.....*...,*...........ffffffff..*.....n^^^^^^^eeeeeees~~~~~~~~~sfffffff..n...eee.w:....fffffff.....*....f*................^^^^....:*......*,,,,,.,...,,...,,,..www.....fffffssss~~~dddd~~~ssff.........*...ss~~~~ddddddddddddddddddd~~~~~~seeeen^^^^^^^^^^^^^^^^^^^^^^nnneeeeeeeeeeeeeeeeeeeeeeeeeeeeee:::::::::::::::::eeeeeeeeewweeeeeeeeeeeeeeeemmmmmmmmmeeeeesss~~~~~~~~~~~~~~~~~~~~~~ss.,..,..ssmsssmffffffmss~~~~~~~ssemmfffffffffffmmmmmm.....,,..,ss~~ddddddddddddddddddd",
+    "dddddddddddddddddd~~~~ssmffffffff.......fffffff.......*.,.,,,........fffffffff...*....^^^^^^^eeeeeeess~~~~~~~~~sffffff^^^^^neeeew:....ffffff............................^^^^^*.ee:.*.......,.,,.,.,.,..,,,,*.,,.w.....ffffs~~~~~ddddddd~~~ssf.............fss~~~~ddddddddddddddddddd~~~~~seeeen^^^^^^^^^^^^^^^^^^nnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeewwweeeeeeeeemmmeeemmmmmmmmmmmmmeeessss~~~~~~~~~~~~~~~~~~~~sssssssssssss~~sffffffmsss~~~~~~ssssmmffffffffffmmm....*.,,...*.ss~~~dddddddddddddddddd",
+    "dddddddddddddddddd~~~~ssmffffffff......ffffffff...*....,..,,,,..*....fffffffff........f^^^^^neeeeeeess~~~~~~~~sffffffn^^^^^^^nnew::..*ffffff............................^^^^^eeee:.........,,..,.,,.,.,.*,,,,,..w,....fffs~~~~~ddddddddd~~~ss.............ss~~~~dddddddddddddddddddd~~~~~seeeen^^^^^^^^^^^nnnnnneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeewwweeeeeeeefffmmmmmmmmmmmmmmmmmmmeeesss~ss~~~ssss~~~~~~~~~~~~~ssssssss~~~smfffffseess~~~~~~ssssmmmffffffffmmf..,,..,.,..,.*sss~~~dddddddddddddddd",
+    "dddddddddddddddddd~~~~~ssffffffff......ffffffff....*..,.,..,.........ffffffff.........f^^^^^neeeeeeeesss~~~~~~ssfffffn^^^^^^^^^nwe::::ffffff...........................n^^^^^eeee:.........,,,,..,,..*,.*,..,.,.w,.....fffs~~ddddddddddd~~~sff.......*...fss~~~~dddddddddddddddddddd~~~~~seeeeen^^^^^nnwwneeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeewweeeeeeeeffffmmmmmmmmmmmffmmmmmmmeeseeses~~sees~~~~~~~~~~~~~~~~~~~~~~~~~smfffsseess~~~~~~~~~~ssmmmfffff..mm...,*,.,..,..,..sss~~~ddddddddddddddd",
+    "dddddddddddddddddd~~~~~ssffffffff.......f.fffff......,.....,,.........fffff.......*..fff^^^^^neeeeeeeesss~~~~ssffffffn^^^^^^^^^^wweee:.ffffff...........................^^^^^eeee:..........,,,..,...*..,,...,,.w.......fs~~dddddddddddd~~~smff.........ffss~~~~dddddddddddddddddddd~~~~~seeeeeennnnnnewweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeewweeeeeeeffffmmmmmmmmmmffffffffffmmeeeeees~~seees~~~s~~~~~~~~~~~~~~~~~d~~sssfseeeeess~~~~~~~~~~ssmmmffff...f.**,,,..,,,......ss~~~~dddddddddddddd",
+    "dddddddddddddddddd~~~~~smfffffffff......f..ffff.......................ffff...*.....fffff^^^^^^nnnnneeeess~~~~ssffffffn^^^^^^^^^^^weee:.fffff............................n^^^^^eee:.........,.,,.,....*......ssssws.....ffs~~dddddddddddd~~~smmfff.......ffss~~~~ddddddddddddddddddddd~~~~~sseeeeeeeeeeewweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeewweeeeeee...fmmmmmmmmfffffffffffffmeeeeeeesseeees~~ss~~~~d~~~d~~dddddddd~~~sseeeeesss~~~~~~~~~~ssmmmff....*m....,,,,..,*.,....ss~~~~ddddddddddddd",
+    "dddddddddddddddddd~~~~~smfffffffff......f.fffff.............*..................fffffffff^^^^^^^^^^^^neeewwwsssfffffff^^^^^^^^^^^^weee:..fff....*.*......................n^^^^^ee::ee...*....,,.,,..........s~~~~~~s....ss~~ddddddddddddd~~~smmmffffffff.ffss~~~~~ddddddddddddddddddd~~~~~sseeeeeeeeeewwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeewwweeeeeee....fmmmmmmfffffffffffffffmmeeeeeeeeeeees~s~~~~~~~dddddddddddddd~~seeeeees~~~~~dd~~~~~ssmmmmf.....mf...........,......sss~~~dddddddddddd",
+    "dddddddddddddddddd~~~~~smfffffffff........fffff.............*.......*.........ffffffffff^^^^^^^^^^^^^eeewssssfffffff^^^^^^^^^^^^^weee::::ff......*........*............*^^^^^^ee:eee.........,,.,..........s~~~~~~s...s~~~ddddddddddddddd~~~smmmffffffffffss~~~~~ddddddddddddddddddd~~~~~sseeeeeeeeeewwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeewwweeeeeef.....mmmmmmfffffffffffffffffeeeeeeeeeeeeess~~~~~~~~~ddddddddddddd~sseeees~~~~ddd~~~~~~~ssmmm..*...m......,*............sss~~~ddddddddddd",
+    "dddddddddddddddddd~~~~~smfffffffff........fffff.*.............................fffffffffn^^^^^^^^^^^^^neewe.*fffffff^^^^^^^^^^^^^^^neeee.:.......................*..**..^^^^^^ee::eeee*........,........ssss~~~~~~~~s.s~~~ddddddddddddddddd~~~ssmmffffffff.fss~~~~dddddddddddddddddddd~~~~~wwwwwewwwwwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeewweeeeeemf.ee..mmmmmmfffmmmmmfffffffffmeeeeeeeeeeeees~~~~~~~~~ddddddddddddd~~ssesess~~~ddd~~~~~~~ssmf*....*fm.,..,.,...........ffffss~~~~ddddddddd",
+    "dddddddddddddddddd~~~~~ssffffffffff....*.......................*..............ffffffffn^^^^^^^^^^^^^^neeweefffffffn^^^^^^^^^^^^^^^neeee.:.............................^^^^^^eee:eeeee........*......sss~~~~~~d~~~~~ss~~dddddddddddddddddddd~~~~smmfffffff..ss~~~~dddddddddddddddddddd~~~~~wwwwwewwwwwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeewwwweeeemmffeeeeemmmmmmmmmmmmmmmfffffffffmeeeeeeeeeeees~~~~~~~~~~ddddddddddddd~~ssss~~~~ddd~~~~sssssmmf.....ff..,................ffffss~~~~ddddddddd",
     "dddddddddddddddddd~~~~~ssffffffffff......................*.....................ffffffn^^^^^^^^^^^^^nnneeweeffffffn^^^^^!!!^^^^^^^^neeeee:.*....*..................**..^^^^^eeee:eeeee..............sss~~~~~~ddddd~~~~~ddddddddddddddddddddd~~~~~smmfffffffmss~~~~dddddddddddddddddddd~~~~~ssewwwwweeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeewwwwemmmmeeeeeeeeemmmmmmmmmmmmmmmmfffffffemm..,,,eeeeees~~ssss~~~ddddddddddddd~~ss~~~~~ddd~~~~~ssssmmmmm.*..........,.....*....fffffffs~~~~ddddddddd",
     "ddddddddddddddddd~~~~~~ssmfffffffff......................*.....,................fffff^^^^^^^^^^^^^^^nneeweffffffn^^^^^!!!!^^^^^^^^nneeee:.............................^^^^neeee:eeeee............*ss~~~~~~~ddddddd~~~dd~dddddddddddddddddddd~~~~smmmffffffmss~~~~dddddddddddddddddddddd~~~~sewwwwweeeeeeeeeeeeeeeeeeeeeeeeeesseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemmwwweemmmeeeeeeeeeeemmmmmmmmmmfeemmmfffffeee.eeeeeeeeeeesssssssss~~ddddddddddddd~~~~~d~ddd~~~~~~ssemmmmmf.*....m.,,.,...........fffffffs~~~~ddddddddd",
     "dddddddddddddddddd~~~~~~ssmffffffff.............*.................*.............ffffn^^^^^^^^^^^^^^^^^newn^^^^^^^^^^^^!!!!^^^^^^^^^neeee:.........*...................^^^^^.eee:eeee...,,.......*ss~~~~dddddddddddd~dd~~dddddddddddddddddddd~~~~smmmmmfffmmss~~~~dddddddddddddddddddddd~~~~seeeeeeeeeeeeeeeeeeeeeeeeeeeeeeessssseeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeemmwwwmmmmmeeeeeeeee...mmmmmmm..ffeemmmffffeeeeeeeeeeeeeeeess...ssss~~dddddddddddd~~s~~ddddd~~~sssseeemmmf....f.......,,*.........ff..fffs~~~~ddddddddd",
