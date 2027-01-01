@@ -1,0 +1,33 @@
+{
+  "id": "spire_3",
+  "name": "The Last Landing",
+  "music": "spire",
+  "light": [{"ambient": "#8078a8"}],
+  "rows": [
+    "SSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSS",
+    "SSSgggggggggSSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSgggggggggggSS",
+    "SSSSSSSgSSSSSSS"
+  ],
+  "props": [
+    {"type": "stairsup", "at": [7, 2]},
+    {"type": "stairsdown", "at": [7, 9]},
+    {"type": "bed", "at": [3, 3], "dialogue": "spire#bed"},
+    {"type": "brazier", "at": [6, 5], "state": [{"if": {}, "state": "lit"}], "dialogue": "spire#kettle"},
+    {"type": "crate", "at": [2, 8]},
+    {"type": "barrel", "at": [12, 8]},
+    {"type": "chest", "at": [11, 3], "item": "spark_dust", "count": 3, "flag": "chest_spire3"},
+    {"type": "candles", "at": [10, 5]}
+  ],
+  "spots": [{"at": [9, 1], "size": [3, 1], "dialogue": "spire#marks"}, {"at": [3, 3], "size": [1, 2], "dialogue": "spire#bed"}],
+  "triggers": [
+    {"kind": "stairs", "at": [7, 9], "to": {"map": "spire_2", "at": [8, 3], "facing": "down"}},
+    {"kind": "stairs", "at": [7, 2], "to": {"map": "spire_top", "at": [7, 10], "facing": "up"}}
+  ]
+}

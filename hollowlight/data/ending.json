@@ -1,0 +1,140 @@
+{
+  "$schema": "schema/ending.schema.json",
+  "music": "ending",
+  "cards": [
+    {
+      "map": "wickhollow",
+      "at": [12, 13],
+      "cast": [["wren", 12, 14, "left"], ["lamplighter", 11, 14, "right"]],
+      "text": [
+        "Two people look after the lamp in Wickhollow now.",
+        "They argue about the wick every single evening. The flame stands up straight, and listens to both of them."
+      ]
+    },
+    {
+      "if": {"sable_path": "chair"},
+      "map": "conclave_court",
+      "at": [7, 6],
+      "cast": [["sable", 7, 4]],
+      "text": ["Sable sits on the court that threw her out. Her first ruling was that there should be fewer rulings. It passed."]
+    },
+    {
+      "if": {"sable_path": "free"},
+      "map": "conclave_hall",
+      "at": [8, 7],
+      "cast": [["sable", 8, 6], ["girl", 7, 8, "up"], ["villager", 9, 8, "up"]],
+      "text": [
+        "Sable teaches anyone who knocks.",
+        "There are no doors left to knock on, so mostly they just walk in, and are told to sit down."
+      ]
+    },
+    {
+      "if": {"bram_path": "post"},
+      "map": "oathkeep",
+      "at": [10, 6],
+      "cast": [["bram", 10, 7], ["ilse", 8, 5, "right"]],
+      "text": [
+        "Bram stands the watch at Oathkeep, some winters. The gate is open.",
+        "The soup is his own recipe. People are kind about it."
+      ]
+    },
+    {
+      "if": {"bram_path": "gate"},
+      "map": "oathkeep",
+      "at": [10, 8],
+      "cast": [["bram", 10, 10]],
+      "text": [
+        "Bram has never gone back to a post.",
+        "But on bad nights he walks the mountain road with a lamp, in case somebody is trying to get down."
+      ]
+    },
+    {
+      "if": {"maeve_path": "torn"},
+      "map": "library_page",
+      "at": [7, 5],
+      "cast": [["maeve", 8, 5, "left"]],
+      "text": [
+        "Maeve does not know how anything ends any more.",
+        "She reads in bed until three in the morning, and gasps, and wakes everybody up."
+      ]
+    },
+    {
+      "if": {"maeve_path": "shared"},
+      "map": "library_page",
+      "at": [7, 5],
+      "cast": [["maeve", 8, 5, "left"], ["wren", 6, 6, "right"]],
+      "text": [
+        "Maeve is writing the rest of it with three other people.",
+        "There is a bird on every page. Some of them are quite good now."
+      ]
+    },
+    {
+      "if": {"ending": "turns"},
+      "map": "spire_top",
+      "at": [7, 4],
+      "text": [
+        "Once a night, for one minute, every lamp in the world is turned down low, and everyone goes out to look.",
+        "It looks back. It has learned most of their names."
+      ]
+    },
+    {
+      "if": {"ending": "lantern"},
+      "map": "fernreach",
+      "at": [13, 13],
+      "text": [
+        "Juna says that something small has been riding Biscuit. She has found a lantern in the hay, and very small footprints.",
+        "She has started leaving the gate open."
+      ]
+    },
+    {
+      "map": "ember_inn",
+      "at": [7, 6],
+      "cast": [["wren", 8, 7, "right"], ["sable", 9, 5], ["bram", 11, 7, "left"], ["maeve", 10, 8, "up"]],
+      "text": ["And once a month four people meet at the inn with the warm beds.", "Nobody stays behind."]
+    }
+  ],
+  "flight": {"from": "wickhollow", "dir": 1.2},
+  "credits": [
+    {"head": "HOLLOWLIGHT"},
+    {"gap": 22},
+    {"gap": 22},
+    {"head": "The Four"},
+    {"gap": 22},
+    {"sprite": "wren", "name": "Wren", "line": "who did not fall asleep"},
+    {"sprite": "sable", "name": "Sable", "line": "who ticked both boxes"},
+    {"sprite": "bram", "name": "Bram", "line": "who opened the gate"},
+    {"sprite": "maeve", "name": "Maeve", "line": "who wrote it down"},
+    {"gap": 22},
+    {"head": "The Lamplighter"},
+    {"gap": 22},
+    {"sprite": "lamplighter", "name": "Her master", "line": "who was the one who stayed, for a while"},
+    {"gap": 22},
+    {"head": "Of the Seven Lamps"},
+    {"gap": 22},
+    {"sprite": "osric", "name": "Osric", "line": "of Wickhollow"},
+    {"sprite": "juna", "name": "Juna", "line": "of Fernreach, and Biscuit"},
+    {"sprite": "ottoline", "name": "Ottoline", "line": "of Emberholt"},
+    {"sprite": "provost", "name": "Provost Hale", "line": "of the Conclave"},
+    {"sprite": "ilse", "name": "Ilse", "line": "of Oathkeep"},
+    {"sprite": "librarian", "name": "The Librarian", "line": "of the Unwritten Library"},
+    {"gap": 22},
+    {"head": "And"},
+    {"gap": 22},
+    {"line": "the one in the dark,"},
+    {"line": "who only wanted somebody to look"},
+    {"gap": 22},
+    {"gap": 22},
+    {"head": "Every picture drawn in letters,"},
+    {"head": "every sound made on the spot."},
+    {"gap": 22},
+    {"gap": 22},
+    {"line": "Turn a lamp down tonight."},
+    {"line": "Go outside. Look up."},
+    {"gap": 22},
+    {"gap": 22},
+    {"head": "Thank you for playing."}
+  ],
+  "last": "The End",
+  "after": "Press Z to go home. Save from the menu there if you want to keep this ending.",
+  "home": {"map": "wickhollow", "at": [12, 16], "facing": "up"}
+}

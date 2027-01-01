@@ -75,6 +75,13 @@ export const flight = {
     return null;
   },
   draw(c) { drawSky(c); drawGround(c); drawPlaces(c); drawShip(c); drawCorner(c); },
+  /** For the credits: the view from the deck, flying itself in a slow curve, without ship or instruments. */
+  cruise(map, [x, y], dir) { textureOf(map); ship = { map, x: x * TILE, y: y * TILE, dir, speed: 2.2, bank: 0, height: 1, goal: 1, landing: null }; note = ''; noteT = 0; },
+  drift() {
+    const s = ship, w = s.map.w * TILE, h = s.map.h * TILE, turn = Math.sin(stats.frame / 420) * .0022; s.dir += turn; s.bank = Math.abs(turn) > .0016 ? Math.sign(turn) : 0;
+    s.x = (s.x + Math.sin(s.dir) * s.speed + w) % w; s.y = (s.y - Math.cos(s.dir) * s.speed + h) % h;
+  },
+  drawView(c) { drawSky(c); drawGround(c); drawPlaces(c); },
   peek: () => ({ x: ship.x / TILE, y: ship.y / TILE, dir: ship.dir, landing: !!ship.landing }),
   /** Tests steer by setting these directly. */
   steer(x, y) { ship.x = x * TILE + 8; ship.y = y * TILE + 8; ship.speed = 0; },

@@ -1,0 +1,60 @@
+{
+  "id": "spire_top",
+  "name": "The Top of the Dark",
+  "music": "spire",
+  "light": [{"if": {"chapter8_done": true}, "ambient": "#f0ecf8"}, {"ambient": "#dcd4f4"}],
+  "rows": [
+    "NNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNN",
+    "NNNNQQQQQQQNNNN",
+    "NNQQQQQQQQQQQNN",
+    "NQQQQQQQQQQQQQN",
+    "NQQQQQQQQQQQQQN",
+    "NQQQQQQQQQQQQQN",
+    "NQQQQQQQQQQQQQN",
+    "NQQQQQQQQQQQQQN",
+    "NQQQQQQQQQQQQQN",
+    "NNQQQQQQQQQQQNN",
+    "NNNNQQQQQQQNNNN",
+    "NNNNNNNNNNNNNNN"
+  ],
+  "props": [
+    {"type": "stairsdown", "at": [7, 11]},
+    {"type": "bucket", "at": [7, 4], "offset": [2, 1], "if": {"chapter8_done": false}},
+    {"type": "duskling", "at": [7, 2], "dialogue": "spire#dusk_top", "if": {"chapter8_done": true, "ending": "turns"}}
+  ],
+  "npcs": [
+    {
+      "id": "lamplighter",
+      "sprite": "lamplighter",
+      "at": [7, 4],
+      "facing": "up",
+      "dialogue": "spire#after_2",
+      "if": {"chapter8_done": false}
+    }
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [7, 11], "to": {"map": "spire_3", "at": [7, 3], "facing": "down"}},
+    {
+      "kind": "battle",
+      "at": [1, 7],
+      "size": [13, 1],
+      "if": {"dark_met": false},
+      "before": "spire#before",
+      "after": "spire#after",
+      "flag": "dark_met",
+      "battle": {
+        "enemies": ["hollow"],
+        "backdrop": "night",
+        "music": "final",
+        "lamps": {
+          "count": 7,
+          "label": "Lamps",
+          "end": "The last lamp goes out.",
+          "won": "All seven lamps are burning. It stops shaking, and looks up."
+        }
+      },
+      "retry": {"at": [7, 9], "facing": "up", "dialogue": "spire#again"}
+    }
+  ]
+}

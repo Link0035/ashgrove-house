@@ -39,7 +39,14 @@
     {"type": "sign", "at": [14, 19], "dialogue": "fernreach#sign"},
     {"type": "strider", "at": [18, 15], "facing": "left"},
     {"type": "strider", "at": [17, 16], "facing": "down"},
-    {"type": "strider", "at": [19, 14], "facing": "down", "if": {"biscuit_home": true}}
+    {"type": "strider", "at": [19, 14], "facing": "down", "if": {"biscuit_home": true}},
+    {
+      "type": "duskling",
+      "at": [14, 15],
+      "dialogue": "spire#dusk_hay",
+      "state": [{"if": {}, "state": "lit"}],
+      "if": {"chapter8_done": true, "ending": "lantern"}
+    }
   ],
   "spots": [{"at": [6, 12], "size": [2, 1], "dialogue": "signs#well"}],
   "npcs": [

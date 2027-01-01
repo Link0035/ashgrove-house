@@ -7,7 +7,7 @@ export const ctx = canvas.getContext('2d', { alpha: false });
 ctx.imageSmoothingEnabled = false;
 
 /** The game states. Each one is registered by its own module. */
-export const State = Object.freeze({ OVERWORLD: 'OVERWORLD', BATTLE: 'BATTLE', DIALOGUE: 'DIALOGUE', MENU: 'MENU', SHOP: 'SHOP' });
+export const State = Object.freeze({ OVERWORLD: 'OVERWORLD', BATTLE: 'BATTLE', DIALOGUE: 'DIALOGUE', MENU: 'MENU', SHOP: 'SHOP', ENDING: 'ENDING' });
 
 /**
  * State machine with a stack, so DIALOGUE and MENU can sit on top of OVERWORLD.

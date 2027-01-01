@@ -8,6 +8,8 @@ import { win, text, textWidth, wrap, gauge, hand, COL } from './ui.js';
 
 export const FX_LEN = 26;
 const PANEL = 154, STRIP = 20, SLOTS = 9;
+/** A boss may look different in a later phase. */
+const look = e => (e.phase?.art ? { ...e.def, art: e.phase.art } : e.def);
 const blink = n => (stats.frame >> n) & 1;
 
 const PART = {
@@ -36,8 +38,8 @@ function drawFx(c, { kind, list, t }) {
 
 function drawEnemy(c, e) {
   if (e.gone >= 20) return;
-  const cv = monsterCanvas(e.def, e.flash > 6 && e.flash % 4 < 2), w = cv.width, h = cv.height;
-  const x = Math.round(e.x - w / 2 + e.dx), y = Math.round(e.y - h + e.oy + (e.def.float ? Math.sin(stats.frame / 18 + e.x) * 3 - 8 : 0));
+  const cv = monsterCanvas(look(e), e.flash > 6 && e.flash % 4 < 2), w = cv.width, h = cv.height;
+  const x = Math.round(e.x - w / 2 + e.dx), y = Math.round(e.y - h + e.oy + (e.def.float && !e.phase?.mend ? Math.sin(stats.frame / 18 + e.x) * 3 - 8 : 0));
   c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(e.x - w * .3 + e.dx, e.y - 4, w * .6, 4);
   if (!e.gone) { c.drawImage(cv, x, y); return; }
   for (let r = 0; r < h; r++) if ((r * 7) % 20 >= e.gone) c.drawImage(cv, 0, r, w, 1, x + (r % 2 ? e.gone : -e.gone), y + r, w, 1);   // dissolve
@@ -56,7 +58,7 @@ function drawStatuses(c, u, x, y) {
 }
 function drawIntent(c, e) {
   const who = { enemies: ' > All', self: '' }[e.act.target] ?? ` > ${e.aim?.name}`, label = e.act.name + who, w = textWidth(label) + 8;
-  const top = e.y - monsterCanvas(e.def).height - 12, x = Math.max(2, Math.min(178 - w, e.x - w / 2 | 0)), y = Math.max(STRIP + 3, top);
+  const top = e.y - monsterCanvas(look(e)).height - 12, x = Math.max(2, Math.min(178 - w, e.x - w / 2 | 0)), y = Math.max(STRIP + 3, top);
   c.fillStyle = 'rgba(24,16,48,.82)'; c.fillRect(x, y, w, 11); text(c, label, x + 4, y + 2, '#d8b8f8');
 }
 
@@ -69,7 +71,7 @@ function drawOrder(c, B) {
     const x = 32 + i * 24 + (i ? 4 : 0), aimed = B.targets?.includes(u);
     c.fillStyle = i ? (aimed && blink(3) ? '#f8f8f8' : u.hero ? '#6090e0' : '#d05858') : COL.gold; c.fillRect(x, 1, 20, 18);
     c.fillStyle = u.hero ? '#283868' : '#582838'; c.fillRect(x + 1, 2, 18, 16);
-    if (u.hero) drawFace(c, u.sprite, x + 2, 3); else c.drawImage(monsterIcon(u.def), x + 2, 2);
+    if (u.hero) drawFace(c, u.sprite, x + 2, 3); else c.drawImage(monsterIcon(look(u)), x + 2, 2);
     const tag = !u.hero && B.enemies.length > 1 && /[ABC]$/.test(u.name) && B.enemies.filter(e => e.def === u.def).length > 1 ? u.name.slice(-1) : '';
     if (tag) text(c, tag, x + 13, 10, COL.gold);
   });
@@ -104,10 +106,15 @@ export function drawBattle(c, B, { passive }) {
   c.restore();
   for (const e of B.enemies) if (e.hp > 0) {
     drawStatuses(c, e, e.x - 8, e.y);
-    if (e.def.boss && !B.hold) gauge(c, e.x - 45, PANEL - 6, 90, e.hp / e.def.stats.hp, COL.bad);
+    if (e.def.boss && !B.hold && !e.phase?.mend) gauge(c, e.x - 45, PANEL - 6, 90, e.hp / e.def.stats.hp, COL.bad);
   }
   const count = B.hold ? `${B.hold.label} ${B.hold.done}/${B.hold.turns}` : B.doom && `${B.doom.label} ${B.doom.left}`;
   if (count && !B.ending) { const w = textWidth(count) + 8; c.fillStyle = 'rgba(24,16,48,.86)'; c.fillRect(134, PANEL - 13, w, 11); text(c, count, 138, PANEL - 11, B.doom?.left <= 3 ? COL.bad : COL.gold); }
+  if (B.lamps && !B.ending) for (let i = 0; i < B.lamps.count; i++) {       // the seven lamps
+    const x = 134 + i * 9, y = PANEL - 14, on = i < B.lamps.lit, fresh = B.lamps.glow && i === B.lamps.lit - 1 && blink(2);
+    c.fillStyle = 'rgba(24,16,48,.86)'; c.fillRect(x, y, 9, 13); c.fillStyle = '#a86830'; c.fillRect(x + 2, y + 1, 5, 1); c.fillRect(x + 2, y + 10, 5, 1);
+    c.fillStyle = on ? '#f8b040' : '#3c3468'; c.fillRect(x + 2, y + 3, 5, 6); if (on) { c.fillStyle = fresh ? '#ffffff' : '#f8f0a8'; c.fillRect(x + 3, y + 4, 3, 4); }
+  }
   const described = B.menu?.list.items[B.menu.list.i]?.desc;   // a description banner needs that space
   if (!B.message && !B.fx && !B.ending && !described && !B.menu?.root && !B.targets && B.foresight) for (const e of B.enemies) if (e.hp > 0 && e.act) drawIntent(c, e);
   if (B.targets && (B.targets.length === 1 || blink(3))) for (const t of B.targets) hand(c, t.x - (t.hero ? 34 : t.def.boss ? 56 : 34) + blink(4), t.y - (t.hero ? 16 : 32));

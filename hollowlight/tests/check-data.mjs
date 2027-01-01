@@ -39,6 +39,9 @@ function explore(ride) {
     seen.add(k);
     const t = m.triggers.find(r => covers(r, x, y));
     for (const o of [...m.npcs, ...m.spots, ...m.props]) if (o.dialogue && !rode.has(o)) { rode.add(o); leads(o.dialogue).forEach(t => queue.push([t.map, ...t.at])); }
+    if (t?.kind === 'talk') leads(t.dialogue).forEach(l => queue.push([l.map, ...l.at]));
+    if (t?.kind === 'talk') leads(t.dialogue).forEach(l => queue.push([l.map, ...l.at]));
+    if (t?.kind === 'talk') leads(t.dialogue).forEach(l => queue.push([l.map, ...l.at]));
     if (t?.to) queue.push([t.to.map, ...t.to.at]); else next(x, y).forEach(p => queue.push([id, ...p]));
   }
   return seen;

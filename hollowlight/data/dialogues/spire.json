@@ -1,0 +1,451 @@
+{
+  "id": "spire",
+  "start": [{"goto": "gate"}],
+  "nodes": {
+    "gate": {
+      "text": [
+        "Hollow Spire. The lantern on the ground is hot now. Far up in the dark a window lights, and then another, lower down.",
+        "Something in there is building a stair. It has got as far as the door."
+      ],
+      "goto": "gate_2"
+    },
+    "gate_2": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["He can hear us. Good."],
+      "choices": [{"text": "Go in.", "goto": "enter"}, {"text": "Not yet.", "goto": "wait"}]
+    },
+    "enter": {"text": ["The door closes behind you, politely."], "travel": {"map": "spire_1", "at": [8, 11], "facing": "up"}},
+    "wait": {"text": ["The window waits. Everything in there has had a great deal of practice at waiting."]},
+    "wick": {"branch": [{"if": {"sp_wick": true}, "goto": "wick_lit"}, {"goto": "wick_ask"}]},
+    "wick_lit": {"text": ["Wickhollow, lit. You can nearly smell the bread."]},
+    "wick_ask": {
+      "text": ["A cold lamp on a stand. Deep in its glass, very small, is Wickhollow."],
+      "choices": [{"text": "Light it.", "goto": "wick_yes"}, {"text": "Leave it.", "goto": "wick_no"}]
+    },
+    "wick_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "wick_yes": {"branch": [{"if": {"osric_deal": "paid"}, "goto": "wick_yes_a"}, {"goto": "wick_yes_b"}]},
+    "wick_yes_a": {
+      "text": [
+        "The flame stands up. In the glass, Osric puts forty gold on the sill of the new lamp glass, and then, after a moment, one more."
+      ],
+      "goto": "stair",
+      "set": {"sp_wick": true},
+      "sfx": "fire"
+    },
+    "wick_yes_b": {
+      "text": ["The flame stands up. In the glass, Osric is saying good night to the lamp, in case it is listening."],
+      "goto": "stair",
+      "set": {"sp_wick": true},
+      "sfx": "fire"
+    },
+    "fern": {"branch": [{"if": {"sp_fern": true}, "goto": "fern_lit"}, {"goto": "fern_ask"}]},
+    "fern_lit": {"text": ["Fernreach, lit. Biscuit is eating a fence."]},
+    "fern_ask": {
+      "text": ["A cold lamp. In the glass, small birds are asleep standing up. Fernreach."],
+      "choices": [{"text": "Light it.", "goto": "fern_yes"}, {"text": "Leave it.", "goto": "fern_no"}]
+    },
+    "fern_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "fern_yes": {
+      "text": ["The flame stands up. Juna looks round, straight at you, and saddles four birds that nobody asked for."],
+      "goto": "stair",
+      "set": {"sp_fern": true},
+      "sfx": "fire"
+    },
+    "salt": {"branch": [{"if": {"sp_salt": true}, "goto": "salt_lit"}, {"goto": "salt_ask"}]},
+    "salt_lit": {"text": ["Saltmere, lit. The boat is tying up."]},
+    "salt_ask": {
+      "text": ["A cold lamp. In the glass there is fog, and a bell. Saltmere."],
+      "choices": [{"text": "Light it.", "goto": "salt_yes"}, {"text": "Leave it.", "goto": "salt_no"}]
+    },
+    "salt_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "salt_yes": {
+      "text": ["The flame stands up. A long beam swings across the water, and far out a little boat turns for home."],
+      "goto": "stair",
+      "set": {"sp_salt": true},
+      "sfx": "fire"
+    },
+    "ember": {"branch": [{"if": {"sp_ember": true}, "goto": "ember_lit"}, {"goto": "ember_ask"}]},
+    "ember_lit": {"text": ["Emberholt, lit. Something has just exploded, and somebody is delighted."]},
+    "ember_ask": {
+      "text": ["A cold lamp. In the glass, sparks go up from a chimney. Emberholt."],
+      "choices": [{"text": "Light it.", "goto": "ember_yes"}, {"text": "Leave it.", "goto": "ember_no"}]
+    },
+    "ember_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "ember_yes": {
+      "text": ["The flame stands up. Ottoline is building a second airship, so that the first one will not be lonely."],
+      "goto": "stair",
+      "set": {"sp_ember": true},
+      "sfx": "fire"
+    },
+    "stair": {
+      "branch": [{"if": {"sp_wick": true, "sp_fern": true, "sp_salt": true, "sp_ember": true}, "goto": "stair_up"}, {"goto": "stair_more"}]
+    },
+    "stair_up": {
+      "text": [
+        "Four lamps. Stone grinds on stone, and a stair unfolds out of the far wall, one step at a time, like somebody making up their mind."
+      ],
+      "sfx": "stairs"
+    },
+    "stair_more": {"text": ["Somewhere above, one stone slides over another, and stops. It is waiting for the rest."]},
+    "verse": {
+      "text": [
+        "Cut into the wall, in square handwriting:",
+        "\"First you must ASK. Then you must STAND. Only then may you READ how it goes on.\""
+      ]
+    },
+    "conc": {"branch": [{"if": {"sp_conc": true}, "goto": "conc_lit"}, {"goto": "conc_ask"}]},
+    "conc_lit": {"text": ["The Conclave, lit, on both sides."]},
+    "conc_ask": {
+      "text": ["A cold lamp, black glass on one side and white on the other. The Conclave."],
+      "choices": [{"text": "Light it.", "goto": "conc_yes"}, {"text": "Leave it.", "goto": "conc_no"}]
+    },
+    "conc_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "conc_yes": {"branch": [{"if": {"sable_path": "chair"}, "goto": "conc_yes_a"}, {"goto": "conc_yes_b"}]},
+    "conc_yes_a": {
+      "text": [
+        "The flame is half fire and half light. In the glass, an old woman is dusting Sable's chair, and a goat is getting back onto it."
+      ],
+      "goto": "stair2",
+      "set": {"sp_conc": true},
+      "sfx": "fire"
+    },
+    "conc_yes_b": {
+      "text": ["The flame is half fire and half light. In the glass, there are students asleep in every corridor, and no doors anywhere."],
+      "goto": "stair2",
+      "set": {"sp_conc": true},
+      "sfx": "fire"
+    },
+    "oath": {"branch": [{"if": {"sp_oath": true}, "goto": "oath_lit"}, {"goto": "oath_ask"}]},
+    "oath_lit": {"text": ["Oathkeep, lit. They are handing out soup."]},
+    "oath_ask": {
+      "text": ["A cold lamp with snow on its lid. Oathkeep."],
+      "choices": [{"text": "Light it.", "goto": "oath_yes"}, {"text": "Leave it.", "goto": "oath_no"}]
+    },
+    "oath_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "oath_yes": {"branch": [{"if": {"sp_conc": true}, "goto": "oath_go"}, {"goto": "wrong"}]},
+    "oath_go": {"branch": [{"if": {"bram_path": "post"}, "goto": "oath_go_a"}, {"goto": "oath_go_b"}]},
+    "oath_go_a": {
+      "text": ["The flame roars. In the glass, somebody polishes a name plate with their sleeve. The gate behind them is open."],
+      "goto": "stair2",
+      "set": {"sp_oath": true},
+      "sfx": "fire"
+    },
+    "oath_go_b": {
+      "text": ["The flame roars. In the glass, a tired family walks in through an open gate, under a nail with nothing on it."],
+      "goto": "stair2",
+      "set": {"sp_oath": true},
+      "sfx": "fire"
+    },
+    "libr": {"branch": [{"if": {"sp_libr": true}, "goto": "libr_lit"}, {"goto": "libr_ask"}]},
+    "libr_lit": {"text": ["The Library, lit. The desk is empty. It is a nice day there."]},
+    "libr_ask": {
+      "text": ["A cold lamp, shaped like a book. The Unwritten Library."],
+      "choices": [{"text": "Light it.", "goto": "libr_yes"}, {"text": "Leave it.", "goto": "libr_no"}]
+    },
+    "libr_no": {"text": ["It stays dark. It looks as though it is used to that."]},
+    "libr_yes": {"branch": [{"if": {"sp_oath": true}, "goto": "libr_go"}, {"goto": "wrong"}]},
+    "libr_go": {"branch": [{"if": {"maeve_path": "torn"}, "goto": "libr_go_a"}, {"goto": "libr_go_b"}]},
+    "libr_go_a": {
+      "text": ["The flame turns over, like a page. In the glass the old librarian is outside, looking up, with a book she has not read."],
+      "goto": "stair2",
+      "set": {"sp_libr": true},
+      "sfx": "fire"
+    },
+    "libr_go_b": {
+      "text": ["The flame turns over, like a page. In the glass, the old librarian is trying to draw a bird as badly as Wren did."],
+      "goto": "stair2",
+      "set": {"sp_libr": true},
+      "sfx": "fire"
+    },
+    "wrong": {
+      "text": [
+        "It catches, leans away from you, and goes out. So do the others. There is a right order to this. There is always a right order with him."
+      ],
+      "sfx": "fall",
+      "set": {"sp_conc": false, "sp_oath": false}
+    },
+    "stair2": {"branch": [{"if": {"sp_libr": true}, "goto": "stair2_up"}, {"goto": "stair2_more"}]},
+    "stair2_up": {"text": ["Seven lamps, now. The wall folds back, and the last of the stair comes down to meet you."], "sfx": "stairs"},
+    "stair2_more": {"text": ["The next lamp along has begun to hum."]},
+    "bed": {
+      "text": [
+        "A bedroll, a tin cup, a razor with no edge left. Somebody lived on this landing for quite a while before he went up the last stair."
+      ]
+    },
+    "marks": {
+      "text": [
+        "Marks scratched in the wall, one for every night. They start neatly, in sevens.",
+        "Further along they stop being in sevens. Then they are only the letter W, over and over."
+      ]
+    },
+    "kettle": {
+      "text": ["His kettle, on a little iron stove. There is a tin of tea next to it. It is the good tea."],
+      "choices": [{"text": "Rest here a while.", "goto": "rest"}, {"text": "Go on.", "goto": "rest_no"}]
+    },
+    "rest_no": {"text": ["The kettle ticks as it cools, although nobody has lit it."]},
+    "rest": {
+      "text": ["You light the stove, and sit down with your backs to the wall and your feet to the fire."],
+      "goto": "rest_2",
+      "rest": true
+    },
+    "rest_2": {"branch": [{"if": {"spire_night": true}, "goto": "rest_again"}, {"goto": "night"}]},
+    "rest_again": {"text": ["Nobody says much. It is a comfortable sort of not much."]},
+    "night": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": [
+        "One who blames herself. One who argues. One who stands in front. One who already knows. He told Ottoline that. He had never even met you."
+      ],
+      "goto": "night_2",
+      "dark": true
+    },
+    "night_2": {"branch": [{"if": {"sable_path": "chair"}, "goto": "night_2a"}, {"goto": "night_2b"}]},
+    "night_2a": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["I do not argue. I hold a chair now. I issue findings."],
+      "goto": "night_3",
+      "dark": true
+    },
+    "night_2b": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["I do not argue. I am simply right, near people who have not noticed yet."],
+      "goto": "night_3",
+      "dark": true
+    },
+    "night_3": {"branch": [{"if": {"night_bram": "sit"}, "goto": "night_3a"}, {"goto": "night_3b"}]},
+    "night_3a": {
+      "text": [
+        "Bram has sat down against the door. Without a word Wren goes and sits next to him, and after a moment so do the others. Four blankets."
+      ],
+      "goto": "night_4",
+      "dark": true
+    },
+    "night_3b": {
+      "speaker": "Bram",
+      "portrait": "bram",
+      "text": ["Somebody IS coming, this time. We are. I find I do not mind which way the door opens."],
+      "goto": "night_4",
+      "dark": true
+    },
+    "night_4": {"branch": [{"if": {"maeve_path": "torn"}, "goto": "night_4a"}, {"goto": "night_4b"}]},
+    "night_4a": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": [
+        "I keep reaching for the last page, and it is not there. I have no idea what happens tomorrow. I feel quite ill. It is wonderful."
+      ],
+      "goto": "night_5",
+      "dark": true
+    },
+    "night_4b": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["I have brought the pen, in case. So far tomorrow says: \"Wren draws another bird.\""],
+      "goto": "night_5",
+      "dark": true
+    },
+    "night_5": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["If it goes wrong up there, nobody stays behind. Say it."],
+      "dark": true,
+      "choices": [
+        {"text": "\"Nobody stays behind.\"", "goto": "night_6", "set": {"spire_night": true, "vow": "plain"}},
+        {
+          "text": "\"Nobody stays behind, except him, if he is rude.\"",
+          "goto": "night_7",
+          "set": {"spire_night": true, "vow": "rude"}
+        }
+      ]
+    },
+    "night_6": {
+      "text": [
+        "They say it. It sounds very small on the stairs, and then it goes on up ahead of you, and it does not sound small at all."
+      ],
+      "dark": true
+    },
+    "night_7": {
+      "text": [
+        "It takes them some time to stop laughing. Far above, very faintly, a bucket scrapes on stone, as if somebody had turned to listen."
+      ],
+      "dark": true
+    },
+    "before": {
+      "text": [
+        "A round floor, and no walls. Only night, all the way up and all the way down.",
+        "A man is sitting at the edge of it, on an upturned bucket, with his back to you."
+      ],
+      "goto": "before_2"
+    },
+    "before_2": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": [
+        "Mind the third step, it is not finished. And do not come round in front of me. I have not looked away from it since the night I left."
+      ],
+      "goto": "before_3"
+    },
+    "before_3": {"branch": [{"if": {"wren_mood": "cross"}, "goto": "b_cross"}, {"goto": "b_kind"}]},
+    "b_cross": {"speaker": "Wren", "portrait": "wren", "text": ["I have a list."], "goto": "b_cross_2"},
+    "b_cross_2": {"speaker": "Lamplighter", "portrait": "lamplighter", "text": ["I thought you might."], "goto": "b_cross_3"},
+    "b_cross_3": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["It is a LONG list. It is in order. It starts with the tea."],
+      "goto": "before_4"
+    },
+    "b_kind": {"speaker": "Wren", "portrait": "wren", "text": ["You put poppy in my tea."], "goto": "b_kind_2"},
+    "b_kind_2": {"speaker": "Lamplighter", "portrait": "lamplighter", "text": ["It was the good tea."], "goto": "b_kind_3"},
+    "b_kind_3": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["It was. I still thought it was my fault. Every day, all the way here."],
+      "goto": "b_kind_4"
+    },
+    "b_kind_4": {"speaker": "Lamplighter", "portrait": "lamplighter", "text": ["Oh, Wren. I am so sorry."], "goto": "before_4"},
+    "before_4": {"speaker": "Sable", "portrait": "sable", "text": ["And what, exactly, are we not looking at?"], "goto": "before_4_2"},
+    "before_4_2": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": [
+        "What was here before anybody lit anything. It is not wicked. It is only that nobody has ever once seen it. You light a lamp to look, and of course it is gone.",
+        "So it follows the lamps, and wonders what it did. If one person sits and looks, it stays here with them. I thought that one person might as well be me."
+      ],
+      "goto": "before_5"
+    },
+    "before_5": {
+      "speaker": "Maeve",
+      "portrait": "maeve",
+      "text": ["This is the page. This is where one of us stays behind, so that the others can go home."],
+      "goto": "before_5_2"
+    },
+    "before_5_2": {"speaker": "Bram", "portrait": "bram", "text": ["No."], "goto": "before_5_3"},
+    "before_5_3": {"speaker": "Sable", "portrait": "sable", "text": ["No."], "goto": "before_6"},
+    "before_6": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["You have had long enough."],
+      "choices": [
+        {"text": "\"Turn round and look at me.\"", "goto": "turn", "set": {"spire_turn": "asked"}},
+        {"text": "Turn the bucket round.", "goto": "bucket", "set": {"spire_turn": "bucket"}}
+      ]
+    },
+    "turn": {
+      "text": [
+        "For a long moment he does not. Then he does. He is thinner than she remembers, and he is crying, and he is so pleased to see her."
+      ],
+      "goto": "before_7"
+    },
+    "bucket": {
+      "text": ["Wren takes hold of the bucket and turns it round, with him on it. It makes a terrible noise. They look at each other."],
+      "goto": "before_7"
+    },
+    "before_7": {"speaker": "Lamplighter", "portrait": "lamplighter", "text": ["You got tall."], "goto": "before_8"},
+    "before_8": {
+      "text": [
+        "Behind him, the night stops being a view.",
+        "Far below, seven lamps are burning, and it can feel every one of them. (They keep it weak. If it puts one out, a hero's own command will call it back.)"
+      ]
+    },
+    "again": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": [
+        "Up you get. It is quite used to being shouted at.",
+        "Keep those seven lamps burning. It is only strong in the dark, and they answer to whatever it is that makes you YOU. When it draws the dark in, knock it off its stride: three stacks, or Hamstring."
+      ]
+    },
+    "after": {
+      "text": [
+        "It sits down in the middle of the floor. Without the mantle it comes up to about Wren's elbow.",
+        "It has both hands closed over the last spark, in case somebody wants it back."
+      ],
+      "goto": "after_2"
+    },
+    "after_2": {"speaker": "Wren", "portrait": "wren", "text": ["Hello."], "goto": "after_2_2"},
+    "after_2_2": {"text": ["It looks at each of you, one after the other, as if it were counting. Nobody looks away."], "goto": "after_2_3"},
+    "after_2_3": {"speaker": "Sable", "portrait": "sable", "text": ["Well, I am certainly not hitting THAT."], "goto": "after_2_4"},
+    "after_2_4": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": ["All this time I was so busy keeping watch on it. It never crossed my mind to say hello."],
+      "goto": "after_3"
+    },
+    "after_3": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["It does not want the lamps out. It just wants somebody to look up now and then."],
+      "choices": [
+        {"text": "\"We will take turns.\"", "goto": "turns", "set": {"ending": "turns"}},
+        {"text": "\"Take my lantern. Come and see.\"", "goto": "lantern", "set": {"ending": "lantern"}}
+      ]
+    },
+    "turns": {
+      "speaker": "Wren",
+      "portrait": "wren",
+      "text": ["One minute, every night. We turn every lamp down low, everywhere, and we all go outside and look up."],
+      "goto": "turns_2"
+    },
+    "turns_2": {"branch": [{"if": {"night_wren": "turns"}, "goto": "turns_2a"}, {"goto": "turns_2b"}]},
+    "turns_2a": {
+      "speaker": "Sable",
+      "portrait": "sable",
+      "text": ["You have until two. Then me, then Bram. I told you this would be useful."],
+      "goto": "turns_3"
+    },
+    "turns_2b": {"speaker": "Bram", "portrait": "bram", "text": ["I will take the first watch."], "goto": "turns_3"},
+    "turns_3": {
+      "text": [
+        "It thinks about this for some time. Then it goes and sits on the edge, where it can see everybody.",
+        "One by one the stars come out around it. They had been there all along. They had only been waiting to be introduced."
+      ],
+      "goto": "done",
+      "sfx": "light"
+    },
+    "lantern": {
+      "text": [
+        "It is the lantern from the foot of the Spire, still hot. Wren holds it out, and it takes it in both hands. It has never had a light that stayed on while it was there."
+      ],
+      "goto": "lantern_2",
+      "sfx": "light"
+    },
+    "lantern_2": {
+      "text": [
+        "There are small quick feet on the stairs. A door, a long way down. Then quiet.",
+        "Then, out in the dark between two hills, something laughs out loud for the first time ever."
+      ],
+      "goto": "done"
+    },
+    "done": {"branch": [{"if": {"vow": "rude"}, "goto": "done_a"}, {"goto": "done_b"}]},
+    "done_a": {"speaker": "Bram", "portrait": "bram", "text": ["Nobody stays behind, then. He has hardly been rude at all."], "goto": "tea"},
+    "done_b": {"speaker": "Bram", "portrait": "bram", "text": ["Nobody stays behind."], "goto": "tea"},
+    "tea": {"speaker": "Lamplighter", "portrait": "lamplighter", "text": ["Well. Shall I put the kettle on?"], "goto": "tea_2"},
+    "tea_2": {"speaker": "Wren", "portrait": "wren", "text": ["I will make the tea."], "set": {"chapter8_done": true}, "ending": true},
+    "master": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": ["Two of us to one lamp, now. She does the climbing and I do the worrying. Then at supper we swap."],
+      "goto": "master_2"
+    },
+    "master_2": {"branch": [{"if": {"ending": "turns"}, "goto": "master_a"}, {"goto": "master_b"}]},
+    "master_a": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": ["You are in time for the minute. Lamps down, everybody out, look up. Osric brings a chair."]
+    },
+    "master_b": {
+      "speaker": "Lamplighter",
+      "portrait": "lamplighter",
+      "text": ["I leave a saucer of lamp oil on the step at night. In the morning it is gone, and there is usually a nice stone."]
+    },
+    "dusk_top": {"text": ["It is sitting on the edge with its feet over, looking at everybody. It moves up, to make room."]},
+    "dusk_hay": {
+      "text": [
+        "Something small is asleep in the hay with its arms round a lantern. The striders have arranged themselves so that nobody will step on it."
+      ]
+    }
+  }
+}

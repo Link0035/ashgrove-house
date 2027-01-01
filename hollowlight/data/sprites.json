@@ -292,5 +292,15 @@
     "boots": "#4c2c58",
     "trim": "#f4ecd0",
     "skin": ["#a86860", "#ecc0a0"]
+  },
+  "lamplighter": {
+    "head": "sailor",
+    "body": "coat",
+    "hair": ["#54405c", "#94808c", "#d4c8c0"],
+    "cloth": ["#3c2848", "#8c4c44", "#d0885c"],
+    "cape": ["#2c2048", "#5c4470", "#9878a0"],
+    "legs": "#544868",
+    "boots": "#3c2440",
+    "trim": "#f4cc58"
   }
 }

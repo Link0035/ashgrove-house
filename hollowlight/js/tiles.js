@@ -111,8 +111,10 @@ const FLAT = {
   bridge: k => { k.px(0, 0, R.water[0], 16, 16); planks(k); k.px(0, 0, R.wood[0], 16, 1); k.px(0, 1, R.wood[4], 16, 2); k.px(0, 3, R.wood[0], 16, 1); k.px(0, 13, R.wood[0], 16, 1); k.px(0, 14, R.wood[4], 16, 1); k.px(0, 15, R.wood[0], 16, 1); },
   hill: (k, v) => { grass(k, v); k.ball(8, 12, 8, 9, R.grass, { light: .05 }); k.px(0, 13, R.grass[0], 16, 1); },
   counter: k => k.c.drawImage(scenery('counter'), 0, 0),
-  flagstone: (k, v) => k.c.drawImage(scenery(v % 5 === 4 ? 'flagstone2' : 'flagstone'), 0, 0),
+  flagstone: (k, v) => k.c.drawImage(scenery(v === 3 ? 'flagstone2' : 'flagstone'), 0, 0),
   blankpage: (k, v) => k.c.drawImage(scenery(v % 4 === 3 ? 'blankpage2' : 'blankpage'), 0, 0),
+  nightfloor: (k, v) => k.c.drawImage(scenery(v === 3 ? 'nightfloor2' : 'nightfloor'), 0, 0),
+  nightsky: (k, v) => k.c.drawImage(scenery(['nightsky', 'nightsky2', 'nightsky', 'nightsky3'][v]), 0, 0),
   stonewall: (k, v, f, mask) => k.c.drawImage(scenery(mask & 4 ? 'walltop' : 'stonewall'), 0, 0),
   cavefloor: caveFloor, void: k => k.px(0, 0, '#080810', 16, 16),
   cavewall: (k, v, f, mask) => {
@@ -232,6 +234,8 @@ export const PROPS = {
   // scenes of the heroes' own tales
   note: { w: 10, h: 8, solid: [0, 0], paint: k => k.c.drawImage(scenery('note'), 0, 0) },
   lectern: { w: 16, h: 20, solid: [1, 1], states: ['', 'shut'], light: { r: 30, y: 6, color: 'cool' }, paint: (k, o, st) => k.c.drawImage(scenery(st === 'shut' ? 'lectern_shut' : 'lectern'), 0, 0) },
+  bucket: { w: 12, h: 8, solid: [0, 0], paint: k => k.c.drawImage(scenery('bucket'), 0, 0) },
+  duskling: { w: 20, h: 19, solid: [1, 1], states: ['', 'lit'], lit: { r: 46, y: 12, color: 'warm' }, paint: (k, o, st) => k.c.drawImage(scenery(st ? 'duskling_lit' : 'duskling'), st ? 0 : 3, 0) },
   brazier: { w: 16, h: 24, solid: [1, 1], states: ['', 'lit'], lit: { r: 52, y: 7, color: 'fire' }, paint: (k, o, st) => k.c.drawImage(scenery(st ? 'brazier_lit' : 'brazier'), 0, 0) },
   font: { w: 16, h: 24, solid: [1, 1], states: ['', 'lit'], lit: { r: 52, y: 7, color: 'cool' }, paint: (k, o, st) => k.c.drawImage(scenery(st ? 'font_lit' : 'font'), 0, 0) },
   sealdoor: { w: 32, h: 32, solid: [2, 1], paint: k => k.c.drawImage(creature('sealdoor'), 0, 0) },
@@ -287,10 +291,10 @@ export function drawLights(c, ambient, lights, w, h) {
 }
 
 // ---- battle backdrops ----
-export const BACKDROPS = ['field', 'forest', 'cave', 'tower', 'snow', 'page'];
+export const BACKDROPS = ['field', 'forest', 'cave', 'tower', 'snow', 'page', 'night'];
 export const backdrop = name => memo('bg|' + name, () => {
-  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'], snow: ['#283058', '#405084', '#6880b0', '#a0b8d4'], page: ['#b8a8a8', '#d4c8b8', '#e8e0cc', '#f4f0e0'] }[name];
-  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : name === 'snow' ? R.snow : name === 'page' ? ['#c8bcb0', '#e0d8c8', '#f0ecdc', '#f8f4e8'] : R.grass, hz = 78, r = rand(12);
+  const k = kit(256, 160), sky = { field: ['#3068b8', '#5898d8', '#90c8f0', '#d0e8f8'], forest: ['#183828', '#205038', '#2c6840', '#488850'], cave: ['#0c0a14', '#181420', '#221c2c', '#2c2434'], tower: ['#282430', '#383440', '#484450', '#585060'], snow: ['#283058', '#405084', '#6880b0', '#a0b8d4'], page: ['#b8a8a8', '#d4c8b8', '#e8e0cc', '#f4f0e0'], night: ['#100c34', '#18144c', '#241c64', '#3c2c7c', '#604090'] }[name];
+  const gr = name === 'cave' ? R.cave : name === 'tower' ? R.wood.slice(0, 4) : name === 'snow' ? R.snow : name === 'night' ? ['#1c1848', '#28245c', '#383074', '#4c4490'] : name === 'page' ? ['#c8bcb0', '#e0d8c8', '#f0ecdc', '#f8f4e8'] : R.grass, hz = 78, r = rand(12);
   const band = (ramp, t, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(t * ramp.length + dith(x, y))))];
   k.each((x, y) => y < hz ? band(sky, y / hz, x, y) : null);
   if (name === 'field') {
@@ -311,6 +315,11 @@ export const backdrop = name => memo('bg|' + name, () => {
     for (const [far, base, lit, dark, cap] of [[46, 40, '#5870a8', '#3c5088', '#a8c0dc'], [34, 58, '#7c90bc', '#50649c', '#e4ecf4']]) k.each((x, y) => { const u = (x + far * 3) % far - far / 2, h = base - 16 + Math.abs(u) * .9 + Math.sin(x * .6) * 1.5; return y > h && y < hz + 2 ? (y < h + 6 + Math.sin(x * 1.3) * 2 ? cap : u < 0 ? lit : dark) : null; });
     for (let y = hz - 14; y < hz; y += 7) for (let x = (y % 2) * -8; x < 256; x += 16) { k.px(x, y, '#282c50', 16, 7); k.px(x + 1, y + 1, '#606c98', 14, 5); k.px(x + 1, y + 1, '#8c9cc0', 14, 1); }
     for (let x = 0; x < 256; x += 24) { k.px(x, hz - 23, '#282c50', 14, 9); k.px(x + 1, hz - 22, '#606c98', 12, 8); k.px(x, hz - 24, '#e4ecf8', 14, 3); }
+  } else if (name === 'night') {                                 // the top of the Spire: the whole world below, and seven lights in it
+    for (let i = 0; i < 90; i++) { const x = r() * 256 | 0, y = r() * 62 | 0; k.px(x, y, i % 5 ? '#8c88c8' : '#f0ecf8'); if (i % 11 === 0) { k.px(x - 1, y, '#8c88c8', 3, 1); k.px(x, y - 1, '#8c88c8', 1, 3); k.px(x, y, '#fffcf0'); } }
+    k.each((x, y) => { const h = 66 + Math.sin(x * .06) * 3 + Math.sin(x * .17) * 1.5; return y > h && y < hz + 3 ? (y < h + 1.5 ? '#302870' : '#141040') : null; });
+    for (const [x, y] of [[14, 72], [52, 70], [87, 74], [126, 71], [163, 74], [201, 70], [239, 73]]) { k.px(x - 1, y, '#c87038', 3, 1); k.px(x, y - 1, '#c87038', 1, 3); k.px(x, y, '#f8e890'); }
+    k.px(0, hz, '#605098', 256, 1); k.px(0, hz + 1, '#383074', 256, 2);
   } else if (name === 'page') {                                  // lines of writing that fade towards the top
     for (let y = 8; y < hz; y += 9) { let x = 10 + r() * 8 | 0; while (x < 244) { const w = 5 + r() * 20 | 0; k.px(x, y, y < 30 ? '#c4b8b0' : y < 56 ? '#a898a4' : '#80708c', Math.min(w, 246 - x), 2); x += w + 5; } }
     k.px(24, 0, '#d89090', 1, hz + 2); k.px(0, hz, '#907c90', 256, 1); k.px(0, hz + 1, '#d4c8b8', 256, 2);

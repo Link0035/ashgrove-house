@@ -1,8 +1,8 @@
 // Shop furniture and house signs as letter grids, stamped like every other sprite.
-// One palette for all of it: k outline | a b c d wood | m n o metal | r f red | u v blue | g h green | y gold
+// One palette for all of it: k outline | a b c d wood | m n o metal | r f red | u v blue | g h green | y gold | s p q night
 import { Pixels, gridProblems } from './grid.js';
 
-const P = { k: '#1c1230', a: '#482840', b: '#7c4844', c: '#b07850', d: '#e4b878', m: '#50507c', n: '#98a4c4', o: '#f4f4e4', r: '#a82c50', f: '#f08858', u: '#38509c', v: '#78b8e0', g: '#2c7868', h: '#98d080', y: '#f4cc58' };
+const P = { k: '#1c1230', a: '#482840', b: '#7c4844', c: '#b07850', d: '#e4b878', m: '#50507c', n: '#98a4c4', o: '#f4f4e4', r: '#a82c50', f: '#f08858', u: '#38509c', v: '#78b8e0', g: '#2c7868', h: '#98d080', y: '#f4cc58', s: '#181440', p: '#302c70', q: '#504898' };
 const line = (e, m, w) => e + m.repeat(w - 2) + e;
 const GRID = {
   flagstone: ['nnnnnnnmnnnnnnnm', ...Array(6).fill('nmmmmmmanmmmmmma'), 'maaaaaaamaaaaaaa', 'nnnmnnnnnnnmnnnn', ...Array(6).fill('mmmanmmmmmmanmmm'), 'aaaamaaaaaaamaaa'],
@@ -11,6 +11,49 @@ const GRID = {
   blankpage2: ['oooooooooooooooo', 'oooooooooooooooo', 'ooommommmoooooo'+'o', 'oooooooooooooooo', 'oommmommomoooooo', 'oooooooooooooooo', 'oooooooooooooooo', 'nonononononononn', ...Array(7).fill('oooooooooooooooo'), 'nonononononononn'],
   stonewall: [line('k', 'k', 16), line('n', 'n', 16), line('m', 'm', 16), 'nnnnnnmknnnnnnmk', ...Array(3).fill('nmmmmmmknmmmmmmk'), line('k', 'k', 16), 'nmknnnnnnmknnnnn', ...Array(3).fill('mmknmmmmmmknmmmm'), line('k', 'k', 16), 'mmmmmmakmmmmmmak', 'maaaaaakmaaaaaak', line('k', 'k', 16)],
   walltop: [line('k', 'k', 16), ...Array(14).fill('kaaaaaaaaaaaaaak'), line('k', 'k', 16)],
+  nightfloor: ['qqqqqqqqqqqqqqqs', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppvpppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'ssssssssssssssss'],
+  nightfloor2: ['qqqqqqqqqqqqqqqs', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppqpppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qppvppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'qpppppppppppppps', 'ssssssssssssssss'],
+  nightsky: ['ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss'],
+  nightsky2: ['ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'sssssssssssovsss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'sssvssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssqsssssss', 'ssssssssssssssss', 'ssssssssssssssss'],
+  nightsky3: ['ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'sssssqssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssvsss', 'ssssssssssssssss', 'ssssssssssssssss', 'ssssssssssssssss'],
+  duskling: `
+.k..........k.
+kbk........kbk
+.kbk.kkkk.kbk.
+..kbkqqqqkbk..
+...kqqvvqqk...
+..kqqvvqqqqk..
+.kqqvqqqqqqqk.
+.kqooqqqqooqk.
+.kqkkoqqkkoqk.
+.kqkkoqqkkoqk.
+.kqqooqqooqqk.
+..kqqqqqqqqk..
+...kkpqqpkk...
+..kqqvqqqppk..
+.kqvvqqyqqppk.
+.kqvqqyoyqppk.
+.kqqqqqyqqppk.
+.kqqpkqqkpppk.
+..kkk.kk.kkk..`,
+  bucket: `
+.kkkkkkkkkk.
+kmnnnnnnnnmk
+knoonnnnnmmk
+.knnonnnnmk.
+.kddddddcck.
+.knnonnnnmk.
+..knnnnnmk..
+..kkkkkkkk..`,
+  lamplet: `
+..kk..
+.kbbk.
+kyyyyk
+kyooyk
+kyoyyk
+kyyyyk
+.kbbk.
+..kk..`,
   note: `
 .kkkkkkkk.
 kooooooonk
@@ -420,6 +463,7 @@ const BUILD = {
   rack: [32, 24, ['board', 0, 0], ['sword', 3, 3], ['axe', 11, 4], ['spear', 23, 3]],
 };
 Object.assign(BUILD, { brazier: [16, 24, ['bowl', 1, 11]], brazier_lit: [16, 24, ['blaze', 2, 1], ['bowl', 1, 11]], font: [16, 24, ['bowl', 1, 11, { a: 'u', m: 'n', n: 'o' }]], font_lit: [16, 24, ['shine', 2, 1], ['bowl', 1, 11, { a: 'u', m: 'n', n: 'o' }]] });
+BUILD.duskling_lit = [20, 19, ['duskling', 0, 0], ['lamplet', 14, 10]];
 for (const kind of ['gear', 'item', 'magic', 'inn']) BUILD['sign_' + kind] = [16, 15, ['sign', 0, 0], ['icon_' + kind, 3, 5]];
 
 const cache = {};

@@ -17,6 +17,7 @@ import { menu } from './menu.js';
 import { tale } from './story.js';
 import { shopState } from './shop.js';
 import { flight } from './flight.js';
+import { ending } from './ending.js';
 
 const $ = id => document.getElementById(id);
 const read = async path => { const r = await fetch(`data/${path}`); if (!r.ok) throw new Error(`data/${path}: HTTP ${r.status}`); try { return await r.json(); } catch (e) { throw new Error(`data/${path}: ${e.message}`); } };
@@ -26,6 +27,7 @@ machine.register(State.DIALOGUE, dialogue);
 machine.register(State.BATTLE, battle);
 machine.register(State.MENU, menu);
 machine.register(State.SHOP, shopState);
+machine.register(State.ENDING, ending);
 
 function begin(useSave) {
   unlockAudio();
@@ -52,4 +54,4 @@ try {
   $('error').hidden = false; $('error').textContent = location.protocol === 'file:' ? 'Open this folder through a web server, for example: npx serve' : e.message; console.error(e);
 }
 // Console access for debugging, and what the tests drive.
-window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, shop: shopState, tale };
+window.hollowlight = { State, machine, stats, fade, party, db, overworld, dialogue, battle, flight, shop: shopState, tale, ending };

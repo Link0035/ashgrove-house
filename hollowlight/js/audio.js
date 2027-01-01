@@ -71,7 +71,21 @@ export function sfx(name) { if (ac && ac.state === 'running') SFX[name]?.(ac.cur
 // ---- music: one string per voice, "note:sixteenths", "-" is a rest ----
 /** One bar per chord: four notes played up and back down. */
 const roll = (...chords) => chords.map(s => { const [a, b, c, d] = s.split(' '); return [a, b, c, d, c, b, a, b].map(n => n + ':2').join(' '); }).join(' ');
+/** One bar per root note, in driving eighths with the octave on top. */
+const drive = (...roots) => roots.map(n => [0, 0, 1, 0, 0, 0, 1, 0].map(o => n.replace(/\d/, d => +d + o) + ':2').join(' ')).join(' ');
 const SONGS = {
+  spire: { bpm: 84, voices: [
+    ['square', .05, 'b4:12 a4:4 g4:12 f#4:4 e4:16 d#4:12 -:4 b4:8 e5:8 d5:8 c5:8 a4:16 b4:12 -:4'],
+    ['triangle', .16, roll('e3 b3 e4 g4', 'c3 g3 c4 e4', 'a2 e3 a3 c4', 'b2 f#3 b3 d#4', 'e3 b3 e4 g4', 'c3 g3 c4 e4', 'a2 e3 a3 c4', 'b2 f#3 b3 d#4')],
+    ['triangle', .3, 'e2:16 c2:16 a2:16 b2:16 e2:16 c2:16 a2:16 b2:16']] },
+  final: { bpm: 164, drums: 'k.kks.h.k.kks.sh', voices: [
+    ['sawtooth', .07, 'e5:6 f#5:2 g5:4 b5:4 a5:6 g5:2 f#5:8 g5:6 a5:2 b5:4 g5:4 f#5:8 d#5:8 e5:6 d5:2 c5:4 e5:4 d5:6 c5:2 b4:8 c5:4 b4:4 a4:4 c5:4 b4:16'],
+    ['square', .045, roll('e4 g4 b4 e5', 'd4 f#4 a4 d5', 'e4 g4 b4 e5', 'd#4 f#4 b4 d#5', 'c4 e4 g4 c5', 'b3 d4 g4 b4', 'a3 c4 e4 a4', 'b3 d#4 f#4 b4')],
+    ['triangle', .36, drive('e2', 'd2', 'g2', 'b2', 'c2', 'g2', 'a2', 'b2')]] },
+  ending: { bpm: 92, voices: [
+    ['triangle', .26, 'd5:4 g5:4 b5:4 a5:4 g5:6 f#5:2 e5:8 c5:4 e5:4 g5:4 f#5:4 e5:4 d5:12 b4:4 d5:4 g5:4 f#5:4 e5:6 d5:2 c5:8 a4:4 c5:4 e5:4 d5:4 g5:12 -:4'],
+    ['square', .045, roll('g3 b3 d4 g4', 'e3 g3 b3 e4', 'c3 e3 g3 c4', 'g3 b3 d4 g4', 'e3 g3 b3 e4', 'a3 c4 e4 a4', 'd3 f#3 a3 d4', 'g3 b3 d4 g4')],
+    ['triangle', .3, 'g2:16 e2:16 c2:16 g2:16 e2:16 a2:16 d2:16 g2:16']] },
   ride: { bpm: 138, drums: 'k.hhs.h.k.hhs.hh', voices: [
     ['square', .1, 'g4:2 c5:2 e5:2 c5:2 g5:4 e5:4 f5:2 e5:2 d5:2 b4:2 d5:8 e5:2 c5:2 a4:2 c5:2 e5:4 a5:4 g5:2 f5:2 e5:2 d5:2 c5:8 a5:4 g5:2 e5:2 f5:4 a5:4 g5:4 e5:2 c5:2 d5:4 g4:4 a4:2 b4:2 c5:2 d5:2 e5:4 c5:4 d5:4 b4:4 c5:8'],
     ['square', .035, roll('c4 e4 g4 c5', 'g3 b3 d4 g4', 'a3 c4 e4 a4', 'g3 b3 d4 g4', 'f3 a3 c4 f4', 'c4 e4 g4 c5', 'a3 c4 e4 a4', 'g3 b3 d4 g4')],

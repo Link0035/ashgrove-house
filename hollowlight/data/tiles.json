@@ -29,5 +29,7 @@
   "counter": {"char": "k", "solid": true, "counter": true},
   "flagstone": {"char": "g"},
   "stonewall": {"char": "S", "solid": true, "blend": ["stonewall"]},
-  "blankpage": {"char": "P"}
+  "blankpage": {"char": "P"},
+  "nightfloor": {"char": "Q"},
+  "nightsky": {"char": "N", "solid": true}
 }

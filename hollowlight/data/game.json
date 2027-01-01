@@ -46,8 +46,12 @@
     "conclave_court",
     "oathkeep",
     "library",
-    "library_page"
+    "library_page",
+    "spire_1",
+    "spire_2",
+    "spire_3",
+    "spire_top"
   ],
-  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far", "shops", "wren", "sable", "bram", "maeve"],
-  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story", "shops", "tales"]
+  "dialogues": ["osric", "signs", "queen", "fernreach", "saltmere", "emberholt", "far", "shops", "wren", "sable", "bram", "maeve", "spire"],
+  "data": ["tiles", "sprites", "characters", "abilities", "items", "equipment", "enemies", "story", "shops", "tales", "ending"]
 }

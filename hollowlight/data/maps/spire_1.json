@@ -1,0 +1,52 @@
+{
+  "id": "spire_1",
+  "name": "Hollow Spire",
+  "music": "spire",
+  "encounters": [
+    {
+      "tiles": ["flagstone"],
+      "rate": 0.035,
+      "backdrop": "tower",
+      "groups": [
+        ["hollow_watch", "snuffed_wisp"],
+        ["ashen_moth", "ashen_moth"],
+        ["snuffed_wisp", "ashen_moth", "snuffed_wisp"],
+        ["hollow_watch", "hollow_watch"]
+      ]
+    }
+  ],
+  "lantern": 60,
+  "light": [{"if": {"sp_wick": true, "sp_fern": true, "sp_salt": true, "sp_ember": true}, "ambient": "#6c64a8"}, {"ambient": "#5450a0"}],
+  "rows": [
+    "SSSSSSSSSSSSSSSSS",
+    "SSSSSSSSSSSSSSSSS",
+    "SgggggggggggggggS",
+    "SgggggggggggggggS",
+    "SgggSSgggggSSgggS",
+    "SgggSSgggggSSgggS",
+    "SgggggggggggggggS",
+    "SgggggggggggggggS",
+    "SgggggggggggggggS",
+    "SgggSSgggggSSgggS",
+    "SgggggggggggggggS",
+    "SgggggggggggggggS",
+    "SSSSSSSSgSSSSSSSS"
+  ],
+  "props": [
+    {"type": "stairsup", "at": [8, 2], "if": {"sp_wick": true, "sp_fern": true, "sp_salt": true, "sp_ember": true}},
+    {"type": "brazier", "at": [2, 3], "state": [{"if": {"sp_wick": true}, "state": "lit"}], "dialogue": "spire#wick"},
+    {"type": "brazier", "at": [14, 3], "state": [{"if": {"sp_fern": true}, "state": "lit"}], "dialogue": "spire#fern"},
+    {"type": "brazier", "at": [2, 10], "state": [{"if": {"sp_salt": true}, "state": "lit"}], "dialogue": "spire#salt"},
+    {"type": "brazier", "at": [14, 10], "state": [{"if": {"sp_ember": true}, "state": "lit"}], "dialogue": "spire#ember"},
+    {"type": "chest", "at": [15, 7], "item": "sunherb", "count": 3, "flag": "chest_spire1"}
+  ],
+  "triggers": [
+    {"kind": "edge", "at": [8, 12], "to": {"map": "world", "at": [425, 83], "facing": "down"}},
+    {
+      "kind": "stairs",
+      "at": [8, 2],
+      "if": {"sp_wick": true, "sp_fern": true, "sp_salt": true, "sp_ember": true},
+      "to": {"map": "spire_2", "at": [8, 12], "facing": "up"}
+    }
+  ]
+}

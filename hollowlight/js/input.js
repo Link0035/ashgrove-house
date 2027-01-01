@@ -35,7 +35,7 @@ export function pollInput() {
   const now = {}; fresh = {};
   // `queued` keeps taps that began and ended between two frames
   for (const b of new Set([...queued, ...sources.flatMap(s => [...s])])) {
-    now[b] = (held[b] || 0) + 1;
+    now[b] = queued.has(b) ? 1 : (held[b] || 0) + 1;           // let go and pressed again between two frames is a new press
     if (now[b] === 1) { fresh[b] = true; if (order.includes(b)) order = [b, ...order.filter(o => o !== b)]; }
   }
   held = now; queued.clear();

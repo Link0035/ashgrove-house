@@ -1,6 +1,7 @@
 {
   "id": "osric",
   "start": [
+    {"if": {"chapter8_done": true}, "goto": "home"},
     {"if": {"lamp_lit": true}, "goto": "after"},
     {"if": {"item:ember_shard": true}, "goto": "shard"},
     {"if": {"osric_deal": "promise"}, "goto": "wait_promise"},
@@ -77,7 +78,11 @@
       "portrait": "osric",
       "text": ["Cinder Cave, {way:wickhollow:cinder_cave} over the bridge. I will keep watch until you are back."]
     },
-    "wait_paid": {"speaker": "Osric", "portrait": "osric", "text": ["You have your forty gold. The cave is still {way:wickhollow:cinder_cave}, last I checked."]},
+    "wait_paid": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["You have your forty gold. The cave is still {way:wickhollow:cinder_cave}, last I checked."]
+    },
     "shard": {
       "speaker": "Osric",
       "portrait": "osric",
@@ -120,6 +125,11 @@
         "Rest while the light holds. Your master asked me the way to Fernreach, the week before he vanished.",
         "Follow the long road {way:wickhollow:fernreach}, under the mountains. They keep riding birds there. Ask for Juna."
       ]
+    },
+    "home": {
+      "speaker": "Osric",
+      "portrait": "osric",
+      "text": ["I had a speech. Then the two of you came up the road arguing about tea, and I forgot every word of it."]
     }
   }
 }

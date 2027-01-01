@@ -1,5 +1,5 @@
 // Loads every JSON file named in data/game.json and checks that they agree.
-export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, tales: {}, shops: {}, maps: {}, dialogues: {} };
+export const db = { game: null, tiles: {}, sprites: {}, characters: {}, abilities: {}, items: {}, equipment: {}, enemies: {}, story: {}, tales: {}, ending: {}, shops: {}, maps: {}, dialogues: {} };
 
 /** read(path) returns parsed JSON. The page passes fetch, the tests pass the file system. */
 export async function loadData(read) {
@@ -109,7 +109,13 @@ export function validate(art) {
     for (const [name, p] of Object.entries(t.paths)) need(Object.values(db.dialogues).some(d => Object.values(d.nodes).some(n => [n, ...(n.choices || [])].some(x => x.set?.[`${id}_path`] === name))), `${W}: no choice leads to the path "${name}"`);
   }
   need(db.game.party.every(p => db.tales[p]), 'tales.json: every hero needs a tale');
-  const texts = [...db.story.chapters.map(c => c.goal), ...Object.values(db.tales).flatMap(t => t.steps.map(s => s.goal)), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
+  db.ending.cards.forEach((c, i) => {
+    const W = `ending.json card ${i + 1}`, m = db.maps[c.map]; need(m, `${W}: unknown map "${c.map}"`); flagsOnly(c.if, W);
+    for (const [who, x, y] of c.cast || []) { has('sprites', who, W); need(m && !isSolid(m, x, y, art.props, () => false), `${W}: ${who} stands in a wall at ${x},${y}`); }
+  });
+  for (const r of db.ending.credits) if (r.sprite) has('sprites', r.sprite, 'ending.json credits');
+  need(art.songs.includes(db.ending.music), `ending.json: unknown music "${db.ending.music}"`);
+  const texts = [...db.ending.cards.flatMap(c => c.text), ...db.story.chapters.map(c => c.goal), ...Object.values(db.tales).flatMap(t => t.steps.map(s => s.goal)), ...Object.values(db.dialogues).flatMap(d => Object.values(d.nodes).flatMap(n => n.text || []))];
   for (const s of texts) for (const [tag, a, b] of s.matchAll(/\{way:(\w*):(\w*)\}|\{/g)) need([a, b].every(id => places.some(p => p.id === id)), `Text "${s.slice(0, 40)}...": bad direction ${tag}`);
   for (const c of db.story.chapters) {
     c.places.forEach(p => need(places.some(q => q.id === p), `story.json ${c.id}: "${p}" is not a place on the world map`));
@@ -124,6 +130,7 @@ export function validate(art) {
       for (const c of [...(node.choices || []), ...(node.branch || [])]) { go(c.goto, n); flagsOnly(c.if, `${W} ${n}`); }
       for (const g of [node.give, node.take]) if (g?.item) bagHas(g.item, `${W} ${n}`);
       if (node.travel) landing(node.travel, `${W}: node "${n}"`);
+      if (node.ending) need(!node.goto && !node.choices, `${W}: node "${n}" ends the game, so nothing can follow it`);
       if (node.shop) has('shops', node.shop, `${W} ${n}`);
       if (node.pay) need([...Object.values(d.nodes)].flatMap(m => m.choices || []).filter(c => c.goto === n).every(c => c.if?.[`gold:${node.pay}`] === true), `${W}: node "${n}" costs ${node.pay}, so every choice leading to it needs the condition "gold:${node.pay}"`);
       if (node.portrait) has('sprites', node.portrait, `${W} ${n}`);

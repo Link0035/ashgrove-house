@@ -16,7 +16,7 @@ Arrows or WASD move, **Z** confirms and talks, **X** cancels or runs, **C** open
 
 Talk to Osric in Wickhollow, leave by the south path, follow the road east over the river, go north to Cinder Cave, take the stairs down, and bring what you find back to him. Something is guarding it. What you say to him changes your reward and his later lines. The town well restores the party.
 
-The story has eight chapters, listed under **Map** in the menu; the first seven are built, and the last place, Hollow Spire, can be visited. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
+The story has eight chapters, listed under **Map** in the menu; and all eight can be played, from the first lamp to the credits. Chapter 1 is on foot. Its end earns striders: press **Z** on open ground to whistle for them, hold **X** to gallop, **Z** to get off. They cross rivers and never meet monsters. Chapter 4 ends with the airship: **Z** beside it to board, **Up** flies, **Left** and **Right** turn, **Z** lands on open ground.
 
 ## How it fits together
 
@@ -82,6 +82,15 @@ Every tale ends in a fight with its own rule, set on the `battle` trigger of the
 | Maeve | `"doom": { "lines": 9, ... }`: lost when the enemy has taken that many turns; Rewrite wins two back | trigger |
 
 `retry` on a battle trigger puts the party back at a given spot after a defeat, rested and with their gold.
+
+## The finale
+
+Hollow Spire opens once Wren's tale and chapters 5 to 7 are done. Its four floors are the maps `spire_1` to `spire_top`, its words are `data/dialogues/spire.json`, and the last fight uses two more rules:
+
+- `"lamps": { "count": 7, ... }` on the battle trigger. The enemy puts lamps out with a `snuff` effect, each hero's special command relights one, and the fewer burn, the stronger the enemy. The fight is lost when none do.
+- `"mend": true` on a boss phase. That form cannot be hurt: Attack becomes Look, and the fight ends when every lamp burns. A phase may also change the boss's `art`.
+
+A dialogue node with `"ending": true` starts the ending. `data/ending.json` holds the epilogue scenes (real places on real maps, each with an optional `if`), the credits and where the party goes afterwards.
 
 ## Sprites
 

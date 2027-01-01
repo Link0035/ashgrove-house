@@ -393,5 +393,14 @@
     "stats": {"mp": 20, "mag": 5, "spd": 2},
     "unique": true,
     "desc": "Nothing in it at all. She is delighted."
+  },
+  "dawn_sabre": {
+    "name": "Dawn Sabre",
+    "slot": "weapon",
+    "for": ["wren"],
+    "stats": {"str": 16, "spd": 2},
+    "element": "light",
+    "unique": true,
+    "desc": "He was saving it for her birthday."
   }
 }

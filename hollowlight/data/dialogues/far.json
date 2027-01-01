@@ -4,7 +4,7 @@
   "nodes": {
     "spire": {
       "branch": [
-        {"if": {"chapter5_done": true, "chapter6_done": true, "chapter7_done": true, "wren_done": true}, "goto": "spire_near"},
+        {"if": {"chapter5_done": true, "chapter6_done": true, "chapter7_done": true, "wren_done": true}, "goto": "spire#gate"},
         {"goto": "spire_far"}
       ]
     },
@@ -12,13 +12,6 @@
       "text": [
         "Hollow Spire. There is no door at all, only a lantern on the ground, still warm.",
         "Wren picks it up. The other lamps will have to come first."
-      ]
-    },
-    "spire_near": {
-      "text": [
-        "Hollow Spire. The lantern on the ground is hot now. Far up in the dark a window lights, and then another, lower down.",
-        "Something in there is building a stair. It is not finished yet.",
-        "\"He can hear us,\" says Wren. \"Good.\""
       ]
     }
   }

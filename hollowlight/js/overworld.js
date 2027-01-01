@@ -15,7 +15,7 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const WALK = 2, RUN = 4;                                       // pixels per frame; all divide 16
 const TROT = 4, GALLOP = 8;
 
-let map, hero, npcs, trail, bumpWait = 0, banner = 0, safeSteps = 0, pending = null;
+let map, hero, npcs, trail, staged = false, bumpWait = 0, banner = 0, safeSteps = 0, pending = null;
                                                                // pending: the scripted battle in progress
 
 // ---- moving things ----
@@ -48,6 +48,7 @@ function openTile(m, at) {
 }
 /** Put the party on a map. */
 export function enterMap(id, at, facing) {
+  staged = false;
   map = db.maps[id];
   if (!map.overworld) game.ride = null;                        // striders wait outside
   at = openTile(map, at);
@@ -56,6 +57,11 @@ export function enterMap(id, at, facing) {
   trail = game.party.slice(1).map(() => makeActor(null, at, facing));
   npcs = map.npcs.map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n, home: n.at, wait: 60 }));
   banner = 150; safeSteps = 4; remember(); playMusic();
+}
+/** Show a place as a scene: the camera looks at `at`, and the cast stands where it is told. Each entry is [sprite, x, y, facing]. */
+export function stage({ map: id, at, cast = [] }) {
+  staged = true; map = db.maps[id]; game.ride = null; banner = 0; hero = makeActor(null, at, 'down'); trail = [];
+  npcs = [...map.npcs.filter(n => !cast.some(c => c[0] === n.sprite)).map(n => Object.assign(makeActor(n.sprite, n.at, n.facing), { def: n })), ...cast.map(([who, x, y, facing = 'down']) => Object.assign(makeActor(who, [x, y], facing), { def: {} }))];
 }
 function remember() { game.where = { map: map.id, at: [hero.x, hero.y], facing: hero.facing }; }
 
@@ -190,11 +196,11 @@ function drawMap(c) {
   const actor = (a, id, nudge) => sprites.push([a.py + 15 + nudge, () => { if (game.ride === 'bird') { rider(a, id, a.px - cam.x, a.py - cam.y); return; } c.fillStyle = 'rgba(16,16,40,.3)'; c.fillRect(a.px - cam.x + 3, a.py - cam.y + 13, 10, 3); drawActor(c, id, a.facing, a.phase, a.px - cam.x, a.py - cam.y - 9); }]);
   npcs.filter(present).forEach(n => actor(n, n.sprite, 0));
   trail.forEach((t, i) => actor(t, db.characters[game.party[i + 1].id].sprite, -.2 - i * .1));
-  actor(hero, db.characters[game.party[0].id].sprite, 0);
+  if (!staged) actor(hero, db.characters[game.party[0].id].sprite, 0);
   sprites.sort((a, b) => a[0] - b[0]).forEach(s => s[1]());
   const amb = map.light?.find(l => check(l.if))?.ambient;
   if (amb) {
-    if (map.lantern) lights.push({ x: hero.px - cam.x + 8, y: hero.py - cam.y, r: map.lantern + (stats.frame >> 3) % 2, color: 'lantern' });
+    if (map.lantern && !staged) lights.push({ x: hero.px - cam.x + 8, y: hero.py - cam.y, r: map.lantern + (stats.frame >> 3) % 2, color: 'lantern' });
     drawLights(c, amb, lights, W, H);
   }
 }

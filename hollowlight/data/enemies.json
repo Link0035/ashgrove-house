@@ -999,5 +999,188 @@
         "pattern": [1, 2, 3, 0]
       }
     ]
+  },
+  "hollow_watch": {
+    "name": "Hollow Watch",
+    "art": "husk",
+    "colors": "night",
+    "stats": {"hp": 250, "str": 46, "mag": 18, "def": 23, "res": 14, "spd": 13},
+    "exp": 120,
+    "gold": 90,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [
+      {
+        "name": "Relieve of Duty",
+        "target": "enemy",
+        "fx": "slash",
+        "effects": [{"type": "damage", "power": 11, "stat": "str", "element": "none"}],
+        "weight": 3
+      },
+      {
+        "name": "Stand Watch",
+        "target": "self",
+        "fx": "guard",
+        "effects": [{"type": "status", "status": "cover", "turns": 1, "chance": 1}],
+        "weight": 1,
+        "delay": 0.7
+      }
+    ],
+    "drops": [{"item": "spark_dust", "chance": 0.12}]
+  },
+  "ashen_moth": {
+    "name": "Ashen Moth",
+    "art": "moth",
+    "colors": "night",
+    "stats": {"hp": 170, "str": 28, "mag": 40, "def": 13, "res": 20, "spd": 19},
+    "exp": 105,
+    "gold": 80,
+    "weak": ["fire"],
+    "resist": ["light"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Ash Fall",
+        "target": "enemies",
+        "fx": "dust",
+        "effects": [
+          {"type": "damage", "power": 6, "stat": "mag", "element": "none"},
+          {"type": "status", "status": "poison", "turns": 3, "chance": 0.3}
+        ],
+        "weight": 2
+      },
+      {
+        "name": "Soft Landing",
+        "target": "enemy",
+        "fx": "dust",
+        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "none"}],
+        "weight": 3
+      }
+    ],
+    "drops": [{"item": "sunherb", "chance": 0.15}]
+  },
+  "snuffed_wisp": {
+    "name": "Snuffed Wisp",
+    "art": "wisp",
+    "colors": "night",
+    "stats": {"hp": 140, "str": 22, "mag": 43, "def": 12, "res": 24, "spd": 17},
+    "exp": 100,
+    "gold": 80,
+    "weak": ["fire", "light"],
+    "resist": ["ice"],
+    "float": true,
+    "actions": [
+      {
+        "name": "Cold Smoke",
+        "target": "enemy",
+        "fx": "ice",
+        "effects": [{"type": "damage", "power": 11, "stat": "mag", "element": "ice"}],
+        "weight": 3
+      },
+      {"name": "Yawn", "target": "enemy", "fx": "dust", "effects": [{"type": "delay", "amount": 0.5}], "weight": 1}
+    ],
+    "drops": [{"item": "lamp_oil", "chance": 0.25}]
+  },
+  "hollow": {
+    "name": "The Dark",
+    "art": "hollow",
+    "stats": {"hp": 4200, "str": 62, "mag": 55, "def": 24, "res": 24, "spd": 15},
+    "exp": 2400,
+    "gold": 0,
+    "weak": ["light"],
+    "resist": ["ice"],
+    "actions": [],
+    "boss": true,
+    "immune": ["poison"],
+    "float": true,
+    "phases": [
+      {
+        "until": 0.55,
+        "actions": [
+          {
+            "name": "Long Fingers",
+            "target": "enemy",
+            "fx": "slash",
+            "effects": [{"type": "damage", "power": 12, "stat": "str", "element": "none"}]
+          },
+          {
+            "name": "Nightfall",
+            "target": "enemies",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
+          },
+          {"name": "Pinch Out", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 1}], "delay": 0.8}
+        ],
+        "pattern": [0, 2, 1, 2]
+      },
+      {
+        "until": 0.01,
+        "message": "\"LOOK AT ME,\" says the dark, and the whole floor shakes.",
+        "stats": {"spd": 17},
+        "actions": [
+          {
+            "name": "Come Here",
+            "target": "enemy",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 13, "stat": "mag", "element": "none"}, {"type": "delay", "amount": 0.4}]
+          },
+          {
+            "name": "Draw In the Dark",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.7,
+            "tell": "It breathes in. Every flame bends towards it."
+          },
+          {
+            "name": "Everything Out",
+            "target": "self",
+            "fx": "dust",
+            "effects": [{"type": "snuff", "amount": 4}],
+            "breakable": true,
+            "delay": 1.2
+          },
+          {
+            "name": "Nightfall",
+            "target": "enemies",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 8, "stat": "mag", "element": "none"}]
+          },
+          {"name": "Two at Once", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 2}]}
+        ],
+        "pattern": [0, 1, 2, 3, 4]
+      },
+      {
+        "until": 0,
+        "message": "The mantle tears open. There is something very small inside. It does not need another blow.",
+        "art": "dusk",
+        "mend": true,
+        "lamps": 2,
+        "stats": {"spd": 14},
+        "actions": [
+          {"name": "Where Did You Go", "target": "self", "fx": "dust", "effects": [{"type": "snuff", "amount": 1}]},
+          {
+            "name": "Cold Small Hands",
+            "target": "enemy",
+            "fx": "ice",
+            "effects": [{"type": "damage", "power": 9, "stat": "mag", "element": "ice"}]
+          },
+          {
+            "name": "Do Not Leave",
+            "target": "enemies",
+            "fx": "dust",
+            "effects": [{"type": "damage", "power": 6, "stat": "mag", "element": "none"}]
+          },
+          {
+            "name": "Hide Its Face",
+            "target": "self",
+            "fx": "guard",
+            "effects": [{"type": "status", "status": "guard", "turns": 1, "chance": 1}],
+            "delay": 0.8
+          }
+        ],
+        "pattern": [0, 1, 3, 0, 2]
+      }
+    ]
   }
 }

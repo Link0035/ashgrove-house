@@ -46,6 +46,12 @@
             "properties": {
               "until": {"type": "number", "minimum": 0, "maximum": 1},
               "message": {"type": "string", "minLength": 1},
+              "art": {"type": "string", "description": "Another sprite for this phase"},
+              "mend": {
+                "type": "boolean",
+                "description": "Cannot be hurt any more: the fight ends when every lamp burns (battle option \"lamps\")"
+              },
+              "lamps": {"type": "integer", "minimum": 1, "description": "Lamps still burning when a mend phase begins"},
               "stats": {
                 "type": "object",
                 "properties": {
@@ -161,6 +167,15 @@
           "type": "object",
           "required": ["type", "amount"],
           "properties": {"type": {"const": "delay"}, "amount": {"type": "number", "minimum": 0}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["type", "amount"],
+          "properties": {
+            "type": {"const": "snuff"},
+            "amount": {"type": "integer", "minimum": 1, "description": "Lamps put out, in a battle with \"lamps\""}
+          },
           "additionalProperties": false
         }
       ]

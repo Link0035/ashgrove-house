@@ -118,7 +118,7 @@ e.`);
   return e.finish();
 } };
 
-art.wisp = { colors: { base: pal('a:601848 b:b02040 c:e85028 d:f8a030 e:f8f090 f:281840 g:4c2c54 h:80505c i:c89070 o:fffce0'), blue: pal('a:28206c b:3448b4 c:4090d8 d:80d8d8 e:e8fcd0 f:201c48 g:3c3868 h:6c6c90 i:b0b8a8 o:fcfcf0') }, draw() {
+art.wisp = { colors: { base: pal('a:601848 b:b02040 c:e85028 d:f8a030 e:f8f090 f:281840 g:4c2c54 h:80505c i:c89070 o:fffce0'), blue: pal('a:28206c b:3448b4 c:4090d8 d:80d8d8 e:e8fcd0 f:201c48 g:3c3868 h:6c6c90 i:b0b8a8 o:fcfcf0'), night: pal('a:28184c b:443478 c:6c60ac d:a09cd4 e:e4e4f8 f:1c1438 g:382c50 h:685c78 i:a8a0a4 o:f8f8fc') }, draw() {
   const e = new Easel(64, 64);
   e.poly([[17, 40], [9, 33], [12, 23], [6, 13], [17, 20], [18, 6], [26, 15], [32, 0], [37, 13], [47, 5], [46, 18], [57, 13], [52, 27], [56, 36], [47, 46], [42, 54], [32, 56], [34, 63], [22, 59], [24, 52], [16, 48]], A, { glow: true, round: 13, dither: .3 });
   e.poly([[14, 42], [5, 39], [1, 45], [1, 53], [5, 48], [6, 56], [9, 49], [13, 54], [13, 47], [20, 47]], A, { glow: true, round: 5, dither: .3 });
@@ -164,7 +164,7 @@ cec
   return e.finish();
 } };
 
-art.husk = { colors: { base: pal('a:28284c b:4c5078 c:848ca4 d:c8ccc4 e:f8f4dc f:502c48 g:98602c h:e0a838 i:f8e890 l:381440 m:781c48 n:b83c48 o:e88858 q:78f0e8 '), rust: pal('a:382448 b:704050 c:b06c50 d:e0a870 e:f8e8b8 f:28304c g:40647c h:70a498 i:c8e0b0 l:201c4c m:303c78 n:5070a0 o:98b8b0 q:f8d850 ') }, draw() {
+art.husk = { colors: { base: pal('a:28284c b:4c5078 c:848ca4 d:c8ccc4 e:f8f4dc f:502c48 g:98602c h:e0a838 i:f8e890 l:381440 m:781c48 n:b83c48 o:e88858 q:78f0e8 '), rust: pal('a:382448 b:704050 c:b06c50 d:e0a870 e:f8e8b8 f:28304c g:40647c h:70a498 i:c8e0b0 l:201c4c m:303c78 n:5070a0 o:98b8b0 q:f8d850 '), night: pal('a:1c1c44 b:34386c c:5c6498 d:949cc4 e:d4d8e8 f:301c48 g:5c4468 h:9c7c94 i:d8c0b8 l:281040 m:483068 n:7058a0 o:a898d0 q:f8d868') }, draw() {
   const e = new Easel(64, 64);
   e.poly([[25, 17], [37, 20], [32, 44], [27, 58], [24, 49], [18, 60], [15, 50], [8, 57], [8, 47], [1, 50], [9, 34], [16, 23]], C, { round: 9, tex: 'folds', size: 9 });
   e.form([[21, 40], [30, 40], [27, 50], [18, 57], [12, 56], [18, 47]], A, { round: 4 }).form([[8, 56], [14, 52], [21, 58], [20, 62], [5, 62]], A, { round: 4 });
@@ -233,7 +233,7 @@ kkkkkkkkkkkkk
   return e.finish();
 } };
 
-art.moth = { colors: { base: pal('a:302458 b:5c4884 c:9880a4 d:d8bcb4 e:f8f0d0 f:402444 g:7c4c50 h:bc8c64 i:f0d8a0 l:501448 m:b02850 n:f08058 q:f8d868') }, draw() {
+art.moth = { colors: { base: pal('a:302458 b:5c4884 c:9880a4 d:d8bcb4 e:f8f0d0 f:402444 g:7c4c50 h:bc8c64 i:f0d8a0 l:501448 m:b02850 n:f08058 q:f8d868'), night: pal('a:1c1c4c b:3c3c7c c:6468a8 d:9ca4cc e:dce4f0 f:2c1c4c g:544470 h:8c7c9c i:d0c4c8 l:20205c m:3858a0 n:68a8d0 q:e0fcf4') }, draw() {
   const e = new Easel(64, 64);
   e.poly([[38, 28], [44, 10], [57, 1], [62, 8], [61, 21], [54, 29], [42, 33]], A, { round: 7, lift: -.18 });
   e.form([[30, 33], [16, 34], [4, 42], [3, 53], [9, 60], [15, 55], [20, 62], [26, 54], [32, 46]], A, { round: 8, tex: 'fur', size: 6, lift: -.05 });
@@ -627,6 +627,77 @@ art.shipSide = { colors: { base: SHIP }, draw() {
   e.dots([[13, 33], [20, 33], [27, 33]], `
 lqql
 lqil`).form(oval(39, 35, 1.6, 5), 'mno', { round: 2 });
+  return e.finish();
+} };
+
+// ---- the last boss: a mantle of night with dead lanterns in its antlers, and what is left when it opens ----
+const NIGHT = 'abcde', BONE = 'fghi';
+const HOLLOW = pal('a:201848 b:342c68 c:504c94 d:787cc0 e:b8c4ec f:4c3050 g:8c6470 h:c8a490 i:f4e0c0 n:a86830 o:f0c050 p:58b8d8 q:e0fcf4');
+art.hollow = { colors: { base: HOLLOW }, draw() {
+  const e = new Easel(96, 96);
+  // far half of the mantle, spread like a wing
+  e.form([[50, 30], [66, 30], [80, 40], [90, 56], [94, 76], [88, 72], [86, 86], [78, 78], [73, 93], [64, 82], [55, 92], [48, 70]], NIGHT, { round: 14, tex: 'folds', size: 13, lift: -.16 });
+  // antlers, each tine with a dead lantern on a chain
+  for (const [p, r0, r1] of [[[[40, 24], [30, 17], [22, 7], [24, 1]], 2.4, .9], [[[31, 18], [18, 18], [9, 10]], 1.7, .8], [[[22, 17], [11, 23], [3, 20]], 1.3, .7], [[[56, 23], [66, 16], [75, 8], [74, 1]], 2.4, .9], [[[66, 16], [78, 18], [87, 10]], 1.7, .8], [[[76, 18], [86, 24], [93, 21]], 1.3, .7], [[[26, 11], [34, 7], [35, 1]], 1.3, .7], [[[70, 11], [62, 7], [61, 1]], 1.3, .7]]) e.limb(p, r0, r1, BONE, { round: 2, tex: 'bark', size: 4 });
+  const lantern = (x, y, lit) => e.limb([[x, y], [x, y + 4]], .5, .5, 'nn', { line: false }).poly([[x - 3, y + 6], [x, y + 3], [x + 3, y + 6]], 'fno', { round: 2 }).poly([[x - 3, y + 6], [x + 3, y + 6], [x + 3, y + 12], [x - 3, y + 12]], lit ? 'opq' : 'abc', { round: 3 }).limb([[x - 3, y + 12], [x + 3, y + 12]], .8, .8, 'fno', { line: false });
+  lantern(9, 11); lantern(4, 22); lantern(87, 11); lantern(92, 23); lantern(20, 20); lantern(77, 20);
+  // near half of the mantle, its hem in rags
+  e.form([[44, 28], [30, 31], [17, 41], [7, 58], [2, 79], [10, 74], [12, 89], [22, 80], [29, 95], [38, 84], [47, 95], [56, 84], [62, 92], [63, 66], [58, 40]], NIGHT, { round: 16, tex: 'folds', size: 14 });
+  e.form([[33, 34], [47, 30], [62, 35], [65, 46], [56, 53], [46, 55], [35, 52], [29, 44]], NIGHT, { round: 8, tex: 'fur', size: 5, lift: .06 });
+  // the hollow in its chest, with one spark left inside
+  e.form([[39, 57], [48, 52], [57, 57], [59, 69], [49, 80], [39, 71]], 'kkab', { round: 7 }).form([[45, 62], [49, 58], [53, 63], [49, 71]], 'bpq', { glow: true, round: 4, line: false });
+  for (const s of [-1, 1]) for (const y of [57, 62, 67]) e.limb([[48 + s * 11, y], [48 + s * 6, y + 2], [48 + s * 5, y + 4]], 1, .6, BONE, { round: 1 });
+  // long hands, reaching towards whoever looks
+  e.limb([[22, 44], [14, 56], [20, 67]], 3.4, 2, NIGHT, { round: 4, lift: .05 }).form([[16, 65], [24, 64], [27, 70], [22, 75], [16, 72]], BONE, { round: 4 });
+  for (const p of [[[18, 72], [14, 78], [16, 85]], [[21, 74], [20, 81], [23, 88]], [[25, 73], [27, 79], [30, 84]], [[26, 69], [31, 71], [33, 76]]]) e.limb(p, 1.4, .7, BONE, { round: 1 });
+  e.limb([[63, 41], [74, 48], [78, 59]], 3.4, 2, NIGHT, { round: 4, lift: .05 }).form([[74, 57], [81, 56], [85, 61], [81, 66], [75, 64]], BONE, { round: 4 });
+  for (const p of [[[83, 58], [89, 56], [92, 51]], [[84, 61], [91, 61], [95, 58]], [[82, 64], [88, 67], [92, 66]], [[77, 64], [79, 70], [84, 73]]]) e.limb(p, 1.4, .7, BONE, { round: 1 });
+  // a long stag's skull under a cowl
+  e.form([[36, 27], [41, 15], [50, 12], [59, 17], [62, 28], [57, 38], [41, 38]], NIGHT, { round: 7, tex: 'folds', size: 9 });
+  e.form([[41, 23], [47, 17], [55, 19], [59, 26], [60, 34], [66, 42], [64, 47], [57, 46], [50, 39], [43, 33]], BONE, { round: 6, tex: 'rock', size: 11, lift: .04 });
+  e.form([[44, 25], [49, 23], [51, 28], [47, 31]], 'kkk', { flat: true, line: false }).form([[54, 23], [58, 25], [58, 30], [54, 29]], 'kkk', { flat: true, line: false });
+  e.stamp(46, 26, `
+pq
+qp`).stamp(55, 26, `
+pq
+qp`).dots([[61, 42], [64, 43], [57, 37], [54, 34]], 'f').dots([[57, 46], [60, 47], [63, 47]], 'i');
+  // stars caught in the cloth
+  e.dots([[11, 64], [30, 47], [24, 58], [33, 73], [18, 82], [43, 88], [72, 70], [84, 77], [67, 57], [57, 88], [88, 64]], 'e').dots([[28, 66], [36, 90], [79, 84], [70, 38]], `
+.e.
+eqe
+.e.`);
+  return e.finish();
+} };
+art.dusk = { colors: { base: HOLLOW }, draw() {
+  const e = new Easel(80, 88);
+  // torn mantle, far too big for it, open and trailing
+  e.form([[40, 26], [55, 28], [67, 42], [76, 62], [79, 80], [71, 77], [67, 87], [58, 80], [50, 87], [40, 60]], NIGHT, { round: 12, tex: 'folds', size: 11, lift: -.14 });
+  e.form([[40, 26], [26, 28], [13, 41], [5, 60], [1, 81], [9, 77], [14, 87], [23, 80], [31, 87], [42, 60]], NIGHT, { round: 12, tex: 'folds', size: 11, lift: -.04 });
+  // broken antlers
+  for (const p of [[[31, 17], [24, 11], [20, 4]], [[25, 12], [18, 12], [14, 8]], [[50, 17], [57, 11], [59, 6]]]) e.limb(p, 1.8, .9, BONE, { round: 2 });
+  // small body, knees drawn up
+  e.form([[32, 46], [40, 42], [49, 46], [53, 62], [51, 76], [41, 81], [31, 76], [29, 61]], NIGHT, { round: 9, tex: 'fur', size: 6, lift: .08 });
+  e.form([[25, 70], [33, 62], [40, 68], [39, 79], [29, 83], [23, 78]], NIGHT, { round: 7, tex: 'fur', size: 6, lift: .13 }).form([[42, 69], [50, 62], [58, 70], [58, 79], [51, 83], [43, 79]], NIGHT, { round: 7, tex: 'fur', size: 6, lift: .13 });
+  e.form([[24, 80], [33, 78], [38, 83], [33, 87], [23, 87]], BONE, { round: 4 }).form([[44, 83], [50, 78], [59, 80], [60, 87], [47, 87]], BONE, { round: 4 });
+  // arms around the last spark
+  e.form([[36, 56], [41, 50], [47, 56], [46, 64], [40, 66], [35, 62]], 'bopq', { glow: true, round: 6, line: false });
+  e.limb([[30, 50], [25, 58], [34, 64]], 3, 2, NIGHT, { round: 3, lift: .1 }).limb([[51, 50], [57, 58], [48, 64]], 3, 2, NIGHT, { round: 3, lift: .1 });
+  for (const p of [[[34, 62], [38, 62], [40, 60]], [[34, 64], [39, 65], [41, 63]], [[48, 62], [44, 62], [42, 60]], [[48, 64], [44, 65], [42, 64]]]) e.limb(p, 1.1, .7, BONE, { round: 1 });
+  // a head that is mostly eyes
+  e.form([[21, 30], [25, 18], [36, 12], [48, 13], [58, 21], [61, 32], [55, 43], [42, 48], [29, 44]], NIGHT, { round: 12, tex: 'fur', size: 7, lift: .04 });
+  e.form([[28, 31], [33, 24], [39, 28], [40, 36], [34, 41], [29, 38]], 'pqq', { round: 5, glow: true }).form([[45, 28], [51, 24], [56, 30], [56, 37], [51, 41], [45, 37]], 'pqq', { round: 5, glow: true });
+  e.form([[33, 30], [37, 30], [38, 36], [34, 38], [32, 35]], 'kka', { round: 3, line: false }).form([[50, 30], [54, 31], [54, 36], [51, 38], [49, 35]], 'kka', { round: 3, line: false });
+  e.stamp(33, 30, `
+qq
+q.`).stamp(50, 30, `
+qq
+q.`).stamp(41, 42, `
+kk..
+..kk`).dots([[30, 43], [54, 43]], 'p').dots([[30, 45], [54, 46]], 'q');
+  e.dots([[11, 62], [18, 50], [8, 74], [24, 42], [62, 48], [70, 64], [66, 76], [73, 76]], 'e').dots([[14, 68], [66, 56]], `
+.e.
+eqe
+.e.`);
   return e.finish();
 } };
 

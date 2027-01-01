@@ -70,6 +70,8 @@ export function plan(e, heroes) {
   retarget(e, heroes);
 }
 export function retarget(e, heroes) { const l = alive(heroes); if (!e.aim || e.aim.hp <= 0) e.aim = null; if (!e.aim && l.length) e.aim = l[Math.floor(Math.random() * l.length)]; }
+/** A boss with a form still to come that cannot be fought never falls to a blow. */
+export const lastStand = e => !!e.def.phases?.slice(e.def.phases.indexOf(e.phase) + 1).some(p => p.mend);
 /** Boss phases: returns the new phase if HP has crossed the line. */
 export function nextPhase(e) {
   const list = e.def.phases; if (!list || e.hp <= 0) return null;
