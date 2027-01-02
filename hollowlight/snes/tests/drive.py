@@ -5,7 +5,7 @@ DIR = dict(down=(0, 1), up=(0, -1), left=(-1, 0), right=(1, 0))
 class Play(Emu):
     shots = None
     def __init__(self, core, **k):
-        super().__init__(core, **k); rom = open(f'{SNES}/hollowlight.sfc', 'rb').read(); at = self.names['cells']; at = (at >> 16) * 0x8000 + (at & 0x7fff); self.world_cells = rom[at:at + 0x8000]; self.fights = 0; self.log = []
+        super().__init__(core, **k); rom = open(f'{SNES}/hollowlight.sfc', 'rb').read(); at = self.names['cells']; at = (at >> 16) * 0x8000 + (at & 0x7fff); self.world_cells = rom[at:at + 0x10000]; self.world_zones = rom[at + 0x10000:at + 0x20000]; self.glooms = self.names['glooms']; self.fights = 0; self.log = []
     def shot(self, n):
         if self.shots: self.image().save(f'{self.shots}/snes_{n}.png')
     def steady(self, limit=700):
@@ -15,9 +15,18 @@ class Play(Emu):
             if self.mode == 'map' and self.word(8) == 15 and not self.word(0x8e0) and self.word(0x54) + 1: return
         raise AssertionError('the screen never came back')
     def cell(self, x, y):
-        if self.where[0] == 'world': return self.world_cells[y * 128 + x] if 0 <= x < 128 and 0 <= y < 256 else 0x80
+        if self.where[0] == 'world': c = self.world_cells[y * 256 + x] if 0 <= x < 256 and 0 <= y < 256 else 0x80; return c & 0x3f if c & 0xc0 == 0xc0 and self.riding else c
         return self.byte(0x10000 + y * 32 + x) if 0 <= x < 32 and 0 <= y < 32 else 0x80
     def npc(self, x, y): return any(self.word(0x800 + i) and (self.word(0x860 + i), self.word(0x880 + i)) == (x, y) for i in range(8, 16, 2))
+    def nearest(self, good):
+        """The closest place one can get to for which good(x, y) holds."""
+        at = self.where[1:]; seen = {at}; q = deque([at])
+        while q:
+            p = q.popleft()
+            if good(*p): return p
+            for dx, dy in DIR.values():
+                n = (p[0] + dx, p[1] + dy)
+                if n not in seen and not self.cell(*n) & 0xbf: seen.add(n); q.append(n)
     def way(self, tx, ty):
         m, x, y = self.where; came = {(x, y): None}; q = deque([(x, y)])
         while q:
@@ -30,6 +39,9 @@ class Play(Emu):
         path = []; p = (tx, ty)
         while came[p]: p, d = came[p]; path.append(d)
         return path[::-1]
+    def zones(self, x, y): return self.world_zones[y * 256 + x]
+    @property
+    def riding(self): return self.word(0x7ee)
     through = ()
     def passable(self, n): return n in self.through        # events one may step on along the way
     def go(self, tx, ty, hook=None):
@@ -49,6 +61,7 @@ class Play(Emu):
                 self.hold()
                 if self.box: self.talk()
                 self.steady()
+                if abs(self.where[1] - at[0]) + abs(self.where[2] - at[1]) > 1: return          # a door back into the same map
                 if self.where[0] != m or self.fights != n: break
         raise AssertionError('walked too long')
     def face(self, d): self.press(d, 2, 2); self.steady()

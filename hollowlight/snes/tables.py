@@ -1,5 +1,10 @@
 # Part of build.py: battle art as tiles, and heroes, gear, magic, shops and enemies as C tables (build/gen.h).
-CH, EQ, IT, AB, EN, SH = (data(n) for n in ('characters', 'equipment', 'items', 'abilities', 'enemies', 'shops')); PARTY = list(CH)[1:] if '$schema' in CH else list(CH); H = [f'#define SND_{k} {v}' for k, v in sound_no.items()] + [f'#define SONG_{k} {v}' for k, v in song_no.items()]
+CH, EQ, IT, AB, EN, SH = (data(n) for n in ('characters', 'equipment', 'items', 'abilities', 'enemies', 'shops')); 
+for t in (IT, AB, EQ, CH):
+    for v in t.values():
+        if isinstance(v, dict) and v.get('desc'):
+            for a, b in SHIP['keys']: v['desc'] = v['desc'].replace(a, b)
+PARTY = list(CH)[1:] if '$schema' in CH else list(CH); H = [f'#define SND_{k} {v}' for k, v in sound_no.items()] + [f'#define SONG_{k} {v}' for k, v in song_no.items()]
 K = ('id', 'level', 'item', 'chance'); STAT = ['hp', 'mp', 'str', 'mag', 'def', 'res', 'spd']; ELEMENT = ['none', 'fire', 'ice', 'light']; FX = ['slash', 'hurt', 'fire', 'ice', 'light', 'heal', 'guard', 'dust']
 TARGET = ['enemy', 'enemies', 'ally', 'allies', 'self', 'fallen']; SCHOOL = ['', 'black', 'white', 'blade']; cs = lambda s: json.dumps(s) if s else '0'; far = lambda a: f'{{0x{int(a[1:], 16) & 65535:04x}, {int(a[1:], 16) >> 16}}}'
 mask = lambda l: sum(1 << ELEMENT.index(e) for e in l or [] if e in ELEMENT)
@@ -15,7 +20,7 @@ def effect(e):
 def act(a): fx = a['effects']; assert len(fx) <= 2, a; return f'{{{cs(a["name"])}, {cs(a.get("desc"))}, {cs(a.get("tell"))}, {TARGET.index(a["target"])}, {FX.index(a["fx"])}, {round(a.get("delay", 1) * 10)}, {a.get("mp", 0)}, {SCHOOL.index(a.get("school", ""))}, {len(fx)}, {{{", ".join(map(effect, fx))}}}}}'
 
 # goods and magic
-spells = list(dict.fromkeys([a['id'] for p in PARTY for a in CH[p]['abilities']] + [s for n in shops if SH[n]['kind'] == 'magic' for s in SH[n]['stock']])); assert len(spells) <= 48
+spells = list(dict.fromkeys(OLD['spells'] + [a['id'] for p in PARTY for a in CH[p]['abilities']] + [s for n in shops if SH[n]['kind'] == 'magic' for s in SH[n]['stock']])); assert len(spells) <= 48
 for n in shops:
     if SH[n]['kind'] != 'magic': [item(g) for l in [SH[n]] + SH[n].get('later', []) for g in l['stock']]
 for p in PARTY: [item(g) for g in CH[p]['equipment'].values() if g]
@@ -37,7 +42,7 @@ H[things_at] = f'#define THINGS {len(items)}\nconst Thing things[] = {{\n' + ',\
 H.append('#ifdef MENU')
 for k, n in enumerate(shops): s = SH[n]; rows = [(g, 255) for g in s['stock']] + [(g, flag(next(iter(l['if'])))) for l in s.get('later', []) if possible(l['if']) for g in l['stock']]; H.append(f'const unsigned char stock{k}[] = {{' + ', '.join(f'{spells.index(g) if s["kind"] == "magic" else items[g]}, {f}' for g, f in rows) + ', 255};')
 H.append('const Shop shops[] = {' + ', '.join(f'{{{cs(SH[n]["name"])}, {int(SH[n]["kind"] == "magic")}, stock{k}}}' for k, n in enumerate(shops)) + '};')
-H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
+H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
 
 # ---- art ----
 def bytes_of(cols): return b''.join(int(v).to_bytes(2, 'little') for v in [0] + cols + [0] * (15 - len(cols)))

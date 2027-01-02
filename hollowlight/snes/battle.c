@@ -337,7 +337,7 @@ static void setUp(void) {
 void main(void) {
   static u8 i; lastpad = PAD; setUp(); active = 255; text(4, 8, "Next"); paint(0, 0, 32, 3, DIM << 10); paint(0, 3, 32, 3, FRONT); all();
   for (i = 0; i < 5; ++i) { eng(E_HIDE); frame(); }
-  SONG = BT[6] ? SONG_boss : SONG_battle; eng(E_IN); i = fight(); ending = i == 0; facesOn = 0; for (active = 0; active < 8; ++active) poison[active] = guard[active] = 0; oath = 0; active = 255; momentum = 0; all();
+  SONG = BT[6] == 1 ? SONG_boss : SONG_battle; eng(E_IN); i = fight(); ending = i == 0; facesOn = 0; for (active = 0; active < 8; ++active) poison[active] = guard[active] = 0; oath = 0; active = 255; momentum = 0; all();
   if (i == 0) rewards(); else if (i == 2) SONG = 0, confirm("The dark closes in..."); else for (active = 0; active < 4; ++active) if (!PARTY[active].hp) PARTY[active].hp = 1;
   BT[11] = i; eng(E_OUT);
 }

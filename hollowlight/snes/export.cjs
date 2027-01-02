@@ -12,8 +12,9 @@ server.listen(0, async () => {
   const browser = await chromium.launch(), page = await browser.newPage(), base = `http://localhost:${server.address().port}/`;
   page.on('pageerror', e => { console.error(e); process.exitCode = 1; });
   await page.route(/fonts\./, r => r.abort()); await page.goto(base); await page.waitForFunction(() => window.hollowlight);
-  const out = await page.evaluate(async ({ maps: ids, world: area }) => {
-    const [{ db, tileAt, isSolid }, T, S, U, story, party, M] = await Promise.all(['data', 'tiles', 'sprites', 'ui', 'story', 'party', 'monsters'].map(f => import(`/js/${f}.js`)));
+  const out = await page.evaluate(async ({ maps: ids, world: area, keys: names }) => {
+    const keys = s => names.reduce((t, [a, b]) => t.replaceAll(a, b), s);
+    const [{ db, tileAt, isSolid }, T, S, U, story, party, M, V] = await Promise.all(['data', 'tiles', 'sprites', 'ui', 'story', 'party', 'monsters', 'vehicles'].map(f => import(`/js/${f}.js`)));
     party.newGame(); const check = party.check, game = hollowlight.party.game; game.flags = {};
     const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d', { willReadFrequently: true })]; };
     /** Where a prop is drawn, and its picture as it looks right now. */
@@ -41,19 +42,19 @@ server.listen(0, async () => {
     /** How a map looks and behaves with the flags as they are. */
     function look(m) {
       const cells = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) cells.push((isSolid(m, x, y, T.PROPS, check) ? 1 : 0) + (tileAt(m, x, y).counter ? 2 : 0));
-      return { ...picture(m), cells, talk: [...m.props, ...m.spots].filter(p => p.dialogue && check(p.if)).map(p => ({ at: p.at, size: size(p), dialogue: p.dialogue })) };
+      return { ...picture(m), cells, open: m.triggers.map(t => t.kind === 'battle' || check(t.if)), talk: [...m.props, ...m.spots].filter(p => p.dialogue && check(p.if)).map(p => ({ at: p.at, size: size(p), dialogue: p.dialogue })) };
     }
     const maps = ids.map(id => {
-      const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k);
+      const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k); for (const t of m.triggers) if (t.kind !== 'battle') for (const k of Object.keys(t.if || {})) flags.add(k);
       const names = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) names.push(tileAt(m, x, y).name);
       const base = look(m), variants = [...flags].map(f => { game.flags[f] = true; const v = { flag: f, ...look(m) }; delete game.flags[f]; return v; });
       return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
-    // the corner of the world that can be walked to: everything further away than a screen is left out
+    // the part of the world that can be walked or ridden to: everything further away than a screen is left out
     const wm = db.maps.world, { at: [X0, Y0], size: [W, H] } = area, near = new Uint8Array(W * H), seen = new Uint8Array(W * H), queue = [wm.places.find(p => p.id === 'wickhollow').at];
     const inside = (x, y) => x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H, spot = (x, y) => (y - Y0) * W + x - X0; seen[spot(...queue[0])] = 1;
-    while (queue.length) { const [x, y] = queue.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = x + a, q = y + b; if (inside(p, q) && !seen[spot(p, q)] && !isSolid(wm, p, q, T.PROPS, check)) { seen[spot(p, q)] = 1; queue.push([p, q]); } } }
+    while (queue.length) { const [x, y] = queue.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = x + a, q = y + b; if (inside(p, q) && !seen[spot(p, q)] && !isSolid(wm, p, q, T.PROPS, check, 'bird')) { seen[spot(p, q)] = 1; queue.push([p, q]); } } }
     for (let y = Y0; y < Y0 + H; y++) for (let x = X0; x < X0 + W; x++) if (seen[spot(x, y)]) for (let j = -8; j < 9; j++) for (let i = -9; i < 10; i++) if (inside(x + i, y + j)) near[spot(x + i, y + j)] = 1;
     const [gc, g] = canvas(W * 16, H * 16), [oc, o] = canvas(W * 16, H * 16), over = new Set(), objects = [], cells = [], zones = [], used = new Map();
     const open = wm.places.filter(p => !p.secret), zoneOf = (n, X, Y) => {             // 1, 2, ... into the list of encounters met here; 0 is safe
@@ -62,7 +63,7 @@ server.listen(0, async () => {
       if (z && !used.has(z)) used.set(z, used.size + 1); return z ? used.get(z) : 0;
     };
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const X = x + X0, Y = y + Y0, d = tileAt(wm, X, Y); cells.push(seen[y * W + x] ? 0 : 1); zones.push(seen[y * W + x] ? zoneOf(d.name, X, Y) : 0);
+      const X = x + X0, Y = y + Y0, d = tileAt(wm, X, Y); cells.push(!seen[y * W + x] ? 0x80 : (isSolid(wm, X, Y, T.PROPS, check) ? 0x80 : 0) + (d.land ? 0 : 0x40)); zones.push(seen[y * W + x] ? zoneOf(d.name, X, Y) : 0);
       if (!near[y * W + x]) continue;
       T.drawGround(g, d, d.blend ? T.tileMask(wm, d, X, Y) : 0, X & 1, Y & 1, x * 16, y * 16, 0);      // fewer variants than on the web, so that the tiles fit
       if (T.isTall(d)) { const [tc, t] = canvas(48, 64); T.drawTall(t, d, X & 1, Y & 1, 16, 48); objects.push([y * 16 + 15, tc, x * 16 - 16, y * 16 - 48]); }
@@ -75,16 +76,21 @@ server.listen(0, async () => {
     }
     const world = { music: wm.music, w: W, h: H, at: [X0, Y0], ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over], cells, zones, encounters: [...used.keys()], triggers: wm.triggers.filter(t => inside(...t.at) && seen[spot(...t.at)]).map(r => ({ ...r, size: r.size || [1, 1] })), places: wm.places };
     // dialogue, already broken into lines of the box
-    const WIDTH = 212, dialogues = {}, lines = s => U.wrap(story.withDirections(s), WIDTH);
+    const WIDTH = 212, dialogues = {}, lines = s => U.wrap(story.withDirections(keys(s)), WIDTH);
     for (const [id, d] of Object.entries(db.dialogues)) dialogues[id] = { start: d.start, nodes: Object.fromEntries(Object.entries(d.nodes).map(([n, v]) => [n, { ...v, text: v.text?.map(lines), choices: v.choices?.map(c => ({ ...c, width: U.textWidth(c.text) })) }])) };
     // people: six walking frames side by side
     const who = new Set([...db.game.party.map(p => db.characters[p].sprite), ...maps.flatMap(m => m.npcs.map(n => n.sprite))]), sprites = {};
     for (const id of who) { const [cv, c] = canvas(96, 32); ['dn0', 'dn1', 'up0', 'up1', 'sd0', 'sd1'].forEach((f, i) => S.drawFrame(c, id, f, i * 16, 8)); sprites[id] = cv.toDataURL(); }
+    // striders in a sheet of 32x32 pictures, four to a row: down, up, side with two steps each, then the same wading
+    const [bv, b] = canvas(128, 96); ['down', 'up', 'left'].forEach((f, i) => { for (let k = 0; k < 4; k++) {
+      const n = (k >> 1) * 6 + i * 2 + (k & 1), x = (n & 3) * 32, y = (n >> 2) * 32, deep = k >> 1 ? 6 : 0; b.save(); b.beginPath(); b.rect(x, y, 32, 32); b.clip(); V.drawBird(b, f, k & 1, x + 8, y + 16 + deep); b.restore();
+      if (deep) { b.fillStyle = '#e8f8f8'; b.fillRect(x + 9 - (k & 1), y + 30, 14 + (k & 1) * 2, 1); }
+    } });
     // battle: six poses for each hero, their faces, every enemy that can turn up, the scenery, and small things
     const heroes = db.game.party.map(p => { const [cv, c] = canvas(64 * 6, 48), id = db.characters[p].sprite; ['ready', 'atk', 'kneel', 'ko'].forEach((n, i) => S.drawStance(c, id, n, i * 64 + 32, 42)); ['dn0', 'dn1'].forEach((f, i) => S.drawFrame(c, id, f, (i + 4) * 64 + 24, 18)); const [fv, f] = canvas(16, 16); S.drawFace(f, id, 0, 1); return { cells: cv.toDataURL(), face: fv.toDataURL() }; });
     const groups = [...maps, world].flatMap(m => [...m.encounters.flatMap(z => z.groups), ...m.triggers.filter(t => t.battle).map(t => t.battle.enemies)]), foes = {};
     for (const id of new Set(groups.flat())) { const d = db.enemies[id], cv = M.monsterCanvas(d); foes[id] = { art: cv.toDataURL(), w: cv.width, h: cv.height, icon: M.monsterIcon(d).toDataURL() }; }
-    const scenes = Object.fromEntries(['field', 'forest', 'cave', 'gloom'].map(n => [n, T.backdrop(n).toDataURL()]));
+    const scenes = Object.fromEntries([...new Set(['field', 'forest', 'cave', 'gloom', ...world.encounters.map(z => z.backdrop || 'gloom')])].map(n => [n, T.backdrop(n).toDataURL()]));
     const [uv, u] = canvas(128, 128); U.hand(u, 0, 0); ['#f8f8f8', '#58d068', '#58a0f8', '#c890f0'].forEach((c, j) => { for (let i = 0; i < 10; i++) U.text(u, i, i * 8 + 1, 16 + j * 16, c); });
     const words = { weak: ['Weak!', '#f8d860'], resist: ['Resist', '#f8f8f8'], miss: ['No effect', '#f8f8f8'], poison: ['Poison', '#c890f0'], cured: ['Cured', '#58d068'], guard: ['Guarded', '#58a0f8'], pushed: ['Pushed', '#f8d860'], haste: ['Hurried', '#f8d860'] };
     const drawn = Object.entries(words).map(([k, [s, c]]) => { const [cv, x] = canvas(64, 16); U.text(x, s, 0, 0, c); return [k, cv.toDataURL(), Math.ceil((U.textWidth(s) + 1) / 8)]; });
@@ -94,8 +100,8 @@ server.listen(0, async () => {
     db.game.party.forEach((p, i) => S.drawFrame(t, db.characters[p].sprite, 'dn0', 80 + i * 27, 118));
     // font: width and eight rows per character
     const font = []; for (let ch = 32; ch < 127; ch++) { const s = String.fromCharCode(ch), fw = U.textWidth(s) - 1, [, f] = canvas(8, 10); U.text(f, s, 0, 0, '#ffffff'); const px = f.getImageData(0, 0, 8, 8).data, rows = []; for (let y = 0; y < 8; y++) { let b = 0; for (let x = 0; x < 8; x++) if (px[(y * 8 + x) * 4] === 255) b |= 128 >> x; rows.push(b); } font.push([fw, ...rows]); }
-    const chapters = story.chapters().slice(0, 2).map(c => ({ title: c.title, goal: story.withDirections(c.goal) }));
-    return { maps, world, chapters, dialogues, sprites, battle: { heroes, foes, scenes, ui: uv.toDataURL(), words: drawn }, party: db.game.party.map(p => db.characters[p].sprite), title: tv.toDataURL(), font, start: db.game.start, gold: db.game.gold, items: db.game.items,
+    const chapters = story.chapters().slice(0, 3).map(c => ({ title: c.title, goal: story.withDirections(c.goal) }));
+    return { maps, world, chapters, dialogues, sprites, birds: bv.toDataURL(), battle: { heroes, foes, scenes, ui: uv.toDataURL(), words: drawn }, party: db.game.party.map(p => db.characters[p].sprite), title: tv.toDataURL(), font, start: db.game.start, gold: db.game.gold, items: db.game.items,
       itemNames: Object.fromEntries([...Object.entries(db.items), ...Object.entries(db.equipment)].map(([i, v]) => [i, v.name])) };
   }, SHIP);
   fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'build/export.json'), JSON.stringify(out));

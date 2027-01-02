@@ -153,9 +153,12 @@ static void equipPage(void) {
 
 /* ---- the story so far, saving, cheats ---- */
 static void goalPage(void) {
+  static u8 n;
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
-  if (!FLAGS[F_DONE]) { text(88, 8, "Chapter 1"); text(88, 24, chapter[0]); paint(10, 3, 21, 1, GOLDEN << 10); para(88, 44, 156, 12, FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[1]); }
-  else { text(88, 8, "Chapter 2"); text(88, 24, chapter[2]); paint(10, 3, 21, 1, GOLDEN << 10); para(88, 44, 156, 12, "The Great Lamp burns again, and Chapter 1 is done. The story goes on in Fernreach, in a later version of this cartridge. Until then the whole corner of the world is open to walk, hunt and grow strong in."); }
+  n = FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0;
+  text(88, 8, n == 2 ? (const char *)"Chapter 3" : n ? (const char *)"Chapter 2" : (const char *)"Chapter 1"); text(88, 24, chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
+  para(88, 44, 156, 12, n == 2 ? (const char *)"The striders will carry you over any river, and Chapter 2 is done. The story goes on in Saltmere, in a later version of this cartridge. Until then the whole west is open to ride, hunt and grow strong in." :
+    n ? (FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : chapter[3]) : FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[1]);
   eng(E_FLUSH); hy = 0; do frame(); while (!(pressed & (BTN_A | BTN_B)));
 }
 static void cheatsPage(void) {

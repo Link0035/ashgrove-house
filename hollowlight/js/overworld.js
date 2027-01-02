@@ -334,7 +334,7 @@ function drawMap(c) {
   const ship = mooring();
   if (ship) sprites.push([ship[1] * TILE + 14, () => c.drawImage(shipSide(), ship[0] * TILE - cam.x - 15, ship[1] * TILE - cam.y - 28)]);
   const rider = (a, id, x, y) => {                              // a hero on a strider, wading if the tile is a river
-    const deep = tileAt(map, Math.round(a.px / TILE), Math.round(a.py / TILE))?.pass ? 6 : 0, sit = () => { c.save(); c.beginPath(); c.rect(x - 8, y - 40, 32, 35); c.clip(); drawActor(c, id, a.facing, 0, x + (a.facing === 'left' ? 3 : a.facing === 'right' ? -3 : 0), y - 21 + deep); c.restore(); };
+    const deep = tileAt(map, Math.round(a.px / TILE), Math.round(a.py / TILE))?.pass ? 6 : 0, sit = () => { c.save(); c.beginPath(); c.rect(x - 8, y - 40, 32, 35 + deep); c.clip(); drawActor(c, id, a.facing, 0, x + (a.facing === 'left' ? 3 : a.facing === 'right' ? -3 : 0), y - 21 + deep); c.restore(); };
     if (a.facing === 'down') sit();
     c.save(); c.beginPath(); c.rect(x - 12, y - 24, 40, 40); c.clip(); drawBird(c, a.facing, a.phase, x, y + deep); c.restore();
     if (a.facing !== 'down') sit();

@@ -160,6 +160,7 @@ W_MAP  = $0782
 W_X    = $0784
 W_Y    = $0786
 W_FACE = $0788
+RIDE   = $07EE                            ; 1 on a strider, which only happens out in the world
 MAGIC  = $07FE
 ; actors: 0 hero, 1-3 followers, 4-7 townspeople; one word each
 NACT   = 8
@@ -183,6 +184,10 @@ SONG   = $0984                            ; the tune that should be playing, 0 =
 SFX    = $0986                            ; an effect for the next frame
 SFXT   = $0988
 bumpw  = $098A
+RIDEX  = $0950                            ; while a rider is drawn
+RIDEY  = $0952
+RIDEF  = $0954
+RIDEW  = $0956
 LINE   = $0C00                            ; a strip of the world, 512 bytes (C keeps its variables here while it runs)
 
 TB     = $7E2000                          ; text canvas: columns of 2bpp tiles
@@ -1255,25 +1260,27 @@ build_strip:
   asl
   tay
   lda lx
-  cmp #128
+  ora ly
+  cmp #256
   bcc *+5
   jmp @void
+  lda ly                                  ; two bytes each, 64 rows to a bank
+  asl
+  asl
+  xba
+  and #3
+  clc
+  adc #^WORLD_MAP
+  sta cp_+2
   lda ly
-  cmp #256
-  bcs @void
-  and #$7f
+  and #$3f
   xba
   ora lx
-  clc
-  adc lx                                  ; two bytes each
-  tax
-  lda ly
-  bit #$80
-  bne @south
-  lda f:WORLD_MAP,x
-  bra @got
-@south: lda f:WORLD_MAP2,x
-@got: asl
+  asl
+  ora #$8000
+  sta cp_
+  lda [cp_]
+  asl
   asl
   asl
   asl
@@ -1362,8 +1369,8 @@ ambush:
   lda W_MAP
   cmp #WORLD
   bne @small
-  jsr world_index
-  lda f:WORLD_ZONES,x
+  lda #^WORLD_ZONES
+  jsr world_byte
   bra @z
 @small:
   jsr small_index
@@ -1401,6 +1408,8 @@ ambush:
   sec
   rts
 @quiet:
+  lda RIDE                                ; nothing can catch a strider
+  bne @no
   lda safe
   beq :+
   dec safe
@@ -1953,16 +1962,23 @@ load_map:
   tax
   lda f:mapsong,x
   and #$ff
-  sta SONG
+  cpx #WORLD
+  bne :+
+  ldy RIDE
+  beq :+
+  lda #SONG_ride
+: sta SONG
   txa
   asl
   tax
   lda f:maptable,x
   sta mptr
   tax
-  lda f:$010000,x                         ; width and height in tiles
+  lda f:$010000,x                         ; width and height in tiles, 0 = 256
   and #$ff
-  asl
+  bne :+
+  lda #256
+: asl
   asl
   asl
   asl
@@ -2091,7 +2107,23 @@ load_map:
   adc #8
   tax
   bra @npc
-@done: rts
+@done:
+  lda W_MAP
+  cmp #WORLD
+  bne @towns
+  LONG_A birds
+  lda #192*32
+  sta dlen
+  lda #V_OBJ + 192*16
+  sta ddst
+  jsr dma_vram
+  LONG_A birdpal
+  lda #32
+  sta dlen
+  lda #128+64
+  sta ddst
+  jsr dma_cgram
+@towns: rts
 
 ; Things that look different once a flag is set. mptr = map
 apply_patches:
@@ -2273,7 +2305,10 @@ frame_tile:
 ; ---- going somewhere ---- W_MAP, W_X, W_Y and W_FACE say where
 enter_where:
   lda W_MAP
-  jsr load_map
+  cmp #WORLD                              ; striders wait outside
+  beq :+
+  stz RIDE
+:   jsr load_map
   ldy #0
 @l: lda #1
   sta A_ON,y
@@ -2328,12 +2363,20 @@ small_index:
   ora nx
   tax
   rts
-world_index:
+; A = first bank of a table with a byte for every square -> the byte at nx,ny
+world_byte:
+  sta cp_+2
   lda ny
+  bit #$80
+  beq :+
+  inc cp_+2
+: and #$7f
   xba
-  lsr
   ora nx
-  tax
+  ora #$8000
+  sta cp_
+  lda [cp_]
+  and #$ff
   rts
 ; what is at tile nx,ny? A = its byte; outside the map everything is solid
 cell_at:
@@ -2352,15 +2395,11 @@ cell_at:
   rts
 @world:
   lda nx
-  cmp #128
+  ora ny
+  cmp #256                                ; also catches anything below zero
   bcs @out
-  lda ny
-  cmp #256
-  bcs @out
-  jsr world_index
-  lda f:WORLD_CELLS,x
-  and #$ff
-  rts
+  lda #^WORLD_CELLS
+  jmp world_byte
 @out: lda #$80
   rts
 ; townsperson at nx,ny? carry set and Y = actor*2
@@ -2453,11 +2492,17 @@ hero_update:
   lda A_MOVE                              ; speed only changes between tiles
   bne @keep
   lda #2
-  sta speed
+  ldx RIDE
+  beq :+
+  asl
+: sta speed
   lda pad
   bpl @keep                               ; B is the top bit
   lda #4
   sta speed
+  lda RIDE
+  beq @keep
+  asl speed
 @keep:
   stz arrived
   ldx #0
@@ -2519,7 +2564,13 @@ hero_update:
   jsr ahead
   jsr cell_at
   bit #$80
+  beq @open
+  ldx RIDE                                ; a strider wades through rivers
+  beq @wall
+  and #$c0
+  cmp #$c0
   bne @wall
+@open:
   jsr npc_at
   bcc @free
 @wall: lda bumpw
@@ -2683,7 +2734,75 @@ stand_still:
   stz A_DIST+6
   jmp draw_scene
 
+; call the striders, or get down: both need open ground
+whistle:
+  lda A_CX
+  sta nx
+  lda A_CY
+  sta ny
+  lda #^WORLD_ZONES                       ; not in the gloom
+  jsr world_byte
+  beq @light
+  asl
+  ldx mptr
+  clc
+  adc f:$010000+25,x
+  tax
+  lda f:$010000,x
+  tax
+  lda f:$010000+6,x
+  beq @light
+  lda #.loword(scr_call_no)
+  ldx RIDE
+  beq :+
+  lda #.loword(scr_ride_no)
+: jmp run_script
+@light:
+  jsr cell_at
+  bit #$40
+  beq @ground
+  SOUND SND_deny
+  rts
+@ground:
+  lda RIDE
+  eor #1
+  sta RIDE
+  beq @down
+  SOUND SND_whistle
+  lda #SONG_ride
+  bra @go
+@down:
+  SOUND SND_dismount
+  ldx #WORLD
+  lda f:mapsong,x
+  and #$ff
+@go: sta SONG
+  ldx #2                                  ; everybody gathers, so that nobody is left standing in a river
+: lda A_CX
+  sta A_CX,x
+  lda A_CY
+  sta A_CY,x
+  lda A_X
+  sta A_X,x
+  lda A_Y
+  sta A_Y,x
+  lda A_FACE
+  sta A_FACE,x
+  inx
+  inx
+  cpx #8
+  bne :-
+  rts
 interact:
+  lda W_MAP
+  cmp #WORLD
+  bne @here
+  lda FLAGS+F_STRIDER
+  and #$ff
+  beq :+
+  jmp whistle
+: rts
+@here:
   jsr ahead
   jsr cell_at
   bit #$40                                ; shopkeepers serve across the counter
@@ -2828,8 +2947,12 @@ draw_scene:
   tax
   lda #2
   sta sprsz
+  lda RIDE
+  bne @rider
   jsr draw_actor
-  inc i0
+  bra @drawn
+@rider: jsr draw_rider
+@drawn: inc i0
   inc i0
   bra @draw
 @out: rts
@@ -2958,6 +3081,188 @@ draw_actor:
   clc
   adc #$20
   sta attr
+  jmp put_sprite
+
+; X = actor*2, a hero on a strider. The bird is 32x32 (four sprites), of the hero only the upper body shows
+draw_rider:
+  lda A_X,x
+  sec
+  sbc camx
+  sta RIDEX
+  lda A_Y,x
+  sec
+  sbc camy
+  dec                                     ; sprites show one line late
+  sta RIDEY
+  lda nx
+  pha
+  lda ny
+  pha
+  lda A_X,x
+  clc
+  adc #8
+  lsr
+  lsr
+  lsr
+  lsr
+  sta nx
+  lda A_Y,x
+  clc
+  adc #8
+  lsr
+  lsr
+  lsr
+  lsr
+  sta ny
+  phx
+  jsr cell_at
+  plx
+  ldy #0
+  and #$c0
+  cmp #$c0
+  bne :+
+  ldy #6
+: sty RIDEW                               ; 6 = wading, that many pixels deeper
+  pla
+  sta ny
+  pla
+  sta nx
+  lda A_FACE,x
+  cmp #2
+  bcc :+
+  lda #2
+: asl
+  sta RIDEF                               ; 0 down, 2 up, 4 side
+  bne :+
+  jsr @bird
+  jmp @hero
+: jsr @hero
+@bird:
+  lda A_DIST,x
+  lsr
+  lsr
+  lsr
+  lsr
+  and #1
+  clc
+  adc RIDEF
+  adc RIDEW
+  pha                                     ; picture -> its first tile
+  and #3
+  asl
+  asl
+  sta attr
+  pla
+  and #12
+  asl
+  asl
+  asl
+  asl
+  adc attr
+  adc #192 + $2000 + (4 << 9)
+  ldy A_FACE,x
+  cpy #3
+  bne :+
+  ora #$4000                              ; drawn facing left
+: sta attr
+  lda RIDEY
+  sec
+  sbc #16
+  sta sy
+  jsr @pair
+  lda sy
+  clc
+  adc #16
+  sta sy
+  lda attr
+  clc
+  adc #32
+  sta attr
+@pair:                                    ; two sprites side by side, the other way round when mirrored
+  lda RIDEX
+  sec
+  sbc #8
+  bit attr
+  bvc :+
+  clc
+  adc #16
+: sta sx
+  jsr put_sprite
+  lda #16
+  bit attr
+  bvc :+
+  lda #.loword(-16)
+: clc
+  adc sx
+  sta sx
+  inc attr
+  inc attr
+  jsr put_sprite
+  dec attr
+  dec attr
+  rts
+@hero:
+  txa                                     ; standing frame of this direction: actor*6 + 0, 2, 4
+  asl
+  sta t2
+  txa
+  clc
+  adc t2
+  adc RIDEF
+  jsr frame_tile
+  ora #$2000
+  sta attr
+  txa
+  xba
+  ora attr
+  ldy A_FACE,x
+  cpy #3
+  bne :+
+  ora #$4000
+: sta attr
+  lda RIDEX
+  cpy #2
+  bne :+
+  clc
+  adc #3
+: cpy #3
+  bne :+
+  sec
+  sbc #3
+: sta sx
+  lda RIDEY
+  sec
+  sbc #28
+  clc
+  adc RIDEW
+  sta sy
+  jsr put_sprite
+  lda sy                                  ; half a row more, as two small sprites
+  clc
+  adc #16
+  sta sy
+  lda attr
+  clc
+  adc #32
+  sta attr
+  stz sprsz
+  ldy A_FACE,x
+  cpy #3
+  bne :+
+  inc attr
+: jsr put_sprite
+  lda sx
+  clc
+  adc #8
+  sta sx
+  lda attr
+  eor #1                                  ; the other half: a tile pair always starts even
+  sta attr
+  jsr put_sprite
+  lda #2
+  sta sprsz
+  rts
+
 put_sprite:
   ldy oamp
   cpy #$200
