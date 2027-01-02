@@ -506,7 +506,7 @@ def page(g=None):
 
 def worldmap(g=None):
     g = g or begin('tower'); pal = lambda: [g.word(a) for a in (0x784, 0x786)]; place = g.where; g.press('select'); until(g, 'menu'); g.run(6); g.shot('map1'); seen = {bytes(g.image().tobytes())}
-    for d in ('down', 'down', 'left', 'left', 'up', 'up', 'up', 'right', 'right', 'right'): g.press(d, 2, 30); g.shot(f'map_{d}'); seen.add(bytes(g.image().crop((8, 200, 250, 224)).tobytes()))
+    for d in ('down', 'down', 'left', 'left', 'up', 'up', 'up', 'right', 'right', 'right', 'left', 'left', 'left', 'left', 'down', 'left', 'up', 'left'): g.press(d, 2, 30); g.shot(f'map_{d}'); seen.add(bytes(g.image().crop((8, 200, 250, 224)).tobytes()))
     print('     places seen', len(seen) - 1); check(f'Select opens the map; the pad finds its way to {len(seen) - 1} places', len(seen) > 6); g.press('b', 2, 60); leave(g); check('  and the game goes on', g.where == place and g.word(0x10) != 0xfffc)
     menu(g); entry(g, 5); g.run(60); until(g, 'menu'); g.run(6); g.shot('map2'); g.press('b', 2, 80); g.shot('menu_after'); check('  from the menu too, and back to it', g.mode == 'menu'); leave(g); g.shot('after_map'); return g
 
