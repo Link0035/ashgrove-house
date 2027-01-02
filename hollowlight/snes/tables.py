@@ -35,6 +35,8 @@ H.append('#ifdef BATTLE\n#define ONLY_MENU(s) 0\n#else\n#define ONLY_MENU(s) s\n
 
 # heroes
 H.append('const HeroDef heroes[] = {\n' + ',\n'.join(f'{{{cs(CH[p]["name"])}, ONLY_MENU({cs(CH[p]["class"])}), {{{", ".join(str(round(CH[p]["base"][s] * 10)) for s in STAT)}}}, {{{", ".join(str(round(CH[p]["growth"][s] * 10)) for s in STAT)}}}, {{{", ".join(str(item(g)) if g else "255" for g in CH[p]["equipment"].values())}}}, {{{", ".join(f"{spells.index(a[K[0]])}, {a[K[1]]}" for a in CH[p]["abilities"])}, 255}}, {cs(CH[p]["command"]["name"])}, {cs(CH[p]["command"]["desc"])}, ONLY_MENU({cs(CH[p]["story"])})}}' for p in PARTY).replace('""', '0') + '};')
+way_ = data('tales')['sable']['paths']; pick_ = lambda k: '{' + ', '.join(cs(f(CH['sable']['command'], CH['sable'])) for f in [lambda c, h: c[k] if k != 'story' else h['story']]) + ''.join(f', {cs(way_[p]["command"][k] if k != "story" else way_[p]["story"])}' for p in ('chair', 'free')) + '}'
+H.append(f'#define F_SPATH {flag("sable_path")}\n#define V_CHAIR {value("chair")}\n#define V_FREE {value("free")}\nconst char *const sableCmd[] = {pick_("name")};\nconst char *const sableDesc[] = {pick_("desc")};\n#ifdef MENU\nconst char *const sableStory[] = {pick_("story")};\n#endif')
 H.append('const unsigned expFor[] = {0, ' + ', '.join(f'{round(18 * l ** 1.7)}u' for l in range(1, 100)) + '};')
 H[things_at] = f'#define THINGS {len(items)}\nconst Thing things[] = {{\n' + ',\n'.join(thing(n) for n in items) + '};'
 
@@ -53,7 +55,7 @@ H.append(f'const MapPic mapPics[] = {{{map_page("map page", X["mapPicture"], 0)}
 H.append('#ifdef MENU')
 for k, n in enumerate(shops): s = SH[n]; rows = [(g, 255) for g in s['stock']] + [(g, flag(next(iter(l['if'])))) for l in s.get('later', []) if possible(l['if']) for g in l['stock']]; H.append(f'const unsigned char stock{k}[] = {{' + ', '.join(f'{spells.index(g) if s["kind"] == "magic" else items[g]}, {f}' for g, f in rows) + ', 255};')
 H.append('const Shop shops[] = {' + ', '.join(f'{{{cs(SH[n]["name"])}, {int(SH[n]["kind"] == "magic")}, stock{k}}}' for k, n in enumerate(shops)) + '};')
-H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\n#define F_UNDERTOW {flag("undertow_down")}\n#define F_MILL {flag("mill_done")}\n#define F_SHIP {flag("has_airship")}\n#define F_GOLEM {flag("golem_down")}\n#define F_COIL {flag("chest_coil")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
+H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\n#define F_UNDERTOW {flag("undertow_down")}\n#define F_MILL {flag("mill_done")}\n#define F_SHIP {flag("has_airship")}\n#define F_GOLEM {flag("golem_down")}\n#define F_COIL {flag("chest_coil")}\n#define F_CONCLAVE {flag("chapter5_done")}\n#define F_INVIG {flag("invigilator_down")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
 
 # ---- art ----
 def bytes_of(cols): return b''.join(int(v).to_bytes(2, 'little') for v in [0] + cols + [0] * (15 - len(cols)))
@@ -86,7 +88,7 @@ for n in foes:
         o = at + len(words) + 1; words += s.encode('ascii') + b'\0'; return o
     strong = max(st['str'], st['mag']) > 255; five = lambda s: bytes(s[k] // 2 if strong and k in ('str', 'mag') else s[k] for k in STAT[2:]); assert not (strong and ph); dr = [v for d in e.get('drops', [])[:2] for v in (item(d['item']), min(255, round(d['chance'] * 256)))]; dr += [255, 0] * ((4 - len(dr)) // 2)
     o = struct.pack('<HH5sHH6B', put_word(e['name']), st['hp'], five(st), e['exp'], e['gold'], mask(e['weak']), mask(e['resist']), int('poison' in (e.get('immune') or [])), int(bool(e.get('boss'))), w // 8, h // 8)
-    o += farb(put(tiles_of(pic))) + farb(put(tiles_of(icon))) + farb(put(bytes_of(cols))) + bytes([int(strong), len(e['actions']), len(al), len(ph)]) + bytes(dr); first = len(e['actions']); assert len(o) == 36
+    o += farb(put(tiles_of(pic))) + farb(put(tiles_of(icon))) + farb(put(bytes_of(cols))) + bytes([int(strong) + 2 * bool(e.get('studies')), len(e['actions']), len(al), len(ph)]) + bytes(dr); first = len(e['actions']); assert len(o) == 36
     for p in ph:
         pa = p.get('pattern') or list(range(len(p['actions']))); assert len(pa) <= 8
         o += struct.pack('<BH5s4B', round(p['until'] * 100), put_word(p.get('message')), five({**st, **p.get('stats', {})}), mask(p.get('weak', e['weak'])), mask(p.get('resist', e['resist'])), first, len(pa)) + bytes(pa + [0] * (8 - len(pa))); first += len(p['actions'])
@@ -96,21 +98,21 @@ for n in foes:
 H.append('const Pack packs[] = {' + ', '.join(packs) + '};\n#endif')
 
 # small things drawn as sprites: 128 tiles, kept in video memory all the time
-sheet = np.zeros((64, 128, 4), int); place = {}; free = [0, 0]
+sheet = np.zeros((64, 128, 4), int); place = {}; used = [0] * 7
 def sit(name, p):
     w = (p.shape[1] + 7) // 8
-    if free[0] + w > 16: free[0] = 0; free[1] += 1
-    x, y = free; sheet[y * 8:y * 8 + 8, x * 8:x * 8 + p.shape[1]] = p[:8]; place[name] = y * 16 + x + 384; free[0] += w
+    y = next(r for r in range(7) if used[r] + w <= 16); x = used[y]; sheet[y * 8:y * 8 + 8, x * 8:x * 8 + p.shape[1]] = p[:8]; place[name] = y * 16 + x + 384; used[y] += w
 ui = image(F['ui']); sit('hand', ui[0:8, 0:16])
 for j, n in enumerate(('white', 'green', 'blue', 'purple')): sit('digits_' + n, np.concatenate([ui[16 + j * 16:24 + j * 16, i * 8:i * 8 + 8] for i in range(8)], 1)); sit('digits2_' + n, np.concatenate([ui[16 + j * 16:24 + j * 16, i * 8:i * 8 + 8] for i in (8, 9)], 1))
 def dot(c): d = np.zeros((8, 8, 4), int); d[0:7, 0:7] = (24, 24, 40, 255); d[1:6, 1:6] = [int(c[j:j + 2], 16) for j in (1, 3, 5)] + [255]; return d
 for n, c in (('known', '#f8f8f8'), ('next', '#f8d860'), ('you', '#58a0f8'), ('gloom', '#c890f0')): sit('dot_' + n, dot(c))
 for n, u, w in F['words']: sit('w_' + n, image(u)[:8, :w * 8])
+H.append('#define T_W_KNOWN_LEN ' + str(next(w for n, u, w in F['words'] if n == 'known')))
 (small,), cols = art([sheet], 'small things', 11); uipal = [0] + cols + [0] * (15 - len(cols))
 SPARKS = ['...1.......1......121....11211111121.....121......1.......1.....', '................................111....121.....111..............', '...3.......32.....332....3322...32113..321113..21112....211.....', '........................3.......32.....312.....211......1.......',
     '......11.....111....111....113....113....113....111.....11......', '11......111......111......311......311......311......111......11', '..3333...32222.332...2332......32......32......332...2.332222...', '1.......2.......................................................']
 for k, s in enumerate(SPARKS): s = (s + '.' * 64)[:64]; g = np.array([[0 if c == '.' else 12 + int(c) for c in s[y * 8:y * 8 + 8]] for y in range(8)]); place[f'spark{k}'] = 384 + 112 + k; small[(112 + k) // 16 * 8:(112 + k) // 16 * 8 + 8, (112 + k) % 16 * 8:(112 + k) % 16 * 8 + 8] = g
-assert free[1] < 7; gen.append(f'uitiles = {put(tiles_of(small))}\nuipal = {put(b"".join(int(v).to_bytes(2, "little") for v in uipal))}')
+gen.append(f'uitiles = {put(tiles_of(small))}\nuipal = {put(b"".join(int(v).to_bytes(2, "little") for v in uipal))}')
 PART = dict(slash=['#ffffff', '#f8a0a0', '#d05050'], hurt=['#ffffff', '#f8a0a0', '#d05050'], fire=['#f8f0a0', '#f8a030', '#e04818'], ice=['#f8f8f8', '#a0f0f8', '#48a0e0'], light=['#ffffff', '#f8f0a0', '#f8d060'], heal=['#f8f8f8', '#a0f8b0', '#48c868'], guard=['#f8f8f8', '#a0c0f8', '#6090e0'], dust=['#e0c8f8', '#a880c8', '#685088'])
 hexcol = lambda c: int(to15(np.array([int(c[j:j + 2], 16) for j in (1, 3, 5)])))
 H.append('const unsigned fxCols[] = {' + ', '.join(f'{hexcol(c)}u' for f in FX for c in PART[f]) + '};')

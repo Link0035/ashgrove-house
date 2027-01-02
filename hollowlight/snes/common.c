@@ -41,6 +41,10 @@ static void measure(u8 h, const u8 *g) {
   for (k = 0; k < 7; ++k) { v = (d->base[k] + d->growth[k] * l) / 10; for (i = 0; i < 3; ++i) if (g[i] != 255) { t = &things[g[i]]; v += t->stat[k]; } stats[k] = v < 1 ? 1 : v; }
 }
 static void settle(u8 h) { static Hero *p; p = &PARTY[h]; measure(h, p->gear); p->maxhp = stats[HP]; p->maxmp = stats[MP]; if (p->hp > p->maxhp) p->hp = p->maxhp; if (p->mp > p->maxmp) p->mp = p->maxmp; }
+/* What became of Sable at the Conclave: 0 not decided, 1 the chair, 2 free. Her command follows it. */
+static u8 path(void) { return FLAGS[F_SPATH] == V_CHAIR ? 1 : FLAGS[F_SPATH] == V_FREE ? 2 : 0; }
+static const char *cmdName(u8 h) { return h == 1 ? sableCmd[path()] : heroes[h].cmd; }
+static const char *cmdDesc_(u8 h) { return h == 1 ? sableDesc[path()] : heroes[h].cmdDesc; }
 /* Spells hero h knows -> known, knownN */
 static u8 known[24], knownN;
 static void learnt(u8 h) {

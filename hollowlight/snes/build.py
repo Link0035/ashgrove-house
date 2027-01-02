@@ -227,7 +227,9 @@ def compile_node(k):
     if v.get('save'): out.append('.byte 9')
     if v.get('pay'): out.append(f'.byte 15, {sound_no["coin"]}')
     if v.get('sfx'): out.append(f'.byte 15, {sound_no[v["sfx"]]}')
+    if v.get('dark'): out.append('.byte 16, 1')
     out += say([p for t in v['text'] for p in chunk(t)], v.get('speaker'))
+    if v.get('dark') and v.get('goto') and not X['dialogues'][v['goto'].split('#')[0] if '#' in v['goto'] else f]['nodes'][v['goto'].split('#')[-1]].get('dark'): out.append('.byte 16, 0')
     for t in notes: out += [f'.byte 15, {sound_no["chest"]}'] + say([t])
     if v.get('heal'): out.append(f'.byte 12, {int(v["heal"] == "hp")}')
     if v.get('shop'): out.append(f'.byte 13, {shops.setdefault(v["shop"], len(shops))}')
@@ -251,7 +253,10 @@ def solidify(obj, ground):                      # blend soft shadows into the gr
     a = obj[..., 3:4]; return np.where(a >= 255, obj[..., :3], (obj[..., :3] * a + ground[..., :3] * (255 - a)) // 255), obj[..., 3] > 0
 def shade_of(c): return .4 + .6 * np.array([int(c[j:j + 2], 16) for j in (1, 3, 5)]) / 255 if c else np.ones(3)
 def group_of(ids, scene=0, boss=0): return groups.setdefault((*ids, *[0] * (4 - len(ids)), len(ids), scene, boss), f'group{len(groups)}')
-groups, foes, SCENES = {}, {}, list(X['battle']['scenes'])
+groups, foes, SCENES, again = {}, {}, list(X['battle']['scenes']), {}
+def trial(t, g):                               # a fight for one hero alone: where everybody stands after losing it, and what is said then
+    if t['battle'].get('party'): r = t['retry']; assert len(t['battle']['party']) == 1; again[g] = f'\n.byte {r["at"][0]}, {r["at"][1]}, {FACE[r["facing"]]}\n.word {ref(r["dialogue"])}'
+    return g
 def foe(n): return foes.setdefault(n, len(foes))
 def zone(z):
     gl = 'power' in z; gs = [[foe(e) for e in g] for g in z['groups']]
@@ -296,7 +301,7 @@ def header(i, m):
     fixed = []                                 # (place, size, number) of everything that never changes
     for t in m['triggers']:
         if t['kind'] == 'battle':
-            b = t['battle']; fixed.append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), 1 if b.get("music") == "boss" else 2)}, {ref(t["after"])}')))
+            b = t['battle']; fixed.append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {trial(t, group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), (1 if b.get("music") == "boss" else 2) + 16 * (1 + X["party"].index(b["party"][0]) if b.get("party") else 0)))}, {ref(t["after"])}')))
         elif not t.get('if'): fixed.append((t['at'], t['size'], event(id(t), door(t['to'], t['kind']))))
     for k, c in enumerate(m['chests']):
         what = f'{c["gold"]} gold' if c.get('gold') else c['name'] + (f' x{c["count"]}' if c['count'] > 1 else '')
@@ -332,7 +337,8 @@ def header(i, m):
     alt = cg
     if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
     npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert len(npcs) <= 4, m['id']
-    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(bg1.tobytes())}, {pack_(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {pack_(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}')
+    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(bg1.tobytes())}, {pack_(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {pack_(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}\n.word {f"tw{i}" if m.get("twin") else 0}')
+    if m.get('twin'): t = m['twin']; gen.append(f'tw{i}: .byte ' + ', '.join(map(str, [*t['at'], int(t['axis'] == 'xy'), flag(t['flag']), *t['seals'][0], *t['seals'][1]])))
     gen.append(f'ev{i}:\n' + '\n'.join(events)); two = lambda l: b''.join(int(v).to_bytes(2, 'little') for v in l); gen.append(f'pt{i}: ' + ''.join(f'\n.word {f}\n.faraddr {put(two([len(ws)] + [v for p in ws for v in p] + [len(cs)] + [v for p in cs for v in p]))}' for _, f, ws, cs in patches) + '\n.word 0')
     gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"])}' for n in npcs))
     zs = [zone(z) for z in m['encounters']]; gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
@@ -437,7 +443,7 @@ def flight(m):
 
 title = image(X['title'])[..., :3]
 tiles, cg, maps = backgrounds('title', [to15(title)])
-gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(screen(maps[0]).tobytes())}, {pack_(bytes(8192))}, {put(cg)}, {pack_(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\n.word 0\nnp0: .byte 0\npt0: .word 0')
+gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(screen(maps[0]).tobytes())}, {pack_(bytes(8192))}, {put(cg)}, {pack_(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\n.word 0, 0\n.faraddr 0\n.word 0\nnp0: .byte 0\npt0: .word 0')
 for m in X['maps']: header(ids[m['id']], m)
 # ---- places on the map page ---- found by their doors in the world; the map numbers say where the party is while it is inside
 SPOTS = [dict(id=p['id'], name=p['name'], at=p['at'], maps=[]) for p in X['world']['places'] if any(t['at'] == p['at'] and 'to' in t and t['to']['map'] in ids for t in X['world']['triggers']) or p['id'] in X['chapters'][-1]['places']]; inside = {}
@@ -447,6 +453,9 @@ for s in SPOTS:
         n = todo.pop()
         if n == 'world' or n in inside: continue
         inside[n] = s; m = next(m for m in X['maps'] if m['id'] == n); todo += [t['to']['map'] for t in m['triggers'] if 'to' in t and t['to']['map'] in ids]
+for _ in X['maps']:                            # and what is only reached through a talk, by its way back
+    for m in X['maps']:
+        if m['id'] not in inside: s = next((inside[t['to']['map']] for t in m['triggers'] if 'to' in t and t['to']['map'] in inside), None); inside.update({m['id']: s} if s else {})
 by_id = sorted(ids, key=ids.get); gen.append('mapseen: .byte 255, ' + ', '.join(str(flag('seen_' + inside[n]['id'])) if n in inside else '255' for n in by_id))
 world(ids['world'], X['world'])
 custom('scr_ride_no', [f'.byte 15, {sound_no["deny"]}'] + say([['The striders will not stop here.']]) + ['.byte 0'])
@@ -459,7 +468,7 @@ body = []
 while queue: k = queue.pop(0); body.append((k, compile_node(k)))
 gen.append(f'mapsong: .byte ' + ', '.join(str(song_no[k]) for k in [TITLE_SONG] + [{**{m['id']: m['music'] for m in X['maps']}, 'world': X['world']['music']}[n] for n in sorted(ids, key=ids.get)]))
 gen.append('maptable: .word ' + ', '.join(f'map{i}' for i in range(len(ids) + 1)))
-for g, l in groups.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, g)))
+for g, l in groups.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, g)) + again.get(l, ''))
 
 def person(id):
     im = image(X['sprites'][id]); c = to15(im[..., :3]); seen = im[..., 3] > 127; cols = sorted(set(int(v) for v in np.unique(c[seen]))); assert len(cols) <= 15, id

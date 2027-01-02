@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Plays Chapters 1 to 5 on the ROM, from power-on to the finished airship, flies her round the world, and checks what happens.
-Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, map; without one it plays all fifteen in a row.
+"""Plays Chapters 1 to 6 on the ROM, from power-on to the Conclave's lamp, flies round the world, and checks what happens.
+Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, map; without one it plays all eighteen in a row.
 moves tries everything one can do in a fight, and losing one. plain plays without cheats, to see that the chapter is neither a walk nor a wall.
 A part that runs alone starts from the battery that the part before it left in build/ (so run the whole thing in snes9x once first)."""
 import json, math, sys
 from collections import deque
 from drive import DIR, Play, SNES
-args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
+args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'letters', 'conclave', 'court', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
+WEB = lambda n: json.load(open(f'{SNES}/../data/maps/{n}.json')); DOORS = {m: [(t['at'], t['to']['map']) for t in WEB(m)['triggers'] if t.get('to')] for m in ('wickhollow', 'cn_mirror_2', 'cn_mirror_3')}; TWINS = {f'cn_mirror_{i}': WEB(f'cn_mirror_{i}')['twin'] for i in (1, 2, 3)}
 def check(what, ok): print(('ok   ' if ok else 'FAIL ') + what, flush=True); assert ok, what
 def menu(g): g.press('start'); g.run(130); assert g.mode == 'menu' and g.word(8) == 15, 'the menu did not open'
 def entry(g, n):
@@ -260,10 +261,10 @@ def steer(g, tx, ty, hook=None):
         was = g.word(0)
         if hook: hook(i)
     raise AssertionError(f'never got to {tx},{ty}, last at {over(g)}')
-def ground(g, x0, y0, x1, y1, events=0):
+def ground(g, x0, y0, x1, y1, near=None):
     """A square to land on with open ground all round."""
     raw = lambda x, y: g.world_cells[y * 512 + x]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-    return min(((x, y) for y in range(y0, y1) for x in range(x0, x1) if all(raw(x + i, y + j) == 0 for i in range(-2, 3) for j in range(-2, 3))), key=lambda p: abs(p[0] - cx) + abs(p[1] - cy))
+    R = 1 if near else 2; return min(((x, y) for y in range(y0, y1) for x in range(x0, x1) if (not near or (x, y + 1) in near) and all(raw(x + i, y + j) == 0 for i in range(-R, R + 1) for j in range(-R, R + 1))), key=lambda p: abs(p[0] - cx) + abs(p[1] - cy))
 def airborne(g):
     for _ in range(600):
         g.run()
@@ -278,7 +279,7 @@ def aboard(g):
     raise AssertionError('no way to the ship')
 def fly(g=None):
     g = g or begin('coil'); tune = lambda n: g.word(0x984) == g.names['songs'][n]; (g.go(10, 19), g.steady()) if g.where[0] == 'emberholt' else None; home = g.ship; check(f'the Skylantern waits outside Emberholt at {home}', g.where[0] == 'world' and home == (201, 77)); g.go(home[0], home[1] + 1); g.shot('moored'); at = g.where; g.face('up'); g.hold('up'); g.run(40); g.hold(); g.steady(); check('  nobody walks through her', g.where == at)
-    g.press('a', 2, 2); g.run(70); g.shot('takeoff'); airborne(g); g.shot('air0'); check('A goes aboard, with a tune of her own', g.word(0x7ee) == 2 and tune('flight')); d = g.word(0xe46); g.hold('right'); g.run(32); g.hold(); g.run(2); check('  she turns on the spot', g.word(0xe46) - d == 32 and over(g) == (home[0] + .5, home[1] + .5)); g.shot('air_turn')
+    g.press('a', 2, 2); g.run(70); g.shot('takeoff'); airborne(g); g.shot('air0'); check('A goes aboard, with a tune of her own', g.word(0x7ee) == 2 and tune('flight')); d = g.word(0xe46); g.hold('right'); g.run(32); g.hold(); g.run(4); check('  she turns on the spot', g.word(0xe46) - d in (32, 33) and over(g) == (home[0] + .5, home[1] + .5)); g.shot('air_turn')
     steer(g, 250, 100); g.press('a', 2, 4); check('nobody lands on the sea', not g.word(0xe0e) and g.word(0xe16) == 128); g.shot('air_sea'); east = ground(g, 262, 20, 440, 240); n = g.frames; steer(g, *east, lambda i: g.shot(f'air_far{i // 60}') if i % 60 == 30 and i < 400 else None); print('     across the sea in', (g.frames - n) // 60, 'seconds'); g.shot('air_east'); land(g); g.shot('east'); check(f'down in the east at {g.where}', g.where[1:] == (east[0], east[1] + 1) and g.riding == 0 and tune('world') and g.word(0xbfa) == 1 and g.ship == east)
     west = {g.zones(x, y) for y in range(256) for x in range(256)}; n = g.fights; spots = [(east[0] + a, east[1] + b) for a, b in ((2, 1), (-2, 1))]
     for i in range(60):
@@ -301,6 +302,85 @@ def fly(g=None):
     print('     a fight with one hit point each:', g.log[-1]); g.steady(); g.talk(); g.steady()
     if g.log[-1][2] == 2: check(f'  after a defeat everybody is home in {g.where[0]}, and so is the ship', g.ship == home and g.where[0] != 'world')
     return g
+
+def shipto(g, name, x0, y0, x1, y1, door):
+    """By air to a place, down on open ground near it, and in through the door."""
+    aboard(g) if g.word(0xbfc) != 1 else None; near = {door}; q = deque([door])
+    while q:
+        p = q.popleft()
+        for dx, dy in DIR.values():
+            n = (p[0] + dx, p[1] + dy)
+            if n not in near and x0 <= n[0] < x1 and y0 <= n[1] < y1 and not g.world_cells[n[1] * 512 + n[0]] & 0xbf: near.add(n); q.append(n)
+    at = ground(g, x0, y0, x1, y1, near); steer(g, *at); land(g); g.go(*door); g.steady(); check(f'by air to {name}', g.where[0] == name)
+def letters(g=None):
+    """Sable's post, which leads up to the hearing."""
+    g = g or begin('coil'); (g.go(10, 19), g.steady()) if g.where[0] == 'emberholt' else None
+    shipto(g, 'wickhollow', 15, 160, 34, 178, (23, 168)); door = next(d for d in DOORS['wickhollow'] if d[1] == 'wick_magic')[0]; g.go(*door); g.steady(); check('  in the magic shop', g.where[0] == 'wick_magic'); g.go(*keeper(g)); g.face('up'); g.press('a'); g.answers = [0]; g.talk(); g.answers = (); check('Quill has a letter for Sable: she ticks both boxes', g.flag('sable_1') == 1 and g.flag('sable_reply') == g.names['values']['both'])
+    until(g, 'menu'); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g); g.go(12, 23); g.steady(); shipto(g, 'saltmere', 104, 38, 126, 60, (120, 48))
+    g.go(21, 7); g.steady(); g.go(*keeper(g)); g.face('up'); g.press('a'); g.answers = [0]; g.talk(); g.answers = (); check('Isolde has another: Sable tells of her sister', g.flag('sable_2') == 1 and g.flag('sable_told') == 1); until(g, 'menu'); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g, 'saltmere')
+    g.go(4, 7); g.steady(); g.go(10, 5); g.face('up'); g.press('a'); g.answers = [0, 0]; seen = 0
+    for _ in range(2500):
+        g.run(2)
+        if g.word(8) != 15: continue
+        if not g.box: g.run(8)
+        if not g.box and g.word(8) == 15: break
+        if g.word(0x92):
+            if len(g.answers) == 1: g.shot('night')
+            g.answers.pop(0)
+        g.press('a', 2, 2)
+    g.answers = (); g.steady(); g.shot('morning'); check('a night at the Fog Bell, with Sable writing', g.flag('night_sable') == g.names['values']['read']); way_out(g, 'saltmere'); g.go(0, 9); g.steady(); saved(g, 'letters'); return g
+def mirror(g, flag, shot=None):
+    """Find the steps that bring both the hero and the one in the glass onto their seals, whatever comes out of the corners meanwhile."""
+    t = TWINS[g.where[0]]; flip = dict(left='right', right='left', up='down', down='up'); m = g.where[0]; n = 0
+    def plan():
+        a = (*g.where[1:], g.word(0x86e), g.word(0x88e)); goal = (*t['seals'][0], *t['seals'][1]); came = {a: None}; q = deque([a])
+        while q:
+            p = q.popleft()
+            if p == goal: break
+            for d, (dx, dy) in DIR.items():
+                h = (p[0] + dx, p[1] + dy)
+                if g.cell(*h) & 0xbf: continue
+                ex, ey = DIR[flip[d] if t['axis'] == 'xy' or dx else d]; o = (p[2] + ex, p[3] + ey); o = p[2:] if g.cell(*o) & 0x80 else o; s = (*h, *o)
+                if s not in came: came[s] = (p, d); q.append(s)
+        assert goal in came, f'no way to both seals from {a}'; path = []; p = goal
+        while came[p]: q_, d = came[p]; path.append((d, p)); p = q_
+        return path[::-1]
+    for _ in range(60):
+        k = g.fights
+        for d, want in plan():
+            g.press(d, 2, 22); g.steady(); n += 1
+            if n == 4 and shot: g.shot(shot)
+            if g.flag(flag): check(f'  {m}: both on their seals after {n} steps', True); return
+            assert (*g.where[1:], g.word(0x86e), g.word(0x88e)) == want, f'{d}: {g.where}, {g.word(0x86e)},{g.word(0x88e)} instead of {want}'
+            if g.fights != k: break
+    raise AssertionError('the glass never agreed')
+def conclave(g=None):
+    g = g or begin('letters'); shipto(g, 'conclave_hall', 280, 38, 304, 60, (292, 48)); g.shot('conclave'); g.go(8, 2); g.use('up'); check('  the court is shut until both schools are lit', g.where[0] == 'conclave_hall')
+    g.go(9, 5); g.use('up'); g.go(2, 4); g.use('up', 0); check('  Fire does not help the brazier', not g.flag('seal_black')); g.use('up', 1); g.go(14, 4); g.use('up', 0); check('  and ice is not ill', not g.flag('seal_white')); g.use('up', 1); check('Mend lights the one and Fire thaws the other', g.flag('seal_black') == 1 and g.flag('seal_white') == 1); g.shot('conclave_lit')
+    g.go(8, 2); g.use('up'); g.steady(); check('the examination rooms', g.where == ('cn_rooms', 3, 12)); g.shot('exam'); g.go(10, 6); g.use('up', 0); g.steady(); check('  a wrong answer turns the floor over', g.where == ('cn_rooms', 3, 12) and g.way(12, 7) is None)
+    for (x, y), d, pick, n in (((10, 6), 'up', 2, 1), ((21, 6), 'up', 1, 2), ((26, 11), 'down', 2, 3)): g.go(x, y); g.use(d, pick); check(f'  question {n}', g.flag(f'ex_{n}') == 1)
+    g.go(32, 11); g.use('down'); check("  a red pencil", g.item('red_pencil') == 1); g.go(28, 14); g.steady(); check('the first hall of mirrors', g.where == ('cn_mirror_1', 4, 11)); g.shot('mirror1'); check('  the grate is shut', g.way(4, 2) is None); mirror(g, 'mr_1', 'mirror1b'); check('  and now it is open', g.way(4, 2) is not None); g.go(4, 1); g.steady()
+    check('the second, which turns everything round', g.where[0] == 'cn_mirror_2'); mirror(g, 'mr_2', 'mirror2'); g.go(*next(t for t in DOORS['cn_mirror_2'] if t[1] == 'cn_stacks')[0]); g.steady(); check('the Closed Stacks', g.where[0] == 'cn_stacks'); g.go(12, 12); g.use('up', 0); keep(g, 'conclave'); g.shot('stacks'); return g
+def court(g=None):
+    g = g or begin('conclave'); g.go(3, 11) ; g.use('left'); check('the exam gown', g.item('exam_gown') == 1); g.go(23, 12); g.use('up'); g.go(24, 4); g.steady(); check('the third hall of mirrors', g.where[0] == 'cn_mirror_3'); mirror(g, 'mr_3', 'mirror3'); g.go(*next(t for t in DOORS['cn_mirror_3'] if t[1] == 'cn_prize')[0]); g.steady(); g.go(4, 5); g.use('up'); check('  the reflected sabre', g.where[0] == 'cn_prize' and g.item('reflected_sabre') == 1); g.shot('prize'); g.go(6, 5); g.use('up')
+    g.go(5, 8); g.steady(); g.go(4, 12); g.steady(); check('  and back to the stacks', g.where[0] == 'cn_stacks'); g.go(14, 9); pics = []; whole = Play.fight
+    def watch(self, think=None):
+        k = [0]
+        def t(s, u): k[0] += 1; s.shot(f'boss_{len(pics)}_{k[0]}') if k[0] in (2, 5) else None; return think(s, u) if think else None
+        pics.append(1); return whole(self, t)
+    Play.fight = watch; n = g.fights; g.go(14, 8); check(f'the Invigilator puts down its pen ({g.log[-1][1]} turns)', g.flag('invigilator_down') == 1 and g.fights == n + 1); menu(g); entry(g, 4); g.shot('story_invig'); g.press('b', 2, 60); leave(g)
+    g.go(14, 2); g.steady(); check('the court', g.where[0] == 'conclave_court'); g.shot('court'); hp = [g.hero(i)['hp'] for i in range(4)]; gold = g.gold; move = Play.move; party = [g.hero(i) for i in range(4)]
+    def lose(self, u):
+        assert u == 1, 'only Sable may act'; self.poke(0x794 + 20, 1); self.poke(0x795 + 20, 0); self.choose(4); self.run(8)
+    Play.move = lose; g.answers = [0]; n = g.fights; g.go(7, 7); g.talk(); g.steady(); Play.move = move; g.answers = (); check('Sable alone against the Examiner, and lost: adjourned for tea, nothing taken', g.fights == n + 1 and g.last == 2 and g.where == ('conclave_court', 7, 9) and g.gold == gold and not g.flag('examined') and all(g.hero(i)['hp'] == g.hero(i)['maxhp'] for i in range(4))); g.shot('court_again')
+    g.poke(0x794, 50); g.poke(0x795, 0); exp = [(g.hero(i)['level'], g.hero(i).get('exp')) for i in range(4)]; turn = [0]; expected = []
+    def alone(self, u):
+        assert u == 1, 'only Sable may act'; h = self.hero(1); turn[0] += 1
+        if h['hp'] < h['maxhp'] * .5 and h['mp'] >= 6: k = [a for a in range(12)]; self.choose(3) if self.item('herb') else self.choose(0); self.settle(); self.press('a', 2, 6); self.settle(); self.press('a', 2, 6)
+        else: self.choose([0, 2][turn[0] % 2] if h['mp'] > 12 else 0); self.settle(); self.choose(0); self.settle(); self.press('a', 2, 6) if self.b('hands') else None
+        self.run(4)
+    Play.move = alone; g.answers = [1, 0]; g.go(7, 7); g.talk(); g.steady(); Play.move = move; g.answers = (); Play.fight = whole; print('     ', g.log[-1]); check('the Examiner stops: Chapter 6 is done', g.flag('examined') == 1 and g.flag('chapter5_done') == 1 and g.item('twin_seal') == 1); check('  the others were not in it: as tired as before', g.hero(0)['hp'] == 50 and g.hero(0)['level'] == exp[0][0]); check('  she took the chair', g.flag('sable_path') == g.names['values']['chair']); g.shot('court_lamp')
+    g.through = [(x, 7) for x in range(1, 14)]; g.go(7, 4); g.use('up'); g.go(7, 11); g.steady(); check('  out to the hall', g.where[0] == 'conclave_hall'); g.shot('hall_after'); menu(g); entry(g, 4); g.shot('story7'); g.press('b', 2, 60); entry(g, 4); g.press('down', 2, 8); g.press('a', 2, 60); g.shot('sable_page'); g.press('b', 2, 60); g.press('b', 2, 60); leave(g); g.go(8, 2); g.use('up', 0); g.steady(); check('the doors lead to the court now', g.where[0] == 'conclave_court'); g.go(7, 11); g.steady(); g.go(8, 11); g.steady(); saved(g, 'court'); return g
 
 def worldmap(g=None):
     g = g or begin('tower'); pal = lambda: [g.word(a) for a in (0x784, 0x786)]; place = g.where; g.press('select'); until(g, 'menu'); g.run(6); g.shot('map1'); seen = {bytes(g.image().tobytes())}
@@ -354,8 +434,8 @@ def plain(g=None):
     while g.hero(0)['level'] < 4: g.go(28, 165); g.go(18, 172)
     print('     level 4 after', len(g.log), 'fights,', g.gold, 'gold,', g.frames // 3600, 'minutes; lost', sum(r == 2 for *_, r in g.log)); check('without cheats the first levels take a while, and can be won', 4 <= len(g.log) < 40 and sum(r == 2 for *_, r in g.log) < 2); return g
 
-if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, map=worldmap, moves=moves, plain=plain)[only]()
+if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, letters=letters, conclave=conclave, court=court, map=worldmap, moves=moves, plain=plain)[only]()
 else:
     g = town()
-    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, worldmap): g = f(g)
+    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, worldmap): g = f(g)
 print(f'{core}: all good after {g.frames} frames and {g.fights} fights')

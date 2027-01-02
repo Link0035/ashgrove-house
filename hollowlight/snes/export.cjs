@@ -58,7 +58,7 @@ server.listen(0, async () => {
       // two things on one square that change for different reasons: a chest under water
       const wants = t => m.props.filter(p => [p.item && p.flag, ...Object.keys(p.if || {})].some(f => t.includes(f))).map(p => String(p.at));
       const pairs = teams.flatMap((a, i) => teams.slice(i + 1).filter(b => { const at = new Set(wants(a)); return wants(b).some(p => at.has(p)); }).flatMap(b => states(a).flatMap(x => states(b).map(y => seenWith({ ...x, ...y })))));
-      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, pairs, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
+      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, pairs, names, light: m.light, twin: m.twin, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
     // the whole world, three continents with sea between them. Places are counted from `at` and go round, so that saves from the days of one continent still fit
@@ -115,7 +115,7 @@ server.listen(0, async () => {
     for (const id of new Set(groups.flat())) { const d = db.enemies[id], cv = M.monsterCanvas(d); foes[id] = { art: cv.toDataURL(), w: cv.width, h: cv.height, icon: M.monsterIcon(d).toDataURL() }; }
     const scenes = Object.fromEntries([...new Set(['field', 'forest', 'cave', 'gloom', ...world.encounters.map(z => z.backdrop || 'gloom'), ...maps.flatMap(m => [...m.encounters.map(z => z.backdrop), ...m.triggers.filter(t => t.battle).map(t => t.battle.backdrop)])])].map(n => [n, T.backdrop(n).toDataURL()]));
     const [uv, u] = canvas(128, 128); U.hand(u, 0, 0); ['#f8f8f8', '#58d068', '#58a0f8', '#c890f0'].forEach((c, j) => { for (let i = 0; i < 10; i++) U.text(u, i, i * 8 + 1, 16 + j * 16, c); });
-    const words = { weak: ['Weak!', '#f8d860'], resist: ['Resist', '#f8f8f8'], miss: ['No effect', '#f8f8f8'], poison: ['Poison', '#c890f0'], cured: ['Cured', '#58d068'], guard: ['Guarded', '#58a0f8'], pushed: ['Pushed', '#f8d860'], haste: ['Hurried', '#f8d860'] };
+    const words = { weak: ['Weak!', '#f8d860'], resist: ['Resist', '#f8f8f8'], miss: ['No effect', '#f8f8f8'], poison: ['Poison', '#c890f0'], cured: ['Cured', '#58d068'], guard: ['Guarded', '#58a0f8'], pushed: ['Pushed', '#f8d860'], haste: ['Hurried', '#f8d860'], known: ['Expected', '#a8a8c8'] };
     const drawn = Object.entries(words).map(([k, [s, c]]) => { const [cv, x] = canvas(64, 16); U.text(x, s, 0, 0, c); return [k, cv.toDataURL(), Math.ceil((U.textWidth(s) + 1) / 8)]; });
     // the belts: a row for each direction, four pictures of each
     const [ev, ec] = canvas(64, 64); ['down', 'up', 'left', 'right'].forEach((d, j) => { for (let i = 0; i < 4; i++) ec.drawImage(T.propCanvas({ type: 'belt', at: [0, 0] }, d + i), i * 16, j * 16); });
@@ -125,7 +125,7 @@ server.listen(0, async () => {
     db.game.party.forEach((p, i) => S.drawFrame(t, db.characters[p].sprite, 'dn0', 80 + i * 27, 118));
     // font: width and eight rows per character
     const font = []; for (let ch = 32; ch < 127; ch++) { const s = String.fromCharCode(ch), fw = U.textWidth(s) - 1, [, f] = canvas(8, 10); U.text(f, s, 0, 0, '#ffffff'); const px = f.getImageData(0, 0, 8, 8).data, rows = []; for (let y = 0; y < 8; y++) { let b = 0; for (let x = 0; x < 8; x++) if (px[(y * 8 + x) * 4] === 255) b |= 128 >> x; rows.push(b); } font.push([fw, ...rows]); }
-    const chapters = story.chapters().slice(0, 5).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
+    const chapters = story.chapters().slice(0, 6).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
     // the map page: the same piece of the world at three quarters of a pixel a square. Rivers and roads are thin, so they win over what lies next to them
     const pic = F.worldPicture(wm), pc = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height).data, px = pic.width / wm.w, thin = ['bridge', 'river', 'path'];
     const mapOf = (N, M, w, h) => { const [mv, mc] = canvas(N, M); for (let y = 0; y < M; y++) for (let x = 0; x < N; x++) {

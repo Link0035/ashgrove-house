@@ -194,6 +194,9 @@ MKIND  = $0958                            ; 0 a map that fits into video memory,
 MLIM   = $095A                            ; squares in a row of it: 32, 512, 64
 LITRUN = $0BE0                            ; unpack writes two small routines here: copy from the cartridge, copy again what is there
 AGAIN  = $0BE4
+TWIN   = $0BF6                            ; a mirror room: where its record is, 0 = no mirror here
+ALONE  = $0BF4                            ; not 0: one hero's own fight, which may be tried again
+LASTG  = $0BF8                            ; the group that is being fought
 REGN   = $0BFA                            ; which continent is loaded: 0 west, 1 east, 2 south
 AN_LEN = $095C                          ; tiles that are sent again and again: how much, where to, where from
 AN_DST = $095E
@@ -1533,6 +1536,7 @@ ambush:
 set_fight:
   phx
   tax
+  stx LASTG
   lda f:$010000,x
   sta BT
   lda f:$010000+2,x
@@ -1543,6 +1547,8 @@ set_fight:
   and #$ff
   ora #20*256
   sta BT+6
+  and #$f0
+  sta ALONE
   lda #10
   sta BT+8
   stz BT+10
@@ -1594,6 +1600,32 @@ run_battle:
   clc
   rts
 @lost:
+  lda ALONE
+  beq @all
+  stz ALONE                               ; nobody is carried anywhere: back to the door, rested
+  jsr heal_all
+  ldx LASTG
+  lda f:$010000+7,x
+  and #$ff
+  sta W_X
+  lda f:$010000+8,x
+  and #$ff
+  sta W_Y
+  lda f:$010000+9,x
+  and #$ff
+  sta W_FACE
+  lda f:$010000+10,x
+  pha
+  lda #0
+  jsr set_video
+  jsr load_party
+  jsr enter_where
+  jsr fade_in
+  pla
+  jsr run_script
+  sec
+  rts
+@all:
   stz AIR_X                               ; somebody brings the ship home as well
   stz AIR_Y
   lsr GOLD+2
@@ -2374,6 +2406,7 @@ load_map:
   tax
   bra @npc
 @done:
+  jsr load_twin
   lda W_MAP
   cmp #WORLD
   bne @towns
@@ -2398,6 +2431,139 @@ unpack_:
   stz t0
   jsr unpack
   LONG_A $7E8000
+  rts
+
+; the reflection in a mirror room is the last of the actors, half see-through
+load_twin:
+  stz TWIN
+  lda MKIND
+  bne @plain
+  ldx mptr
+  lda f:$010000+39,x
+  beq @plain
+  sta TWIN
+  lda #1
+  sta A_ON+14
+  lda #0
+  ldy #14
+  jsr load_person
+  A8
+  lda #$02                                ; sprites of the last four palettes are mixed with both map layers
+  sta $2130
+  lda #$03
+  sta $212d
+  lda #$50
+  sta $2131
+  A16
+  rts
+@plain:
+  A8
+  stz $2130
+  stz $212d
+  stz $2131
+  A16
+  rts
+twin_start:                               ; into her place, looking the way the glass wants it
+  ldx TWIN
+  bne :+
+  rts
+: lda f:$010000,x
+  and #$ff
+  sta A_CX+14
+  asl
+  asl
+  asl
+  asl
+  sta A_X+14
+  lda f:$010000+1,x
+  and #$ff
+  sta A_CY+14
+  asl
+  asl
+  asl
+  asl
+  sta A_Y+14
+  stz A_MOVE+14
+  stz A_DIST+14
+  lda W_FACE
+  jsr mirrored
+  sta A_FACE+14
+  rts
+mirrored:                                 ; A = a direction -> the same in the glass
+  pha
+  cmp #2
+  bcs @turn
+  ldx TWIN
+  lda f:$010000+2,x
+  and #$ff
+  bne @turn
+  pla
+  rts
+@turn: pla
+  eor #1
+  rts
+; the hero has begun a step: so does she, if nothing is in the way
+reflect:
+  lda A_FACE
+  jsr mirrored
+  sta A_FACE+14
+  asl
+  tax
+  lda A_CX+14
+  clc
+  adc f:dirx,x
+  sta nx
+  lda A_CY+14
+  clc
+  adc f:diry,x
+  sta ny
+  jsr cell_at
+  bit #$80
+  bne @no
+  lda nx
+  sta A_CX+14
+  lda ny
+  sta A_CY+14
+  lda #1
+  sta A_MOVE+14
+  rts
+@no: stz A_DIST+14
+  rts
+; carry set if both have just come to stand on their seals
+on_seals:
+  ldx TWIN
+  beq @no
+  lda f:$010000+3,x
+  and #$ff
+  tay
+  lda FLAGS,y
+  and #$ff
+  bne @no
+  lda f:$010000+4,x
+  and #$ff
+  cmp A_CX
+  bne @no
+  lda f:$010000+5,x
+  and #$ff
+  cmp A_CY
+  bne @no
+  lda f:$010000+6,x
+  and #$ff
+  cmp A_CX+14
+  bne @no
+  lda f:$010000+7,x
+  and #$ff
+  cmp A_CY+14
+  bne @no
+  A8
+  lda #1
+  sta FLAGS,y
+  A16
+  inc dirty
+  SOUND SND_chest
+  sec
+  rts
+@no: clc
   rts
 
 ; Things that look different once a flag is set. mptr = map
@@ -2606,6 +2772,7 @@ enter_where:
   iny
   cpy #8
   bne @l
+  jsr twin_start
   lda #4
   sta safe
   ldx mptr
@@ -2888,6 +3055,11 @@ hero_update:
   inx
   cpx #8
   bne @t
+  lda TWIN
+  beq :+
+  ldx #14
+  jsr slide
+:
   lda arrived
   beq @not
   lda A_CX
@@ -2896,7 +3068,10 @@ hero_update:
   lda A_CY
   sta W_Y
   sta ny
-  jsr cell_at
+  jsr on_seals
+  bcc :+
+  jmp settle
+: jsr cell_at
   and #63
   beq @wild
   jsr step_event
@@ -2960,6 +3135,7 @@ hero_update:
   stz A_DIST+2
   stz A_DIST+4
   stz A_DIST+6
+  stz A_DIST+14
   rts
 @go: stx A_FACE
   stx W_FACE
@@ -3042,7 +3218,10 @@ hero_update:
   sta A_CY
   lda #1
   sta A_MOVE
-  jmp stream
+  lda TWIN
+  beq :+
+  jmp reflect
+: jmp stream
 
 ; ---- events ---- A = number from the cell -> evp = its record
 find_event:
@@ -3147,6 +3326,7 @@ stand_still:
   stz A_DIST+2
   stz A_DIST+4
   stz A_DIST+6
+  stz A_DIST+14
   jmp draw_scene
 
 ; call the striders, or get down: both need open ground
@@ -4148,7 +4328,7 @@ next_op:
   asl
   tax
   jmp (ops,x)
-ops: .addr op_end, op_text, op_goto, op_branch, op_choice, op_set, op_gold, op_item, op_rest, op_save, op_result, op_gift, op_heal, op_shop, op_travel, op_sound
+ops: .addr op_end, op_text, op_goto, op_branch, op_choice, op_set, op_gold, op_item, op_rest, op_save, op_result, op_gift, op_heal, op_shop, op_travel, op_sound, op_night
 
 op_end: jmp close_box
 op_text:
@@ -4186,6 +4366,21 @@ pay:
   dec arg+2
 : jsr e_gold
   bra next_op
+op_night:                                 ; 1 = a scene at night: the room goes dark, the party keeps its light. 0 = morning
+  jsr getb
+  A8
+  cmp #0
+  beq :+
+  lda #$20|14                             ; red, green, blue: what is taken away
+  sta $2132
+  lda #$40|9
+  sta $2132
+  lda #$80|2
+  sta $2132
+  lda #$93
+: sta $2131
+  A16
+  jmp next_op
 op_gift:                                  ; given as thanks: the cheats page multiplies it
   lda CHEATS+1
   and #$ff

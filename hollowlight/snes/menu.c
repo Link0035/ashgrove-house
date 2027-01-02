@@ -112,7 +112,7 @@ static void heroPage(void) {
       text(40, 8, heroes[h].name); paint(5, 1, 10, 1, GOLDEN << 10); text(40, 20, heroes[h].job); begin(); add("Level "); add(small(p->level)); if (p->level < 99) { add("   "); add(number(expFor[p->level] - p->exp)); add(" EXP to next"); } text(110, 8, buf);
       for (i = 2; i < 7; ++i) { y = 24 + i * 12; text(14, y, statName[i]); right(96, y, small(stats[i])); }
       for (i = 0; i < knownN && i < 6; ++i) { y = 36 + i * 12; text(120, y, spells[known[i]].name); begin(); add(small(spells[known[i]].mp)); add(" MP"); right(244, y, buf); } if (knownN > 6) text(120, 108, "and more, under Magic");
-      text(14, 120, heroes[h].cmd); paint(0, 15, 32, 1, GOLDEN << 10); para(14, 131, 228, 11, heroes[h].cmdDesc); para(14, 176, 228, 12, heroes[h].story); paint(0, 22, 32, 4, DIM << 10); eng(E_FLUSH);
+      text(14, 120, cmdName(h)); paint(0, 15, 32, 1, GOLDEN << 10); para(14, 131, 228, 11, cmdDesc_(h)); para(14, 176, 228, 12, h == 1 ? sableStory[path()] : heroes[h].story); paint(0, 22, 32, 4, DIM << 10); eng(E_FLUSH);
       do frame(); while (!(pressed & (BTN_A | BTN_B | BTN_LEFT | BTN_RIGHT))); if (pressed & (BTN_A | BTN_B)) break; h = (pressed & BTN_RIGHT ? h + 1 : h + 3) & 3;
     }
     old = 0; drawRoot(); 
@@ -152,14 +152,15 @@ static void equipPage(void) {
 }
 
 /* ---- the story so far, saving, cheats ---- */
-static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6"};
-static u8 chapterNow(void) { return FLAGS[F_SHIP] ? 5 : FLAGS[F_MILL] ? 4 : FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
+static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7"};
+static u8 chapterNow(void) { return FLAGS[F_CONCLAVE] ? 6 : FLAGS[F_SHIP] ? 5 : FLAGS[F_MILL] ? 4 : FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
 static void goalPage(void) {
   static u8 n;
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
   n = chapterNow();
-  text(88, 8, chapterName[n]); text(88, 24, n == 5 ? (const char *)"Over the Sea" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
-  para(88, 44, 156, 12, n == 5 ? (const char *)"The Skylantern is built, and Chapter 5 is done. Face her and press A to go aboard. Chapter 6 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in." :
+  text(88, 8, chapterName[n]); text(88, 24, n == 6 ? (const char *)"To Be Continued" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
+  para(88, 44, 156, 12, n == 6 ? (const char *)"The fifth lamp is burning, and Chapter 6 is done. Chapter 7 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in. Somebody left prizes in the Closed Stacks." :
+    n == 5 && FLAGS[F_INVIG] ? (const char *)"The Invigilator has let you pass. The court is at the top of the stairs behind it. Sable will have to go in alone." :
     n == 4 && FLAGS[F_COIL] ? (const char *)"You have the heart coil. Bring it to Ottoline in Emberholt." : n == 4 && FLAGS[F_GOLEM] ? (const char *)"The furnace is cold. The heart coil is in the chest behind it." :
     n == 3 && FLAGS[F_UNDERTOW] ? (const char *)"The wheel turns again. Tamsin is waiting in the yard of the mill." :
     n == 1 && FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : !n && FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[n + n + 1]);
@@ -183,13 +184,14 @@ static u8 toward(u8 from, u16 pad, u8 goal) {
   return best;
 }
 static void mapPage(void) {
-  static u8 i, at, old, goal, x, y, here_; static const Place *p; static const MapPic *m; goal = 1 << chapterNow(); whole = W_MAP == WORLD && (W_X > 255 || W_Y > 255);
+  static u8 i, at, old, goal, x, y, here_; static const Place *p; static const MapPic *m; goal = 1 << chapterNow(); i = here[W_MAP]; whole = W_MAP == WORLD ? W_X > 255 || W_Y > 255 : i != NOTHING && places[i].x == 255;
+  if (FLAGS[F_SHIP]) for (i = 0; i < PLACES; ++i) if (places[i].goal & goal && places[i].x == 255) whole = 1;      /* the story goes on far away */
 again:
   at = NOTHING; m = &mapPics[whole]; here_ = 1;
   wipe(); eng(E_HIDE); load(&m->tiles, m->len, 0x2000, E_VRAM); load(&m->map, 2048, 0x3c00, E_VRAM); load(&m->pal, 32, 32, E_CGRAM);
   box(0, 0, 200, 200); fill(4, 4, 192, 192, 0); box(200, 0, 56, 200); box(0, 200, 256, 24);
   text(218, 12, "You"); text(218, 28, "Next"); text(218, 44, "Known"); text(218, 60, "Gloom"); CAMX = -4; CAMY = -3; if (FLAGS[F_SHIP]) { text(206, 164, "Press A"); text(206, 180, whole ? "West" : "World"); }
-  if (W_MAP == WORLD) { if (whole) { x = W_X * 3 / 8; y = 24 + W_Y * 3 / 8; } else if (W_X < 256 && W_Y < 256) { x = W_X * 3 / 4; y = W_Y * 3 / 4; } else { here_ = 0; x = y = 96; } } else { i = here[W_MAP]; x = px(&places[i]); y = py(&places[i]); if (i != NOTHING) at = i; }
+  if (W_MAP == WORLD) { if (whole) { x = W_X * 3 / 8; y = 24 + W_Y * 3 / 8; } else if (W_X < 256 && W_Y < 256) { x = W_X * 3 / 4; y = W_Y * 3 / 4; } else { here_ = 0; x = y = 96; } } else { i = here[W_MAP]; if (i != NOTHING) { x = px(&places[i]); y = py(&places[i]); } if (i == NOTHING || x == 255) { here_ = 0; x = y = 96; } else at = i; }
   if (at == NOTHING) { static u16 d, least; least = 65535u; for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; d = apart(px(p), x); d += apart(py(p), y); if (d < least) { least = d; at = i; } } }
   arg[0] = 1; eng(E_LAYER); old = NOTHING;
   for (;;) {
