@@ -23,7 +23,7 @@ static void wipe(void) { eng(E_CLEAR); paint(0, 0, 32, 28, 0); faces = hy = cloc
 static void note(const char *s) { static u8 i; box(20, 96, 216, 28); paint(2, 12, 28, 4, 0); text(128 - (width(s) >> 1), 106, s); eng(E_FLUSH); hy = 0; for (i = 0; i < 10; ++i) frame(); for (i = 0; i < 90 && !(pressed & (BTN_A | BTN_B)); ++i) frame(); }
 
 /* ---- lists ---- */
-#define MOST 48
+#define MOST 80                                        /* more than there are kinds of things */
 static const char *lab[MOST], *desc[MOST]; static u8 off[MOST]; static u16 val[MOST];     /* val: 0 shows nothing */
 static u8 descX, descY, descW, descH, hook, sides; static const char *before; static void hooked(u8 cur);
 enum { NOTHING = 255, SIDE = 254, START = 253 };
@@ -64,8 +64,8 @@ static void drawHero(u8 i) {
 static void drawParty(void) { static u8 i; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0); for (i = 0; i < 4; ++i) drawHero(i); faces = 15; faceX = 94; faceY = 24; faceStep = 56; }
 static void showClock(void) { static u32 s; static u16 m; s = TIME / 3600; m = (u16)s; fill(34, 204, 38, 10, 1); begin(); add(small(m / 60)); add(m % 60 < 10 ? ":0" : ":"); add(small(m % 60)); right(70, 204, buf); eng(E_FLUSH); }
 static void drawPurse(void) { box(0, 178, 76, 46); text(8, 184, "Gold"); paint(1, 23, 4, 1, DIM << 10); text(8, 204, "Time"); right(70, 192, number(GOLD)); clock_ = 1; showClock(); }
-static const char *const rootRows[] = {"Party", "Equip", "Items", "Magic", "Story", "Save", "Cheats"};
-static void drawRoot(void) { static u8 i; wipe(); drawParty(); box(0, 0, 76, 106); for (i = 0; i < 7; ++i) if (i == 5 && !(MAP_FLAGS & 1)) dark(18, 75, rootRows[i]); else text(18, 10 + i * 13, rootRows[i]); drawPurse(); }
+static const char *const rootRows[] = {"Party", "Equip", "Items", "Magic", "Story", "Map", "Save", "Cheats"};
+static void drawRoot(void) { static u8 i; wipe(); drawParty(); box(0, 0, 76, 119); for (i = 0; i < 8; ++i) if (i == 6 && !(MAP_FLAGS & 1)) dark(18, 88, rootRows[i]); else text(18, 10 + i * 13, rootRows[i]); drawPurse(); }
 
 /* ---- items ---- */
 static u8 held_[MOST]; static u8 heldN;
@@ -152,14 +152,48 @@ static void equipPage(void) {
 }
 
 /* ---- the story so far, saving, cheats ---- */
+static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4"};
+static u8 chapterNow(void) { return FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
 static void goalPage(void) {
   static u8 n;
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
-  n = FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0;
-  text(88, 8, n == 2 ? (const char *)"Chapter 3" : n ? (const char *)"Chapter 2" : (const char *)"Chapter 1"); text(88, 24, chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
-  para(88, 44, 156, 12, n == 2 ? (const char *)"The striders will carry you over any river, and Chapter 2 is done. The story goes on in Saltmere, in a later version of this cartridge. Until then the whole west is open to ride, hunt and grow strong in." :
-    n ? (FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : chapter[3]) : FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[1]);
+  n = chapterNow();
+  text(88, 8, chapterName[n]); text(88, 24, chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
+  para(88, 44, 156, 12, n == 3 ? (const char *)"Saltmere's own light burns again, and Chapter 3 is done. The story goes on in Millrace, in a later version of this cartridge. Until then the whole west is open to ride, hunt and grow strong in." :
+    n == 1 && FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : !n && FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[n + n + 1]);
   eng(E_FLUSH); hy = 0; do frame(); while (!(pressed & (BTN_A | BTN_B)));
+}
+/* The world map: every place the party knows, where the story goes next, and where the party is. */
+static void load(const Far *f, u16 len, u16 to, u8 what) { arg[0] = f->at; arg[1] = f->bank; arg[2] = len; arg[3] = to; eng(what); }
+static u8 shown(u8 i, u8 goal) { static const Place *p; p = &places[i]; return FLAGS[p->seen] || (p->been != NOTHING && FLAGS[p->been]) || p->goal & goal; }
+static u8 apart(u8 a, u8 b) { return a > b ? a - b : b - a; }
+/* The nearest place in the direction of the pad. */
+static u8 toward(u8 from, u16 pad, u8 goal) {
+  static u8 i, best, dx, dy; static u16 d, least; static const Place *a, *b; best = from; least = 65535u; a = &places[from];
+  for (i = 0; i < PLACES; ++i) {
+    b = &places[i]; if (i == from || !shown(i, goal)) continue; dx = apart(a->x, b->x); dy = apart(a->y, b->y);
+    if (pad & (BTN_LEFT | BTN_RIGHT)) { if (dy / 3 >= dx || (pad & BTN_LEFT ? b->x > a->x : b->x < a->x)) continue; d = dx + dy + dy; } else { if (dx / 3 >= dy || (pad & BTN_UP ? b->y > a->y : b->y < a->y)) continue; d = dy + dx + dx; }
+    if (d < least) { least = d; best = i; }
+  }
+  return best;
+}
+static void mapPage(void) {
+  static u8 i, at, old, goal, x, y; static const Place *p; goal = 1 << chapterNow(); at = NOTHING;
+  wipe(); eng(E_HIDE); load(&mapTiles, MAP_TILES, 0x2000, E_VRAM); load(&mapWords, 2048, 0x3c00, E_VRAM); load(&mapPal, 32, 32, E_CGRAM);
+  box(0, 0, 200, 200); fill(4, 4, 192, 192, 0); box(200, 0, 56, 200); box(0, 200, 256, 24);
+  text(218, 12, "You"); text(218, 28, "Next"); text(218, 44, "Known"); text(218, 60, "Gloom"); CAMX = -4; CAMY = -3;
+  if (W_MAP == WORLD) { x = (u16)W_X * 3 / 4; y = (u16)W_Y * 3 / 4; } else { i = here[W_MAP]; x = places[i].x; y = places[i].y; if (i != NOTHING) at = i; }
+  if (at == NOTHING) { static u16 d, least; least = 65535u; for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { d = apart(places[i].x, x); d += apart(places[i].y, y); if (d < least) { least = d; at = i; } } }
+  arg[0] = 1; eng(E_LAYER); old = NOTHING;
+  for (;;) {
+    if (old != at) { fill(8, 204, 240, 16, 1); if (at != NOTHING) { p = &places[at]; text(12, 207, p->name); right(244, 207, p->goal & goal ? "The story goes on here" : p->gloom ? "Strong enemies" : ""); } eng(E_FLUSH); if (old == NOTHING) eng(E_IN); old = at; }
+    eng(E_HIDE); if (at != NOTHING) hand(places[at].x - 15 + (FRAME >> 4 & 1), places[at].y);
+    if (FRAME & 16) sprite(x + 1, y + 1, UI(T_DOT_YOU), 0);
+    for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; sprite(p->x + 1, p->y + 1, p->goal & goal ? UI(T_DOT_NEXT) : p->gloom ? UI(T_DOT_GLOOM) : UI(T_DOT_KNOWN), 0); }
+    sprite(207, 12, UI(T_DOT_YOU), 0); sprite(207, 28, UI(T_DOT_NEXT), 0); sprite(207, 44, UI(T_DOT_KNOWN), 0); sprite(207, 60, UI(T_DOT_GLOOM), 0); tick();
+    if (pressed & (BTN_A | BTN_B | BTN_START | BTN_SELECT)) break; if (pressed & 0x0f00 && at != NOTHING) { at = toward(at, pressed, goal); if (at != old) SFX(SND_cursor); }
+  }
+  SFX(SND_cancel); eng(E_OUT); eng(E_HIDE); arg[0] = 0; eng(E_LAYER); CAMX = CAMY = 0;
 }
 static void cheatsPage(void) {
   static u8 c, i, d; c = 0; faces = 0; box(76, 0, 180, 68); box(76, 68, 180, 156); paint(10, 0, 22, 28, 0); text(88, 8, "Cheats"); paint(10, 1, 20, 1, GOLDEN << 10);
@@ -175,11 +209,12 @@ static void cheatsPage(void) {
 static void menu(void) {
   static u8 r, i; r = 0; drawRoot(); eng(E_FLUSH); eng(E_IN);
   for (;;) {
-    for (i = 0; i < 7; ++i) lab[i] = rootRows[i]; clearList(7); off[5] = !(MAP_FLAGS & 1); i = pick(7, 4, 10, 68, 7, 13, r);
+    for (i = 0; i < 8; ++i) lab[i] = rootRows[i]; clearList(8); off[6] = !(MAP_FLAGS & 1); i = pick(8, 4, 10, 68, 8, 13, r);
     if (i == NOTHING) return; r = i;
     switch (r) {
       case 0: heroPage(); break; case 1: equipPage(); break; case 2: itemsPage(); break; case 3: magicPage(); break; case 4: goalPage(); break;
-      case 5: eng(E_SAVE); note("Game saved."); break; case 6: cheatsPage(); break;
+      case 5: eng(E_OUT); mapPage(); drawRoot(); eng(E_FLUSH); eng(E_IN); continue;
+      case 6: eng(E_SAVE); note("Game saved."); break; case 7: cheatsPage(); break;
     }
     drawRoot();
   }
@@ -240,5 +275,5 @@ static void newParty(void) {
 }
 void main(void) {
   static u8 what, k; what = (u8)arg[0]; k = (u8)arg[1]; lastpad = PAD;
-  if (!what) { newParty(); return; } if (what == 1) menu(); else { shop = &shops[k]; shopping(); } eng(E_OUT);
+  if (!what) { newParty(); return; } if (what == 1) menu(); else if (what == 3) mapPage(); else { shop = &shops[k]; shopping(); } eng(E_OUT);
 }

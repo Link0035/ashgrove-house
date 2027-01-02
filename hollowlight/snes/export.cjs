@@ -12,9 +12,9 @@ server.listen(0, async () => {
   const browser = await chromium.launch(), page = await browser.newPage(), base = `http://localhost:${server.address().port}/`;
   page.on('pageerror', e => { console.error(e); process.exitCode = 1; });
   await page.route(/fonts\./, r => r.abort()); await page.goto(base); await page.waitForFunction(() => window.hollowlight);
-  const out = await page.evaluate(async ({ maps: ids, world: area, keys: names }) => {
+  const out = await page.evaluate(async ({ maps: ids, world: area, keys: names, later }) => {
     const keys = s => names.reduce((t, [a, b]) => t.replaceAll(a, b), s);
-    const [{ db, tileAt, isSolid }, T, S, U, story, party, M, V] = await Promise.all(['data', 'tiles', 'sprites', 'ui', 'story', 'party', 'monsters', 'vehicles'].map(f => import(`/js/${f}.js`)));
+    const [{ db, tileAt, isSolid }, T, S, U, story, party, M, V, F] = await Promise.all(['data', 'tiles', 'sprites', 'ui', 'story', 'party', 'monsters', 'vehicles', 'flight'].map(f => import(`/js/${f}.js`)));
     party.newGame(); const check = party.check, game = hollowlight.party.game; game.flags = {};
     const canvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return [cv, cv.getContext('2d', { willReadFrequently: true })]; };
     /** Where a prop is drawn, and its picture as it looks right now. */
@@ -47,7 +47,9 @@ server.listen(0, async () => {
     const maps = ids.map(id => {
       const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k); for (const t of m.triggers) if (t.kind !== 'battle') for (const k of Object.keys(t.if || {})) flags.add(k);
       const names = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) names.push(tileAt(m, x, y).name);
-      const base = look(m), variants = [...flags].map(f => { game.flags[f] = true; const v = { flag: f, ...look(m) }; delete game.flags[f]; return v; });
+      const base = look(m), team = new Map([...flags].filter(f => !later.includes(f)).map(f => [f, [f]]));
+      for (const c of [...m.props.flatMap(p => [p.if, ...(p.state || []).map(s => s.if)]), ...m.triggers.map(t => t.kind !== 'battle' && t.if)]) { const k = Object.keys(c || {}).filter(f => team.has(f)); for (const f of k) { const all = [...new Set([...team.get(k[0]), ...team.get(f)])]; for (const g of all) team.set(g, all); } }
+      const variants = [...new Set(team.values())].flatMap(t => Array.from({ length: (1 << t.length) - 1 }, (_, n) => { const on = Object.fromEntries(t.map((f, i) => [f, !!(n + 1 >> i & 1)])); Object.assign(game.flags, on); const v = { if: on, ...look(m) }; for (const f of t) delete game.flags[f]; return v; }));
       return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
@@ -90,7 +92,7 @@ server.listen(0, async () => {
     const heroes = db.game.party.map(p => { const [cv, c] = canvas(64 * 6, 48), id = db.characters[p].sprite; ['ready', 'atk', 'kneel', 'ko'].forEach((n, i) => S.drawStance(c, id, n, i * 64 + 32, 42)); ['dn0', 'dn1'].forEach((f, i) => S.drawFrame(c, id, f, (i + 4) * 64 + 24, 18)); const [fv, f] = canvas(16, 16); S.drawFace(f, id, 0, 1); return { cells: cv.toDataURL(), face: fv.toDataURL() }; });
     const groups = [...maps, world].flatMap(m => [...m.encounters.flatMap(z => z.groups), ...m.triggers.filter(t => t.battle).map(t => t.battle.enemies)]), foes = {};
     for (const id of new Set(groups.flat())) { const d = db.enemies[id], cv = M.monsterCanvas(d); foes[id] = { art: cv.toDataURL(), w: cv.width, h: cv.height, icon: M.monsterIcon(d).toDataURL() }; }
-    const scenes = Object.fromEntries([...new Set(['field', 'forest', 'cave', 'gloom', ...world.encounters.map(z => z.backdrop || 'gloom')])].map(n => [n, T.backdrop(n).toDataURL()]));
+    const scenes = Object.fromEntries([...new Set(['field', 'forest', 'cave', 'gloom', ...world.encounters.map(z => z.backdrop || 'gloom'), ...maps.flatMap(m => [...m.encounters.map(z => z.backdrop), ...m.triggers.filter(t => t.battle).map(t => t.battle.backdrop)])])].map(n => [n, T.backdrop(n).toDataURL()]));
     const [uv, u] = canvas(128, 128); U.hand(u, 0, 0); ['#f8f8f8', '#58d068', '#58a0f8', '#c890f0'].forEach((c, j) => { for (let i = 0; i < 10; i++) U.text(u, i, i * 8 + 1, 16 + j * 16, c); });
     const words = { weak: ['Weak!', '#f8d860'], resist: ['Resist', '#f8f8f8'], miss: ['No effect', '#f8f8f8'], poison: ['Poison', '#c890f0'], cured: ['Cured', '#58d068'], guard: ['Guarded', '#58a0f8'], pushed: ['Pushed', '#f8d860'], haste: ['Hurried', '#f8d860'] };
     const drawn = Object.entries(words).map(([k, [s, c]]) => { const [cv, x] = canvas(64, 16); U.text(x, s, 0, 0, c); return [k, cv.toDataURL(), Math.ceil((U.textWidth(s) + 1) / 8)]; });
@@ -100,8 +102,14 @@ server.listen(0, async () => {
     db.game.party.forEach((p, i) => S.drawFrame(t, db.characters[p].sprite, 'dn0', 80 + i * 27, 118));
     // font: width and eight rows per character
     const font = []; for (let ch = 32; ch < 127; ch++) { const s = String.fromCharCode(ch), fw = U.textWidth(s) - 1, [, f] = canvas(8, 10); U.text(f, s, 0, 0, '#ffffff'); const px = f.getImageData(0, 0, 8, 8).data, rows = []; for (let y = 0; y < 8; y++) { let b = 0; for (let x = 0; x < 8; x++) if (px[(y * 8 + x) * 4] === 255) b |= 128 >> x; rows.push(b); } font.push([fw, ...rows]); }
-    const chapters = story.chapters().slice(0, 3).map(c => ({ title: c.title, goal: story.withDirections(c.goal) }));
-    return { maps, world, chapters, dialogues, sprites, birds: bv.toDataURL(), battle: { heroes, foes, scenes, ui: uv.toDataURL(), words: drawn }, party: db.game.party.map(p => db.characters[p].sprite), title: tv.toDataURL(), font, start: db.game.start, gold: db.game.gold, items: db.game.items,
+    const chapters = story.chapters().slice(0, 4).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
+    // the map page: the same piece of the world at three quarters of a pixel a square. Rivers and roads are thin, so they win over what lies next to them
+    const pic = F.worldPicture(wm), pc = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height).data, px = pic.width / wm.w, N = 192, [mv, mc] = canvas(N, N), thin = ['bridge', 'river', 'path'];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const at = []; for (const j of new Set([Math.floor(y * H / N), Math.ceil((y + 1) * H / N) - 1])) for (const i of new Set([Math.floor(x * W / N), Math.ceil((x + 1) * W / N) - 1])) at.push([i + X0, j + Y0]);
+      const [i, j] = thin.map(n => at.find(([i, j]) => tileAt(wm, i, j).name === n)).find(Boolean) || at[0], o = (Math.floor(j * px) * pic.width + Math.floor(i * px)) * 4; mc.fillStyle = `rgb(${pc[o]},${pc[o + 1]},${pc[o + 2]})`; mc.fillRect(x, y, 1, 1);
+    }
+    return { maps, world, mapPicture: mv.toDataURL(), glooms: wm.glooms.filter(z => inside(...z.at)).map(({ id, name, at }) => ({ id, name, at })), chapters, dialogues, sprites, birds: bv.toDataURL(), battle: { heroes, foes, scenes, ui: uv.toDataURL(), words: drawn }, party: db.game.party.map(p => db.characters[p].sprite), title: tv.toDataURL(), font, start: db.game.start, gold: db.game.gold, items: db.game.items,
       itemNames: Object.fromEntries([...Object.entries(db.items), ...Object.entries(db.equipment)].map(([i, v]) => [i, v.name])) };
   }, SHIP);
   fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'build/export.json'), JSON.stringify(out));

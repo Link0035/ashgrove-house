@@ -38,11 +38,18 @@ H.append('const HeroDef heroes[] = {\n' + ',\n'.join(f'{{{cs(CH[p]["name"])}, ON
 H.append('const unsigned expFor[] = {0, ' + ', '.join(f'{round(18 * l ** 1.7)}u' for l in range(1, 100)) + '};')
 H[things_at] = f'#define THINGS {len(items)}\nconst Thing things[] = {{\n' + ',\n'.join(thing(n) for n in items) + '};'
 
+# the map page
+spot = lambda at: f'{(at[0] - X["world"]["at"][0]) * 3 // 4}, {(at[1] - X["world"]["at"][1]) * 3 // 4}'; been = SHIP['been']
+H.append('#ifdef MENU\nconst Place places[] = {' + ', '.join([f'{{{cs(s["name"])}, {spot(s["at"])}, {flag("seen_" + s["id"])}, {flag(been[s["id"]]) if s["id"] in been else 255}, {sum(1 << k for k, c in enumerate(X["chapters"]) if s["id"] in c["places"])}, 0}}' for s in SPOTS] + [f'{{{cs(g["name"])}, {spot(g["at"])}, {flag("seen_" + g["id"])}, 255, 0, 1}}' for g in X['glooms'] if 'seen_' + g['id'] in flags]) + f'}};\n#define PLACES (sizeof places / sizeof *places)\n#define WORLD {ids["world"]}\nconst unsigned char here[] = {{255, ' + ', '.join(str(SPOTS.index(inside[n])) if n in inside else '255' for n in by_id) + '};')
+pic = reduce([to15(image(X['mapPicture'])[..., :3])], 15)[0]; u_, inv, n_ = np.unique(pic.reshape(24, 8, 24, 8).swapaxes(1, 2).reshape(-1, 64), axis=0, return_inverse=True, return_counts=True)
+pic = u_[thin(u_, n_, 380)[inv.reshape(-1)]].reshape(24, 24, 8, 8).swapaxes(1, 2).reshape(192, 192); PALS = 1; t_, cg, mp = backgrounds('map page', [pic]); PALS = 7; assert len(t_) <= 384 * 32, 'the map page has too many pieces'
+H.append(f'const Far mapTiles = {far(put(t_))}, mapPal = {far(put(cg[:32]))}, mapWords = {far(put(screen(mp[0] + 0x400)[:1024].tobytes()))};\n#define MAP_TILES {len(t_)}u\n#endif')
+
 # shops and the story so far
 H.append('#ifdef MENU')
 for k, n in enumerate(shops): s = SH[n]; rows = [(g, 255) for g in s['stock']] + [(g, flag(next(iter(l['if'])))) for l in s.get('later', []) if possible(l['if']) for g in l['stock']]; H.append(f'const unsigned char stock{k}[] = {{' + ', '.join(f'{spells.index(g) if s["kind"] == "magic" else items[g]}, {f}' for g, f in rows) + ', 255};')
 H.append('const Shop shops[] = {' + ', '.join(f'{{{cs(SH[n]["name"])}, {int(SH[n]["kind"] == "magic")}, stock{k}}}' for k, n in enumerate(shops)) + '};')
-H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
+H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
 
 # ---- art ----
 def bytes_of(cols): return b''.join(int(v).to_bytes(2, 'little') for v in [0] + cols + [0] * (15 - len(cols)))
@@ -92,6 +99,8 @@ def sit(name, p):
     x, y = free; sheet[y * 8:y * 8 + 8, x * 8:x * 8 + p.shape[1]] = p[:8]; place[name] = y * 16 + x + 384; free[0] += w
 ui = image(F['ui']); sit('hand', ui[0:8, 0:16])
 for j, n in enumerate(('white', 'green', 'blue', 'purple')): sit('digits_' + n, np.concatenate([ui[16 + j * 16:24 + j * 16, i * 8:i * 8 + 8] for i in range(8)], 1)); sit('digits2_' + n, np.concatenate([ui[16 + j * 16:24 + j * 16, i * 8:i * 8 + 8] for i in (8, 9)], 1))
+def dot(c): d = np.zeros((8, 8, 4), int); d[0:7, 0:7] = (24, 24, 40, 255); d[1:6, 1:6] = [int(c[j:j + 2], 16) for j in (1, 3, 5)] + [255]; return d
+for n, c in (('known', '#f8f8f8'), ('next', '#f8d860'), ('you', '#58a0f8'), ('gloom', '#c890f0')): sit('dot_' + n, dot(c))
 for n, u, w in F['words']: sit('w_' + n, image(u)[:8, :w * 8])
 (small,), cols = art([sheet], 'small things', 11); uipal = [0] + cols + [0] * (15 - len(cols))
 SPARKS = ['...1.......1......121....11211111121.....121......1.......1.....', '................................111....121.....111..............', '...3.......32.....332....3322...32113..321113..21112....211.....', '........................3.......32.....312.....211......1.......',

@@ -4,11 +4,13 @@
 
 **Phase 2: all of Chapter 1, from the title to the relit lamp.** Wickhollow with its shops, inn and back room; the overworld around it, on foot; Cinder Cave on four floors with its braziers, levers and carts; turn-based fights with 37 kinds of enemy and both bosses; party, equipment, items, magic, story, save and cheats in the menu. **Phase 3** adds music and sound effects: the same tunes and effects as the web game, on the sound processor with its echo.
 
-**Phase 4, this version: Chapter 2 and the ridable birds.** Fernreach with its four shops, Fern Hollow with the bells and the singing wood, the Chorister and the moths. Afterwards the striders carry the party over rivers, twice as fast as on foot and without a single fight, and the whole western continent is open (256x256 squares). Towns and caves of later chapters are on the map, but nobody answers there yet.
+**Phase 4: Chapter 2 and the ridable birds.** Fernreach with its four shops, Fern Hollow with the bells and the singing wood, the Chorister and the moths. Afterwards the striders carry the party over rivers, twice as fast as on foot and without a single fight, and the whole western continent is open (256x256 squares). Towns and caves of later chapters are on the map, but nobody answers there yet.
 
-Not in yet: the overworld map page, side stories and errands, and everything from Chapter 3 on.
+**Phase 5, this version: Chapter 3 and the map.** Saltmere with its inn and three shops, and the drowned lighthouse: the stair that turns a quarter at a time on three floors at once, the Old Keeper, the Lantern Angler, and the Tide Rose below the tide for those who go back down. The map page (menu, or **Select** while walking) shows the whole west, the places the party knows, where the story goes next, and where the party is.
 
-Controls: D-pad walks, **B** runs and cancels, **A** talks and confirms, and on open ground calls the striders or sends them away, **Start** or **X** opens the menu. Saving: at blue lamps, and from the menu in towns and on the overworld. Saves from phases 2 and 3 go on working; those from phase 1 do not.
+Not in yet: side stories and errands, and everything from Chapter 4 on.
+
+Controls: D-pad walks, **B** runs and cancels, **A** talks and confirms, and on open ground calls the striders or sends them away, **Start** or **X** opens the menu, **Select** the map. Saving: at blue lamps, and from the menu in towns and on the overworld. Saves from phases 2 to 4 go on working; those from phase 1 do not.
 
 ## How it is made
 
@@ -23,7 +25,7 @@ Controls: D-pad walks, **B** runs and cancels, **A** talks and confirms, and on 
 | `sound.cjs`, `sound.py` | Take songs and effects out of the web game's `js/audio.js` and make note lists and instruments for the sound processor |
 | `sound.spc`, `spc.py` | The sound driver in SPC700 assembly, and a small assembler for it |
 | `tests/sound.py` | Records every tune and effect and compares them with the web game's notes |
-| `tests/play.py`, `tests/drive.py` | Play both chapters in a real emulator core and check what happens |
+| `tests/play.py`, `tests/drive.py` | Play the three chapters in a real emulator core and check what happens |
 
 Build: `node export.cjs && python3 build.py` (needs Playwright, Python with numpy and Pillow, and cc65).
-Test: `python3 tests/play.py snes9x`, then the parts `town`, `mine`, `queen`, `fern`, `hollow`, `ride`, `moves` and `plain`, side by side if you like; then `python3 tests/sound.py snes9x`; the same with `bsnes` (needs `libretro-snes9x` and `libretro-bsnes-mercury-accuracy`).
+Test: `python3 tests/play.py snes9x`, then the parts `town`, `mine`, `queen`, `fern`, `hollow`, `ride`, `salt`, `tower`, `map`, `moves` and `plain`, side by side if you like; then `python3 tests/sound.py snes9x`; the same with `bsnes` (needs `libretro-snes9x` and `libretro-bsnes-mercury-accuracy`).

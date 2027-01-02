@@ -33,6 +33,7 @@ BTN_A = $0080
 BTN_B = $8000
 BTN_X = $0040
 BTN_START = $1000
+BTN_SELECT = $2000
 BTN_UP = $0800
 BTN_DOWN = $0400
 BTN_LEFT = $0200
@@ -379,13 +380,19 @@ main:
   jsr interact
   jsr settle
   bra main
-: bit #BTN_START|BTN_X
+: bit #BTN_START|BTN_X|BTN_SELECT
   beq main
+  pha
   SOUND SND_confirm
   jsr stand_still
   jsr fade_out
-  lda #1
-  jsr run_menu
+  pla
+  bit #BTN_SELECT                         ; straight to the map
+  beq :+
+  lda #3
+  bra :++
+: lda #1
+:   jsr run_menu
   jsr fade_in
   bra main
 
@@ -462,7 +469,7 @@ eng_call:
   rtl
   .a16
   .i16
-engtab: .addr wait_frame, e_fill, e_text, e_attr, flush, e_sprite, hide_sprites, e_cell, e_vram, e_cgram, e_place, fade_up, fade_out, random, save_state, e_picture, e_colours, e_clear, e_actor, e_gold, e_copy
+engtab: .addr wait_frame, e_fill, e_text, e_attr, flush, e_sprite, hide_sprites, e_cell, e_vram, e_cgram, e_place, fade_up, fade_out, random, save_state, e_picture, e_colours, e_clear, e_actor, e_gold, e_copy, e_layer
 
 ; ---- three ways to use the screen ---- A = 0 walking, 1 menu, 2 fight. The screen must be dark
 set_video:
@@ -650,6 +657,17 @@ e_copy:                                   ; source, bank, length, target in low 
   sta ddst
   stz t0
   jmp dma_wram
+e_layer:                                  ; 1: a picture under the text of the menu, its words at $3c00 and its tiles at $2000. 0: none
+  A8
+  lda #$3c
+  sta $2107
+  lda #$02
+  sta $210b
+  lda arg
+  ora #$14
+  sta $212c
+  A16
+  rts
 e_cgram:                                  ; source, bank, length, first colour; screen dark
   lda arg
   sta dsrc
@@ -2132,14 +2150,14 @@ apply_patches:
   tax
 @next: lda f:$010000,x
   beq @end
-  phx
+  phx                                     ; the place in the list
+  pha                                     ; the patch itself
   tax
-  lda f:$010000,x
-  and #$ff
-  tay
-  lda FLAGS,y
-  and #$ff
-  beq @no
+  lda f:$010000,x                         ; under which conditions
+  jsr check_cond
+  plx
+  bcc @no
+  inx
   inx
   jsr patch                               ; of the picture
   lda f:$010000,x
@@ -2308,7 +2326,18 @@ enter_where:
   cmp #WORLD                              ; striders wait outside
   beq :+
   stz RIDE
-:   jsr load_map
+: tax                                     ; remembered for the map page
+  lda f:mapseen,x
+  and #$ff
+  cmp #$ff
+  beq :+
+  tax
+  A8
+  lda #1
+  sta FLAGS,x
+  A16
+: lda W_MAP
+    jsr load_map
   ldy #0
 @l: lda #1
   sta A_ON,y

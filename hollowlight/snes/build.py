@@ -96,15 +96,15 @@ def cluster(layers, tiles, bins):
 @kept
 def backgrounds(name, layers):
     """layers: 15-bit colour arrays with -1 for see-through. Returns tile data, palettes and one word array per layer."""
-    n = 105
+    n = 105 if PALS > 1 else 15
     while True:
         small = reduce(layers, n)
         cut = lambda l: [(y, x, l[y:y + 8, x:x + 8]) for y in range(0, l.shape[0], 8) for x in range(0, l.shape[1], 8)]
         tiles = [cut(l) for l in small]; bins = pack([frozenset(int(v) for v in np.unique(t) if v >= 0) for ts in tiles for _, _, t in ts])
         if bins is not None: break
         n -= 4
-        if n < 16: sys.exit(f'{name}: too many colours')
-    if n < 90: small, bins = cluster(layers, tiles, bins); tiles = [cut(l) for l in small]
+        if n < 8: sys.exit(f'{name}: too many colours')
+    if n < 90 and PALS > 1: small, bins = cluster(layers, tiles, bins); tiles = [cut(l) for l in small]
     pals = [sorted(b) for b in bins] + [[]] * (PALS - len(bins)); data, known, maps = [bytes(32)], {bytes(64): 0}, []
     for ts, l in zip(tiles, small):
         words = np.zeros((l.shape[0] // 8, l.shape[1] // 8), int)
@@ -116,7 +116,7 @@ def backgrounds(name, layers):
                 if q.tobytes() in known: words[y // 8, x // 8] = known[q.tobytes()] | flip | (p + 1) << 10; break
             else: known[idx.tobytes()] = len(data); words[y // 8, x // 8] = len(data) | (p + 1) << 10; data.append(planar(idx))
         maps.append(words)
-    print(f'  {name}: {len(data)} tiles, {sum(map(len, pals))} colours' + (' (regrouped)' if n < 90 else ''))
+    print(f'  {name}: {len(data)} tiles, {sum(map(len, pals))} colours' + (' (regrouped)' if n < 90 and PALS > 1 else ''))
     if len(data) > MAX_TILES: sys.exit(f'{name}: {len(data)} tiles, only {MAX_TILES} fit')
     cg = b''.join(int(v).to_bytes(2, 'little') for p in pals for v in [0] + p + [0] * (15 - len(p))); return b''.join(data), cg, maps
 def slot(x, y): return ((y >> 5) * 2 + (x >> 5)) * 1024 + (y & 31) * 32 + (x & 31)
@@ -242,15 +242,15 @@ def header(i, m):
     for j, n in enumerate(m['names']):
         if j % w < cut and not cells[j // w * 32 + j % w] & 0x80: zones[j // w * 32 + j % w] = next((k + 1 for k, z in enumerate(m['encounters']) if n in z['tiles']), 0)
     for k, v in enumerate(m['variants']):
-        if v['flag'] in NOT_YET: continue
+        if not possible(v['if']): continue
         new = top(k + 1); diff = np.nonzero(new != bg1)[0]; c2 = cells_of(v); cd = np.nonzero(c2 != cells)[0]
-        patches.append((f'patch_{i}_{k}', flag(v['flag']), [(int(d) * 2, int(new[d])) for d in diff], [(int(d), int(c2[d])) for d in cd]))
+        patches.append((f'patch_{i}_{k}', cond(v['if']), [(int(d) * 2, int(new[d])) for d in diff], [(int(d), int(c2[d])) for d in cd]))
     alt = cg
     if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
     npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert len(npcs) <= 4, m['id']
     gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(bg1.tobytes())}, {put(screen(maps[0]).tobytes())}, {put(cg)}, {put(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"]}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}')
     gen.append(f'ev{i}:\n' + '\n'.join(events)); gen.append(f'pt{i}: ' + ''.join(f'\n.word {p[0]}' for p in patches) + '\n.word 0')
-    for l, f, ws, cs in patches: gen.append(f'{l}: .byte {f}\n.word {len(ws)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in ws) + f'\n.word {len(cs)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in cs))
+    for l, f, ws, cs in patches: gen.append(f'{l}: .word {f}\n.word {len(ws)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in ws) + f'\n.word {len(cs)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in cs))
     gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"])}' for n in npcs))
     zs = [zone(z) for z in m['encounters']]; gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
 
@@ -292,6 +292,15 @@ title = image(X['title'])[..., :3]
 tiles, cg, maps = backgrounds('title', [to15(title)])
 gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(screen(maps[0]).tobytes())}, {put(bytes(8192))}, {put(cg)}, {put(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\nnp0: .byte 0\npt0: .word 0')
 for m in X['maps']: header(ids[m['id']], m)
+# ---- places on the map page ---- found by their doors in the world; the map numbers say where the party is while it is inside
+SPOTS = [dict(id=p['id'], name=p['name'], at=p['at'], maps=[]) for p in X['world']['places'] if any(t['at'] == p['at'] and t['to']['map'] in ids for t in X['world']['triggers']) or p['id'] in X['chapters'][-1]['places']]; inside = {}
+for s in SPOTS:
+    todo = [t['to']['map'] for t in X['world']['triggers'] if t['at'] == s['at'] and t['to']['map'] in ids]
+    while todo:
+        n = todo.pop()
+        if n == 'world' or n in inside: continue
+        inside[n] = s; m = next(m for m in X['maps'] if m['id'] == n); todo += [t['to']['map'] for t in m['triggers'] if 'to' in t and t['to']['map'] in ids]
+by_id = sorted(ids, key=ids.get); gen.append('mapseen: .byte 255, ' + ', '.join(str(flag('seen_' + inside[n]['id'])) if n in inside else '255' for n in by_id))
 world(ids['world'], X['world'])
 custom('scr_ride_no', [f'.byte 15, {sound_no["deny"]}'] + say([['The striders will not stop here.']]) + ['.byte 0'])
 custom('scr_call_no', [f'.byte 15, {sound_no["deny"]}'] + say([['You whistle. Nothing comes. The', 'striders know better.']]) + ['.byte 0'])

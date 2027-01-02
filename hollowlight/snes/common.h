@@ -5,6 +5,7 @@ typedef struct { u8 type, a, b, c; } Effect;                   /* see effect() i
 typedef struct { const char *name, *desc, *tell; u8 target, fx, delay, mp, school, n; Effect fxs[2]; } Act;
 typedef struct { const char *name, *desc; u8 kind, who; u16 price; u8 use; s8 stat[7]; u8 element, resist, pure; } Thing;
 typedef struct { const char *name, *job; u16 base[7], growth[7]; u8 gear[3], spell[12]; const char *cmd, *cmdDesc, *story; } HeroDef;
+typedef struct { const char *name; u8 x, y, seen, been, goal, gloom; } Place;     /* on the map page; goal: one bit for each chapter */
 typedef struct { const char *name; u8 magic; const u8 *stock; } Shop;
 typedef struct { Far pose[6]; u16 mask[6]; Far face, pal; } HeroArt;
 typedef struct { u16 len; Far tiles, pal, map; } Scene;
@@ -38,11 +39,14 @@ void __fastcall__ sound(u8 n);
 #define CAMX (*(s16 *)0x0e)
 #define CAMY (*(s16 *)0x10)
 #define W_MAP (*(u8 *)0x782)
+#define W_X (*(u8 *)0x784)
+#define W_Y (*(u8 *)0x786)
 #define MAP_FLAGS (BT[13])
 #define BTN_A 0x0080
 #define BTN_B 0x8000
 #define BTN_X 0x0040
 #define BTN_START 0x1000
+#define BTN_SELECT 0x2000
 #define BTN_UP 0x0800
 #define BTN_DOWN 0x0400
 #define BTN_LEFT 0x0200
@@ -50,6 +54,6 @@ void __fastcall__ sound(u8 n);
 /* ---- the engine's services ---- */
 #define arg ((u16 *)0xc0)
 void __fastcall__ eng(u8 n);
-enum { E_WAIT, E_FILL, E_TEXT, E_ATTR, E_FLUSH, E_SPRITE, E_HIDE, E_CELL, E_VRAM, E_CGRAM, E_PLACE, E_IN, E_OUT, E_RANDOM, E_SAVE, E_PICTURE, E_COLOURS, E_CLEAR, E_ACTOR, E_GOLD, E_COPY };
+enum { E_WAIT, E_FILL, E_TEXT, E_ATTR, E_FLUSH, E_SPRITE, E_HIDE, E_CELL, E_VRAM, E_CGRAM, E_PLACE, E_IN, E_OUT, E_RANDOM, E_SAVE, E_PICTURE, E_COLOURS, E_CLEAR, E_ACTOR, E_GOLD, E_COPY, E_LAYER };
 enum { WHITE, GOLDEN, DIM, RED, GREEN, BLUE };                  /* colours of letters */
 #define FRONT 0x2000

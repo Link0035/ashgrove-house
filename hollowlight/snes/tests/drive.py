@@ -86,15 +86,16 @@ class Play(Emu):
     def b(self, n, i=0): return self.byte(self.c('battle', n) + i)
     def fight(self, think=None):
         """Attack, heal whoever is low, until the map is back. think(self, unit) may choose something else first."""
-        self.fights += 1; turns = 0
-        for _ in range(2500):
+        self.fights += 1; turns = quiet = 0             # a long fight is fine, one in which nobody gets a turn any more is not
+        while quiet < 1500 and turns < 400:
             if self.mode != 'fight': break
+            quiet += 1
             if self.word(8) == 15 and self.b('hy') and not self.b('hands'):
-                u = self.b('active'); turns += 1
+                u = self.b('active'); turns += 1; quiet = 0
                 if not (think and think(self, u)): self.move(u)
             elif self.b('hands'): self.press('a', 2, 6)
             else: self.press('a', 2, 2) if self.b('ending') or self.b('foes_') and not self.b('facesOn') else self.run(2)
-        else: self.image().save(f'{SNES}/build/stuck.png'); raise AssertionError('the fight never ended: ' + str({n: self.b(n) for n in ('hy', 'hands', 'active', 'ending', 'foes_', 'facesOn', 'fxOn')}))
+        else: self.image().save(f'{SNES}/build/stuck.png'); raise AssertionError(f'the fight never ended, {turns} turns, {quiet} steps since the last: ' + str({n: self.b(n) for n in ('hy', 'hands', 'active', 'ending', 'foes_', 'facesOn', 'fxOn')}))
         for _ in range(300):
             if self.word(8) == 15 and self.mode == 'map': break
             self.run()
