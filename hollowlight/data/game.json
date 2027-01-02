@@ -215,7 +215,21 @@
     "ec_way",
     "ec_camp",
     "ec_rows",
-    "ec_fire"
+    "ec_fire",
+    "sg_mouth",
+    "sg_room",
+    "sg_toybox",
+    "sg_bed",
+    "sg_breath",
+    "sg_gullet",
+    "sg_blocks",
+    "sg_floor",
+    "sg_hall",
+    "soft_inn",
+    "soft_gear",
+    "soft_item",
+    "soft_magic",
+    "softly"
   ],
   "dialogues": [
     "osric",
@@ -245,7 +259,8 @@
     "favours",
     "rounds",
     "shows",
-    "wells"
+    "wells",
+    "hush"
   ],
   "data": [
     "tiles",

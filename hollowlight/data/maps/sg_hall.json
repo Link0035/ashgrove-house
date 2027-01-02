@@ -1,0 +1,194 @@
+{
+  "id": "sg_hall",
+  "name": "The Landing, at Night",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "under_down": true
+      },
+      "ambient": "#d0c0e0"
+    },
+    {
+      "ambient": "#8078b0"
+    }
+  ],
+  "lantern": 72,
+  "grow": true,
+  "breath": {
+    "in": "left",
+    "every": 4,
+    "pull": 3,
+    "start": [4, 21],
+    "dialogue": "hush#sg_gulp"
+  },
+  "spots": [
+    {
+      "at": [6, 20],
+      "size": [1, 1],
+      "dialogue": "hush#sg_nl"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [10, 1]
+    },
+    {
+      "type": "stairsdown",
+      "at": [4, 22]
+    },
+    {
+      "type": "toygate",
+      "at": [4, 9],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_hall_a": false
+      }
+    },
+    {
+      "type": "toygate",
+      "at": [16, 9],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_hall_b": false
+      }
+    },
+    {
+      "type": "toygate",
+      "at": [3, 14],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_hall_a": false
+      }
+    },
+    {
+      "type": "drops",
+      "at": [3, 18]
+    },
+    {
+      "type": "cake",
+      "at": [17, 17]
+    },
+    {
+      "type": "drops",
+      "at": [5, 15]
+    },
+    {
+      "type": "weighplate",
+      "at": [18, 12],
+      "flag": "sg_hall_a"
+    },
+    {
+      "type": "weighplate",
+      "at": [17, 7],
+      "flag": "sg_hall_b"
+    },
+    {
+      "type": "savelamp",
+      "at": [2, 20],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [18, 18],
+      "item": "star_tonic",
+      "count": 2,
+      "flag": "chest_sg13"
+    },
+    {
+      "type": "chest",
+      "at": [2, 5],
+      "item": "nightcap",
+      "count": 1,
+      "flag": "chest_sg14"
+    },
+    {
+      "type": "chest",
+      "at": [18, 8],
+      "item": "small_slipper",
+      "count": 1,
+      "flag": "chest_sg15"
+    },
+    {
+      "type": "childdraw",
+      "at": [6, 20]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [4, 22],
+      "to": {
+        "map": "sg_floor",
+        "at": [10, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [10, 1],
+      "to": {
+        "map": "sg_bed",
+        "at": [11, 12],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "playrug"
+      ],
+      "rate": 0.035,
+      "backdrop": "nursery",
+      "groups": [
+        [
+          "faceless_doll",
+          "faceless_doll"
+        ],
+        [
+          "midnight_sheet",
+          "midnight_sheet"
+        ],
+        [
+          "unpicked_ted",
+          "midnight_sheet"
+        ],
+        [
+          "faceless_doll",
+          "unpicked_ted"
+        ],
+        [
+          "midnight_sheet"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "444444444444444444444",
+    "444444444434444444444",
+    "444444443333344444444",
+    "444444443333344444444",
+    "444444444434444444444",
+    "443333343333343333344",
+    "443333343333363323344",
+    "443333363333343333344",
+    "443333343333343333344",
+    "444434444454444434444",
+    "443333343333343333244",
+    "443333343333263332344",
+    "443333353333343333344",
+    "443333343333343333344",
+    "444344444464444446444",
+    "443333343333343333344",
+    "443333343333363333344",
+    "443333363333343333344",
+    "443333343333343333344",
+    "444434444444444444444",
+    "443333344444444444444",
+    "443333344444444444444",
+    "444434444444444444444",
+    "444444444444444444444"
+  ]
+}

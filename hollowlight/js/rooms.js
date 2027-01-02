@@ -1,4 +1,4 @@
-// Three kinds of puzzle room, as plain rules. The overworld plays them, and tests/check-data.mjs solves them.
+// Puzzle rooms, as plain rules. The overworld plays them, and tests/check-data.mjs solves them.
 //   echo:   your own steps come after you, `delay` steps late. Stones in the floor feel your weight, and the echo's. A gate with
 //           "hold": [stones] and a "flag" is open while its stone is pressed, and for good once somebody has gone through. A gate with
 //           two stones opens for good as soon as both are pressed at the same moment.
@@ -53,4 +53,37 @@ export function walkStand(at, n, free) {
     return null;
   };
   for (const a of at) { const r = go([a]); if (r) return r; } return null;
+}
+// Two more, for inside the hill:
+//   breath: every `every` steps the sleeper breathes, in (towards `in`) and then out. It carries everybody up to `pull` tiles, or until something
+//           is in the way, and across the gullet. Whoever is over the gullet when it stops falls, and starts again.
+//   grow:   sweets make the party small, or big again. Tiles with "only" let in one size. A weighplate needs somebody big. Small people get blown about, and big ones do not.
+export const WAYS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const BACK = { up: 'down', down: 'up', left: 'right', right: 'left' };
+/** Which way the n-th step brings a breath, if it does. */
+export const breathAt = (m, n) => (m.breath && n % m.breath.every === 0 ? (n / m.breath.every % 2 ? m.breath.in : BACK[m.breath.in]) : null);
+/**
+ * Everywhere that can be got to from `from`. look: { wall(x, y, pressed), pit(x, y), only(x, y), exit(x, y) }; `pressed(flag)` tells which weighplates are down.
+ * Returns `best`, the shortest walk to each tile, as letters, and `stuck`, a walk after which no exit can be reached any more, if there is one.
+ */
+export function walkDream(m, from, { wall, pit, only, exit }) {
+  const plates = m.props.filter(p => p.type === 'weighplate'), sweet = (x, y) => m.props.find(p => (p.type === 'cake' || p.type === 'drops') && p.at[0] === x && p.at[1] === y), span = m.breath ? m.breath.every * 2 : 1;
+  const seen = new Map(), before = new Map(), done = [], best = {}, first = [...from, 0, 1, 0].join(); let level = [[...from, 0, 1, 0, '', null]];
+  while (level.length) {
+    const next = [];
+    for (const [x, y, t, big, down, path, was] of level) {
+      const k = [x, y, t, big, down].join(); if (was) before.get(k)?.push(was) ?? before.set(k, [was]); if (seen.has(k)) continue; seen.set(k, path); best[`${x},${y}`] ??= path; if (path && exit(x, y)) { done.push(k); continue; }
+      const shut = (f, size) => (a, b) => wall(a, b, g => plates.some((p, i) => p.flag === g && f >> i & 1)) || (only(a, b) && only(a, b) !== (size ? 'big' : 'small'));
+      for (const [i, [dx, dy]] of SIDES.entries()) {
+        let X = x + dx, Y = y + dy, B = big, D = down; if (pit(X, Y) || shut(D, B)(X, Y)) continue;
+        const land = () => { const s = sweet(X, Y); if (s) B = s.type === 'cake' ? 1 : 0; plates.forEach((p, j) => { if (B && p.at[0] === X && p.at[1] === Y) D |= 1 << j; }); }; land();
+        const T = t + 1, dir = breathAt(m, T); let fell = false;
+        if (dir && !(m.grow && B) && !exit(X, Y)) { const [wx, wy] = WAYS[dir]; for (let n = 0; n < m.breath.pull && !shut(D, B)(X + wx, Y + wy); n++) { X += wx; Y += wy; if (!pit(X, Y)) land(); if (exit(X, Y)) break; } fell = pit(X, Y); }
+        if (!fell) next.push([X, Y, T % span, B, D, path + 'ULRD'[i], k]); else before.get(first)?.push(k) ?? before.set(first, [k]);
+      }
+    }
+    level = next; if (seen.size > 6e5) throw new Error('dream room too large to solve');
+  }
+  const out = new Set(done); for (const k of out) for (const p of before.get(k) || []) out.add(p);
+  return { best, stuck: [...seen].find(([k]) => !out.has(k))?.[1] };
 }

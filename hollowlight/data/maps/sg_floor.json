@@ -1,0 +1,208 @@
+{
+  "id": "sg_floor",
+  "name": "Under the Furniture",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "under_down": true
+      },
+      "ambient": "#d0c0e0"
+    },
+    {
+      "ambient": "#8078b0"
+    }
+  ],
+  "lantern": 72,
+  "grow": true,
+  "spots": [
+    {
+      "at": [18, 20],
+      "size": [1, 1],
+      "dialogue": "hush#sg_plate"
+    },
+    {
+      "at": [18, 15],
+      "size": [1, 1],
+      "dialogue": "hush#sg_d2"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [10, 1]
+    },
+    {
+      "type": "stairsdown",
+      "at": [16, 22]
+    },
+    {
+      "type": "toygate",
+      "at": [13, 6],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_floor_a": false
+      }
+    },
+    {
+      "type": "toygate",
+      "at": [16, 9],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_floor_b": false
+      }
+    },
+    {
+      "type": "toygate",
+      "at": [4, 14],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_floor_a": false
+      }
+    },
+    {
+      "type": "toygate",
+      "at": [13, 18],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_floor_b": false
+      }
+    },
+    {
+      "type": "drops",
+      "at": [12, 11]
+    },
+    {
+      "type": "cake",
+      "at": [14, 13]
+    },
+    {
+      "type": "drops",
+      "at": [9, 10]
+    },
+    {
+      "type": "cake",
+      "at": [2, 12]
+    },
+    {
+      "type": "weighplate",
+      "at": [5, 7],
+      "flag": "sg_floor_a"
+    },
+    {
+      "type": "weighplate",
+      "at": [14, 12],
+      "flag": "sg_floor_b"
+    },
+    {
+      "type": "savelamp",
+      "at": [14, 20],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [2, 18],
+      "item": "moon_oil",
+      "count": 1,
+      "flag": "chest_sg10"
+    },
+    {
+      "type": "chest",
+      "at": [18, 8],
+      "item": "bears_button",
+      "count": 1,
+      "flag": "chest_sg11"
+    },
+    {
+      "type": "chest",
+      "at": [2, 5],
+      "item": "goldherb",
+      "count": 4,
+      "flag": "chest_sg12"
+    },
+    {
+      "type": "childdraw",
+      "at": [18, 20]
+    },
+    {
+      "type": "childdraw",
+      "at": [18, 15]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [16, 22],
+      "to": {
+        "map": "sg_toybox",
+        "at": [10, 4],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [10, 1],
+      "to": {
+        "map": "sg_hall",
+        "at": [4, 21],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "playrug"
+      ],
+      "rate": 0.035,
+      "backdrop": "nursery",
+      "groups": [
+        [
+          "chinadoll",
+          "chinadoll"
+        ],
+        [
+          "oldted",
+          "faceless_doll"
+        ],
+        [
+          "bedsheet",
+          "midnight_sheet"
+        ],
+        [
+          "unpicked_ted"
+        ],
+        [
+          "midnight_sheet",
+          "toothling"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "444444444444444444444",
+    "444444444434444444444",
+    "444444443333344444444",
+    "444444443333344444444",
+    "444444444434444444444",
+    "443333343333343333344",
+    "443333343333333333344",
+    "443333353333343333344",
+    "443333343333343333344",
+    "444644444644444434444",
+    "443333343333343333344",
+    "443333343333353333344",
+    "443333363333343333344",
+    "443333343333343333344",
+    "444434444644444644444",
+    "443333343333343333344",
+    "443333343333343333344",
+    "443333343333343333344",
+    "443333343333333333344",
+    "444444444444444434444",
+    "444444444444443333344",
+    "444444444444443333344",
+    "444444444444444434444",
+    "444444444444444444444"
+  ]
+}

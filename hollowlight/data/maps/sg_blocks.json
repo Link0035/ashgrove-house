@@ -1,0 +1,174 @@
+{
+  "id": "sg_blocks",
+  "name": "Building Blocks",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "under_down": true
+      },
+      "ambient": "#d0c0e0"
+    },
+    {
+      "ambient": "#8078b0"
+    }
+  ],
+  "lantern": 72,
+  "grow": true,
+  "spots": [
+    {
+      "at": [12, 20],
+      "size": [1, 1],
+      "dialogue": "hush#sg_sweets"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [4, 1]
+    },
+    {
+      "type": "stairsdown",
+      "at": [10, 22]
+    },
+    {
+      "type": "toygate",
+      "at": [5, 14],
+      "dialogue": "hush#sg_plate",
+      "if": {
+        "sg_blocks_a": false
+      }
+    },
+    {
+      "type": "drops",
+      "at": [2, 5]
+    },
+    {
+      "type": "cake",
+      "at": [8, 13]
+    },
+    {
+      "type": "drops",
+      "at": [11, 5]
+    },
+    {
+      "type": "cake",
+      "at": [17, 11]
+    },
+    {
+      "type": "weighplate",
+      "at": [14, 7],
+      "flag": "sg_blocks_a"
+    },
+    {
+      "type": "weighplate",
+      "at": [16, 5],
+      "flag": "sg_blocks_b"
+    },
+    {
+      "type": "savelamp",
+      "at": [8, 20],
+      "dialogue": "signs#save"
+    },
+    {
+      "type": "chest",
+      "at": [18, 18],
+      "item": "bright_oil",
+      "count": 4,
+      "flag": "chest_sg7"
+    },
+    {
+      "type": "chest",
+      "at": [2, 18],
+      "item": "block_mail",
+      "count": 1,
+      "flag": "chest_sg8"
+    },
+    {
+      "type": "chest",
+      "at": [18, 13],
+      "item": "star_tonic",
+      "count": 1,
+      "flag": "chest_sg9"
+    },
+    {
+      "type": "childdraw",
+      "at": [12, 20]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [10, 22],
+      "to": {
+        "map": "sg_room",
+        "at": [11, 3],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [4, 1],
+      "to": {
+        "map": "sg_toybox",
+        "at": [10, 11],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "playrug"
+      ],
+      "rate": 0.035,
+      "backdrop": "nursery",
+      "groups": [
+        [
+          "bedsheet",
+          "bedsheet"
+        ],
+        [
+          "chinadoll"
+        ],
+        [
+          "chinadoll",
+          "bedsheet"
+        ],
+        [
+          "oldted"
+        ],
+        [
+          "chinadoll",
+          "toothling"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "444444444444444444444",
+    "444434444444444444444",
+    "443333344444444444444",
+    "443333344444444444444",
+    "444434444444444444444",
+    "443333343333343333344",
+    "443333343333343333344",
+    "443333343333353333344",
+    "443333353333343333344",
+    "444445444443444446444",
+    "443333343333343333344",
+    "443333363333343333344",
+    "443333343333353333344",
+    "443333343333343333344",
+    "444443444445444644444",
+    "443333343333343333344",
+    "443333343333343333344",
+    "443333363333343333344",
+    "443333343333363333344",
+    "444444444434444444444",
+    "444444443333344444444",
+    "444444443333344444444",
+    "444444444434444444444",
+    "444444444444444444444"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "id": "sg_gullet",
+  "name": "A Long Way Down",
+  "music": "cave",
+  "light": [
+    {
+      "if": {
+        "under_down": true
+      },
+      "ambient": "#e8c0b8"
+    },
+    {
+      "ambient": "#b88490"
+    }
+  ],
+  "lantern": 72,
+  "breath": {
+    "in": "up",
+    "every": 5,
+    "pull": 4,
+    "start": [12, 18],
+    "dialogue": "hush#sg_gulp"
+  },
+  "spots": [
+    {
+      "at": [12, 5],
+      "size": [1, 1],
+      "dialogue": "hush#sg_n3"
+    }
+  ],
+  "props": [
+    {
+      "type": "stairsup",
+      "at": [2, 1]
+    },
+    {
+      "type": "stairsdown",
+      "at": [12, 19]
+    },
+    {
+      "type": "chest",
+      "at": [12, 10],
+      "item": "giants_button",
+      "count": 1,
+      "flag": "chest_sg5"
+    },
+    {
+      "type": "chest",
+      "at": [2, 14],
+      "item": "goldherb",
+      "count": 3,
+      "flag": "chest_sg6"
+    },
+    {
+      "type": "note",
+      "at": [12, 5]
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "stairs",
+      "at": [12, 19],
+      "to": {
+        "map": "sg_breath",
+        "at": [11, 2],
+        "facing": "down"
+      }
+    },
+    {
+      "kind": "stairs",
+      "at": [2, 1],
+      "to": {
+        "map": "sg_room",
+        "at": [11, 11],
+        "facing": "up"
+      }
+    }
+  ],
+  "encounters": [
+    {
+      "tiles": [
+        "gum"
+      ],
+      "rate": 0.03,
+      "backdrop": "gullet",
+      "groups": [
+        [
+          "toothling",
+          "toothling"
+        ],
+        [
+          "toothling",
+          "wisdom_tooth"
+        ],
+        [
+          "wisdom_tooth"
+        ],
+        [
+          "toothling",
+          "bedsheet"
+        ]
+      ]
+    }
+  ],
+  "rows": [
+    "111111111111111",
+    "110111111111111",
+    "110001111111111",
+    "110001111111111",
+    "110111111111111",
+    "110000000000011",
+    "110000000000011",
+    "112222122212211",
+    "112222222222211",
+    "111001000000011",
+    "110000000100011",
+    "112222222222211",
+    "112122222222211",
+    "112221222222211",
+    "110000000200011",
+    "110000000000011",
+    "111111111111011",
+    "111111111100011",
+    "111111111100011",
+    "111111111111011",
+    "111111111111111"
+  ]
+}

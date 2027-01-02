@@ -85,7 +85,9 @@ const slip = async (g, path) => { for (const c of path) { await steps(g, c); awa
 /** A step at a time, reading whatever turns up on the way. */
 const follow = async (g, path) => { for (const c of path) { await steps(g, c); if (await g.state() === 'DIALOGUE') { await g.talk(); await g.idle(); } } };
 /** The last step onto a stair. */
-const leave = async (g, map, d = 'U') => { const key = { U: 'ArrowUp', L: 'ArrowLeft', R: 'ArrowRight' }[d]; await g.p.keyboard.down(key); await g.p.waitForFunction(m => hollowlight.overworld.peek().map === m, map); await g.p.keyboard.up(key); await g.idle(); };
+/** The same, where the wind may take over after a step. */
+const gale = async (g, path) => { for (const c of path) { await steps(g, c); await g.p.waitForFunction(() => { const p = hollowlight.overworld.peek(); return !p.moving && !p.blown; }); } };
+const leave = async (g, map, d = 'U') => { const key = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }[d]; await g.p.keyboard.down(key); await g.p.waitForFunction(m => hollowlight.overworld.peek().map === m, map); await g.p.keyboard.up(key); await g.idle(); };
 /** Through the belt halls: "9r" rides right into room 9, "pull" works the lever in this room. Rooms are 5 by 4, in rows of four. */
 const ride = async (g, plan) => {
   for (const s of plan.split(' ')) {
@@ -666,7 +668,7 @@ const SCENARIOS = {
     const ms = await g.p.evaluate(() => { const h = hollowlight; h.party.game.ride = 'air'; h.machine.change('OVERWORLD', { map: 'world', at: [100, 120], facing: 'up' }); h.flight.start(h.db.maps.world, [100, 120]); const c = document.createElement('canvas'); c.width = 256; c.height = 224; const x = c.getContext('2d'); for (let i = 0; i < 20; i++) h.flight.draw(x); const t = performance.now(); for (let i = 0; i < 100; i++) h.flight.draw(x); x.getImageData(0, 0, 1, 1); return (performance.now() - t) / 100; });
     console.log(`   airship view: ${ms.toFixed(2)} ms per draw`); assert(ms < 10);
   },
-  ...Object.fromEntries([['glassford', 'glass', 55], ['hearthmoor', 'hearth', 60], ['dustwell', 'dust', 65], ['waxcombe', 'wax', 40], ['motley', 'mot', 70]].map(([town, k, bed]) => [`${town === 'waxcombe' || town === 'motley' ? 'shows' : 'the far continent'}: ${town}, its shops and inn`, async g => {
+  ...Object.fromEntries([['glassford', 'glass', 55], ['hearthmoor', 'hearth', 60], ['dustwell', 'dust', 65], ['waxcombe', 'wax', 40], ['motley', 'mot', 70], ['softly', 'soft', 80]].map(([town, k, bed]) => [`${town === 'waxcombe' || town === 'motley' ? 'shows' : 'the far continent'}: ${town}, its shops and inn`, async g => {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { const { game } = hollowlight.party; game.gold = 9000; for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
     const gold = () => g.p.evaluate(() => hollowlight.party.game.gold);
       await g.place('world', await g.spot(town, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(town, 0, 0)); assert.equal((await g.at()).map, town); await g.shot(town);
@@ -714,7 +716,7 @@ const SCENARIOS = {
   }])),
   async 'great beasts: wanted boards, second thoughts, a fight and its reward'(g) {
     await g.start(); await g.idle(); await g.ready({ chapter1_done: true, has_strider: true, has_airship: true }); await g.p.evaluate(() => { for (const e of Object.values(hollowlight.db.maps)) { e.encounters = []; e.npcs.forEach(n => { delete n.wander; }); } });
-    const boards = await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => m.props.filter(p => p.dialogue?.startsWith('hunts#board')).map(p => [m.id, p.at]))); assert.equal(boards.length, 9);
+    const boards = await g.p.evaluate(() => Object.values(hollowlight.db.maps).flatMap(m => m.props.filter(p => p.dialogue?.startsWith('hunts#board')).map(p => [m.id, p.at]))); assert.equal(boards.length, 10);
     for (const [map, [x, y]] of boards) { await g.place(map, [x, y + 1], 'up'); await g.idle(); await g.tap('z'); await g.talk(); }
     const lairs = await g.p.evaluate(() => hollowlight.db.game.maps.filter(k => k.startsWith('lair_')).map(k => hollowlight.db.maps[k]).map(m => [m.id, m.triggers.find(t => t.kind === 'battle').at])); assert.equal(lairs.length, 12);
     const [lair, at] = lairs[0]; await g.place('world', await g.spot(lair, 0, 2), 'up'); await g.idle(); await g.walk(...await g.spot(lair, 0, 0)); assert.equal((await g.at()).map, lair); await g.shot('lair');
@@ -944,6 +946,32 @@ const SCENARIOS = {
     await g.walk(10, 12); assert.equal((await g.at()).people, 5); await g.walk(10, 10); await g.talkTo('BATTLE', '"There are four of us."'); await boss(g); await g.idle(); assert((await g.flags()).fifth_down); await g.walk(10, 8); assert.equal((await g.at()).people, 4, 'one of them is still there'); const had = await g.flags(); await g.shot('ione');
     for (const [pick, end] of [['"That you kept the fire."', 'stay'], ['"Tell him yourself. Come home."', 'home']]) { await g.p.evaluate(f => { hollowlight.party.game.flags = { ...f }; delete hollowlight.party.game.items.five_notches; }, had); await ask(g, 'ec_fire', 'ec_ione', pick); assert.equal((await g.flags()).ione_end, end); await ask(g, 'last_light', 'last_guide'); assert((await g.flags()).ec_done); assert.equal(await owns(g, 'five_notches'), 1); }
     await ask(g, 'last_light', 'last_ione'); await ask(g, 'last_light', 'last_guide', 'We will manage.'); assert.equal((await errand(g, 'camp'))[0], 'done');
+  },
+  // ---- The Hill That Could Not Sleep
+  async 'hill: carried by his breath'(g) {
+    await calm(g); await g.place('sg_mouth', [10, 5], 'up'); await g.walk(10, 2); assert.equal((await g.at()).map, 'sg_breath'); await g.place('sg_breath', [8, 20], 'up'); await gale(g, 'UUUUULLLRRLLLRRULLLLRLRLRLRLRRRRRRRRRUULUR'); await leave(g, 'sg_gullet', 'U');
+    await g.place('sg_gullet', [12, 18], 'up'); await gale(g, 'UUUU'); assert.equal((await g.at()).breath, 4); await g.shot('breath'); await gale(g, 'L'); assert.equal((await g.at()).y, 10, 'he breathed in, and nothing moved'); await g.place('sg_gullet', [12, 18], 'up'); await gale(g, 'UUUULULLLRLLLRRLLLRDULLL'); await leave(g, 'sg_room', 'L');
+  },
+  async 'hill: swallowed, and coughed up'(g) {
+    await calm(g); await g.place('sg_gullet', [12, 18], 'up'); await steps(g, 'UUULR'); await g.p.waitForFunction(() => hollowlight.overworld.peek().y === 18); await g.talk(); await g.idle(); assert((await g.flags()).gulped_sg_gullet); const p = await g.at(); assert.deepEqual([p.x, p.y], [12, 18]); assert(!p.blown);
+    await g.place('sg_breath', [11, 2], 'up'); await gale(g, 'LLRLRRDDDRDUDLLLULLDLLLLRRRRRDDDDD'); await leave(g, 'sg_mouth', 'D');
+  },
+  async 'hill: blue for small, cake for big'(g) {
+    await calm(g); await g.place('sg_room', [11, 11], 'up'); await steps(g, 'U'); await g.talk(); await g.idle(); assert((await g.flags()).sg_in); await g.walk(11, 2); assert.equal((await g.at()).map, 'sg_blocks'); assert((await g.at()).big);
+    await g.place('sg_blocks', [10, 21], 'up'); await gale(g, 'UUURRRRUUURUUUUURRUUULLLRRRDDDLLDDDDDLDDDLLULLLLLLUULUUUURRRURRRUUUUULLLDDDLLUUULLUUU'); await leave(g, 'sg_toybox', 'U'); assert((await g.flags()).sg_blocks_a);
+  },
+  async 'hill: under the furniture'(g) {
+    await calm(g); await g.place('sg_floor', [16, 21], 'up'); await gale(g, 'UUUUUULUUULRDDDLDDDLLUUULLLUUULLLUULLLUUURRLLDDDRRRDDRRURRRRRRURRUUUULLLLULLUUU'); await leave(g, 'sg_hall', 'U'); const f = await g.flags(); assert(f.sg_floor_a && f.sg_floor_b); await g.place('sg_floor', [10, 2], 'up'); await gale(g, 'DDDLDDDDDRRRDRRDDRDDRDDDDDD'); await leave(g, 'sg_toybox', 'D');
+  },
+  async 'hill: small, and windy'(g) {
+    await calm(g); await g.place('sg_hall', [4, 21], 'up'); await gale(g, 'UUUURRRRURRRRRRURRRUUURLDDDLLLDLLLLLLDLLULLULUUUUURUUURRRRUURRUUU'); await leave(g, 'sg_bed', 'U'); await g.place('sg_hall', [10, 2], 'up'); await gale(g, 'DDDRRDRRRDRRLDDDDDRDDDLLLDLLLLLLDLLLLDDDD'); await leave(g, 'sg_floor', 'D');
+  },
+  async 'hill: the box, the bed, and the boy'(g) {
+    await calm(g, 'jackbox', 'underbed'); await ask(g, 'softly', 'soft_clem'); assert.equal((await errand(g, 'hush'))[0], 'shut', 'asked too early'); await g.ready({ chapter6_done: true }); assert.equal((await errand(g, 'hush'))[0], 'asking'); await ask(g, 'softly', 'soft_clem', 'How does one go in?', 'We will go in and see to it.'); assert.deepEqual(await errand(g, 'hush'), ['taken', 0, 0]);
+    await g.ready({ sg_in: true }); await g.place('sg_toybox', [10, 6], 'up'); await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); await g.p.keyboard.up('ArrowUp'); await boss(g); await g.idle(); assert((await g.flags()).jack_down);
+    await g.place('sg_bed', [11, 11], 'up'); await g.p.keyboard.down('ArrowUp'); await g.p.waitForFunction(() => hollowlight.machine.current === 'DIALOGUE'); await g.p.keyboard.up('ArrowUp'); await boss(g); await g.idle(); assert((await g.flags()).under_down); const had = await g.flags();
+    for (const [pick, end] of [['Light the moon by his bed.', 'light'], ['Sing to him.', 'song'], ['Look under the bed with him.', 'dark']]) { await g.p.evaluate(f => { hollowlight.party.game.flags = { ...f }; delete hollowlight.party.game.items.watch_lantern; }, had); await ask(g, 'sg_bed', 'sg_tump', pick); const f = await g.flags(); assert.equal(f.tump_end, end); assert(f.tump_night); await ask(g, 'sg_bed', 'sg_tump'); await ask(g, 'softly', 'soft_clem'); assert.equal(await owns(g, 'watch_lantern'), 1); }
+    await ask(g, 'softly', 'soft_posy'); await ask(g, 'softly', 'soft_clem'); assert.equal((await errand(g, 'hush'))[0], 'done'); await g.shot('softly_after');
   },
   async 'a save from before the new world map'(g) {
     await g.start(); await g.idle(); await g.p.evaluate(() => { const h = hollowlight; h.party.saveGame(); const k = 'hollowlight.save', s = JSON.parse(localStorage[k]); s.version = 1; s.where = { map: 'world', at: [20, 28], facing: 'down' }; for (const f of ['ride', 'home', 'airship']) delete s[f]; localStorage[k] = JSON.stringify(s); });

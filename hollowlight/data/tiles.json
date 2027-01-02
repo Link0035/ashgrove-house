@@ -67,5 +67,12 @@
   "stepstone": {"char": "&"},
   "sunkstone": {"char": "?", "solid": true},
   "mistwater": {"char": "@", "solid": true, "animated": true},
-  "mistgrass": {"char": "%"}
+  "mistgrass": {"char": "%"},
+  "gum": {"char": "0"},
+  "gumwall": {"char": "1", "solid": true, "blend": ["gumwall"]},
+  "gullet": {"char": "2", "solid": true},
+  "playrug": {"char": "3"},
+  "toywall": {"char": "4", "solid": true, "blend": ["toywall", "mousehole"]},
+  "mousehole": {"char": "5", "only": "small"},
+  "widegap": {"char": "6", "only": "big"}
 }

@@ -1,0 +1,78 @@
+{
+  "id": "softly",
+  "name": "Softly",
+  "music": "town",
+  "save": true,
+  "rest": true,
+  "light": [
+    {"if": {"under_down": true}, "ambient": "#f8f0d8"},
+    {"ambient": "#a8a8d0"}
+  ],
+  "props": [
+    {"type": "house", "at": [3, 3], "roof": "blue", "sign": "inn"},
+    {"type": "house", "at": [11, 3], "roof": "moss", "sign": "item"},
+    {"type": "house", "at": [25, 3], "roof": "ochre", "sign": "gear"},
+    {"type": "house", "at": [26, 12], "roof": "violet", "sign": "magic"},
+    {"type": "woolbell", "at": [16, 11], "dialogue": "hush#soft_bell", "state": [{"if": {"under_down": true}, "state": "bare"}]},
+    {"type": "savelamp", "at": [20, 10], "dialogue": "signs#save"},
+    {"type": "lamp", "at": [12, 10]},
+    {"type": "lamp", "at": [14, 20]},
+    {"type": "lamp", "at": [23, 15]},
+    {"type": "well", "at": [7, 17]},
+    {"type": "sign", "at": [14, 22], "dialogue": "hush#soft_sign"},
+    {"type": "sign", "at": [19, 18], "dialogue": "hunts#board_soft"},
+    {"type": "sign", "at": [9, 7], "dialogue": "hush#soft_sign2"},
+    {"type": "strawbale", "at": [20, 7], "dialogue": "hush#soft_straw"},
+    {"type": "strawbale", "at": [21, 7], "dialogue": "hush#soft_straw"},
+    {"type": "strawbale", "at": [8, 13], "dialogue": "hush#soft_straw"},
+    {"type": "strawbale", "at": [25, 18], "dialogue": "hush#soft_straw"},
+    {"type": "strawbale", "at": [26, 18], "dialogue": "hush#soft_straw"},
+    {"type": "strawbale", "at": [12, 15], "dialogue": "hush#soft_straw"},
+    {"type": "barrel", "at": [17, 6]},
+    {"type": "firewood", "at": [8, 7]},
+    {"type": "chest", "at": [30, 20], "item": "bright_oil", "count": 3, "flag": "chest_softly"}
+  ],
+  "spots": [
+    {"at": [7, 17], "size": [2, 1], "dialogue": "signs#well"}
+  ],
+  "npcs": [
+    {"id": "soft_clem", "sprite": "clem", "at": [14, 15], "facing": "right", "dialogue": "hush#clem", "errand": "hush"},
+    {"id": "soft_orrin", "sprite": "orrin", "at": [19, 12], "facing": "left", "dialogue": "hush#orrin"},
+    {"id": "soft_posy", "sprite": "posy", "at": [10, 11], "facing": "down", "dialogue": "hush#posy", "wander": 2},
+    {"id": "soft_woman", "sprite": "woman", "at": [22, 10], "facing": "down", "dialogue": "hush#soft_woman", "wander": 1},
+    {"id": "soft_man", "sprite": "villager", "at": [6, 14], "facing": "right", "dialogue": "hush#soft_man"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [5, 5], "to": {"map": "soft_inn", "at": [4, 8], "facing": "up"}},
+    {"kind": "door", "at": [13, 5], "to": {"map": "soft_item", "at": [5, 6], "facing": "up"}},
+    {"kind": "door", "at": [27, 5], "to": {"map": "soft_gear", "at": [5, 7], "facing": "up"}},
+    {"kind": "door", "at": [28, 14], "to": {"map": "soft_magic", "at": [4, 7], "facing": "up"}},
+    {"kind": "edge", "at": [15, 23], "size": [4, 1], "to": {"map": "world", "at": [366, 67], "facing": "down"}}
+  ],
+  "rows": [
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT............................TTT",
+    "TT............................,.TT",
+    "TT.*..........................,.TT",
+    "TT.......*..........*...........TT",
+    "TT...:.......:.............:....TT",
+    "TT...:.......:.............:....TT",
+    "TT..::::::::::::::::::::::::::*.TT",
+    "TT..::::::::::::::::::::::::::..TT",
+    "TT.............::::.............TT",
+    "TT..,,.......::::::::...........TT",
+    "TT..,.*......::::::::.*.........TT",
+    "TT...........::::::::...........TT",
+    "TT.......,,....::::.............TT",
+    "TT.f...........::::.........:...TT",
+    "TT.ff..........::::::::::::::...TT",
+    "TT.............::::.............TT",
+    "TT......*......::::...........*.TT",
+    "TT..........T..::::....,,.......TT",
+    "TTT........*...::::..T.,.*......TT",
+    "TTTT...........::::...........TTTT",
+    "TTTTTTTTTTTTTTT::::TTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTT::::TTTTTTTTTTTTTTT"
+  ]
+}

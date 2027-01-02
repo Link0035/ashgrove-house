@@ -1,0 +1,50 @@
+{
+  "id": "sg_mouth",
+  "name": "The Open Mouth",
+  "music": "cave",
+  "light": [
+    {"if": {"under_down": true}, "ambient": "#e8c0b8"},
+    {"ambient": "#b88490"}
+  ],
+  "lantern": 72,
+  "spots": [
+    {"at": [3, 10], "size": [1, 1], "dialogue": "hush#sg_n1"},
+    {"at": [17, 9], "size": [1, 1], "dialogue": "hush#sg_n2"}
+  ],
+  "props": [
+    {"type": "sign", "at": [8, 13], "dialogue": "hush#sg_sign"},
+    {"type": "savelamp", "at": [12, 13], "dialogue": "signs#save"},
+    {"type": "note", "at": [3, 10]},
+    {"type": "note", "at": [17, 9]},
+    {"type": "chest", "at": [2, 7], "item": "goldherb", "count": 3, "flag": "chest_sg1"},
+    {"type": "chest", "at": [18, 7], "item": "milk_tooth_charm", "count": 1, "flag": "chest_sg2"},
+    {"type": "stairsup", "at": [10, 2]}
+  ],
+  "triggers": [
+    {"kind": "edge", "at": [10, 16], "to": {"map": "world", "at": [381, 60], "facing": "down"}},
+    {"kind": "stairs", "at": [10, 2], "to": {"map": "sg_breath", "at": [8, 20], "facing": "up"}}
+  ],
+  "encounters": [
+    {"tiles": ["gum"], "rate": 0.045, "backdrop": "gullet", "groups": [["milk_tooth", "milk_tooth"], ["milk_tooth", "toothling"], ["toothling"], ["toothling", "bedsheet"], ["milk_tooth", "milk_tooth", "milk_tooth"]]}
+  ],
+  "rows": [
+    "111111111111111111111",
+    "111111111000111111111",
+    "111111111000111111111",
+    "111111111101111111111",
+    "111100000000000001111",
+    "111000000000000000111",
+    "110000000101000000011",
+    "110000000000000000011",
+    "110010000101000010011",
+    "110000000000000000011",
+    "111000000000000000111",
+    "111100000000000001111",
+    "111111000000000111111",
+    "111111100000001111111",
+    "111111100000001111111",
+    "111111110000011111111",
+    "111111111101111111111",
+    "111111111111111111111"
+  ]
+}

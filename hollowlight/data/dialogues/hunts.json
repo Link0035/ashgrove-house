@@ -291,6 +291,13 @@
     "mot_0_done": {"text": ["THE WINTER MARSHAL. Somebody has drawn a line through this one, and a small, happy face."], "goto": "mot_1"},
     "mot_1": {"branch": [{"if": {"queen_glass_down": true}, "goto": "mot_1_done"}, {"goto": "mot_1_open"}]},
     "mot_1_open": {"text": ["THE GLASS QUEEN. Level 40. Last seen {way:motley:lair_queen_glass} of Motley."]},
-    "mot_1_done": {"text": ["THE GLASS QUEEN. Somebody has drawn a line through this one, and a small, happy face."]}
+    "mot_1_done": {"text": ["THE GLASS QUEEN. Somebody has drawn a line through this one, and a small, happy face."]},
+    "board_soft": {"text": ["WANTED, by nobody in particular. Great beasts, in caves that are on no map. Payment: whatever they are sitting on."], "goto": "soft_0"},
+    "soft_0": {"branch": [{"if": {"judge_nobody_down": true}, "goto": "soft_0_done"}, {"goto": "soft_0_open"}]},
+    "soft_0_open": {"text": ["JUDGE NOBODY. Level 27. Last seen {way:softly:lair_judge_nobody} of Softly."], "goto": "soft_1"},
+    "soft_0_done": {"text": ["JUDGE NOBODY. Somebody has drawn a line through this one, and a small, happy face."], "goto": "soft_1"},
+    "soft_1": {"branch": [{"if": {"queen_glass_down": true}, "goto": "soft_1_done"}, {"goto": "soft_1_open"}]},
+    "soft_1_open": {"text": ["THE GLASS QUEEN. Level 40. Last seen {way:softly:lair_queen_glass} of Softly."]},
+    "soft_1_done": {"text": ["THE GLASS QUEEN. Somebody has drawn a line through this one, and a small, happy face."]}
   }
 }

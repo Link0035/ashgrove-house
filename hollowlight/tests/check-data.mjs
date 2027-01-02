@@ -11,7 +11,7 @@ const { monsterNames, monsterColors, creatureProblems } = await import('../js/mo
 const { birdProblems } = await import('../js/vehicles.js');
 const { sceneryProblems } = await import('../js/art/scenery.js');
 const { gloomProblems } = await import('../js/gloom.js');
-const { walkEcho, walkStones, walkStand, stonesOf, isStone } = await import('../js/rooms.js');
+const { walkDream, walkEcho, walkStones, walkStand, stonesOf, isStone } = await import('../js/rooms.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
 const { songNames, songProblems } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
@@ -59,7 +59,7 @@ function explore(ride) {
   if (ride === 'airship') for (let y = 0; y < world.h; y++) for (let x = 0; x < world.w; x++) if (tileAt(world, x, y).land) queue.push([world.id, x, y]);
   while (queue.length) {
     const [id, x, y] = queue.pop(), m = db.maps[id], k = `${id},${x},${y}`;
-    if (seen.has(k) || m.push?.plates.some(p => p[0] === x && p[1] === y) || isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) || m.npcs.some(n => !n.wander && !n.if && n.at[0] === x && n.at[1] === y)) continue;
+    if (seen.has(k) || m.push?.plates.some(p => p[0] === x && p[1] === y) || (isSolid(m, x, y, PROPS, c => !c, m.overworld ? ride : null) && tileAt(m, x, y)?.name !== 'gullet') || m.npcs.some(n => !n.wander && !n.if && n.at[0] === x && n.at[1] === y)) continue;
     seen.add(k);
     const t = m.triggers.find(r => covers(r, x, y));
     for (const o of [...m.npcs, ...m.spots, ...m.props]) if (o.dialogue && !rode.has(o) && (!m.overworld || Math.abs(o.at[0] - x) + Math.abs(o.at[1] - y) < 2)) { rode.add(o); leads(o.dialogue).forEach(t => queue.push([t.map, ...t.at])); }
@@ -82,6 +82,17 @@ for (const [id, m] of Object.entries(db.maps)) {
     for (let i = 0; i < q.length; i++) for (const b of bank(q[i])) if (!near.has(b.join()) && free(...b) && !isStone(m, ...b)) { near.add(b.join()); q.push(b); }
     const way = walkStones(m, stonesOf(m).filter(a => bank(a).some(b => near.has(b.join())))); if (process.env.ROOMS) console.log(id, 'stones', stonesOf(m).length, way && way.slice(1).map((b, i) => ({ '0,-1': 'U', '0,1': 'D', '-1,0': 'L', '1,0': 'R' })[`${b[0] - way[i][0]},${b[1] - way[i][1]}`]).join(''), way?.[0]);
     if (!way) bad.push(`${W}: the stones cannot all be used in one walk`);
+  }
+  if (m.breath || m.grow) {
+    const plate = f => m.props.some(p => p.type === 'weighplate' && p.flag === f), tile = (x, y) => tileAt(m, x, y), exit = (x, y) => m.triggers.some(t => covers(t, x, y));
+    const look = { exit, pit: (x, y) => tile(x, y)?.name === 'gullet', only: (x, y) => tile(x, y)?.only, wall: (x, y, down) => tile(x, y)?.name !== 'gullet' && isSolid(m, x, y, PROPS, c => !c || Object.entries(c).every(([f, v]) => (plate(f) ? down(f) === v : !v))) };
+    for (const from of [...new Set([...ways, ...(m.breath ? [m.breath.start] : [])].map(a => a.join()))].map(a => a.split(',').map(Number))) {
+      const { best, stuck } = walkDream(m, from, look), got = (x, y) => best[`${x},${y}`] !== undefined, near = (x, y, [w, h]) => { for (let i = -1; i <= w; i++) for (let j = -1; j <= h; j++) if ((i < 0 || i >= w) !== (j < 0 || j >= h) && got(x + i, y + j)) return true; return false; };
+      if (process.env.ROOMS) console.log(id, 'dream from', from.join(), JSON.stringify(m.triggers.map(t => best[t.at.join()])));
+      if (stuck !== undefined) bad.push(`${W}: from ${from}, there is no way out after ${stuck}`);
+      for (const t of m.triggers) if (!Array.from({ length: t.size?.[0] || 1 }, (_, i) => got(t.at[0] + i, t.at[1])).some(Boolean)) bad.push(`${W}: from ${from}, ${t.kind} at ${t.at} cannot be reached`);
+      for (const p of m.props) if ((p.item || p.dialogue) && !(PROPS[p.type].solid[0] ? near(...p.at, PROPS[p.type].solid) : got(...p.at) || near(...p.at, [1, 1]))) bad.push(`${W}: from ${from}, ${p.type} at ${p.at} cannot be reached`);
+    }
   }
   for (const d of m.stand || []) { const n = 4 + (m.props.some(p => p.type === 'countdoor' && p.look > 4) ? 1 : 0), way = walkStand(d.at, n, free); if (process.env.ROOMS) console.log(id, d.flag, JSON.stringify(way)); if (!way) bad.push(`${W}: ${n} people cannot stand on all the marks of ${d.flag}`); if (m.props.some(p => p.look > 4) && walkStand(d.at, n - 1, free)) bad.push(`${W}: ${d.flag} should need five, but four can do it`); }
 }

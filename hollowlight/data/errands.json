@@ -1101,6 +1101,64 @@
     ],
     "ending": "It was her go."
   },
+  "hush": {
+    "title": "The Hill That Could Not Sleep",
+    "from": "Clem",
+    "place": "softly",
+    "if": {
+      "chapter6_done": true
+    },
+    "took": "hush_took",
+    "level": 24,
+    "steps": [
+      {
+        "goal": "The Sleeping Hill is {way:softly:sleeper} of Softly. Go in by the mouth, and let his breath carry you over the gullet.",
+        "done": [
+          "sg_in"
+        ],
+        "places": [
+          "sleeper"
+        ]
+      },
+      {
+        "goal": "You are in his dream. Blue drops make you small, and cake makes you big. There is a box at the end of the building blocks.",
+        "done": [
+          "jack_down"
+        ],
+        "places": [
+          "sleeper"
+        ]
+      },
+      {
+        "goal": "Cross the floor, and then the landing. Look under the bed.",
+        "done": [
+          "under_down"
+        ],
+        "places": [
+          "sleeper"
+        ]
+      },
+      {
+        "goal": "Help Tump to go back to sleep.",
+        "done": [
+          "tump_night"
+        ],
+        "places": [
+          "sleeper"
+        ]
+      },
+      {
+        "goal": "Tell Clem, in Softly.",
+        "done": [
+          "hush_done"
+        ],
+        "places": [
+          "softly"
+        ]
+      }
+    ],
+    "ending": "Nobody woke anybody up."
+  },
   "well": {
     "title": "What the Well Says",
     "from": "Nila",

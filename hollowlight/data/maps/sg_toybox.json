@@ -1,0 +1,39 @@
+{
+  "id": "sg_toybox",
+  "name": "The Toy Box",
+  "music": "cave",
+  "light": [
+    {"if": {"under_down": true}, "ambient": "#d0c0e0"},
+    {"ambient": "#8078b0"}
+  ],
+  "lantern": 72,
+  "props": [
+    {"type": "stairsup", "at": [10, 2]},
+    {"type": "stairsdown", "at": [10, 12]},
+    {"type": "savelamp", "at": [8, 10], "dialogue": "signs#save"},
+    {"type": "oldbear", "at": [4, 5], "dialogue": "hush#sg_bear"},
+    {"type": "chest", "at": [16, 5], "item": "jack_spring", "count": 1, "flag": "chest_sg18"},
+    {"type": "chest", "at": [3, 8], "item": "goldherb", "count": 3, "flag": "chest_sg19"}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [10, 12], "to": {"map": "sg_blocks", "at": [4, 2], "facing": "down"}},
+    {"kind": "stairs", "at": [10, 2], "to": {"map": "sg_floor", "at": [16, 21], "facing": "up"}},
+    {"kind": "battle", "at": [10, 3], "if": {"jack_down": false}, "before": "hush#jack_before", "after": "hush#jack_after", "flag": "jack_down", "battle": {"enemies": ["jackbox"], "backdrop": "nursery", "music": "boss", "boss": true}}
+  ],
+  "rows": [
+    "444444444444444444444",
+    "444444444333444444444",
+    "444444444333444444444",
+    "444444444434444444444",
+    "444433333333333334444",
+    "444333333333333333444",
+    "444333333333333333444",
+    "444333333333333333444",
+    "444333333333333333444",
+    "444433333333333334444",
+    "444444443333344444444",
+    "444444443333344444444",
+    "444444444434444444444",
+    "444444444444444444444"
+  ]
+}

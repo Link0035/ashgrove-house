@@ -1,0 +1,46 @@
+{
+  "id": "sg_bed",
+  "name": "Under the Bed",
+  "music": "cave",
+  "light": [
+    {"if": {"under_down": true}, "ambient": "#d0c0e0"},
+    {"ambient": "#8078b0"}
+  ],
+  "lantern": 72,
+  "spots": [
+    {"at": [4, 8], "size": [1, 1], "dialogue": "hush#sg_d2"}
+  ],
+  "props": [
+    {"type": "stairsdown", "at": [11, 13]},
+    {"type": "giantbed", "at": [8, 4]},
+    {"type": "nightlight", "at": [17, 4], "dialogue": "hush#sg_light", "state": [{"if": {"tump_end": "light"}, "state": "lit"}]},
+    {"type": "oldbear", "at": [5, 4], "dialogue": "hush#sg_bear"},
+    {"type": "savelamp", "at": [9, 11], "dialogue": "signs#save"},
+    {"type": "childdraw", "at": [4, 8]},
+    {"type": "chest", "at": [18, 8], "item": "last_button", "count": 1, "flag": "chest_sg20", "if": {"under_down": true}}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [11, 13], "to": {"map": "sg_hall", "at": [10, 2], "facing": "down"}},
+    {"kind": "battle", "at": [8, 9], "size": [7, 1], "if": {"under_down": false}, "before": "hush#under_before", "after": "hush#under_after", "flag": "under_down", "battle": {"enemies": ["underbed"], "backdrop": "nursery", "music": "boss", "boss": true}}
+  ],
+  "npcs": [
+    {"id": "sg_tump", "sprite": "tump", "at": [11, 7], "facing": "down", "dialogue": "hush#tump", "if": {"under_down": true}}
+  ],
+  "rows": [
+    "44444444444444444444444",
+    "44444444444444444444444",
+    "44443333333333333334444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44443333333333333334444",
+    "44444433333333333444444",
+    "44444444333333344444444",
+    "44444444333333344444444",
+    "44444444444344444444444",
+    "44444444444444444444444"
+  ]
+}

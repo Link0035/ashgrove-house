@@ -100,11 +100,11 @@ Every sprite is a letter grid: one letter is one pixel, coloured by an indexed p
 
 ## Enemies
 
-There are 238: 24 story bosses, 25 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 153 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea, and the wasps, wax men, puppets and audiences of Waxcombe and Motley are 4 designs in 14 colours, and the drowned, toads, coats, tents and tallymen of the well, the far bank and the eighth camp 5 designs in 17; the others are 7 designs in up to 18 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
+There are 252: 24 story bosses, 27 bosses of side stories and the hunt for the four weapons, 12 great beasts and 24 creatures of the Unlit Shore (both below), and 165 regular ones. Two of those, the Deckhand and the Lodger, live only in the Buried Sea, and the wasps, wax men, puppets and audiences of Waxcombe and Motley are 4 designs in 14 colours, and the drowned, toads, coats, tents and tallymen of the well, the far bank and the eighth camp 5 designs in 17, and the sheets, dolls, bears and teeth of the Sleeping Hill 4 designs in 12 (`tools/bedtime.mjs`); the others are 7 designs in up to 18 colours, one for every step of the journey, each stronger than the last: Wickhollow, Cinder Cave, Fernreach, Saltmere, the lighthouse, Millrace, Emberholt, the foundry, the Conclave's lands, the northern snow, Oathkeep, the library, the glassworks, the Buried Sea, and the two floors of the Hollow Spire. `enemies.json` lists each design from weakest to strongest area by area, and `tests/check-data.mjs` checks that order and that every enemy is met somewhere.
 
 ## Errands
 
-Twenty-five side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
+Twenty-six side stories, tracked under **Errands** in the menu and listed in `data/errands.json`. None of them is ever needed for the main story, and `check-data.mjs` makes sure of it. Somebody who wants help has a small speech bubble (an NPC with `"errand": "<id>"`), and places with something left to do get a green dot on the map.
 
 | Errand | Who, and where | Opens after |
 | --- | --- | --- |
@@ -122,6 +122,7 @@ Twenty-five side stories, tracked under **Errands** in the menu and listed in `d
 | A Boat for Nobody | Hesper, Glassford (`bt_*`) | the glassworks |
 | What the Well Says | Nila, Dustwell (`wl_*`) | the Buried Sea |
 | The Eighth Camp | the guide, Last Light (`ec_*`) | the glassworks |
+| The Hill That Could Not Sleep | Clem, Softly (`sg_*`) | chapter 6 |
 | The Third Room | Perrin, the inn at Wickhollow (`rt_*`) | the striders |
 | The Strider Cup | Bex, Fernreach (races on the world map) | the striders |
 | Eight Corners | Marl, the inn at Saltmere (`tv_store`) | chapter 3 |
@@ -133,6 +134,8 @@ Twenty-five side stories, tracked under **Errands** in the menu and listed in `d
 An errand has an `if` for when it opens, the flag that means it was `took`, a suggested `level`, and `steps`. Each step has a `goal`, the flags that finish it (`done`) and its `places`: one for all of them, or one for each flag. `"slay": {"art", "count"}` counts beaten enemies of one kind instead. The words are in `dialogues/favours.json`, `post.json` and `rounds.json`, and the new bosses in `tools/strays.mjs` and `tools/nobodies.mjs`.
 
 **Waxcombe and Motley** are two towns off the story's road, each with a large dungeon of its own, its own wild monsters round about, and shops a step better than the towns before. Their words are in `dialogues/shows.json`, their monsters in `tools/combstage.mjs`. *Waxcombe* (south of Emberholt, by strider) keeps bees, and the bees have sealed themselves in: the Great Hive has six floors, where a lit taper melts doors of wax. *Motley* (north-east, beyond Lamp's End) is a fair whose Playhouse has been in its third act for a year: ropes change the scenery, and with it which holes have a bridge; then a marionette that mirrors you, ushers who move behind your back, trunks to push, and the Prompter. How the play ends is the player's choice (`play_end`), and the town talks about it.
+
+**Softly and the Sleeping Hill** fill the middle of the eastern continent. Nobody in the town raises their voice, because the hill next door is a boy asleep, and since the lamps went out he has had a bad dream. The way in is his mouth: two rooms where his breath carries the party over the gullet, then the dream itself, a bedroom where drops make the party small and cake makes them big, and a landing with both. How he is put back to sleep is the player's choice (`tump_end`). The words are in `dialogues/hush.json`.
 
 **The ultimate weapons and armour.** Each hero has one of both. The weapon lies under a secret place, behind a trial that the hero walks alone (`"alone"`) and a boss that all four fight: Wren under the Lone Isle (a maze with hardly any light), Sable under the Glass Isle (a twin), Bram under the Sealed Valley (shields to push), Maeve Where It Fell (ice). The armour is in a `relic` box that opens for whoever carries the weapon: in the bell loft at Saltmere, the Closed Stacks, the old barracks and the library's returns room. With all four weapons there is one more fight, under the Ring of Nine, against four at once.
 
@@ -194,7 +197,7 @@ In simulated fights a sensible party loses at four levels below, wins about half
 
 ## The gloom
 
-Six patches of dead, violet ground on the world map are optional danger zones (`glooms` in `world.json`, code in `js/gloom.js`). Enemies come from areas further on and are stronger than their kind (`power`), running away is harder, and striders do not stop there. In return fights give `bonus` times the EXP up to `level` (the party's average); each level above takes .35 off, down to a fifth, so no patch can be farmed for ever.
+Seven patches of dead, violet ground on the world map are optional danger zones (`glooms` in `world.json`, code in `js/gloom.js`). Enemies come from areas further on and are stronger than their kind (`power`), running away is harder, and striders do not stop there. In return fights give `bonus` times the EXP up to `level` (the party's average); each level above takes .35 off, down to a fifth, so no patch can be farmed for ever.
 
 | Patch | Where | By | Level |
 | --- | --- | --- | --- |
@@ -204,6 +207,7 @@ Six patches of dead, violet ground on the world map are optional danger zones (`
 | Cold Hearth | south of Emberholt | strider | 12 |
 | Unlit Wood | east of the Conclave | airship | 14 |
 | Lamp's End | beside the Hollow Spire | airship | 20 |
+| The Long Dark | south-west of Softly | airship | 24 |
 
 The strengths were set so that a well-played party of the right level wins about six fights in a row on one bag of supplies, and one three levels short wins one or two. To move a patch, change its `at` and run `node tools/build-world.mjs`, which paints the ground.
 
@@ -241,6 +245,10 @@ Content lives in `data/`. New maps and dialogue files must also be listed in `da
 - `"echo": {"delay": 8}`: the party's own steps follow them, that many steps late. An `echogate` has `"hold": [[x, y]]`, the `echoplate` that keeps it open, and a `flag`, set once somebody has gone through. With two plates, both must be pressed at the same moment. It only works if the walk from plate to gate has the right length, and odd or even matters.
 - `"stones": {"flag", "start", "facing", "dialogue"}`: each `stepstone` tile (`&`) sinks when it is left. Using all of them in one walk sets the flag; running out of stones starts again from `start`.
 - `"stand": [{"at": [[x, y], ...], "flag"}]`: the whole party must cover these `footmark`s at once. `"fifth": {...}` is a condition: while it holds, somebody else walks at the end of the line.
+
+**Breath and size** (also in `js/rooms.js`, and solved by `check-data.mjs`, which also proves that no step leaves the party stuck).
+- `"breath": {"in": "up", "every": 5, "pull": 3, "start", "dialogue"}`: every fifth step a breath comes, in and then out by turns, and carries the party up to three tiles, also over the `gullet` (`2`). Whoever stops over it starts again from `start`.
+- `"grow": true`: the party comes in big. `drops` make it small and `cake` big again. A `mousehole` (`5`) is only for small people and a `widegap` (`6`) only for big ones; a `weighplate` needs somebody big and sets its `flag`, which opens a `toygate`. The wind does not move big people.
 
 **A flame to carry.** A map with `"taper": {"steps": 26, "first", "draught", "burnt"}` (the last three are dialogues, each shown once) lets the leader take a light from a `tapers` prop. It burns for that many steps, and a `draught` prop puts it out. Any prop with `"melt": "<flag>"` and a `dialogue` for cold hands needs the flame, such as a `waxdoor` or a cold `brazier`. `check-data.mjs` makes sure that every one of them is near enough to a light (`TAPER=1` prints the distances). A tile with `"slick": true` keeps people sliding, and `watch.type` names the prop that the watchers look like.
 

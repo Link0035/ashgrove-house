@@ -1,0 +1,45 @@
+{
+  "id": "sg_room",
+  "name": "Where He Is Small",
+  "music": "cave",
+  "light": [
+    {"if": {"under_down": true}, "ambient": "#d0c0e0"},
+    {"ambient": "#8078b0"}
+  ],
+  "lantern": 72,
+  "spots": [
+    {"at": [5, 5], "size": [1, 1], "dialogue": "hush#sg_d1"},
+    {"at": [17, 8], "size": [1, 1], "dialogue": "hush#sg_d3"}
+  ],
+  "props": [
+    {"type": "stairsup", "at": [11, 2]},
+    {"type": "stairsdown", "at": [11, 12]},
+    {"type": "savelamp", "at": [15, 9], "dialogue": "signs#save"},
+    {"type": "childdraw", "at": [5, 5]},
+    {"type": "childdraw", "at": [17, 8]},
+    {"type": "oldbear", "at": [16, 5], "dialogue": "hush#sg_bear"},
+    {"type": "chest", "at": [4, 8], "item": "sunherb", "count": 5, "flag": "chest_sg16"},
+    {"type": "chest", "at": [18, 5], "item": "spark_dust", "count": 5, "flag": "chest_sg17"}
+  ],
+  "triggers": [
+    {"kind": "stairs", "at": [11, 12], "to": {"map": "sg_gullet", "at": [2, 2], "facing": "down"}},
+    {"kind": "stairs", "at": [11, 2], "to": {"map": "sg_blocks", "at": [10, 21], "facing": "up"}},
+    {"kind": "talk", "at": [8, 10], "size": [7, 1], "if": {"sg_in": false}, "dialogue": "hush#sg_enter"}
+  ],
+  "rows": [
+    "44444444444444444444444",
+    "44444444443334444444444",
+    "44444444443334444444444",
+    "44444444444344444444444",
+    "44443333333333333334444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44433333333333333333444",
+    "44443333333333333334444",
+    "44444433333333333444444",
+    "44444444333333344444444",
+    "44444444444344444444444",
+    "44444444444444444444444"
+  ]
+}

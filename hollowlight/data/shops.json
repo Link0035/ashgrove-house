@@ -159,5 +159,8 @@
   "wax_magic": {"name": "Smoke and Hum", "kind": "magic", "stock": ["low_hum", "royal_jelly", "whirl", "vow_blow", "glacier", "sunlance"]},
   "mot_gear": {"name": "Props Department", "kind": "gear", "stock": ["real_sword", "foil", "sandbag", "cue_staff", "sequin_mail", "motley_coat", "greasepaint"]},
   "mot_item": {"name": "The Interval", "kind": "item", "stock": ["sunherb", "goldherb", "bitterleaf", "bright_oil", "spark_dust", "star_tonic"]},
-  "mot_magic": {"name": "Smoke, Mirrors", "kind": "magic", "stock": ["limelight", "encore", "house_lights", "sunder", "starfall"]}
+  "mot_magic": {"name": "Smoke, Mirrors", "kind": "magic", "stock": ["limelight", "encore", "house_lights", "sunder", "starfall"]},
+  "soft_gear": {"name": "Felt and Felt", "kind": "gear", "stock": ["soft_word", "darning_needle", "bolster", "sheep_crook", "felted_mail", "quilted_gown", "felt_soles"]},
+  "soft_item": {"name": "Little Bags", "kind": "item", "stock": ["sunherb", "goldherb", "bitterleaf", "bright_oil", "spark_dust", "star_tonic"]},
+  "soft_magic": {"name": "In a Whisper", "kind": "magic", "stock": ["whisper", "heavy_sleep", "lullaby", "sunder", "starfall"]}
 }

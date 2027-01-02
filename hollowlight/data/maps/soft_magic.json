@@ -1,0 +1,34 @@
+{
+  "id": "soft_magic",
+  "name": "In a Whisper",
+  "music": "town",
+  "save": true,
+  "light": [
+    {"ambient": "#c8c0d8"}
+  ],
+  "props": [
+    {"type": "tomes", "at": [7, 2]},
+    {"type": "tomes", "at": [1, 2]},
+    {"type": "cauldron", "at": [5, 2]},
+    {"type": "orb", "at": [1, 5]},
+    {"type": "tomes", "at": [7, 6]},
+    {"type": "candles", "at": [2, 4], "offset": [0, -8]}
+  ],
+  "npcs": [
+    {"id": "soft_magic_keeper", "sprite": "wynne", "at": [4, 3], "facing": "down", "dialogue": "shops#soft_magic"}
+  ],
+  "triggers": [
+    {"kind": "door", "at": [4, 8], "to": {"map": "softly", "at": [28, 15], "facing": "down"}}
+  ],
+  "rows": [
+    "          ",
+    "WWWWWWWWWW",
+    "W--------W",
+    "W--------W",
+    "WkkkkkkkkW",
+    "W--------W",
+    "W--rrr---W",
+    "W--rrr---W",
+    "WWWW-WWWWW"
+  ]
+}
