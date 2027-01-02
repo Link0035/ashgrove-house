@@ -116,7 +116,7 @@
     },
     {
       "type": "savelamp",
-      "at": [13, 16],
+      "at": [15, 15],
       "dialogue": "signs#save"
     },
     {
