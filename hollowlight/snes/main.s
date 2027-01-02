@@ -1,5 +1,6 @@
 ; Hollowlight for the Super Nintendo: engine.
 ; Everything it shows comes from build/gen.inc, which build.py makes out of the web game's own data.
+; The fights, menus and shops are written in C (battle.c, menu.c) and call back through eng_call.
 ; Convention: A, X and Y are 16 bits wide unless a short 8-bit stretch says A8 ... A16. Data bank is always 0.
 .p816
 .smart -
@@ -20,10 +21,12 @@
 .endmacro
 
 SCR = 1                                   ; bank of scripts, maps and font
+STR = 2                                   ; bank of everything people say
 
 ; ---- buttons ----
 BTN_A = $0080
 BTN_B = $8000
+BTN_X = $0040
 BTN_START = $1000
 BTN_UP = $0800
 BTN_DOWN = $0400
@@ -104,6 +107,38 @@ chgo   = $80                              ; four targets
 scry   = $90
 asking = $92                              ; choices are on screen
 chst   = $88                              ; four strings
+txn    = $94                              ; how many pieces, and the steps from one to the next
+txss   = $96
+txds   = $98
+hdon   = $9A                              ; gradient channels of this layout
+sprsz  = $9C
+safe   = $9E                              ; steps without ambush
+; $A0-$BF belongs to C
+arg    = $C0                              ; eight words for calls from C
+dirty  = $D0                              ; a flag was set
+light  = $D2
+m3dst  = $D4
+bmflag = $D6
+sflag  = $D8                              ; a strip of the world is waiting
+svm    = $DA
+lx     = $DC
+ly     = $DE
+ldir   = $E0
+lk     = $E2
+cvrows = $E4                              ; canvas: tile rows in a column, bytes in a column
+stride = $E6
+tcol   = $E8                              ; 0 normal letters, 1 dark ones
+dx0    = $EA                              ; part of the canvas that has changed, in tiles
+dx1    = $EC
+dy0    = $EE
+dy1    = $F0
+cvdst  = $F2
+cqon   = $F4                              ; a 64x48 picture for the sprites
+cqsrc  = $F6
+cqbank = $F8
+cqdst  = $FA
+cgn    = $FC                              ; colours waiting in CGBUF
+cgdst  = $FE
 
 ; ---- low RAM ----
 OAM    = $0200
@@ -111,7 +146,11 @@ OAM    = $0200
 STATE  = $0600
 FLAGS  = $0600
 ITEMS  = $0700
-GOLD   = $0780
+PARTY  = $0790                            ; four heroes of 20 bytes, see common.h
+GOLD   = $07E0                            ; 32 bits, like the clock
+TIME   = $07E4
+CHEATS = $07E8                            ; EXP and gold, as places in the list x1 x2 x4 x8 x10 x20
+HOME   = $07EA                            ; map, x, y and direction of the last town
 W_MAP  = $0782
 W_X    = $0784
 W_Y    = $0786
@@ -130,16 +169,26 @@ A_MOVE = $08E0
 A_TALK = $0900
 ORDER  = $0920
 KEY    = $0940
-TEXTRAM= $0A00                            ; numbers turned into text
+BT     = $0960                            ; the next fight: four enemies, how many, scene, boss, power, lesson, level, gloom, result
+RNG    = $0970
+SAVESP = $0972
+LADR   = $0974                            ; where the eight pieces of a world strip go
+CGBUF  = $0990
+LINE   = $0C00                            ; a strip of the world, 512 bytes (C keeps its variables here while it runs)
 
-TB     = $7E2000                          ; text canvas: columns of six 2bpp tiles
+TB     = $7E2000                          ; text canvas: columns of 2bpp tiles
 CELLS  = $7F0000                          ; 32x32: $80 solid, $40 counter, low bits event
 MAP1   = $7F2000                          ; copy of the upper layer, so that chests can open
-M3     = $7E4000                          ; tilemap of the text layer
+BM1    = $7E7000                          ; upper layer in a fight
+M3     = $7E6000                          ; tilemap of the text layer
 SRAM   = $700000
 
 .segment "SCRIPT"
 .include "gen.inc"
+.segment "STRINGS"
+.include "strings.inc"
+.segment "GATE"
+  jmp eng_call                            ; C comes in at $808000
 
 .segment "CODE"
 .a16
@@ -148,6 +197,10 @@ reset:
   sei
   clc
   xce
+  .byte $5c                               ; go on in the fast mirror of this bank
+  .addr fast
+  .byte $80
+fast:
   rep #$38
   ldx #$1fff
   txs
@@ -200,58 +253,44 @@ reset:
   stx $4305
   lda #1
   sta $420b
-  ; screen layout
-  lda #$09
-  sta $2105                               ; mode 1, text layer in front of everything
   lda #$03
   sta $2101                               ; 8x8 and 16x16 sprites at $6000
-  lda #(>V_BG1) | 3
-  sta $2107
-  lda #(>V_BG2) | 3
-  sta $2108
-  lda #>V_BG3
-  sta $2109
-  stz $210b
-  lda #V_TEXT >> 12
-  sta $210c
-  lda #$17
-  sta $212c
   lda #$80
   sta bright
-  ; text layer: border tiles and colours
-  A16
-  LONG_A boxtiles
-  lda #boxtiles_len
-  sta dlen
-  lda #V_TEXT
-  sta ddst
-  jsr dma_vram
-  A8
-  stz $2121
-  ldx #0
-@p: lda f:textpal,x
-  sta $2122
-  inx
-  cpx #16
-  bne @p
-  ; gradient behind the text, one HDMA channel for each of the two box blues
   lda #$03
-  sta $4360
-  sta $4370
+  ldx #$00
+@h: sta $4320,x                             ; six gradient channels write a colour number and a colour
   lda #$21
-  sta $4361
-  sta $4371
-  ldx #.loword(grad1)
-  stx $4362
-  ldx #.loword(grad5)
-  stx $4372
+  sta $4321,x
   lda #SCR
-  sta $4364
-  sta $4374
+  sta $4324,x
+  lda #$03
+  pha
+  A16
+  txa
+  clc
+  adc #$10
+  tax
+  A8
+  pla
+  cpx #$60
+  bne @h
   lda #$81
   sta $4200
   A16
+  lda #$2b67
+  sta RNG
+  LONG_A uitiles
+  lda #4096
+  sta dlen
+  lda #V_OBJ + 384*16
+  sta ddst
+  jsr dma_vram
+  lda #2
+  sta sprsz
   cli
+  lda #0
+  jsr set_video
   jsr load_party
 
 title:
@@ -276,6 +315,9 @@ title:
 main:
   jsr wait_frame
   jsr hero_update
+  lda padn
+  eor RNG
+  sta RNG                                 ; buttons make the dice unpredictable
   jsr draw_scene
   lda A_MOVE
   bne main
@@ -283,15 +325,1279 @@ main:
   bit #BTN_A
   beq :+
   jsr interact
+  jsr settle
   bra main
-: bit #BTN_START
+: bit #BTN_START|BTN_X
   beq main
-  jsr status
+  jsr stand_still
+  jsr fade_out
+  lda #1
+  jsr run_menu
+  jsr fade_in
   bra main
+
+; A = which screen of the menu bank: 0 a new party, 1 the menu, 2 the shop in arg+2. Comes back dark
+run_menu:
+  sta arg
+  ldx mptr
+  lda f:$010000+27,x                    ; may one save here?
+  sta BT+13
+  lda #1
+  jsr set_video
+  lda #4
+  jsr call_c
+back_to_map:
+  lda #0
+  jsr set_video
+  jsr load_party
+  lda W_MAP
+  beq @title
+  jsr load_map
+  jmp world_window
+@title: rts
+
+; ---- C ---- A = bank
+call_c:
+  sta t0
+  tsc
+  sta SAVESP
+  lda #$01ff                              ; C looks for its stack in page 1
+  tcs
+  lda t0
+  ora #$80
+  sep #$30
+  .a8
+  .i8
+  sta arg+15
+  pha
+  plb
+  lda #$80                                ; jsl bank:8000
+  pha
+  pea @back-1
+  lda arg+15
+  pha
+  pea $8000-1
+  rtl
+@back:
+  lda #0
+  pha
+  plb
+  rep #$30
+  .a16
+  .i16
+  lda SAVESP
+  tcs
+  rts
+eng_call:
+  .a8
+  .i8
+  phb
+  rep #$30
+  .a16
+  .i16
+  and #$ff
+  asl
+  tax
+  A8
+  lda #0
+  pha
+  plb
+  A16
+  jsr (engtab,x)
+  sep #$30
+  plb
+  rtl
+  .a16
+  .i16
+engtab: .addr wait_frame, e_fill, e_text, e_attr, flush, e_sprite, hide_sprites, e_cell, e_vram, e_cgram, e_place, fade_up, fade_out, random, save_state, e_picture, e_colours, e_clear, e_actor, e_gold, e_copy
+
+; ---- three ways to use the screen ---- A = 0 walking, 1 menu, 2 fight. The screen must be dark
+set_video:
+  asl
+  tax
+  lda f:vtab,x
+  tax
+  lda f:$000000,x
+  sta m3dst
+  lda f:$000002,x
+  sta cvdst
+  lda f:$000004,x
+  sta cvrows
+  asl
+  asl
+  asl
+  asl
+  sta stride
+  lda f:$000006,x
+  sta hdon
+  phx
+  ldy #0
+@g: lda f:$00000e,x
+  sta $4322,y                             ; gradient tables
+  inx
+  inx
+  tya
+  clc
+  adc #$10
+  tay
+  cpy #$60
+  bne @g
+  plx
+  A8
+  lda #$09
+  sta $2105                               ; mode 1, text layer in front of everything
+  lda f:$000008,x
+  sta $2107
+  lda f:$000009,x
+  sta $2108
+  lda f:$00000a,x
+  sta $2109
+  stz $210b
+  lda f:$00000b,x
+  sta $210c
+  lda f:$00000c,x
+  sta $212c
+  A16
+  LONG_A textpals
+  lda f:$00000d,x
+  and #$ff
+  sta dlen
+  stz ddst
+  jsr dma_cgram
+  lda #2
+  sta sprsz
+  stz tcol
+  stz bmflag
+  stz m1flag
+  stz camx
+  stz camy
+  lda #$ffff
+  sta dx0
+  stz dx1
+  sta dy0
+  stz dy1
+  jsr hide_sprites
+  LONG_A boxtiles
+  lda cvrows
+  cmp #6
+  bne @full
+  lda #boxtiles_len                       ; the talking box needs its border
+  sta dlen
+  lda #V_TEXT
+  sta ddst
+  jsr dma_vram
+  ldx #0
+  txa
+@c: sta f:M3,x
+  inx
+  inx
+  cpx #$0800
+  bne @c
+  lda #1
+  sta m3flag
+  jmp wait_frame
+@full:
+  LONG_A uipal                            ; colours of the small things
+  lda #32
+  sta dlen
+  lda #128+64
+  sta ddst
+  jsr dma_cgram
+  ldx #0
+  txa
+@b: sta f:BM1,x
+  inx
+  inx
+  cpx #$0800
+  bne @b
+  inc bmflag
+  ; every place of the text layer shows its own piece of the canvas
+  stz t0                                  ; column
+@col: stz t1                              ; row of the canvas
+  lda t0
+  jsr col_tiles
+  sta t2
+@row: lda t1
+  jsr screen_row
+  ora t0
+  asl
+  tax
+  lda t2
+  sta f:M3,x
+  inc t2
+  inc t1
+  lda t1
+  cmp cvrows
+  bne @row
+  inc t0
+  lda t0
+  cmp #32
+  bne @col
+  jsr e_clear
+  jmp flush
+; A = row of the canvas -> the same row of the screen, times 32
+screen_row:
+  cmp #6
+  bcc @s
+  ldx cvrows
+  cpx #15
+  bne @s
+  clc
+  adc #13
+@s: asl
+  asl
+  asl
+  asl
+  asl
+  rts
+; A = column -> its first tile
+col_tiles:
+  A8
+  sta $4202
+  lda cvrows
+  sta $4203
+  nop
+  nop
+  nop
+  nop
+  A16
+  lda $4216
+  rts
+vtab: .addr vmap, vmenu, vfight
+; text map, canvas, rows, channels; BG1, BG2, BG3 maps, text tiles; layers, bytes of text colours; gradients
+vmap:   .word V_BG3, V_TEXT + TEXTCOL*8, 6, $0c
+  .byte (>V_BG1) | 3, (>V_BG2) | 3, >V_BG3, V_TEXT >> 12, $17, 16
+  .addr .loword(grad1), .loword(grad5), .loword(grad1), .loword(grad1), .loword(grad1), .loword(grad1)
+vmenu:  .word V_BG3, $0000, 28, $fc
+  .byte $40, $50, >V_BG3, 0, $14, 64
+  .addr .loword(gm0), .loword(gm1), .loword(gm2), .loword(gm3), .loword(gm4), .loword(gm5)
+vfight: .word $5000, $4000, 15, $fc
+  .byte $54, $58, $50, 4, $17, 64
+  .addr .loword(gb0), .loword(gb1), .loword(gb2), .loword(gb3), .loword(gb4), .loword(gb5)
+
+; ---- what C can ask for ---- arguments in arg, arg+2, ...
+e_vram:                                   ; source, bank, length, target; screen dark
+  lda arg
+  sta dsrc
+  lda arg+2
+  sta dsrc+2
+  lda arg+4
+  sta dlen
+  lda arg+6
+  sta ddst
+  jmp dma_vram
+e_copy:                                   ; source, bank, length, target in low RAM
+  lda arg
+  sta dsrc
+  lda arg+2
+  sta dsrc+2
+  lda arg+4
+  sta dlen
+  lda arg+6
+  sta ddst
+  stz t0
+  jmp dma_wram
+e_cgram:                                  ; source, bank, length, first colour; screen dark
+  lda arg
+  sta dsrc
+  lda arg+2
+  sta dsrc+2
+  lda arg+4
+  sta dlen
+  lda arg+6
+  sta ddst
+  jmp dma_cgram
+e_picture:                                ; source, bank, target: 64x48 pixels of sprite, at the next frame
+  lda cqon
+  beq :+
+  jsr wait_quiet
+  bra e_picture
+: lda arg
+  sta cqsrc
+  lda arg+2
+  sta cqbank
+  lda arg+4
+  sta cqdst
+  inc cqon
+  rts
+e_colours:                                ; bytes, first colour: from CGBUF, at the next frame
+  lda arg+2
+  sta cgdst
+  lda arg
+  sta cgn
+  rts
+e_clear:                                  ; the whole canvas see-through
+  ldx #0
+  txa
+@l: sta f:TB,x
+  inx
+  inx
+  cpx #$3800
+  bne @l
+  stz dx0
+  stz dy0
+  lda #31
+  sta dx1
+  lda cvrows
+  dec
+  sta dy1
+  rts
+; rows arg+2 .. arg+2+t3-1 pixels and columns arg .. t2 (pixels) have changed
+touched:
+  lda arg
+  lsr
+  lsr
+  lsr
+  cmp dx0
+  bcs :+
+  sta dx0
+: lda t2
+  lsr
+  lsr
+  lsr
+  cmp #32
+  bcc :+
+  lda #31
+: cmp dx1
+  bcc :+
+  sta dx1
+: lda arg+2
+  lsr
+  lsr
+  lsr
+  cmp dy0
+  bcs :+
+  sta dy0
+: lda arg+2
+  clc
+  adc t3
+  lsr
+  lsr
+  lsr
+  cmp cvrows
+  bcc :+
+  lda cvrows
+  dec
+: cmp dy1
+  bcc :+
+  sta dy1
+: rts
+e_fill:                                   ; x, y, width, height, colour 0-3
+  lda arg+4
+  bne :+
+  rts
+: clc
+  adc arg
+  dec
+  sta t2                                  ; last pixel
+  lda arg+6
+  dec
+  sta t3
+  jsr touched
+  lda arg
+  lsr
+  lsr
+  lsr
+  sta i0
+  lda t2
+  lsr
+  lsr
+  lsr
+  sta i1
+@col:
+  lda #$ff
+  sta gm
+  lda i0
+  asl
+  asl
+  asl
+  cmp arg
+  bcs @nl                                 ; the first column may start in the middle
+  lda arg
+  and #7
+  tay
+  beq @nl
+@l: lsr gm
+  dey
+  bne @l
+@nl: lda i0
+  cmp i1
+  bne @nr
+  lda t2
+  and #7
+  eor #7
+  tay
+  beq @nr
+  lda #$ff
+@r: asl
+  dey
+  bne @r
+  and gm
+  and #$ff
+  sta gm
+@nr: lda #0
+  pha
+  lda arg+8
+  lsr
+  bcc :+
+  pla
+  ora gm
+  pha
+: lda arg+8
+  and #2
+  beq :+
+  lda gm
+  xba
+  ora 1,s
+  sta 1,s
+: pla
+  sta gs
+  lda gm
+  xba
+  ora gm
+  eor #$ffff
+  sta gw
+  lda i0
+  jsr col_tiles
+  asl
+  asl
+  asl
+  asl
+  clc
+  adc arg+2
+  adc arg+2
+  tax
+  ldy arg+6
+@y: lda f:TB,x
+  and gw
+  ora gs
+  sta f:TB,x
+  inx
+  inx
+  dey
+  bne @y
+  inc i0
+  lda i1
+  cmp i0
+  bcc *+5
+  jmp @col
+  rts
+e_text:                                   ; x, y, address in the bank of C, dark: afterwards arg = where the text ends
+  lda arg
+  sta tx
+  lda arg+2
+  sta ty
+  lda arg+6
+  sta tcol
+  lda arg+14
+  xba
+  and #$ff
+  sta textb
+  lda arg+4
+  jsr draw_string
+  stz tcol
+  lda tx
+  sta t2
+  lda #8
+  sta t3
+  jsr touched
+  lda tx
+  sta arg
+  rts
+e_attr:                                   ; first column, row of the canvas, columns, rows, bits (palette << 10, $2000 in front)
+  lda arg+2
+  sta t1
+  lda arg+6
+  sta t2
+@row: lda t1
+  jsr screen_row
+  ora arg
+  asl
+  tax
+  ldy arg+4
+@c: lda f:M3,x
+  and #$c3ff
+  ora arg+8
+  sta f:M3,x
+  inx
+  inx
+  dey
+  bne @c
+  inc t1
+  dec t2
+  bne @row
+  inc dirty
+  rts
+; send what has changed of the canvas, and the text map
+flush:
+  lda dirty
+  beq :+
+  stz dirty
+  inc m3flag
+  jsr wait_quiet
+: lda dx0
+  bpl :+
+  rts
+: lda dy1
+  sec
+  sbc dy0
+  inc
+  asl
+  asl
+  asl
+  asl
+  sta t2                                  ; bytes of a column
+  lda stride
+  sta txss
+  lsr
+  sta txds
+@more:
+  lda dx0
+  jsr col_tiles
+  clc
+  adc dy0
+  asl
+  asl
+  asl
+  pha
+  clc
+  adc cvdst
+  sta txdst
+  pla
+  asl
+  clc
+  adc #.loword(TB)
+  sta txsrc
+  ; as many columns as one frame can take
+  ldy #0
+  lda #3300
+@n: iny
+  sec
+  sbc t2
+  sbc #100
+  bpl @n
+  lda dx1
+  sec
+  sbc dx0
+  inc
+  sta t3                                  ; columns left
+  cpy t3
+  bcc :+
+  ldy t3
+: sty txn
+  tya
+  clc
+  adc dx0
+  sta dx0
+  lda t2
+  sta txlen
+  jsr wait_quiet
+  lda dx1
+  cmp dx0
+  bcs @more
+  lda #$ffff
+  sta dx0
+  sta dy0
+  stz dx1
+  stz dy1
+  rts
+e_sprite:                                 ; x, y, picture and attributes, 0 small or 2 large
+  lda arg
+  sta sx
+  lda arg+2
+  sta sy
+  lda arg+4
+  sta attr
+  lda arg+6
+  sta sprsz
+  jmp put_sprite
+e_cell:                                   ; x, y, picture and attributes, which of the twelve pieces
+  lda #2
+  sta sprsz
+  lda arg+6
+  sta gm
+  lda arg+2
+  sta sy
+  lda arg+4
+  sta attr
+  lda #3
+  sta i0
+@r: lda arg
+  sta sx
+  lda #4
+  sta i1
+@c: lsr gm
+  bcc :+
+  jsr put_sprite
+: lda sx
+  clc
+  adc #16
+  sta sx
+  inc attr
+  inc attr
+  dec i1
+  bne @c
+  lda attr
+  clc
+  adc #32-8
+  sta attr
+  lda sy
+  clc
+  adc #16
+  sta sy
+  dec i0
+  bne @r
+  rts
+e_place:                                  ; first word, column, row, columns, rows, step
+  lda arg+8
+  sta t2
+  lda arg
+  sta t0
+@r: lda arg+4
+  asl
+  asl
+  asl
+  asl
+  asl
+  ora arg+2
+  asl
+  tax
+  ldy arg+6
+@c: lda t0
+  sta f:BM1,x
+  clc
+  adc arg+10
+  sta t0
+  inx
+  inx
+  dey
+  bne @c
+  inc arg+4
+  dec t2
+  bne @r
+  lda #1
+  sta bmflag
+  rts
+e_actor:                                  ; hero, x, y: standing and facing us, in the menu
+  lda arg
+  sta t2
+  asl
+  clc
+  adc t2
+  asl
+  jsr frame_tile
+  ora #$2000
+  sta attr
+  lda arg
+  xba
+  asl
+  ora attr
+  sta attr
+  lda #2
+  sta sprsz
+  lda arg+2
+  sta sx
+  lda arg+4
+  sta sy
+  jsr put_sprite
+  lda sy
+  clc
+  adc #16
+  sta sy
+  lda attr
+  clc
+  adc #$20
+  sta attr
+  jmp put_sprite
+e_gold:                                   ; arg = 32 bits to add; never below 0 or above 9999999
+  lda GOLD
+  clc
+  adc arg
+  sta GOLD
+  lda GOLD+2
+  adc arg+2
+  sta GOLD+2
+  bpl :+
+  stz GOLD
+  stz GOLD+2
+: lda GOLD
+  cmp #.loword(9999999)
+  lda GOLD+2
+  sbc #^9999999
+  bcc :+
+  lda #.loword(9999999)
+  sta GOLD
+  lda #^9999999
+  sta GOLD+2
+: rts
+random:                                   ; arg and A = 16 random bits
+  lda RNG
+  bne :+
+  inc
+: asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  eor RNG
+  sta RNG
+  xba
+  and #$ff
+  lsr
+  eor RNG
+  sta RNG
+  xba
+  and #$ff00
+  eor RNG
+  sta RNG
+  sta arg
+  rts
+
+; ---- the world ---- is far too big for video memory: a window of 32x32 squares follows the hero
+world_window:
+  lda W_MAP
+  cmp #WORLD
+  beq :+
+  rts
+: lda A_CX
+  sec
+  sbc #15
+  sta lx
+  lda #32
+  sta lk
+@l: lda A_CY
+  sec
+  sbc #15
+  sta ly
+  lda #1
+  sta ldir
+  lda lx
+  pha
+  jsr build_strip
+  jsr send_strip
+  stz sflag
+  pla
+  inc
+  sta lx
+  dec lk
+  bne @l
+  rts
+; the hero is stepping to nx,ny in direction A_FACE: fetch the strip that will come into view
+stream:
+  lda W_MAP
+  cmp #WORLD
+  beq :+
+  rts
+: lda A_FACE
+  cmp #2
+  bcs @side
+  tax
+  lda nx
+  sec
+  sbc #15
+  sta lx
+  stz ldir
+  lda ny
+  cpx #0
+  bne @up
+  clc
+  adc #16
+  bra @row
+@up: sec
+  sbc #15
+@row: sta ly
+  jmp build_strip
+@side: tax
+  lda ny
+  sec
+  sbc #15
+  sta ly
+  lda #1
+  sta ldir
+  lda nx
+  cpx #3
+  bne @left
+  clc
+  adc #16
+  bra @col
+@left: sec
+  sbc #15
+@col: sta lx
+; 32 squares from lx,ly to the right (ldir 0) or down (1) -> LINE, LADR, svm
+build_strip:
+  ; where the pieces go: 4 blocks (layer, half square) of two halves (screens)
+  lda lx
+  and #31
+  asl
+  sta t0                                  ; tile column
+  lda ly
+  and #31
+  asl
+  sta t1                                  ; tile row
+  lda ldir
+  bne @down
+  lda #$80
+  sta svm
+  lda t1
+  and #31
+  asl
+  asl
+  asl
+  asl
+  asl
+  sta t2
+  lda t1
+  and #32
+  beq :+
+  lda #$800
+: ora t2
+  sta t2
+  ldx #$400                               ; other half
+  ldy #32                                 ; second tile row
+  bra @addr
+@down:
+  lda #$81
+  sta svm
+  lda t0
+  and #31
+  sta t2
+  lda t0
+  and #32
+  beq :+
+  lda #$400
+: ora t2
+  sta t2
+  ldx #$800
+  ldy #1
+@addr:
+  stx t3
+  sty gs
+  lda t2
+  ora #V_BG1
+  sta LADR
+  clc
+  adc t3
+  sta LADR+2
+  lda LADR
+  clc
+  adc gs
+  sta LADR+4
+  adc t3
+  sta LADR+6
+  ldx #6
+: lda LADR,x
+  clc
+  adc #V_BG2-V_BG1
+  sta LADR+8,x
+  dex
+  dex
+  bpl :-
+  lda #32
+  sta rows
+@square:
+  lda ldir                                ; place in the strip
+  beq :+
+  lda ly
+  bra :++
+: lda lx
+: and #31
+  asl
+  asl
+  tay
+  lda lx
+  cmp #128
+  bcc *+5
+  jmp @void
+  lda ly
+  cmp #256
+  bcs @void
+  and #$7f
+  xba
+  ora lx
+  clc
+  adc lx                                  ; two bytes each
+  tax
+  lda ly
+  bit #$80
+  bne @south
+  lda f:WORLD_MAP,x
+  bra @got
+@south: lda f:WORLD_MAP2,x
+@got: asl
+  asl
+  asl
+  asl
+  tax
+  lda f:WORLD_META,x
+  sta LINE,y
+  lda f:WORLD_META+6,x
+  sta LINE+130,y
+  lda f:WORLD_META+8,x
+  sta LINE+256,y
+  lda f:WORLD_META+14,x
+  sta LINE+386,y
+  lda ldir
+  bne @swap
+  lda f:WORLD_META+2,x
+  sta LINE+2,y
+  lda f:WORLD_META+4,x
+  sta LINE+128,y
+  lda f:WORLD_META+10,x
+  sta LINE+258,y
+  lda f:WORLD_META+12,x
+  sta LINE+384,y
+  bra @next
+@swap:
+  lda f:WORLD_META+4,x
+  sta LINE+2,y
+  lda f:WORLD_META+2,x
+  sta LINE+128,y
+  lda f:WORLD_META+12,x
+  sta LINE+258,y
+  lda f:WORLD_META+10,x
+  sta LINE+384,y
+  bra @next
+@void:
+  lda #0
+  sta LINE,y
+  sta LINE+2,y
+  sta LINE+128,y
+  sta LINE+130,y
+  sta LINE+256,y
+  sta LINE+258,y
+  sta LINE+384,y
+  sta LINE+386,y
+@next:
+  lda ldir
+  bne :+
+  inc lx
+  bra :++
+: inc ly
+: dec rows
+  beq *+5
+  jmp @square
+  inc sflag
+  rts
+send_strip:                               ; in the blank, or with the screen dark
+  A8
+  lda svm
+  sta $2115
+  A16
+  lda #$1801
+  sta $4300
+  lda #LINE
+  sta $4302
+  ldx #0
+@l: lda LADR,x
+  sta $2116
+  A8
+  stz $4304
+  A16
+  lda #64
+  sta $4305                               ; the source address goes on by itself
+  lda #1
+  sta $420b
+  inx
+  inx
+  cpx #16
+  bne @l
+  A8
+  lda #$80
+  sta $2115
+  A16
+  rts
+
+; ---- ambush ---- carry set if something happened
+ambush:
+  lda W_MAP
+  cmp #WORLD
+  bne @small
+  jsr world_index
+  lda f:WORLD_ZONES,x
+  bra @z
+@small:
+  jsr small_index
+  lda f:CELLS+$400,x
+@z: and #$ff
+  bne :+
+  clc
+  rts
+: asl
+  ldx mptr
+  clc
+  adc f:$010000+25,x
+  tax
+  lda f:$010000,x
+  tax
+  stx evp
+  lda f:$010000+6,x                       ; the gloom has something to say, once
+  beq @quiet
+  lda f:$010000+5,x
+  and #$ff
+  tay
+  lda FLAGS,y
+  and #$ff
+  bne @quiet
+  A8
+  lda #1
+  sta FLAGS,y
+  A16
+  lda #3
+  sta safe
+  jsr stand_still
+  ldx evp
+  lda f:$010000+6,x
+  jsr run_script
+  sec
+  rts
+@quiet:
+  lda safe
+  beq :+
+  dec safe
+  clc
+  rts
+: jsr random
+  and #$ff
+  sta t0
+  lda f:$010000,x
+  and #$ff
+  cmp t0
+  beq @no
+  bcs @fight
+@no: clc
+  rts
+@fight:
+  lda f:$010000+8,x
+  and #$ff
+  sta t1
+  jsr random
+  xba
+  and #$ff
+@m: cmp t1
+  bcc :+
+  sbc t1
+  bra @m
+: asl
+  sta t0
+  txa
+  clc
+  adc t0
+  tax
+  lda f:$010000+9,x
+  jsr set_fight
+  ldx evp
+  A8
+  lda f:$010000+1,x
+  sta BT+5
+  lda f:$010000+2,x
+  sta BT+7
+  lda f:$010000+3,x
+  sta BT+8
+  lda f:$010000+4,x
+  sta BT+9
+  sta BT+10
+  A16
+  jsr run_battle
+  bcs :+
+  jsr fade_in
+: sec
+  rts
+; A = group -> BT
+set_fight:
+  phx
+  tax
+  lda f:$010000,x
+  sta BT
+  lda f:$010000+2,x
+  sta BT+2
+  lda f:$010000+4,x
+  sta BT+4
+  lda f:$010000+6,x
+  and #$ff
+  ora #20*256
+  sta BT+6
+  lda #10
+  sta BT+8
+  stz BT+10
+  plx
+  rts
+; comes back dark and on the map; carry set after a defeat, when it is all over and the party has woken up
+run_battle:
+  jsr stand_still
+  lda #6
+  sta safe
+  ldy #3                                  ; three flashes
+@f: phy
+  lda #4
+  sta bright
+  jsr wait_frame
+  jsr wait_frame
+  jsr wait_frame
+  lda #15
+  sta bright
+  jsr wait_frame
+  jsr wait_frame
+  jsr wait_frame
+  ply
+  dey
+  bne @f
+  jsr fade_out
+  lda #2
+  jsr set_video
+  lda #3
+  jsr call_c
+  lda BT+11
+  and #$ff
+  cmp #2
+  beq @lost
+  lda BT+11                               ; a story fight won: its flag first, so that the map shows it
+  and #$ff
+  bne :+
+  lda BT+12
+  and #$ff
+  beq :+
+  tax
+  A8
+  lda #1
+  sta FLAGS,x
+  A16
+: jsr back_to_map
+  clc
+  rts
+@lost:
+  lsr GOLD+2
+  ror GOLD
+  jsr heal_all
+  lda #0
+  jsr set_video
+  jsr load_party
+  lda HOME
+  and #$ff
+  sta W_MAP
+  lda HOME+1
+  and #$ff
+  sta W_X
+  lda HOME+2
+  and #$ff
+  sta W_Y
+  lda HOME+3
+  and #$ff
+  sta W_FACE
+  jsr enter_where
+  jsr fade_in
+  lda #.loword(scr_woke)
+  jsr run_script
+  sec
+  rts
+heal_all:
+  jsr heal_hp
+  ldx #0
+: lda PARTY+10,x
+  sta PARTY+6,x
+  txa
+  clc
+  adc #20
+  tax
+  cpx #80
+  bne :-
+  rts
+heal_hp:
+  ldx #0
+: lda PARTY+8,x
+  sta PARTY+4,x
+  txa
+  clc
+  adc #20
+  tax
+  cpx #80
+  bne :-
+  rts
+
+; after a talk: if it changed something, show it
+settle:
+  lda dirty
+  beq @no
+  stz dirty
+  lda W_MAP
+  cmp #WORLD
+  beq @no
+  jsr light_now
+  cmp light
+  beq @same
+  jsr fade_out                            ; the light is different: draw everything again
+  lda W_MAP
+  jsr load_map
+  jmp fade_in
+@same:
+  lda hdma
+  pha
+  stz hdma
+  jsr wait_frame
+  ldx mptr
+  inx
+  inx
+  inx
+  inx
+  inx
+  inx
+  inx
+  jsr map_copy
+  pla
+  sta hdma
+  lda #2
+  sta m1flag
+  jsr wait_frame
+  jmp wait_frame
+@no: rts
+; 1 if the other light of this map shines
+light_now:
+  ldx mptr
+  lda f:$010000+28,x
+  and #$ff
+  cmp #255
+  beq @n
+  tay
+  lda FLAGS,y
+  and #$ff
+  beq @n
+  lda #1
+  rts
+@n: lda #0
+  rts
+; X = place of the upper layer in the map's header: fresh copies of it and of the cells, then every change that has happened
+map_copy:
+  jsr far_src
+  lda #$2000
+  sta dlen
+  lda #.loword(MAP1)
+  sta ddst
+  lda #1
+  sta t0
+  jsr dma_wram
+  inx
+  inx
+  inx
+  inx
+  inx
+  inx
+  jsr far_src
+  lda #2048
+  sta dlen
+  lda #.loword(CELLS)
+  sta ddst
+  lda #1
+  sta t0
+  jsr dma_wram
+  jmp apply_patches
 
 ; ---- interrupts ----
 nmi:
-  rep #$30
+  .byte $5c
+  .addr :+
+  .byte $80
+: rep #$30
   .a16
   .i16
   pha
@@ -340,25 +1646,94 @@ nmi:
   sta $2110
   lda #$80
   sta $2115
-  ldx #$1801
-  stx $4300
-  ldx txlen
+  A16
+  lda #$1801
+  sta $4300
+  lda txlen
   beq @no_text
-  stx $4305
-  ldx txdst
-  stx $2116
-  ldx txsrc
-  stx $4302
-  lda #^TB
-  sta $4304
+@piece: ldx #^TB
+  stx $4304                               ; (two bytes, so the length has to come after it)
+  lda txlen
+  sta $4305
+  lda txdst
+  sta $2116
+  clc
+  adc txds
+  sta txdst
+  lda txsrc
+  sta $4302
+  clc
+  adc txss
+  sta txsrc
+  lda #1                                  ; (this stops the gradients until the end of the blank)
+  sta $420b
+  dec txn
+  bne @piece
+  stz txlen
+@no_text:
+  lda sflag
+  beq :+
+  jsr send_strip
+  stz sflag
+: lda cqon
+  beq @no_cell
+  lda #$1801
+  sta $4300
+  lda cqsrc
+  sta $4302
+  ldx cqbank
+  ldy #6
+@cell: lda cqdst
+  sta $2116
+  clc
+  adc #$100
+  sta cqdst
+  stx $4304
+  lda #256
+  sta $4305
   lda #1
   sta $420b
+  dey
+  bne @cell
+  stz cqon
+@no_cell:
+  lda cgn
+  beq @no_cg
   ldx #0
-  stx txlen
-@no_text:
+  stx $4304
+  sta $4305
+  lda #$2200
+  sta $4300
+  lda #CGBUF
+  sta $4302
+  A8
+  lda cgdst
+  sta $2121
+  A16
+  lda #1
+  sta $420b
+  stz cgn
+@no_cg:
+  lda #$1801
+  sta $4300
+  lda bmflag
+  beq @no_bm
+  lda #$5400
+  sta $2116
+  lda #.loword(BM1)
+  sta $4302
+  ldx #^BM1
+  stx $4304
+  lda #$0800
+  sta $4305
+  lda #1
+  sta $420b
+  stz bmflag
+@no_bm:
+  A8
   lda m3flag
   beq @no_m3
-  ldx #V_BG3
+  ldx m3dst
   stx $2116
   ldx #.loword(M3)
   stx $4302
@@ -409,6 +1784,10 @@ nmi:
   sta padl
   stx pad
   inc frame
+  inc TIME
+  bne :+
+  inc TIME+2
+:
   pld
   plb
   ply
@@ -418,6 +1797,14 @@ nmi:
 irq: rti
 
 .a16
+wait_quiet:                               ; a frame for drawing: presses made meanwhile stay for the next wait_frame
+  lda #1
+  sta vready
+@w: wai
+  lda vready
+  and #$ff
+  bne @w
+  rts
 wait_frame:
   lda #1
   sta vready
@@ -432,7 +1819,8 @@ wait_frame:
 
 fade_in:
   jsr draw_scene
-  lda #$c0
+fade_up:
+  lda hdon
   sta hdma
   stz bright
 @l: jsr wait_frame
@@ -516,7 +1904,9 @@ load_map:
   sta mw
   lda f:$010000+1,x
   and #$ff
-  asl
+  bne :+
+  lda #256
+: asl
   asl
   asl
   asl
@@ -530,39 +1920,48 @@ load_map:
   jsr far_src
   stz ddst
   jsr dma_vram
-  jsr far_src
+  lda W_MAP
+  cmp #WORLD
+  beq @palette
+  phx
+  jsr map_copy
+  LONG_A MAP1
   lda #$2000
   sta dlen
-  lda #.loword(MAP1)
-  sta ddst
-  lda #1
-  sta t0
-  phx
-  jsr dma_wram
-  jsr apply_patches
-  LONG_A MAP1
   lda #V_BG1
   sta ddst
   jsr dma_vram
   plx
+  inx
+  inx
+  inx
   jsr far_src
   lda #V_BG2
   sta ddst
   jsr dma_vram
-  jsr far_src
+@palette:
+  ldx mptr
+  jsr light_now
+  sta light
+  tay
+  ldx mptr
+  lda f:$010000+13,x
+  sta dsrc
+  lda f:$010000+15,x
+  cpy #0
+  beq :+
+  lda f:$010000+29,x
+  sta dsrc
+  lda f:$010000+31,x
+: and #$ff
+  sta dsrc+2
   lda #224
   sta dlen
   lda #16
   sta ddst
   jsr dma_cgram
-  jsr far_src
-  lda #1024
-  sta dlen
-  lda #.loword(CELLS)
-  sta ddst
-  lda #1
-  sta t0
-  jsr dma_wram
+  stz dirty
+  ldx mptr
   ; townspeople
   ldy #4*2
 @off: lda #0
@@ -573,7 +1972,7 @@ load_map:
   iny
   cpy #NACT*2
   bne @off
-  lda f:$010000+2,x                     ; X is at the event table pointer
+  lda f:$010000+21,x
   tax
   lda f:$010000,x
   and #$ff
@@ -629,7 +2028,7 @@ load_map:
   bra @npc
 @done: rts
 
-; Chests that are already open swap a few tiles of the upper layer. mptr = map
+; Things that look different once a flag is set. mptr = map
 apply_patches:
   ldx mptr
   lda f:$010000+23,x                    ; list of patches
@@ -644,19 +2043,45 @@ apply_patches:
   lda FLAGS,y
   and #$ff
   beq @no
-  jsr patch
+  inx
+  jsr patch                               ; of the picture
+  lda f:$010000,x
+  sta t1
+  inx
+  inx
+  lda t1
+  beq @no
+@cell: lda f:$010000+2,x
+  pha
+  lda f:$010000,x
+  txy
+  tax
+  pla
+  A8
+  sta f:CELLS,x
+  A16
+  tyx
+  inx
+  inx
+  inx
+  inx
+  dec t1
+  bne @cell
 @no: plx
   inx
   inx
   bra @next
 @end: rts
-patch:                                    ; X = one patch
-  lda f:$010000+1,x
-  beq @end
+patch:                                    ; X = how many, then places and words; X moves past them
+  lda f:$010000,x
+  inx
+  inx
   sta t1
-@l: lda f:$010000+5,x
+  cmp #0
+  beq @end
+@l: lda f:$010000+2,x
   pha
-  lda f:$010000+3,x
+  lda f:$010000,x
   txy
   tax
   pla
@@ -810,16 +2235,26 @@ enter_where:
   iny
   cpy #8
   bne @l
-  rts
+  lda #4
+  sta safe
+  ldx mptr
+  lda f:$010000+27,x
+  bit #2                                  ; a place to wake up in
+  beq :+
+  A8
+  lda W_MAP
+  sta HOME
+  lda W_X
+  sta HOME+1
+  lda W_Y
+  sta HOME+2
+  lda W_FACE
+  sta HOME+3
+  A16
+: jmp world_window
 
-; what is at tile nx,ny? A = its byte; outside the map everything is solid
-cell_at:
-  lda nx
-  cmp #32
-  bcs @out
+small_index:
   lda ny
-  cmp #32
-  bcs @out
   asl
   asl
   asl
@@ -827,7 +2262,38 @@ cell_at:
   asl
   ora nx
   tax
+  rts
+world_index:
+  lda ny
+  xba
+  lsr
+  ora nx
+  tax
+  rts
+; what is at tile nx,ny? A = its byte; outside the map everything is solid
+cell_at:
+  lda W_MAP
+  cmp #WORLD
+  beq @world
+  lda nx
+  cmp #32
+  bcs @out
+  lda ny
+  cmp #32
+  bcs @out
+  jsr small_index
   lda f:CELLS,x
+  and #$ff
+  rts
+@world:
+  lda nx
+  cmp #128
+  bcs @out
+  lda ny
+  cmp #256
+  bcs @out
+  jsr world_index
+  lda f:WORLD_CELLS,x
   and #$ff
   rts
 @out: lda #$80
@@ -951,8 +2417,12 @@ hero_update:
   sta ny
   jsr cell_at
   and #63
-  beq @not
+  beq @wild
   jsr step_event
+  bcc @not
+  jmp settle
+@wild:
+  jsr ambush
   bcc @not
   rts
 @not:
@@ -1040,15 +2510,13 @@ hero_update:
   sta A_CY
   lda #1
   sta A_MOVE
-  rts
+  jmp stream
 
 ; ---- events ---- A = number from the cell -> evp = its record
 find_event:
   dec
-  sta t0
   asl
-  clc
-  adc t0
+  asl
   asl
   ldx mptr
   clc
@@ -1064,6 +2532,8 @@ step_event:                               ; carry set if something happened
   beq @door
   cmp #2
   beq @talk
+  cmp #5
+  beq @boss
   clc
   rts
 @talk:
@@ -1072,6 +2542,42 @@ step_event:                               ; carry set if something happened
   lda f:$010000+1,x
   jsr run_script
   sec
+  rts
+@boss:
+  lda f:$010000+1,x                       ; already won?
+  and #$ff
+  tay
+  lda FLAGS,y
+  and #$ff
+  beq :+
+  clc
+  rts
+: jsr stand_still
+  lda evp
+  pha
+  ldx evp
+  lda f:$010000+2,x
+  jsr run_script
+  plx
+  phx
+  lda f:$010000+4,x
+  jsr set_fight
+  lda f:$010000+1,x
+  and #$ff
+  sta BT+12
+  jsr run_battle
+  plx
+  stz BT+12
+  bcs @over
+  phx
+  jsr fade_in
+  plx
+  lda BT+11
+  and #$ff
+  bne @over
+  lda f:$010000+6,x
+  jsr run_script
+@over: sec
   rts
 @door:
   jsr stand_still
@@ -1149,13 +2655,12 @@ interact:
   bne @none
   lda f:$010000+1,x
   pha
-  lda f:$010000+4,x
-  tax
-  jsr patch
-  lda #2
-  sta m1flag
-  jsr wait_frame
-  jsr wait_frame
+  A8
+  lda #1
+  sta FLAGS,y
+  A16
+  inc dirty
+  jsr settle
   pla
   jmp run_script
 
@@ -1238,13 +2743,14 @@ draw_scene:
   iny
   bra @s
 @sorted:
-  stz oamp
   stz i0
 @draw: ldx i0
   cpx i1
   bcs @out
   lda ORDER,x
   tax
+  lda #2
+  sta sprsz
   jsr draw_actor
   inc i0
   inc i0
@@ -1283,6 +2789,7 @@ clamp_y:
   rts
 
 hide_sprites:
+  stz oamp
   ldx #0
   lda #$e000
 @l: sta OAM,x
@@ -1376,6 +2883,13 @@ draw_actor:
   sta attr
 put_sprite:
   ldy oamp
+  cpy #$200
+  bcs @skip
+  lda sx
+  clc
+  adc #16
+  cmp #256+16
+  bcs @skip
   lda sy
   cmp #$fff0                              ; wholly above the screen?
   bcs @ok
@@ -1397,7 +2911,7 @@ put_sprite:
   and #3
   asl
   tay
-  lda #2
+  lda sprsz
   bit sx
   bpl :+
   ora #1
@@ -1439,6 +2953,8 @@ send_canvas:
   sta txdst
   lda #28*96
   sta txlen
+  lda #1
+  sta txn
   jmp wait_frame
 ; send the columns that the next few letters can touch; A = pixel where they start
 send_part:
@@ -1464,6 +2980,8 @@ send_part:
   sta txsrc
   lda #5*96
   sta txlen
+  lda #1
+  sta txn
   rts
 
 ; A = character, drawn at tx,ty; tx moves on
@@ -1489,11 +3007,7 @@ draw_char:
   lsr
   lsr
   lsr
-  sta t0
-  asl
-  clc
-  adc t0
-  asl
+  jsr col_tiles
   asl
   asl
   asl
@@ -1508,6 +3022,7 @@ draw_char:
   ldx gp
   lda f:font,x
   and #$ff
+  beq @blank
   xba
   ldy gsh
   beq @ns
@@ -1518,6 +3033,27 @@ draw_char:
   lsr
   sta gs                                  ; the shadow falls one right and one down
   ldx t1
+  lda tcol
+  bne @dark
+  lda gs
+  jsr @shade
+  lda gm
+  jsr @light
+  bra @blank
+@dark:
+  lda gm
+  dex                                     ; dark letters are only shadow
+  dex
+  jsr @shade
+@blank:
+  inc gp
+  inc t1
+  inc t1
+  dec rows
+  bne @row
+  bra @end
+@shade:                                   ; colour 2 one line under X, for the 16 bits in A
+  sta gs
   A8
   lda gs+1
   ora f:TB+3,x
@@ -1527,12 +3063,26 @@ draw_char:
   and f:TB+2,x
   sta f:TB+2,x
   lda gs
-  ora f:TB+96+3,x
-  sta f:TB+96+3,x
+  beq :+
+  phx
+  A16
+  txa
+  clc
+  adc stride
+  tax
+  A8
+  lda gs
+  ora f:TB+3,x
+  sta f:TB+3,x
   lda gs
   eor #$ff
-  and f:TB+96+2,x
-  sta f:TB+96+2,x
+  and f:TB+2,x
+  sta f:TB+2,x
+  plx
+: A16
+  rts
+@light:                                   ; colour 3
+  A8
   lda gm+1
   ora f:TB,x
   sta f:TB,x
@@ -1540,17 +3090,24 @@ draw_char:
   ora f:TB+1,x
   sta f:TB+1,x
   lda gm
-  ora f:TB+96,x
-  sta f:TB+96,x
-  lda gm
-  ora f:TB+96+1,x
-  sta f:TB+96+1,x
+  beq :+
+  phx
   A16
-  inc gp
-  inc t1
-  inc t1
-  dec rows
-  bne @row
+  txa
+  clc
+  adc stride
+  tax
+  A8
+  lda gm
+  ora f:TB,x
+  sta f:TB,x
+  lda gm
+  ora f:TB+1,x
+  sta f:TB+1,x
+  plx
+: A16
+  rts
+@end:
   lda tx
   clc
   adc gw
@@ -1665,7 +3222,7 @@ show_text:
   stz ty
   lda textb
   pha
-  lda #SCR
+  lda #STR
   sta textb
   lda namep
   jsr draw_string
@@ -1757,6 +3314,7 @@ run_script:
   sta sp_
   lda #SCR
   sta sp_+2
+  lda #STR
   sta textb
   stz result
 next_op:
@@ -1764,7 +3322,7 @@ next_op:
   asl
   tax
   jmp (ops,x)
-ops: .addr op_end, op_text, op_goto, op_branch, op_choice, op_set, op_gold, op_item, op_rest, op_save, op_result
+ops: .addr op_end, op_text, op_goto, op_branch, op_choice, op_set, op_gold, op_item, op_rest, op_save, op_result, op_gift, op_heal, op_shop, op_travel
 
 op_end: jmp close_box
 op_text:
@@ -1790,13 +3348,78 @@ op_set:
   A8
   sta FLAGS,x
   A16
+  inc dirty
   bra next_op
 op_gold:
   jsr getw
-  clc
-  adc GOLD
-  sta GOLD
+pay:
+  sta arg
+  stz arg+2
+  cmp #0
+  bpl :+
+  dec arg+2
+: jsr e_gold
   bra next_op
+op_gift:                                  ; given as thanks: the cheats page multiplies it
+  lda CHEATS+1
+  and #$ff
+  tax
+  lda f:times,x
+  and #$ff
+  tay
+  jsr getw
+  sta t0
+  lda #0
+: clc
+  adc t0
+  dey
+  bne :-
+  bra pay
+op_heal:
+  jsr getb
+  cmp #1
+  beq :+
+  jsr heal_all
+: jsr heal_hp
+  jmp next_op
+op_shop:
+  jsr close_box
+  jsr fade_out
+  jsr getb
+  sta arg+2
+  lda sp_
+  pha
+  lda #2
+  jsr run_menu
+  jsr fade_in
+  pla
+  sta sp_
+  lda #SCR
+  sta sp_+2
+  lda #STR
+  sta textb
+  jmp next_op
+op_travel:
+  jsr close_box
+  jsr fade_out
+  jsr getb
+  sta W_MAP
+  jsr getb
+  sta W_X
+  jsr getb
+  sta W_Y
+  jsr getb
+  sta W_FACE
+  lda sp_
+  pha
+  jsr enter_where
+  jsr fade_in
+  pla
+  sta sp_
+  lda #SCR
+  sta sp_+2
+  jmp next_op
+times: .byte 1, 2, 4, 8, 10, 20
 op_item:
   jsr getb
   tax
@@ -1806,8 +3429,9 @@ op_item:
   adc ITEMS,x
   sta ITEMS,x
   A16
-  bra next_op
+  jmp next_op
 op_rest:
+  jsr heal_all
   jsr close_box
   jsr fade_out
   ldy #50
@@ -1969,6 +3593,9 @@ check_cond:
   inc cp_
   inc cp_
   sta t0
+  lda GOLD+2
+  cmp #1
+  bcs @bool
   lda GOLD
   cmp t0
 @bool:                                    ; carry against the wanted answer
@@ -2003,6 +3630,14 @@ new_game:
   sta W_FACE
   lda #START_GOLD
   sta GOLD
+  A8
+  lda #START_MAP
+  sta HOME
+  lda #START_X
+  sta HOME+1
+  lda #START_Y
+  sta HOME+2
+  A16
   ldx #0
 @i: lda f:startitems,x
   and #$ff
@@ -2016,7 +3651,9 @@ new_game:
   inx
   inx
   bra @i
-@e: rts
+@e: stz arg
+  lda #4
+  jmp call_c                              ; the four heroes
 ; sum over the saved half kilobyte -> t0
 checksum:
   stz t0
@@ -2031,7 +3668,7 @@ checksum:
   bpl @l
   rts
 save_state:
-  lda #$4c48                              ; "HL"
+  lda #$4d48                              ; "HM"
   sta MAGIC
   ldx #$01fe
 @l: lda STATE,x
@@ -2045,7 +3682,7 @@ save_state:
   rts
 has_save:                                 ; carry set if the battery holds a good one
   lda f:SRAM+$1fe
-  cmp #$4c48
+  cmp #$4d48
   bne @no
   jsr checksum
   lda t0
@@ -2064,75 +3701,13 @@ load_state:
   bpl @l
   rts
 
-; ---- Start: what is in the purse ----
-status:
-  jsr stand_still
-  A8
-  ldx #0
-@c: lda f:goldtext,x
-  sta TEXTRAM,x
-  beq @n
-  inx
-  bra @c
-@n: A16
-  ; decimal, without leading zeros
-  lda GOLD
-  sta t0
-  stz t2
-  ldy #0
-@d: stz t1
-@s: lda t0
-  cmp tens,y
-  bcc @digit
-  sbc tens,y
-  sta t0
-  inc t1
-  bra @s
-@digit:
-  lda t1
-  ora t2
-  bne @show
-  cpy #8
-  bne @skip
-@show: inc t2
-  lda t1
-  clc
-  adc #'0'
-  A8
-  sta TEXTRAM,x
-  A16
-  inx
-@skip: iny
-  iny
-  cpy #10
-  bne @d
-  ldy #0
-  A8
-@t: lda savetext,y
-  sta TEXTRAM,x
-  beq @go
-  inx
-  iny
-  bra @t
-@go: A16
-  stz namep
-  lda #$7e
-  sta textb
-  lda #TEXTRAM
-  jsr show_text
-  jmp close_box
-
-tens: .word 10000, 1000, 100, 10, 1
-goldtext: .byte "Gold: ", 0
-savetext: .byte 1, "To save, sign the book by the", 1, "small blue lamp in the square.", 0
 dirx: .word 0, 0, .loword(-1), 1
 diry: .word 1, .loword(-1), 0, 0
-textpal: .word $0000, $58a9, $18c3, $7fff, $0000, $58a9, $18c3, $337e
 zero: .word 0
 
 .segment "HEADER"
   .byte "HOLLOWLIGHT          "           ; 21 characters
-  .byte $20, $02, $09, $03, $01, $00, $00 ; LoROM, battery RAM, size, 8 KB, North America
+  .byte $30, $02, $09, $03, $01, $00, $00 ; LoROM, battery RAM, size, 8 KB, North America
   .word $ffff, $0000
 .segment "VECTORS"
   .addr irq, irq, irq, nmi, 0, irq        ; native: COP BRK ABORT NMI - IRQ

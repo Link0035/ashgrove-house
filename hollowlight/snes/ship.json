@@ -1,0 +1,6 @@
+{
+  "maps": ["wickhollow", "wick_inn", "wick_gear", "wick_item", "wick_magic", "osric_house", "cinder_cave", "cinder_galleries", "cinder_works", "cinder_depths"],
+  "world": { "at": [10, 0], "size": [128, 256] },
+  "later": ["chapter8_done", "post_done", "dead_done", "wren_done", "wren_1", "has_strider", "room_done", "guest_down", "room_took", "note_fern", "note_salt", "note_ember"],
+  "skip": ["nell", "sable#letter1", "wren#night", "wren#lamp"]
+}

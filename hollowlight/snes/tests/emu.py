@@ -11,7 +11,7 @@ ENV, VID, AUD, AUDB, POLL, INP = (C.CFUNCTYPE(C.c_bool, C.c_uint, C.c_void_p), C
 
 class Emu:
     def __init__(self, core='snes9x', rom=f'{SNES}/hollowlight.sfc', sram=None):
-        self.lib = L = C.CDLL(CORES[core]); self.held, self.fmt, self.pic, self.frames = set(), 0, None, 0
+        self.lib = L = C.CDLL(CORES[core]); self.syms, self.held, self.fmt, self.pic, self.frames = {}, set(), 0, None, 0
         L.retro_get_memory_data.restype = C.c_void_p; L.retro_get_memory_size.restype = C.c_size_t
         self.cb = [ENV(self.env), VID(self.video), AUD(lambda l, r: None), AUDB(lambda d, n: n), POLL(lambda: None), INP(lambda p, d, i, b: int(p == 0 and b in self.held))]
         for f, c in zip(('environment', 'video_refresh', 'audio_sample', 'audio_sample_batch', 'input_poll', 'input_state'), self.cb): getattr(L, f'retro_set_{f}')(c)
@@ -39,12 +39,20 @@ class Emu:
     @property
     def where(self): n = self.word(0x782); return next((k for k, v in self.names['maps'].items() if v == n), 'title'), self.word(0x860), self.word(0x880)
     @property
-    def gold(self): return self.word(0x780)
+    def gold(self): return self.word(0x7e0) | self.word(0x7e2) << 16
+    def poke(self, at, v): C.cast(self.lib.retro_get_memory_data(2), C.POINTER(C.c_ubyte))[at] = v
+    @property
+    def mode(self): return {6: 'map', 28: 'menu', 15: 'fight'}.get(self.word(0xe4), 'off')
+    def hero(self, i): a = 0x790 + i * 20; return dict(level=self.byte(a), gear=[self.byte(a + k) for k in (1, 2, 3)], hp=self.word(a + 4), mp=self.word(a + 6), maxhp=self.word(a + 8), maxmp=self.word(a + 10), learned=self.word(a + 16))
+    def c(self, part, name):
+        """Where the C part keeps a variable."""
+        if part not in self.syms: self.syms[part] = {l.split()[2][1:]: int(l.split()[1], 16) for l in open(f'{SNES}/build/{part}.lbl')}
+        return self.syms[part]['_' + name]
     @property
     def box(self): return self.word(0x48) != 0
     def image(self):
         raw, w, h, pitch, fmt = self.raw
-        if fmt == 1: a = np.frombuffer(raw, np.uint8).reshape(h, pitch)[:, :w * 4].reshape(h, w, 4)[:, :, [2, 1, 0]]
+        if fmt == 1 or fmt == 0 and pitch >= w * 4: a = np.frombuffer(raw, np.uint8).reshape(h, pitch)[:, :w * 4].reshape(h, w, 4)[:, :, [2, 1, 0]]
         else:
             v = np.frombuffer(raw, '<u2').reshape(h, pitch // 2)[:, :w].astype(int); g = (v >> 5 & 63) << 2 if fmt == 2 else (v >> 5 & 31) << 3; a = np.dstack([(v >> (11 if fmt == 2 else 10) & 31) << 3, g, (v & 31) << 3]).astype(np.uint8)
-        return Image.fromarray(a)
+        return Image.fromarray(a[:, ::w // 256])

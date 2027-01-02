@@ -1,20 +1,28 @@
 #!/usr/bin/env python3
 """Step 2 of the SNES build: pictures -> 4bpp tiles and palettes, dialogue -> script bytes, then assemble, link and add a checksum."""
-import base64, io, json, os, re, subprocess, sys
+import base64, hashlib, io, pickle, json, os, re, subprocess, sys
+sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, 'build')
-X = json.load(open(f'{B}/export.json'))
+X = json.load(open(f'{B}/export.json')); SHIP = json.load(open(f'{HERE}/ship.json')); data = lambda n: json.load(open(f'{HERE}/../data/{n}.json'))
 MAX_TILES, PALS = 768, 7                       # video memory left for backgrounds; palette row 0 belongs to the text box
 FACE = dict(down=0, up=1, left=2, right=3)
 
 # ---- data banks: nothing may cross a 32 KB bank ----
-blob = bytearray(); FIRST_BANK = 2
+blob = bytearray(); FIRST_BANK = 5            # 0 engine, 1 scripts, 2 strings, 3 battle, 4 menus
 def put(data):
     if len(blob) % 0x8000 + len(data) > 0x8000: blob.extend(b'\0' * (-len(blob) % 0x8000))
     at = len(blob); blob.extend(data); return f'${(FIRST_BANK + at // 0x8000) << 16 | 0x8000 + at % 0x8000:06x}'
 
 # ---- pictures ----
+def kept(f):
+    """Sorting colours takes a while: keep the answers in build/kept, by what was asked."""
+    def g(*a):
+        k = hashlib.sha1(pickle.dumps((f.__name__, a, globals().get('PALS'), open(__file__).read().split('# ---- dialogue compiler')[0]))).hexdigest(); p = f'{B}/kept/{k}'
+        if os.path.exists(p): return pickle.load(open(p, 'rb'))
+        r = f(*a); os.makedirs(f'{B}/kept', exist_ok=True); pickle.dump(r, open(p, 'wb')); return r
+    return g
 def image(url): return np.array(Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGBA')).astype(int)
 def to15(rgb): c = np.clip((rgb + 4) >> 3, 0, 31); return c[..., 0] | c[..., 1] << 5 | c[..., 2] << 10
 def rgb_of(v): return np.array([(v & 31) * 8, (v >> 5 & 31) * 8, (v >> 10 & 31) * 8])
@@ -85,6 +93,7 @@ def cluster(layers, tiles, bins):
             o[y:y + 8, x:x + 8] = [[near[int(v)] if v >= 0 else -1 for v in r] for r in t]
         out.append(o)
     return out, [set(p) for p in pals]
+@kept
 def backgrounds(name, layers):
     """layers: 15-bit colour arrays with -1 for see-through. Returns tile data, palettes and one word array per layer."""
     n = 105
@@ -118,20 +127,21 @@ def screen(words):
     return out
 
 # ---- dialogue compiler ----
-flags, items, strings, scripts, conds, queue = {}, {n: i for i, n in enumerate(X['itemIds'])}, {}, {}, {}, []
+flags, items, shops, strings, scripts, conds, queue = {}, {}, {}, {}, {}, {}, []
+def item(n): return items.setdefault(n, len(items))
 VALUES = {False: 0, True: 1}
 def value(v): return VALUES.setdefault(v, len(VALUES))
 def flag(n): return flags.setdefault(n, len(flags))
 def text(s):
     for c in s: assert ord(c) < 127, s
     return strings.setdefault(s, f'str{len(strings)}')
-NOT_YET = {'chapter1_done', 'lamp_lit', 'chapter8_done', 'item:ember_shard'}      # things that cannot have happened in this build
+NOT_YET, SKIP = set(SHIP['later']), set(SHIP['skip'])      # things that cannot have happened in this build, and people whose errands lead out of it
 def possible(c): return not any(v is True and k in NOT_YET for k, v in (c or {}).items())
 def cond(c):
     if not c: return '0'
     b = []
     for k, v in c.items():
-        if k.startswith('item:'): b += [3, items[k[5:]], int(v)]
+        if k.startswith('item:'): b += [3, item(k[5:]), int(v)]
         elif k.startswith('gold:'): b += [4, int(k[5:]) & 255, int(k[5:]) >> 8, int(v)]
         elif k == '@save': b += [5, int(v)]
         else: b += [1, flag(k), value(v)]
@@ -143,77 +153,138 @@ def ref(r, home=None):
     return scripts[k]
 def say(pages, name=None): return [f'.byte 1\n.word {text(name) if name else 0}, {text(chr(2).join(chr(1).join(p) for p in pages))}']
 def chunk(lines): return [lines[i:i + 3] for i in range(0, len(lines), 3)]
+seen_nodes = []
 def compile_node(k):
-    f, n = k; d = X['dialogues'][f]; out = []
+    f, n = k; seen_nodes.append(k); d = X['dialogues'][f]; out = []
     routes = d['start'] if n == '' else d['nodes'][n].get('branch')
     if routes:
         for b in routes:
-            if possible(b.get('if')): out.append(f'.byte 3\n.word {cond(b.get("if"))}, {ref(b["goto"], f)}')
+            if possible(b.get('if')) and b['goto'] not in SKIP: out.append(f'.byte 3\n.word {cond(b.get("if"))}, {ref(b["goto"], f)}')
         return out + ['.byte 0']
     v = d['nodes'][n]; notes = []
     for a, b in (v.get('set') or {}).items(): out.append(f'.byte 5, {flag(a)}, {value(b)}')
     if v.get('pay'): out.append(f'.byte 6\n.word {-v["pay"] & 65535}')
-    if v.get('take'): out.append(f'.byte 7, {items[v["take"]["item"]]}, {-v["take"]["count"] & 255}')
+    if v.get('take'): out.append(f'.byte 7, {item(v["take"]["item"])}, {-v["take"]["count"] & 255}')
     g = v.get('give') or {}
-    if g.get('item'): out.append(f'.byte 7, {items[g["item"]]}, {g["count"]}'); notes.append([f'Received {X["itemNames"][g["item"]]} x{g["count"]}.'])
-    if g.get('gold'): out.append(f'.byte 6\n.word {g["gold"]}'); notes.append([f'Received {g["gold"]} gold.'])
+    if g.get('item'): out.append(f'.byte 7, {item(g["item"])}, {g["count"]}'); notes.append([f'Received {X["itemNames"][g["item"]]} x{g["count"]}.'])
+    if g.get('gold'): out.append(f'.byte 11\n.word {g["gold"]}'); notes.append([f'Received {g["gold"]} gold.'])
     if v.get('save'): out.append('.byte 9')
     out += say([p for t in v['text'] for p in chunk(t)], v.get('speaker'))
     for t in notes: out += say([t])
-    if v.get('shop'): out += say([['(The shelves are still being unpacked.', 'Shops open in a later version', 'of this cartridge.)']])
+    if v.get('heal'): out.append(f'.byte 12, {int(v["heal"] == "hp")}')
+    if v.get('shop'): out.append(f'.byte 13, {shops.setdefault(v["shop"], len(shops))}')
     if v.get('rest'): out.append('.byte 8')
     if v.get('choices'):
         cs = [c for c in v['choices'] if possible(c.get('if'))]; assert len(cs) <= 4 and all(c['width'] < 210 for c in cs), k
         out.append(f'.byte 4, {len(cs)}'); out += [f'.word {cond(c.get("if"))}, {text(c["text"])}, {ref(c["goto"], f)}' for c in cs]
+    elif v.get('travel'): t = v['travel']; assert t['map'] in ids, (k, 'leads to', t['map']); out.append(f'.byte 14, {ids[t["map"]]}, {t["at"][0]}, {t["at"][1]}, {FACE[t["facing"]]}')
     elif v.get('goto'): out.append(f'.byte 2\n.word {ref(v["goto"], f)}')
     return out + ['.byte 0']
 
 # ---- maps ----
-gen = []; ids = {m['id']: i + 1 for i, m in enumerate(X['maps'])}; people = list(dict.fromkeys(X['party'] + [n['sprite'] for m in X['maps'] for n in m['npcs']]))
+gen = []; ids = {m['id']: i + 1 for i, m in enumerate(X['maps'])}; ids['world'] = len(ids) + 1; people = list(dict.fromkeys(X['party'] + [n['sprite'] for m in X['maps'] for n in m['npcs']]))
 extra = {}                                     # hand-made scripts
 def custom(name, lines): extra[name] = lines; return name
 def solidify(obj, ground):                      # blend soft shadows into the ground colour
     a = obj[..., 3:4]; return np.where(a >= 255, obj[..., :3], (obj[..., :3] * a + ground[..., :3] * (255 - a)) // 255), obj[..., 3] > 0
+def shade_of(c): return .4 + .6 * np.array([int(c[j:j + 2], 16) for j in (1, 3, 5)]) / 255 if c else np.ones(3)
+def group_of(ids, scene=0, boss=0): return groups.setdefault((*ids, *[0] * (4 - len(ids)), len(ids), scene, boss), f'group{len(groups)}')
+groups, foes, SCENES = {}, {}, list(X['battle']['scenes'])
+def foe(n): return foes.setdefault(n, len(foes))
+def zone(z):
+    gl = 'power' in z; gs = [[foe(e) for e in g] for g in z['groups']]
+    scr = custom(f'scr_gloom_{z["id"]}', say([p for t in z['lines'] for p in chunk(t)]) + ['.byte 0']) if gl else 0
+    return f'.byte {round(z["rate"] * 256)}, {SCENES.index("gloom" if gl else z["backdrop"])}, {round(z["power"] * 20) if gl else 20}, {round(z["bonus"] * 10) if gl else 10}, {z["level"] if gl else 0}, {flag("seen_" + z["id"]) if gl else 0}\n.word {scr}\n.byte {len(gs)}\n.word ' + ', '.join(group_of(g) for g in gs)
+def door(to):
+    if to['map'] in ids:
+        x, y = to['at'] if to['map'] != 'world' else (to['at'][0] - X['world']['at'][0], to['at'][1] - X['world']['at'][1]); return f'.byte 1, {ids[to["map"]]}, {x}, {y}, {FACE[to["facing"]]}, 0, 0, 0'
+    return f'.byte 2\n.word {custom("scr_road", say([["Nobody answers. This place is still", "being drawn. It comes in a later", "version of this cartridge."]]) + [".byte 0"])}\n.byte 0, 0, 0, 0, 0'
 def header(i, m):
-    amb = np.array([int(m['ambient'][j:j + 2], 16) for j in (1, 3, 5)]) if m.get('ambient') else np.array([255] * 3)
-    shade = .4 + .6 * amb / 255; layers = []
-    for p in m['pics']:
-        g, o = image(p['ground']), image(p['objects']); col, seen = solidify(o, g)
+    lights = m.get('light') or [{}]; base = next(l for l in lights if not l.get('if')); other = next((l for l in lights if l.get('if') and possible(l['if'])), None)
+    shade = shade_of(base.get('ambient')); layers = []; looks = [m['base']] + m['variants']; w, h = m['w'], min(m['h'], 32); cut = min(w, 32)      # a wall column further right than 32 is left off
+    for p in looks:
+        g, o = image(p['ground']), image(p['objects']); col, seen = solidify(o, g); g, col, seen = (v[:, :cut * 16] for v in (g, col, seen))
         layers += [to15((g[..., :3] * shade).astype(int)), np.where(seen, to15((col * shade).astype(int)), -1)]
-    tiles, cg, maps = backgrounds(m['id'], layers); w2 = m['w'] * 2
-    def top(k): w = maps[k * 2 + 1].copy(); [w.__setitem__((o // w2, o % w2), w[o // w2, o % w2] | 0x2000) for o in m['pics'][k]['over']]; return screen(w)
-    bg1 = top(0); cells = np.full(1024, 0x80, np.uint8); events = []
-    for j, c in enumerate(m['cells']): cells[j // m['w'] * 32 + j % m['w']] = (0x80 if c & 1 else 0) | (0x40 if c & 2 else 0)
-    def event(at, size, row):
-        events.append(row); assert len(events) < 64
-        for y in range(at[1], at[1] + size[1]):
-            for x in range(at[0], at[0] + size[0]):
-                if x < 32 and y < 32 and not cells[y * 32 + x] & 63: cells[y * 32 + x] |= len(events)
+    assert all(c & 1 for l in looks for j, c in enumerate(l['cells']) if j % w >= cut), m['id']
+    tiles, cg, maps = backgrounds(m['id'], layers); w2 = w * 2
+    def top(k): v = maps[k * 2 + 1].copy(); [v.__setitem__((o // w2, o % w2), v[o // w2, o % w2] | 0x2000) for o in looks[k]['over'] if o % w2 < cut * 2]; return screen(v)
+    bg1 = top(0); events, known = [], {}
+    def event(key, row):
+        if key not in known: events.append(row); known[key] = len(events); assert len(events) < 64, m['id']
+        return known[key]
+    fixed = []                                 # (place, size, number) of everything that never changes
     for t in m['triggers']:
-        to = t['to']
-        if to['map'] in ids: event(t['at'], t['size'], f'.byte 1, {ids[to["map"]]}, {to["at"][0]}, {to["at"][1]}, {FACE[to["facing"]]}, 0')
-        else: event(t['at'], t['size'], f'.byte 2\n.word {custom("scr_road", say([["The road goes on, but the world beyond", "the trees is still being drawn.", "It comes in the next version."]]) + [".byte 0"])}\n.byte 0, 0, 0')
-    patches = []
+        if t['kind'] == 'battle':
+            b = t['battle']; fixed.append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), 1)}, {ref(t["after"])}')))
+        else: fixed.append((t['at'], t['size'], event(id(t), door(t['to']))))
     for k, c in enumerate(m['chests']):
-        new = top(k + 1); diff = np.nonzero(new != bg1)[0]; label = f'patch_{i}_{k}'; patches.append((label, flag(c['flag']), [(int(d) * 2, int(new[d])) for d in diff]))
-        what = c['name'] + (f' x{c["count"]}' if c['count'] > 1 else '')
-        event(c['at'], [1, 1], f'.byte 4\n.word {custom(f"scr_chest_{i}_{k}", [f".byte 5, {flag(c["flag"])}, 1", f".byte 7, {items[c["item"]]}, {c["count"]}"] + say([[f"Found {what}."]]) + [".byte 0"])}\n.byte {flag(c["flag"])}\n.word {label}')
-    for t in m['talk']: event(t['at'], t['size'], f'.byte 3\n.word {ref(t["dialogue"])}\n.byte 0, 0, 0')
-    npcs = [n for n in m['npcs'] if possible(n.get('if'))]; assert len(npcs) <= 4, m['id']
-    gen.append(f'map{i}: .byte {m["w"]}, {m["h"]}\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(bg1.tobytes())}, {put(screen(maps[0]).tobytes())}, {put(cg)}, {put(cells.tobytes())}\n.word ev{i}, np{i}, pt{i}')
-    gen.append(f'ev{i}:\n' + '\n'.join(events)); gen.append(f'pt{i}: ' + ''.join(f'\n.word {l}' for l, _, _ in patches) + '\n.word 0')
-    for l, f, ws in patches: gen.append(f'{l}: .byte {f}\n.word {len(ws)}\n' + '\n'.join(f'.word ${a:04x}, ${w:04x}' for a, w in ws))
+        what = f'{c["gold"]} gold' if c.get('gold') else c['name'] + (f' x{c["count"]}' if c['count'] > 1 else '')
+        get = f'.byte 6\n.word {c["gold"]}' if c.get('gold') else f'.byte 7, {item(c["item"])}, {c["count"]}'
+        fixed.append((c['at'], [1, 1], event(id(c), f'.byte 4\n.word {custom(f"scr_chest_{i}_{k}", [f".byte 5, {flag(c["flag"])}, 1", get] + say([[f"Found {what}."]]) + [".byte 0"])}\n.byte {flag(c["flag"])}, 0, 0, 0, 0')))
+    def cells_of(l):
+        cells = np.full(1024, 0x80, np.uint8)
+        for j, c in enumerate(l['cells']):
+            if j % w < cut: cells[j // w * 32 + j % w] = (0x80 if c & 1 else 0) | (0x40 if c & 2 else 0)
+        for at, size, n in fixed + [(t['at'], t['size'], event((t['dialogue'], *t['at']), f'.byte 3\n.word {ref(t["dialogue"])}\n.byte 0, 0, 0, 0, 0')) for t in l['talk']]:
+            for y in range(at[1], min(32, at[1] + size[1])):
+                for x in range(at[0], min(32, at[0] + size[0])):
+                    if not cells[y * 32 + x] & 63: cells[y * 32 + x] |= n
+        return cells
+    cells = cells_of(m['base']); zones = np.zeros(1024, np.uint8); patches = []
+    for j, n in enumerate(m['names']):
+        if j % w < cut and not cells[j // w * 32 + j % w] & 0x80: zones[j // w * 32 + j % w] = next((k + 1 for k, z in enumerate(m['encounters']) if n in z['tiles']), 0)
+    for k, v in enumerate(m['variants']):
+        if v['flag'] in NOT_YET: continue
+        new = top(k + 1); diff = np.nonzero(new != bg1)[0]; c2 = cells_of(v); cd = np.nonzero(c2 != cells)[0]
+        patches.append((f'patch_{i}_{k}', flag(v['flag']), [(int(d) * 2, int(new[d])) for d in diff], [(int(d), int(c2[d])) for d in cd]))
+    alt = cg
+    if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
+    npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert len(npcs) <= 4, m['id']
+    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(bg1.tobytes())}, {put(screen(maps[0]).tobytes())}, {put(cg)}, {put(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"]}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}')
+    gen.append(f'ev{i}:\n' + '\n'.join(events)); gen.append(f'pt{i}: ' + ''.join(f'\n.word {p[0]}' for p in patches) + '\n.word 0')
+    for l, f, ws, cs in patches: gen.append(f'{l}: .byte {f}\n.word {len(ws)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in ws) + f'\n.word {len(cs)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in cs))
     gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"])}' for n in npcs))
+    zs = [zone(z) for z in m['encounters']]; gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
 
-title = image(X['title'])[..., :3]; blank = {'id': 'title', 'w': 16, 'h': 14}
-tiles, cg, maps = backgrounds('title', [to15(title)]); cells = put(bytes([0x80] * 1024))
-gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(screen(maps[0]).tobytes())}, {put(bytes(8192))}, {put(cg)}, {cells}\n.word 0, np0, pt0\nnp0: .byte 0\npt0: .word 0')
+@kept
+def thin(tiles, count, n):
+    """Too many different tiles: let the rarest ones borrow the tile that looks most like them."""
+    rgb = np.stack([tiles & 31, tiles >> 5 & 31, tiles >> 10 & 31], 2).astype(np.float32); rgb[tiles < 0] = -12; flat = rgb.reshape(len(tiles), -1); sq = (flat ** 2).sum(1); d = sq[:, None] + sq[None] - 2 * flat @ flat.T
+    np.fill_diagonal(d, 1e12); count = count.astype(float); to = np.arange(len(tiles)); alive = np.ones(len(tiles), bool)
+    while alive.sum() > n:
+        near = d.min(1); cost = np.where(alive, near * count, 1e18); i = int(cost.argmin()); j = int(d[i].argmin()); to[to == i] = j; count[j] += count[i]; alive[i] = False; d[i, :] = 1e12; d[:, i] = 1e12
+    return to
+def keep_world(c): global world_cells; world_cells = put(c.tobytes()); return world_cells
+def world(i, m):
+    g, o = image(m['ground']), image(m['objects']); col, seen = solidify(o, g); h, w = m['h'], m['w']; flat = []
+    blocks = lambda l: l.reshape(h * 2, 8, w * 2, 8).swapaxes(1, 2).reshape(-1, 64)
+    for l in (to15(g[..., :3]), np.where(seen, to15(col), -1)):
+        u, inv, n = np.unique(blocks(l), axis=0, return_inverse=True, return_counts=True); flat.append((u, inv.reshape(-1), n))
+    k = [thin(u, n, lim) for (u, _, n), lim in zip(flat, (545, 215))]; tiles, cg, maps = backgrounds('world', [u[t].reshape(-1, 8) for (u, _, _), t in zip(flat, k)])
+    words = [mp.reshape(-1)[inv].reshape(h * 2, w * 2) for mp, (_, inv, _) in zip(maps, flat)]; top = words[1].reshape(-1); top[m['over']] |= 0x2000
+    meta = np.concatenate([l.reshape(h, 2, w, 2).swapaxes(1, 2).reshape(-1, 4) for l in (words[1], words[0])], 1); u, inv = np.unique(meta, axis=0, return_inverse=True); print(f'  world: {len(u)} different squares'); assert len(u) <= 2048
+    events = []; cells = np.array([0x80 if c else 0 for c in m['cells']], np.uint8)
+    for t in m['triggers']:
+        events.append(door(t['to'])); x, y = t['at'][0] - m['at'][0], t['at'][1] - m['at'][1]
+        for b in range(t['size'][1]):
+            for a in range(t['size'][0]): cells[(y + b) * w + x + a] |= len(events)
+    zs = [zone(z) for z in m['encounters']]
+    gen.append(f'WORLD_META = {put(u.astype("<u2").tobytes())}\nWORLD_MAP = {put(inv.reshape(-1)[:16384].astype("<u2").tobytes())}\nWORLD_MAP2 = {put(inv.reshape(-1)[16384:].astype("<u2").tobytes())}\nWORLD_CELLS = {keep_world(cells)}\nWORLD_ZONES = {put(bytes(m["zones"]))}\nWORLD = {i}')
+    gen.append(f'map{i}: .byte {w}, 0\n.word {len(tiles)}\n.faraddr {put(tiles)}, 0, 0, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 255\n.faraddr 0\nev{i}:\n' + '\n'.join(events) + f'\nnp{i}: .byte 0\npt{i}: .word 0')
+    gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
+
+title = image(X['title'])[..., :3]
+tiles, cg, maps = backgrounds('title', [to15(title)])
+gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(screen(maps[0]).tobytes())}, {put(bytes(8192))}, {put(cg)}, {put(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\nnp0: .byte 0\npt0: .word 0')
 for i, m in enumerate(X['maps'], 1): header(i, m)
+world(ids['world'], X['world'])
 custom('scr_title', [f'.byte 4, 2\n.word {cond({"@save": True})}, {text("Continue")}, scr_continue\n.word 0, {text("New game")}, scr_new', '.byte 0'])
 custom('scr_new', ['.byte 10, 1', '.byte 0']); custom('scr_continue', ['.byte 10, 2', '.byte 0'])
+custom('scr_woke', say([['You wake by the Great Lamp. Someone', 'carried you here, and kept half your', 'gold for the trouble.']]) + ['.byte 0'])
 body = []
 while queue: k = queue.pop(0); body.append((k, compile_node(k)))
 gen.append('maptable: .word ' + ', '.join(f'map{i}' for i in range(len(ids) + 1)))
+for g, l in groups.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, g)))
 
 def person(id):
     im = image(X['sprites'][id]); c = to15(im[..., :3]); seen = im[..., 3] > 127; cols = sorted(set(int(v) for v in np.unique(c[seen]))); assert len(cols) <= 15, id
@@ -223,7 +294,8 @@ gen.append('people:\n' + '\n'.join(person(p) for p in people))
 for k, l in scripts.items(): gen.append(f'{l}:  ; {"#".join(k)}\n' + '\n'.join(dict(body)[k]))
 for l, c in extra.items(): gen.append(f'{l}:\n' + '\n'.join(c))
 for c, l in conds.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, c)))
-for s, l in strings.items(): gen.append(f'{l}: .byte ' + ', '.join(str(ord(c)) for c in s + '\0'))
+open(f'{B}/widths.h', 'w').write(', '.join(str(g[0] + 1) for g in X['font']))
+gen2 = [f'{l}: .byte ' + ', '.join(str(ord(c)) for c in s + chr(0)) for s, l in strings.items()]
 gen.append('font: ' + '\n'.join('.byte ' + ', '.join(map(str, g)) for g in X['font']))
 
 # the text box: eight border tiles (2bpp) and the blue gradient as an HDMA table
@@ -236,16 +308,25 @@ for n, idx in (('grad1', 1), ('grad5', 5)):
     col = lambda k: int(to15(np.array([72 - k * 48, 80 - k * 56, 176 - k * 88]).astype(int)))
     gen.append(f'{n}: .byte 127, {idx}, {idx}\n.word {col(0)}\n.byte 25, {idx}, {idx}\n.word {col(0)}\n' + '\n'.join(f'.byte 8, {idx}, {idx}\n.word {col(i / 8)}' for i in range(8)) + '\n.byte 0')
 s = X['start']; gen.append(f'START_MAP = {ids[s["map"]]}\nSTART_X = {s["at"][0]}\nSTART_Y = {s["at"][1]}\nSTART_FACE = {FACE[s["facing"]]}\nSTART_GOLD = {X["gold"]}')
-gen.append('startitems: .byte ' + ', '.join(f'{items[i]}, {n}' for i, n in X['items'].items()) + ', 255'); assert len(flags) < 256 and len(items) <= 128
+gen.append('startitems: .byte ' + ', '.join(f'{item(i)}, {n}' for i, n in X['items'].items()) + ', 255')
+exec(open(f'{HERE}/tables.py').read())          # battle art, and rules and goods as C tables
+assert len(flags) < 255 and len(items) <= 128
+open(f'{B}/strings.inc', 'w').write('\n'.join(gen2) + '\n')
 gen = [re.sub(r'^(\w+:)\s*(\.word)', r'\1\n\2', l) for g in gen for l in g.split('\n')]
 open(f'{B}/gen.inc', 'w').write('\n'.join(('.word' + re.sub(r'(?<![$\w])([a-z]\w*)', r'.loword(\1)', l[5:]) if l.startswith('.word') else l) for g in gen for l in g.split('\n')) + '\n')
 
 run = lambda *a: subprocess.run(a, check=True, cwd=HERE)
+banks = bytearray()
+for m, bank in (('battle', 3), ('menu', 4)):     # the C parts: each has a bank to itself
+    run('cc65', '-t', 'none', '--cpu', '6502', '-Oirs', '-Cl', '-I', 'build', f'{m}.c', '-o', f'build/{m}.s'); asm = open(f'{B}/{m}.s').read(); open(f'{B}/{m}.s', 'a').write(''.join(f'.export {n}\n' for n in re.findall(r'^(_\w+):\s*\.res', asm, re.M)))      # so that the tests can look
+    run('ca65', f'build/{m}.s', '-o', f'build/{m}.o'); run('ca65', 'crt.s', '-o', 'build/crt.o')
+    run('ld65', '-C', 'bank.cfg', '-o', f'build/{m}.bin', '-m', f'build/{m}.map', '-Ln', f'build/{m}.lbl', 'build/crt.o', f'build/{m}.o', 'none.lib'); b = open(f'{B}/{m}.bin', 'rb').read(); assert len(b) == 0x8000, (m, len(b)); banks += b
+    mp = open(f'{B}/{m}.map').read().split('Segment list')[1]; use = {k: int(re.search(rf'^{k}\s+\w+\s+\w+\s+(\w+)', mp, re.M)[1], 16) if re.search(rf'^{k}\s', mp, re.M) else 0 for k in ('CODE', 'RODATA', 'DATA', 'BSS')}; assert not use['DATA'], 'C variables may not have a starting value'; print(f'  {m}.c: {use["CODE"]} code, {use["RODATA"]} tables, {use["BSS"]} RAM')
 run('ca65', 'main.s', '-o', 'build/main.o', '-I', 'build', '-l', 'build/main.lst'); run('ld65', '-C', 'rom.cfg', '-o', 'build/code.bin', '-Ln', 'build/labels.txt', '-m', 'build/map.txt', 'build/main.o')
-rom = bytearray(open(f'{B}/code.bin', 'rb').read()); assert len(rom) == 0x10000, len(rom)
-rom += blob; size = 1 << max(18, (len(rom) - 1).bit_length()); rom += b'\xff' * (size - len(rom))
+rom = bytearray(open(f'{B}/code.bin', 'rb').read()); assert len(rom) == 0x18000, len(rom)
+rom += banks + blob; size = 1 << max(18, (len(rom) - 1).bit_length()); rom += b'\xff' * (size - len(rom))
 rom[0x7fd7] = size.bit_length() - 11; rom[0x7fdc:0x7fe0] = b'\xff\xff\0\0'; total = sum(rom) & 0xffff
 rom[0x7fdc:0x7fe0] = (total ^ 0xffff).to_bytes(2, 'little') + total.to_bytes(2, 'little')
-open(f'{HERE}/hollowlight.sfc', 'wb').write(rom); used = re.search(r'SCRIPT\s+\w+\s+\w+\s+(\w+)', open(f'{B}/map.txt').read().split('Segment list')[1])
-json.dump(dict(flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items), open(f'{B}/names.json', 'w'))
-print(f'hollowlight.sfc: {size // 1024} KB, pictures {len(blob) // 1024} KB, script bank {int(used[1], 16)} of 32768 bytes, {len(scripts)} dialogue nodes, {len(flags)} flags')
+open(f'{HERE}/hollowlight.sfc', 'wb').write(rom); used = lambda k: int(re.search(rf'{k}\s+\w+\s+\w+\s+(\w+)', open(f'{B}/map.txt').read().split('Segment list')[1])[1], 16)
+json.dump(dict(flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, world=X['world']['at'], cells=int(world_cells[1:], 16)), open(f'{B}/names.json', 'w'))
+print(f'hollowlight.sfc: {size // 1024} KB, pictures {len(blob) // 1024} KB, engine {used("CODE")}, scripts {used("SCRIPT")} and strings {used("STRINGS")} of 32768 bytes, {len(scripts)} dialogue nodes, {len(flags)} flags, {len(items)} things')
