@@ -275,8 +275,7 @@
     },
     {
       "kind": "battle",
-      "at": [19, 6],
-      "size": [5, 1],
+      "at": [21, 3], "size": [1, 4],
       "if": {
         "seamstress_down": false
       },

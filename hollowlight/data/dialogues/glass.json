@@ -871,7 +871,7 @@
       "set": {
         "glass_done": true
       },
-      "sfx": "fanfare"
+      "sfx": "victory"
     }
   }
 }

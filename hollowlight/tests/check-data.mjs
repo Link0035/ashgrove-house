@@ -13,9 +13,19 @@ const { sceneryProblems } = await import('../js/art/scenery.js');
 const { gloomProblems } = await import('../js/gloom.js');
 const { walkDream, walkEcho, walkStones, walkStand, stonesOf, isStone } = await import('../js/rooms.js');
 const { PASSIVES, COMMANDS } = await import('../js/mechanics.js');
-const { songNames, songProblems } = await import('../js/audio.js');
+const { songNames, songProblems, sfxNames } = await import('../js/audio.js');
 await loadData(async p => JSON.parse(await readFile(`${root}data/${p}`, 'utf8')));
 const bad = songProblems().concat(validate({ tiles: tileNames(), spriteProblems, passives: Object.keys(PASSIVES), commands: Object.keys(COMMANDS), monsters: monsterNames(), monsterColors, creatureProblems, birdProblems, sceneryProblems, props: PROPS, songs: songNames(), backdrops: BACKDROPS, glooms: gloomProblems() }));
+
+// Nobody gets past a boss by accident: stairs one can see, but that only open when a boss falls, cannot be reached without meeting that boss first.
+for (const m of Object.values(db.maps)) for (const b of m.triggers.filter(t => t.kind === 'battle' && t.flag)) for (const exit of m.triggers.filter(t => t.to && t.if?.[b.flag] === true && m.props.some(p => !p.if && String(p.at) === String(t.at)))) {
+  const free = { ...m, props: m.props.filter(p => !p.if) }, on = (t, x, y) => covers(t, x, y), from = Object.values(db.maps).filter(o => o.id !== exit.to.map).flatMap(o => o.triggers.filter(t => t.to?.map === m.id && !t.if?.[b.flag]).map(t => t.to.at)), seen = new Set(from.map(String)), q = [...from];
+  for (let i = 0; i < q.length; i++) for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = q[i][0] + a, y = q[i][1] + c, k = `${x},${y}`; if (seen.has(k)) continue;
+    if (on(exit, x, y)) { bad.push(`maps/${m.id}.json: the exit at ${x},${y} can be reached without meeting ${b.battle.enemies[0]}`); i = q.length; break; } if (!isSolid(free, x, y, PROPS, () => true) && !on(b, x, y)) { seen.add(k); q.push([x, y]); } }
+}
+
+// A moment that asks for a sound gets one: a wrong name would only be silent.
+for (const [id, d] of Object.entries(db.dialogues)) for (const [n, v] of Object.entries(d.nodes)) if (v.sfx && !sfxNames().includes(v.sfx)) bad.push(`dialogues/${id}.json ${n}: no sound is called "${v.sfx}"`);
 
 // Regular enemies: every one lives somewhere, and within a design each later colour is stronger than the one before.
 const regular = Object.entries(db.enemies).filter(([, e]) => e.stats && !e.boss), met = new Set(Object.values(db.maps).flatMap(m => m.encounters.flatMap(z => z.groups.flat()))), last = {}, looks = new Set();

@@ -152,14 +152,15 @@ static void equipPage(void) {
 }
 
 /* ---- the story so far, saving, cheats ---- */
-static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4"};
-static u8 chapterNow(void) { return FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
+static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5"};
+static u8 chapterNow(void) { return FLAGS[F_MILL] ? 4 : FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
 static void goalPage(void) {
   static u8 n;
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
   n = chapterNow();
   text(88, 8, chapterName[n]); text(88, 24, chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
-  para(88, 44, 156, 12, n == 3 ? (const char *)"Saltmere's own light burns again, and Chapter 3 is done. The story goes on in Millrace, in a later version of this cartridge. Until then the whole west is open to ride, hunt and grow strong in." :
+  para(88, 44, 156, 12, n == 4 ? (const char *)"The wheel turns, the cloth is paid for, and Chapter 4 is done. The story goes on in Emberholt, in a later version of this cartridge. Until then the whole west is open to ride, hunt and grow strong in." :
+    n == 3 && FLAGS[F_UNDERTOW] ? (const char *)"The wheel turns again. Tamsin is waiting in the yard of the mill." :
     n == 1 && FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : !n && FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[n + n + 1]);
   eng(E_FLUSH); hy = 0; do frame(); while (!(pressed & (BTN_A | BTN_B)));
 }

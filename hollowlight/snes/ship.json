@@ -1,10 +1,13 @@
 {
   "maps": ["wickhollow", "wick_inn", "wick_gear", "wick_item", "wick_magic", "osric_house", "cinder_cave", "cinder_galleries", "cinder_works", "cinder_depths",
     "fernreach", "fern_inn", "fern_gear", "fern_item", "fern_magic", "fern_gate", "fern_wood_1", "fern_wood_2", "fern_wood_3", "fern_wood_4", "fern_glade", "fern_choir", "fern_hollow",
-    "saltmere", "salt_inn", "salt_gear", "salt_item", "salt_magic", "light_1", "light_0", "light_2", "light_t1", "light_t2", "light_t3", "light_bell", "light_3"],
+    "saltmere", "salt_inn", "salt_gear", "salt_item", "salt_magic", "light_1", "light_0", "light_2", "light_t1", "light_t2", "light_t3", "light_bell", "light_3",
+    "millrace", "mill_inn", "mill_gear", "mill_item", "mill_magic", "ml_yard", "ml_sluice", "ml_looms", "ml_loft", "ml_under", "ml_pit"],
   "world": { "at": [10, 0], "size": [256, 256] },
-  "later": ["chapter8_done", "chicks_done", "post_done", "dead_done", "wren_done", "wren_1", "room_done", "guest_down", "room_took", "note_fern", "note_salt", "note_ember", "tobb_home", "u_w_arm", "light_took", "map_took"],
-  "skip": ["nell", "sable#letter1", "wren#night", "wren#lamp", "hob_ask", "perrin_ask", "bex_ask", "maeve#wen", "bram#night", "ilse", "marl_ask", "dell_ask", "sable#night", "sable#letter2"],
+  "later": ["chapter8_done", "chicks_done", "post_done", "dead_done", "wren_done", "wren_1", "room_done", "guest_down", "room_took", "note_fern", "note_salt", "note_ember", "tobb_home", "u_w_arm", "light_took", "map_took", "holes_cut"],
+  "skip": ["nell", "sable#letter1", "wren#night", "wren#lamp", "hob_ask", "perrin_ask", "bex_ask", "maeve#wen", "bram#night", "ilse", "marl_ask", "dell_ask", "sable#night", "sable#letter2", "liss_ask"],
+  "never": [["ml_w2", "ml_w3"]],
+  "moved": { "mr_edda": { "map": "mill_inn", "at": [7, 7], "facing": "right" } },
   "been": { "wickhollow": "heard_why", "cinder_cave": "chapter1_done", "fernreach": "met_juna", "fern_hollow": "fern_open" },
   "keys": [["Press Z", "Press A"], ["press Z", "press A"], ["and Z again", "and A again"], ["Hold X", "Hold B"]]
 }

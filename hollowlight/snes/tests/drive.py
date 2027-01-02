@@ -16,7 +16,7 @@ class Play(Emu):
         raise AssertionError('the screen never came back')
     def cell(self, x, y):
         if self.where[0] == 'world': c = self.world_cells[y * 256 + x] if 0 <= x < 256 and 0 <= y < 256 else 0x80; return c & 0x3f if c & 0xc0 == 0xc0 and self.riding else c
-        return self.byte(0x10000 + y * 32 + x) if 0 <= x < 32 and 0 <= y < 32 else 0x80
+        n = 64 if self.word(0x958) else 32; return self.byte(0x10000 + y * n + x) if 0 <= x < n and 0 <= y < n else 0x80
     def npc(self, x, y): return any(self.word(0x800 + i) and (self.word(0x860 + i), self.word(0x880 + i)) == (x, y) for i in range(8, 16, 2))
     def nearest(self, good):
         """The closest place one can get to for which good(x, y) holds."""
@@ -65,6 +65,7 @@ class Play(Emu):
                 if self.where[0] != m or self.fights != n: break
         raise AssertionError('walked too long')
     def face(self, d): self.press(d, 2, 2); self.steady()
+    answers = ()                                         # a list of picks for questions that come up on the way
     def talk(self, *picks):
         """Read to the end, taking the given choices in turn (numbers, counted from the top)."""
         picks = list(picks)
@@ -76,8 +77,8 @@ class Play(Emu):
             if self.mode != 'map': return
             if not self.box and self.word(8) == 15: assert not picks, 'a choice never came'; return
             if self.word(0x92):
-                assert picks, 'an unexpected choice'
-                for _ in range(picks.pop(0)): self.press('down')
+                assert picks or self.answers, 'an unexpected choice'
+                for _ in range((picks or self.answers).pop(0)): self.press('down')
             self.press('a', 2, 2)
         raise AssertionError('the talk never ended')
     def use(self, d, *picks):

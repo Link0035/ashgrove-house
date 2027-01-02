@@ -79,7 +79,7 @@
     "vale_6": {"speaker": "Harbour Mistress", "portrait": "mistress_vale", "text": ["You came for oil. They always come for oil. There is one flask here that is paid for.", "A lamplighter bought it. He bought one, and he paid for two. He said there would be a girl, and that she would spill the first."], "goto": "vale_7"},
     "vale_7": {"speaker": "Wren", "portrait": "wren", "text": ["He did that with the glass as well."], "goto": "vale_8"},
     "vale_8": {"speaker": "Sable", "portrait": "sable", "text": ["He really did have a very clear picture of you."], "goto": "vale_9"},
-    "vale_9": {"text": ["The flask is heavier than it looks. Wren carries it with both hands.", "Behind the lamp, a stair goes all the way up to the pier."], "give": {"item": "harbour_oil", "count": 1}, "set": {"harbour_done": true}, "sfx": "fanfare", "goto": "vale_10"},
+    "vale_9": {"text": ["The flask is heavier than it looks. Wren carries it with both hands.", "Behind the lamp, a stair goes all the way up to the pier."], "give": {"item": "harbour_oil", "count": 1}, "set": {"harbour_done": true}, "sfx": "victory", "goto": "vale_10"},
     "vale_10": {"text": ["There is something else in the ledger, pressed flat between the pages: a little hourglass, full of wet sand."], "give": {"item": "tide_glass", "count": 1}},
     "vale_end": {"speaker": "Harbour Mistress", "portrait": "mistress_vale", "text": ["I thought that I would go to bed. But it is such a good evening for looking out."]},
     "lamp": {"branch": [{"if": {"harbour_done": true}, "goto": "lamp_2"}, {"goto": "lamp_1"}]},

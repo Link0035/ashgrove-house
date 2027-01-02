@@ -27,6 +27,7 @@
 
 SCR = 1                                   ; bank of scripts, maps and font
 STR = 2                                   ; bank of everything people say
+STR2 = 7                                  ; and of the rest of it
 
 ; ---- buttons ----
 BTN_A = $0080
@@ -189,11 +190,15 @@ RIDEX  = $0950                            ; while a rider is drawn
 RIDEY  = $0952
 RIDEF  = $0954
 RIDEW  = $0956
+MKIND  = $0958                            ; 0 a map that fits into video memory, 4 the world, 8 a wide map: both of these are streamed
+MLIM   = $095A                            ; squares in a row of it: 32, 256, 64
 LINE   = $0C00                            ; a strip of the world, 512 bytes (C keeps its variables here while it runs)
 
 TB     = $7E2000                          ; text canvas: columns of 2bpp tiles
 CELLS  = $7F0000                          ; 32x32: $80 solid, $40 counter, low bits event
-MAP1   = $7F2000                          ; copy of the upper layer, so that chests can open
+MAP1   = $7F2000                          ; copy of the upper layer, so that chests can open; of a wide map its squares, 64 to a row
+WAS    = $7FC000                          ; a wide map as it was before the latest change
+META   = $7F4000                          ; streamed maps: the 16 bytes of every different square
 BM1    = $7E7000                          ; upper layer in a fight
 M3     = $7E6000                          ; tilemap of the text layer
 SRAM   = $700000
@@ -202,6 +207,8 @@ SRAM   = $700000
 .include "gen.inc"
 .segment "STRINGS"
 .include "strings.inc"
+.segment "STRINGS2"
+.include "strings2.inc"
 .segment "GATE"
   jmp eng_call                            ; C comes in at $808000
 
@@ -428,13 +435,16 @@ call_c:
   sep #$30
   .a8
   .i8
-  sta arg+15
+  sta t0
+  inc
+  inc
+  sta arg+15                              ; its tables and texts are two banks further on
   pha
   plb
   lda #$80                                ; jsl bank:8000
   pha
   pea @back-1
-  lda arg+15
+  lda t0
   pha
   pea $8000-1
   rtl
@@ -1128,9 +1138,8 @@ random:                                   ; arg and A = 16 random bits
 
 ; ---- the world ---- is far too big for video memory: a window of 32x32 squares follows the hero
 world_window:
-  lda W_MAP
-  cmp #WORLD
-  beq :+
+  lda MKIND
+  bne :+
   rts
 : lda A_CX
   sec
@@ -1157,9 +1166,8 @@ world_window:
   rts
 ; the hero is stepping to nx,ny in direction A_FACE: fetch the strip that will come into view
 stream:
-  lda W_MAP
-  cmp #WORLD
-  beq :+
+  lda MKIND
+  bne :+
   rts
 : lda A_FACE
   cmp #2
@@ -1279,9 +1287,25 @@ build_strip:
   tay
   lda lx
   ora ly
-  cmp #256
+  cmp MLIM
   bcc *+5
   jmp @void
+  lda MKIND
+  and #8
+  beq @far
+  lda ly
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl
+  ora lx
+  asl
+  tax
+  lda f:MAP1,x
+  bra @known
+@far:
   lda ly                                  ; two bytes each, 64 rows to a bank
   asl
   asl
@@ -1298,38 +1322,39 @@ build_strip:
   ora #$8000
   sta cp_
   lda [cp_]
+@known:
   asl
   asl
   asl
   asl
   tax
-  lda f:WORLD_META,x
+  lda f:META,x
   sta LINE,y
-  lda f:WORLD_META+6,x
+  lda f:META+6,x
   sta LINE+130,y
-  lda f:WORLD_META+8,x
+  lda f:META+8,x
   sta LINE+256,y
-  lda f:WORLD_META+14,x
+  lda f:META+14,x
   sta LINE+386,y
   lda ldir
   bne @swap
-  lda f:WORLD_META+2,x
+  lda f:META+2,x
   sta LINE+2,y
-  lda f:WORLD_META+4,x
+  lda f:META+4,x
   sta LINE+128,y
-  lda f:WORLD_META+10,x
+  lda f:META+10,x
   sta LINE+258,y
-  lda f:WORLD_META+12,x
+  lda f:META+12,x
   sta LINE+384,y
   bra @next
 @swap:
-  lda f:WORLD_META+4,x
+  lda f:META+4,x
   sta LINE+2,y
-  lda f:WORLD_META+2,x
+  lda f:META+2,x
   sta LINE+128,y
-  lda f:WORLD_META+12,x
+  lda f:META+12,x
   sta LINE+258,y
-  lda f:WORLD_META+10,x
+  lda f:META+10,x
   sta LINE+384,y
   bra @next
 @void:
@@ -1392,7 +1417,11 @@ ambush:
   bra @z
 @small:
   jsr small_index
+  lda MKIND
+  bne @wide
   lda f:CELLS+$400,x
+  bra @z
+@wide: lda f:CELLS+$1000,x
 @z: and #$ff
   bne :+
   clc
@@ -1606,6 +1635,7 @@ settle:
   jsr fade_out                            ; the light is different: draw everything again
   lda W_MAP
   jsr load_map
+  jsr world_window
   jmp fade_in
 @same:
   lda hdma
@@ -1620,14 +1650,64 @@ settle:
   inx
   inx
   inx
-  jsr map_copy
+  lda MKIND
+  beq :+
+  phx
+  phb
+  ldx #.loword(MAP1)
+  ldy #.loword(WAS)
+  lda #$1fff
+  .byte $54, ^WAS, ^MAP1                  ; mvn
+  plb
+  plx
+: jsr map_copy
   pla
   sta hdma
+  lda MKIND
+  bne @strips
   lda #2
   sta m1flag
   jsr wait_frame
   jmp wait_frame
 @no: rts
+@strips:                                  ; a wide map: fetch the columns that have changed, one each frame
+  lda A_CX
+  sec
+  sbc #15
+  sta lx
+  lda #32
+  sta lk
+@l: lda lx
+  pha
+  cmp #64
+  bcs @same_
+  asl
+  tax
+  ldy #64
+@row: lda f:MAP1,x
+  cmp f:WAS,x
+  bne @new
+  txa
+  clc
+  adc #128
+  tax
+  dey
+  bne @row
+  bra @same_
+@new: lda A_CY
+  sec
+  sbc #15
+  sta ly
+  lda #1
+  sta ldir
+  jsr build_strip
+  jsr wait_frame
+@same_: pla
+  inc
+  sta lx
+  dec lk
+  bne @l
+  rts
 ; 1 if the other light of this map shines
 light_now:
   ldx mptr
@@ -1661,7 +1741,10 @@ map_copy:
   inx
   jsr far_src
   lda #2048
-  sta dlen
+  ldy MKIND
+  beq :+
+  lda #8192
+: sta dlen
   lda #.loword(CELLS)
   sta ddst
   lda #1
@@ -1992,6 +2075,16 @@ load_map:
   lda f:maptable,x
   sta mptr
   tax
+  ldy #32
+  lda f:$010000+27,x
+  and #12
+  sta MKIND
+  beq :+
+  ldy #256
+  cmp #4
+  beq :+
+  ldy #64
+: sty MLIM
   lda f:$010000,x                         ; width and height in tiles, 0 = 256
   and #$ff
   bne :+
@@ -2019,9 +2112,27 @@ load_map:
   jsr far_src
   stz ddst
   jsr dma_vram
-  lda W_MAP
-  cmp #WORLD
-  beq @palette
+  lda MKIND
+  beq @fits
+  phx
+  cmp #8
+  bne :+
+  jsr map_copy
+: lda 1,s
+  clc
+  adc #3
+  tax
+  jsr far_src
+  lda #META_LEN
+  sta dlen
+  lda #.loword(META)
+  sta ddst
+  lda #1
+  sta t0
+  jsr dma_wram
+  plx
+  bra @palette
+@fits:
   phx
   jsr map_copy
   LONG_A MAP1
@@ -2389,7 +2500,10 @@ small_index:
   asl
   asl
   asl
-  ora nx
+  ldx MKIND
+  beq :+
+  asl
+: ora nx
   tax
   rts
 ; A = first bank of a table with a byte for every square -> the byte at nx,ny
@@ -2413,10 +2527,10 @@ cell_at:
   cmp #WORLD
   beq @world
   lda nx
-  cmp #32
+  cmp MLIM
   bcs @out
   lda ny
-  cmp #32
+  cmp MLIM
   bcs @out
   jsr small_index
   lda f:CELLS,x
@@ -3539,6 +3653,20 @@ draw_string:
   bra @l
 @e: rts
 
+; A = a text in a script: below $8000 it is in the second bank -> A = address, textb = bank
+find_text:
+  cmp #$8000
+  bcs @one
+  ora #$8000
+  pha
+  lda #STR2
+  bra @set
+@one: pha
+  lda #STR
+@set: sta textb
+  pla
+  rts
+
 ; the box: tiles 1-8 are the border, the canvas starts at TEXTCOL
 open_box:
   ldx #0
@@ -3621,6 +3749,7 @@ close_box:
 
 ; A = text (pages end in 2, lines in 1, everything in 0), namep = speaker or 0
 show_text:
+  jsr find_text
   sta chosen
 @page:
   jsr clear_canvas
@@ -3633,9 +3762,8 @@ show_text:
   stz ty
   lda textb
   pha
-  lda #STR
-  sta textb
   lda namep
+  jsr find_text
   jsr draw_string
   pla
   sta textb
@@ -3913,6 +4041,7 @@ op_choice:
   sta tx
   ldx chi
   lda chst,x
+  jsr find_text
   jsr draw_string
   inc chi
   inc chi

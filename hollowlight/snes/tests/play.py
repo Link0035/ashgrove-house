@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Plays Chapters 1 to 3 on the ROM, from power-on to the relit lighthouse, and checks what happens.
-Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, map; without one it plays all nine in a row.
+"""Plays Chapters 1 to 4 on the ROM, from power-on to the turning wheel, and checks what happens.
+Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, map; without one it plays all twelve in a row.
 moves tries everything one can do in a fight, and losing one. plain plays without cheats, to see that the chapter is neither a walk nor a wall.
 A part that runs alone starts from the battery that the part before it left in build/ (so run the whole thing in snes9x once first)."""
 import sys
 from drive import Play, SNES
-args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
+args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
 def check(what, ok): print(('ok   ' if ok else 'FAIL ') + what, flush=True); assert ok, what
 def menu(g): g.press('start'); g.run(130); assert g.mode == 'menu' and g.word(8) == 15, 'the menu did not open'
 def entry(g, n):
@@ -119,8 +119,8 @@ def ride(g=None):
         g.go(*row); x = g.word(0x820); g.hold(*keys); g.run(20); d = g.word(0x820); g.run(16); d = g.word(0x820) - d; g.hold(); g.steady(); check(f'  {d / 16} pixels a frame', d == fast * 16)
     wet = g.nearest(lambda x, y: raw(x, y) & 0xc0 == 0xc0); g.go(*wet); g.shot('wading'); g.press('a', 2, 20); check('in a river nobody gets down', g.riding == 1); saved(g, 'river')
     g.lib.retro_reset(); g.run(150); g.press('a'); g.run(60); g.steady(); check('  but one can save there, and go on riding', g.riding == 1 and tune('ride') and g.where == ('world', *wet)); g.shot('river_again')
-    g.go(119, 48); check(f'over the wide river, {g.where}', g.where == ('world', 119, 48)); g.shot('saltmere'); g.go(112, 135); g.hold('up'); g.run(20); g.hold(); g.run(20); check('Millrace comes later', g.box); g.shot('later'); g.talk(); g.steady(); check('  not one fight on the way', g.fights == n)
-    for x, y, what in ((198, 74, 'emberholt'), (236, 184, 'moonjaw'), (162, 26, 'north'), (110, 130, 'mill')):
+    g.go(119, 48); check(f'over the wide river, {g.where}', g.where == ('world', 119, 48)); g.shot('saltmere'); g.go(198, 76); g.hold('up'); g.run(20); g.hold(); g.run(20); check('Emberholt comes later', g.box); g.shot('later'); g.talk(); g.steady(); check('  not one fight on the way', g.fights == n)
+    for x, y, what in ((236, 184, 'moonjaw'), (162, 26, 'north'), (110, 130, 'river')):
         if g.way(x, y): g.go(x, y); g.shot('far_' + what); print('     rode to', what)
     t = g.nearest(lambda x, y: g.zones(x, y) in g.glooms); g.go(*t); g.press('a', 2, 30); check('no getting down in the gloom', g.box and g.riding == 1); g.shot('gloom'); g.talk(); g.steady(); check('  and no fight there either', g.fights == n)
     t = g.nearest(lambda x, y: raw(x, y) == 0 and g.zones(x, y) not in g.glooms); g.go(*t); g.press('a', 2, 20); check('on foot again', g.riding == 0)
@@ -149,6 +149,39 @@ def tower(g=None):
     g.through = [(6, 7), (7, 7)]; g.go(6, 6); g.steady(); check(f'the Lantern Angler is beaten ({g.log[-1][1]} turns): Chapter 3 is done', g.flag('angler_down') == 1 and g.flag('chapter3_done') == 1); g.shot('lamproom_lit'); g.go(7, 3); g.use('up'); check('  the great lens', g.item('great_lens') == 1)
     up(1, 10, 'light_bell'); g.through = [(x, 6) for x in range(2, 15)]; up(8, 12, 'light_1'); up(4, 4, 'light_0'); g.shot('tide'); g.through = [(7, 5), (7, 6)]; g.go(8, 6); g.steady(); check(f'the Tide Rose is beaten ({g.log[-1][1]} turns)', g.flag('rose_down') == 1); g.go(13, 5); g.use('up'); check('  and the tide crown', g.item('tide_crown') == 1); up(2, 2, 'light_1')
     g.go(6, 11); g.steady(); g.go(120, 48); g.steady(); g.shot('salt_lit'); g.go(13, 11); g.use('right'); check('Pell gives lamp oil and points to Millrace', g.flag('pell_thanked') == 1); menu(g); entry(g, 4); g.shot('story4'); g.press('b', 2, 60); leave(g); saved(g, 'tower'); return g
+
+def race(g=None):
+    g = g or begin('tower'); g.go(0, 9); g.steady(); g.press('a', 2, 20); g.go(112, 134); g.steady(); check('down the river road to Millrace', g.where[0] == 'millrace' and not g.riding); g.shot('millrace_dark')
+    g.go(23, 10); g.use('right'); g.shot('hob'); g.go(16, 8); g.use('down')
+    for door, n in (((10, 5), 'warp'), ((22, 5), 'odds'), ((28, 5), 'needle')):
+        g.go(*door); g.steady(); g.shot(n); g.go(*keeper(g)); g.face('up'); g.press('a'); g.talk(); until(g, 'menu'); g.run(20); g.shot(n + '_shop'); gold = g.gold
+        if n != 'needle': g.press('a', 2, 60); g.press('a', 2, 60); g.press('a', 2, 60)
+        else:                                  # some of these were taught in Saltmere already
+            for _ in range(7):
+                g.press('a', 2, 60); g.press('a', 2, 60)
+                if g.gold < gold: break
+                g.press('down', 2, 20)
+        check(f'  the {n} sells something', g.gold < gold); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g, 'millrace')
+    g.go(4, 5); g.steady(); g.go(10, 5); gold = g.gold; g.use('up', 0); check('a night at the Dropped Stitch', gold - g.gold == 34); way_out(g, 'millrace'); saved(g, 'race'); return g
+
+def sluice(g=None):
+    g = g or begin('race'); g.go(22, 21); g.steady(); g.press('a', 2, 20); g.go(107, 122); g.steady(); check('the Stilled Mill', g.where[0] == 'ml_yard'); g.shot('yard'); g.go(8, 11); g.use('up'); check('  Tamsin tells of the coat, the cloth and her sister', g.flag('met_tamsin') == 1)
+    g.go(11, 2); g.steady(); check('  the sluice halls, wider than the screen can hold', g.where[0] == 'ml_sluice' and g.word(0x958) == 8); g.shot('sluice0'); wheel = lambda x: (g.go(x, 7), g.use('up', 0))
+    check('  the first basin is full', g.way(13, 10) is None); wheel(4); g.shot('sluice1'); check('  now it is empty, and can be walked', g.way(13, 10) is not None); wheel(15); check('  the third is full', g.flag('ml_w3') == 1); wheel(15); g.go(10, 2); g.shot('sluice_key'); g.use('up'); check('  over the boards to the key above it', g.flag('ml_key') == 1)
+    g.go(21, 13); g.use('down'); check('  a chest at the bottom of the second basin', g.item('silver_shuttle') == 1); g.shot('sluice_chest'); wheel(15); g.go(21, 9); g.shot('sluice2')
+    g.shot('sluice_sunk'); wheel(26); g.go(37, 6); g.use('up'); g.shot('sluice_door'); g.go(37, 4); g.steady(); check('the weaving floor', g.where[0] == 'ml_looms'); g.shot('looms'); tried = set()
+    for _ in range(12):
+        g.through = [(21, y) for y in range(3, 7)]
+        if g.way(22, 5): break
+        c = next(c for c in ((5, 4), (17, 14), (11, 14), (5, 14)) if g.way(*c) and (c, g.flag('ml_cloth')) not in tried); tried.add((c, g.flag('ml_cloth'))); g.go(*c); g.use('up', 0)
+    g.shot('looms_blue'); g.go(22, 5); g.steady(); check(f'the Seamstress is beaten ({g.log[-1][1]} turns)', g.flag('seamstress_down') == 1); g.go(23, 3); g.steady(); check('  up to the drying loft', g.where[0] == 'ml_loft'); g.go(7, 6); g.use('up', 0); keep(g, 'sluice'); return g
+
+def wheel(g=None):
+    g = g or begin('sluice'); g.shot('loft'); g.go(2, 7); g.use('down', 0); check('a night under the cloths', all(g.hero(i)['hp'] == g.hero(i)['maxhp'] for i in range(4))); g.go(16, 14); g.steady(); check('  down the hole', g.where[0] == 'ml_under'); g.go(27, 4); g.use('up'); check('  the mill heart', g.item('mill_heart') == 1); g.shot('hole')
+    g.go(23, 2); g.steady(); g.go(3, 14); g.steady(); check('  under the wheel', g.where[0] == 'ml_under'); g.shot('under'); g.go(2, 6); g.use('up', 0); g.go(5, 16); g.use('up', 0); check('  two brakes off, and the pit still shut', not g.flag('ml_open')); g.go(25, 19); g.use('down', 0); check('  three, and it opens', g.flag('ml_open') == 1)
+    g.go(13, 17); g.use('up', 0); g.go(16, 22); g.steady(); check('the wheel pit', g.where[0] == 'ml_pit'); g.shot('pit'); g.through = [(x, 9) for x in range(3, 22)]; g.answers = [0]; g.go(12, 8) if g.way(12, 8) else g.go(3, 8); g.steady(); check(f'the Undertow lets go ({g.log[-1][1]} turns)', g.flag('undertow_down') == 1 and not g.answers); g.shot('pit_after')
+    g.go(3, 6); g.steady(); check('  a short way up to the yard', g.where[0] == 'ml_yard'); g.go(8, 11); g.use('up'); check('Tamsin has the lampcloth ready: Chapter 4 is done', g.item('lampcloth') == 1 and g.flag('mill_done') == 1); g.shot('yard_after'); menu(g); entry(g, 4); g.shot('story5'); g.press('b', 2, 60); leave(g); g.go(15, 10); g.use('up', 0)
+    g.go(11, 16); g.steady(); g.press('a', 2, 20); g.go(112, 134); g.steady(); g.shot('millrace_lit'); g.go(4, 5); g.steady(); g.shot('edda'); g.go(8, 7); g.use('left'); check('  and Edda is at the inn, unpicking a dress', True); way_out(g, 'millrace'); saved(g, 'wheel'); return g
 
 def worldmap(g=None):
     g = g or begin('tower'); pal = lambda: [g.word(a) for a in (0x784, 0x786)]; place = g.where; g.press('select'); until(g, 'menu'); g.run(6); g.shot('map1'); seen = {bytes(g.image().tobytes())}
@@ -202,8 +235,8 @@ def plain(g=None):
     while g.hero(0)['level'] < 4: g.go(28, 165); g.go(18, 172)
     print('     level 4 after', len(g.log), 'fights,', g.gold, 'gold,', g.frames // 3600, 'minutes; lost', sum(r == 2 for *_, r in g.log)); check('without cheats the first levels take a while, and can be won', 4 <= len(g.log) < 40 and sum(r == 2 for *_, r in g.log) < 2); return g
 
-if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, map=worldmap, moves=moves, plain=plain)[only]()
+if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, map=worldmap, moves=moves, plain=plain)[only]()
 else:
     g = town()
-    for f in (mine, queen, fern, hollow, ride, salt, tower, worldmap): g = f(g)
+    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, worldmap): g = f(g)
 print(f'{core}: all good after {g.frames} frames and {g.fights} fights')

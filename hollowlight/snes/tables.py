@@ -49,7 +49,7 @@ H.append(f'const Far mapTiles = {far(put(t_))}, mapPal = {far(put(cg[:32]))}, ma
 H.append('#ifdef MENU')
 for k, n in enumerate(shops): s = SH[n]; rows = [(g, 255) for g in s['stock']] + [(g, flag(next(iter(l['if'])))) for l in s.get('later', []) if possible(l['if']) for g in l['stock']]; H.append(f'const unsigned char stock{k}[] = {{' + ', '.join(f'{spells.index(g) if s["kind"] == "magic" else items[g]}, {f}' for g, f in rows) + ', 255};')
 H.append('const Shop shops[] = {' + ', '.join(f'{{{cs(SH[n]["name"])}, {int(SH[n]["kind"] == "magic")}, stock{k}}}' for k, n in enumerate(shops)) + '};')
-H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
+H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\n#define F_UNDERTOW {flag("undertow_down")}\n#define F_MILL {flag("mill_done")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
 
 # ---- art ----
 def bytes_of(cols): return b''.join(int(v).to_bytes(2, 'little') for v in [0] + cols + [0] * (15 - len(cols)))

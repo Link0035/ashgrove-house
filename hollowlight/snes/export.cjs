@@ -12,7 +12,7 @@ server.listen(0, async () => {
   const browser = await chromium.launch(), page = await browser.newPage(), base = `http://localhost:${server.address().port}/`;
   page.on('pageerror', e => { console.error(e); process.exitCode = 1; });
   await page.route(/fonts\./, r => r.abort()); await page.goto(base); await page.waitForFunction(() => window.hollowlight);
-  const out = await page.evaluate(async ({ maps: ids, world: area, keys: names, later }) => {
+  const out = await page.evaluate(async ({ maps: ids, world: area, keys: names, later, never, moved }) => {
     const keys = s => names.reduce((t, [a, b]) => t.replaceAll(a, b), s);
     const [{ db, tileAt, isSolid }, T, S, U, story, party, M, V, F] = await Promise.all(['data', 'tiles', 'sprites', 'ui', 'story', 'party', 'monsters', 'vehicles', 'flight'].map(f => import(`/js/${f}.js`)));
     party.newGame(); const check = party.check, game = hollowlight.party.game; game.flags = {};
@@ -27,14 +27,15 @@ server.listen(0, async () => {
       const w = m.w * 16, h = m.h * 16, [gc, g] = canvas(w, h), [oc, o] = canvas(w, h), [tc, t] = canvas(w, h), objects = [];
       for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
         const d = tileAt(m, x, y); T.drawGround(g, d, d.blend ? T.tileMask(m, d, x, y) : 0, x, y, x * 16, y * 16, 0);
-        if (T.isTall(d)) objects.push([y * 16 + 15, c => T.drawTall(c, d, x, y, x * 16, y * 16)]);
+        if (T.isTall(d)) objects.push([y * 16 + 15, c => T.drawTall(c, d, x, y, x * 16, y * 16), x * 16 - 16, y * 16 - 48, 48, 64]);
       }
-      for (const p of m.props) if (check(p.if)) { const q = placed(p); objects.push([q.bottom - 1, c => c.drawImage(q.cv, q.x, q.y)]); }
+      for (const p of m.props) if (check(p.if)) { const q = placed(p); objects.push([q.bottom - 1, c => c.drawImage(q.cv, q.x, q.y), Math.floor(q.x), Math.floor(q.y), q.cv.width + 1, q.cv.height + 1]); }
       objects.sort((a, b) => a[0] - b[0]);
       const over = new Set();                                  // 8x8 tiles that hide whoever walks behind them
-      for (const [key, draw] of objects) {
-        draw(o); t.clearRect(0, 0, w, h); draw(t); const px = t.getImageData(0, 0, w, h).data;
-        for (let y = 0; y < h; y++) if (key > (y >> 4) * 16 + 15) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] && !isSolid(m, x >> 4, y >> 4, T.PROPS, check)) over.add((y >> 3) * m.w * 2 + (x >> 3));
+      for (const [key, draw, ax, ay, aw, ah] of objects) {
+        const x0 = Math.max(0, ax), y0 = Math.max(0, ay), x1 = Math.min(w, ax + aw), y1 = Math.min(h, ay + ah); draw(o); if (x1 <= x0 || y1 <= y0) continue;
+        t.clearRect(0, 0, w, h); draw(t); const px = t.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+        for (let y = y0; y < y1; y++) if (key > (y >> 4) * 16 + 15) for (let x = x0; x < x1; x++) if (px[((y - y0) * (x1 - x0) + x - x0) * 4 + 3] && !isSolid(m, x >> 4, y >> 4, T.PROPS, check)) over.add((y >> 3) * m.w * 2 + (x >> 3));
       }
       return { ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over] };
     }
@@ -44,13 +45,19 @@ server.listen(0, async () => {
       const cells = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) cells.push((isSolid(m, x, y, T.PROPS, check) ? 1 : 0) + (tileAt(m, x, y).counter ? 2 : 0));
       return { ...picture(m), cells, open: m.triggers.map(t => t.kind === 'battle' || check(t.if)), talk: [...m.props, ...m.spots].filter(p => p.dialogue && check(p.if)).map(p => ({ at: p.at, size: size(p), dialogue: p.dialogue })) };
     }
+    // people who stand somewhere else here, because a map holds four of them beside the party
+    for (const [who, { map, at, facing }] of Object.entries(moved)) for (const m of Object.values(db.maps)) { const n = m.npcs.find(n => n.id === who); if (n && m.id !== map) { m.npcs.splice(m.npcs.indexOf(n), 1); db.maps[map].npcs.push({ ...n, at, facing }); break; } }
     const maps = ids.map(id => {
       const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k); for (const t of m.triggers) if (t.kind !== 'battle') for (const k of Object.keys(t.if || {})) flags.add(k);
       const names = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) names.push(tileAt(m, x, y).name);
       const base = look(m), team = new Map([...flags].filter(f => !later.includes(f)).map(f => [f, [f]]));
       for (const c of [...m.props.flatMap(p => [p.if, ...(p.state || []).map(s => s.if)]), ...m.triggers.map(t => t.kind !== 'battle' && t.if)]) { const k = Object.keys(c || {}).filter(f => team.has(f)); for (const f of k) { const all = [...new Set([...team.get(k[0]), ...team.get(f)])]; for (const g of all) team.set(g, all); } }
-      const variants = [...new Set(team.values())].flatMap(t => Array.from({ length: (1 << t.length) - 1 }, (_, n) => { const on = Object.fromEntries(t.map((f, i) => [f, !!(n + 1 >> i & 1)])); Object.assign(game.flags, on); const v = { if: on, ...look(m) }; for (const f of t) delete game.flags[f]; return v; }));
-      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
+      const teams = [...new Set(team.values())], states = t => Array.from({ length: (1 << t.length) - 1 }, (_, n) => Object.fromEntries(t.map((f, i) => [f, !!(n + 1 >> i & 1)]))).filter(on => !never.some(l => l.every(f => on[f])));
+      const seenWith = on => { Object.assign(game.flags, on); const v = { if: on, ...look(m) }; for (const f in on) delete game.flags[f]; return v; }, variants = teams.flatMap(states).map(seenWith);
+      // two things on one square that change for different reasons: a chest under water
+      const wants = t => m.props.filter(p => [p.item && p.flag, ...Object.keys(p.if || {})].some(f => t.includes(f))).map(p => String(p.at));
+      const pairs = teams.flatMap((a, i) => teams.slice(i + 1).filter(b => { const at = new Set(wants(a)); return wants(b).some(p => at.has(p)); }).flatMap(b => states(a).flatMap(x => states(b).map(y => seenWith({ ...x, ...y })))));
+      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, pairs, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
     // the part of the world that can be walked or ridden to: everything further away than a screen is left out
@@ -102,7 +109,7 @@ server.listen(0, async () => {
     db.game.party.forEach((p, i) => S.drawFrame(t, db.characters[p].sprite, 'dn0', 80 + i * 27, 118));
     // font: width and eight rows per character
     const font = []; for (let ch = 32; ch < 127; ch++) { const s = String.fromCharCode(ch), fw = U.textWidth(s) - 1, [, f] = canvas(8, 10); U.text(f, s, 0, 0, '#ffffff'); const px = f.getImageData(0, 0, 8, 8).data, rows = []; for (let y = 0; y < 8; y++) { let b = 0; for (let x = 0; x < 8; x++) if (px[(y * 8 + x) * 4] === 255) b |= 128 >> x; rows.push(b); } font.push([fw, ...rows]); }
-    const chapters = story.chapters().slice(0, 4).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
+    const chapters = story.chapters().slice(0, 5).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
     // the map page: the same piece of the world at three quarters of a pixel a square. Rivers and roads are thin, so they win over what lies next to them
     const pic = F.worldPicture(wm), pc = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height).data, px = pic.width / wm.w, N = 192, [mv, mc] = canvas(N, N), thin = ['bridge', 'river', 'path'];
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
