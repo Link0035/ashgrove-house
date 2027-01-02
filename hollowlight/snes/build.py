@@ -241,8 +241,18 @@ def header(i, m):
     for p in looks + m['pairs']:
         g, o = image(p['ground']), image(p['objects']); col, seen = solidify(o, g); g, col, seen = (v[:, :cut * 16] for v in (g, col, seen))
         layers += [to15((g[..., :3] * shade).astype(int)), np.where(seen, to15((col * shade).astype(int)), -1)]
+    belts = any(l['belts'] for l in looks)
+    if belts: b_ = image(X['belts']); layers.append(np.where(b_[..., 3] > 127, to15((b_[..., :3] * shade).astype(int)), -1))
     assert all(c & 1 for l in looks for j, c in enumerate(l['cells']) if j % w >= cut), m['id']
     tiles, cg, maps = backgrounds(m['id'], layers); w2 = w * 2
+    turn = b''                                 # the belts get 16 tiles of their own (four directions of four), which are sent again and again to make them run
+    if belts:
+        first = len(tiles) // 32; w4 = maps[-1]; pix = lambda w_: np.array([[sum((tiles[(w_ & 1023) * 32 + (p >> 1) * 16 + y * 2 + (p & 1)] >> 7 - x & 1) << p for p in range(4)) for x in range(8)] for y in range(8)])[::-1 if w_ & 0x8000 else 1, ::-1 if w_ & 0x4000 else 1]
+        spin = [[[int(w4[d * 2 + q // 2, f * 2 + q % 2]) for q in range(4)] for d in range(4)] for f in range(4)]; assert all(spin[f][d][q] >> 10 & 7 == spin[0][d][q] >> 10 & 7 for f in range(4) for d in range(4) for q in range(4)), 'belts change colours'
+        turn = b''.join(planar(pix(spin[f][d][q])) for f in range(4) for d in range(4) for q in range(4)); tiles += turn[:512]; assert len(tiles) <= MAX_TILES * 32, m['id']
+        for k, l in enumerate(looks + m['pairs']):
+            for x, y, d in l['belts']:
+                for q in range(4): maps[k * 2 + 1][y * 2 + q // 2, x * 2 + q % 2] = first + FACE[d] * 4 + q | spin[0][FACE[d]][q] & 0x1c00
     def words_of(k): v = maps[k * 2 + 1].copy(); [v.__setitem__((o // w2, o % w2), v[o // w2, o % w2] | 0x2000) for o in (looks + m['pairs'])[k]['over'] if o % w2 < cut * 2]; return v
     squares = {bytes(16): 0}                   # wide maps: 16 bytes for every different square, and a grid of their numbers
     def top(k):
@@ -269,7 +279,7 @@ def header(i, m):
         cells = np.full(S * S, 0x80, np.uint8)
         for j, c in enumerate(l['cells']):
             if j % w < cut and j // w < h: cells[j // w * S + j % w] = (0x80 if c & 1 else 0) | (0x40 if c & 2 else 0)
-        for at, size, n in fixed + [(t['at'], t['size'], event((t['dialogue'], *t['at']), f'.byte 3\n.word {ref(t["dialogue"])}\n.byte 0, 0, 0, 0, 0')) for t in l['talk']] + [(t['at'], t['size'], event(id(t), door(t['to'], t['kind']))) for t, on in zip(m['triggers'], l['open']) if on and t['kind'] != 'battle' and t.get('if')]:
+        for at, size, n in fixed + [(t['at'], t['size'], event((t['dialogue'], *t['at']), f'.byte 3\n.word {ref(t["dialogue"])}\n.byte 0, 0, 0, 0, 0')) for t in l['talk']] + [([x, y], [1, 1], event(('belt', d), f'.byte 6, {FACE[d]}, 0, 0, 0, 0, 0, 0')) for x, y, d in l['belts']] + [(t['at'], t['size'], event(id(t), door(t['to'], t['kind']))) for t, on in zip(m['triggers'], l['open']) if on and t['kind'] != 'battle' and t.get('if')]:
             for y in range(at[1], min(h, at[1] + size[1])):
                 for x in range(at[0], min(cut, at[0] + size[0])):
                     if not cells[y * S + x] & 63: cells[y * S + x] |= n
@@ -295,7 +305,7 @@ def header(i, m):
     alt = cg
     if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
     npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert len(npcs) <= 4, m['id']
-    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(bg1.tobytes())}, {put(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {put(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}')
+    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(bg1.tobytes())}, {put(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {put(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}')
     gen.append(f'ev{i}:\n' + '\n'.join(events)); gen.append(f'pt{i}: ' + ''.join(f'\n.word {p[0]}' for p in patches) + '\n.word 0')
     for l, f, ws, cs in patches: gen.append(f'{l}: .word {f}\n.word {len(ws)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in ws) + f'\n.word {len(cs)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in cs))
     gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"])}' for n in npcs))
@@ -332,12 +342,12 @@ def world(i, m):
     assert len(events) < 64 and w == h == 256       # the engine counts on it: rows of 256, map words 64 rows to a bank, the rest 128
     zs = [zone(z) for z in m['encounters']]
     META_LEN.append(len(u) * 16); gen.append(f'META_LEN = {max(META_LEN)}\nWORLD_MAP = {wide(inv.reshape(-1).astype("<u2").tobytes())}\nWORLD_CELLS = {keep_world(cells)}\nWORLD_ZONES = {wide(bytes(m["zones"]))}\nWORLD = {i}')
-    gen.append(f'map{i}: .byte 0, 0\n.word {len(tiles)}\n.faraddr {put(tiles)}, 0, {put(u.astype("<u2").tobytes())}, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 255\n.faraddr 0\nev{i}:\n' + '\n'.join(events) + f'\nnp{i}: .byte 0\npt{i}: .word 0')
+    gen.append(f'map{i}: .byte 0, 0\n.word {len(tiles)}\n.faraddr {put(tiles)}, 0, {put(u.astype("<u2").tobytes())}, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 255\n.faraddr 0\n.word 0\nev{i}:\n' + '\n'.join(events) + f'\nnp{i}: .byte 0\npt{i}: .word 0')
     gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
 
 title = image(X['title'])[..., :3]
 tiles, cg, maps = backgrounds('title', [to15(title)])
-gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(screen(maps[0]).tobytes())}, {put(bytes(8192))}, {put(cg)}, {put(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\nnp0: .byte 0\npt0: .word 0')
+gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(screen(maps[0]).tobytes())}, {put(bytes(8192))}, {put(cg)}, {put(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\n.word 0\nnp0: .byte 0\npt0: .word 0')
 for m in X['maps']: header(ids[m['id']], m)
 # ---- places on the map page ---- found by their doors in the world; the map numbers say where the party is while it is inside
 SPOTS = [dict(id=p['id'], name=p['name'], at=p['at'], maps=[]) for p in X['world']['places'] if any(t['at'] == p['at'] and t['to']['map'] in ids for t in X['world']['triggers']) or p['id'] in X['chapters'][-1]['places']]; inside = {}

@@ -192,6 +192,10 @@ RIDEF  = $0954
 RIDEW  = $0956
 MKIND  = $0958                            ; 0 a map that fits into video memory, 4 the world, 8 a wide map: both of these are streamed
 MLIM   = $095A                            ; squares in a row of it: 32, 256, 64
+AN_LEN = $095C                          ; tiles that are sent again and again: how much, where to, where from
+AN_DST = $095E
+AN_SRC = $098C
+AN_BNK = $098E
 LINE   = $0C00                            ; a strip of the world, 512 bytes (C keeps its variables here while it runs)
 
 TB     = $7E2000                          ; text canvas: columns of 2bpp tiles
@@ -483,6 +487,7 @@ engtab: .addr wait_frame, e_fill, e_text, e_attr, flush, e_sprite, hide_sprites,
 
 ; ---- three ways to use the screen ---- A = 0 walking, 1 menu, 2 fight. The screen must be dark
 set_video:
+  stz AN_LEN
   asl
   tax
   lda f:vtab,x
@@ -1890,6 +1895,34 @@ nmi:
   sta $420b
   stz bmflag
 @no_bm:
+  lda AN_LEN                              ; running belts: a new picture every eight frames, when there is time
+  beq @no_an
+  lda frame
+  bit #7
+  bne @no_an
+  lda m3flag
+  ora m1flag
+  bne @no_an
+  lda frame
+  and #$18
+  asl
+  asl
+  asl
+  asl
+  asl
+  asl                                     ; 512 bytes each
+  clc
+  adc AN_SRC
+  sta $4302
+  ldx AN_BNK
+  stx $4304
+  lda AN_LEN
+  sta $4305
+  lda AN_DST
+  sta $2116
+  lda #1
+  sta $420b
+@no_an:
   A8
   lda m3flag
   beq @no_m3
@@ -2060,6 +2093,7 @@ far_src:
 
 ; ---- maps ---- A = number of the map. The screen must be dark.
 load_map:
+  stz AN_LEN
   tax
   lda f:mapsong,x
   and #$ff
@@ -2172,6 +2206,15 @@ load_map:
   jsr dma_cgram
   stz dirty
   ldx mptr
+  lda f:$010000+34,x
+  sta AN_DST
+  lda f:$010000+36,x
+  sta AN_SRC
+  lda f:$010000+38,x
+  and #$ff
+  sta AN_BNK
+  lda f:$010000+32,x
+  sta AN_LEN
   ; townspeople
   ldy #4*2
 @off: lda #0
@@ -2682,7 +2725,38 @@ hero_update:
   lda A_MOVE
   beq :+
   rts
-: ldx #0
+: lda MKIND                               ; a belt carries whoever stands on it, until something is in the way
+  cmp #4
+  beq @choose
+  lda A_CX
+  sta nx
+  lda A_CY
+  sta ny
+  jsr cell_at
+  and #63
+  beq @choose
+  jsr find_event
+  cmp #6
+  bne @choose
+  lda f:$010000+1,x
+  and #3
+  pha
+  asl
+  tax
+  lda nx
+  clc
+  adc f:dirx,x
+  sta nx
+  lda ny
+  clc
+  adc f:diry,x
+  sta ny
+  jsr cell_at
+  plx
+  bit #$80
+  beq @go
+@choose:
+  ldx #0
   lda pad
   bit #BTN_DOWN
   bne @go
