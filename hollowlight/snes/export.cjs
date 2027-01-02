@@ -61,30 +61,43 @@ server.listen(0, async () => {
       return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, pairs, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
-    // the part of the world that can be walked or ridden to: everything further away than a screen is left out
-    const wm = db.maps.world, { at: [X0, Y0], size: [W, H] } = area, near = new Uint8Array(W * H), seen = new Uint8Array(W * H), queue = [wm.places.find(p => p.id === 'wickhollow').at];
-    const inside = (x, y) => x >= X0 && y >= Y0 && x < X0 + W && y < Y0 + H, spot = (x, y) => (y - Y0) * W + x - X0; seen[spot(...queue[0])] = 1;
-    while (queue.length) { const [x, y] = queue.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const p = x + a, q = y + b; if (inside(p, q) && !seen[spot(p, q)] && !isSolid(wm, p, q, T.PROPS, check, 'bird')) { seen[spot(p, q)] = 1; queue.push([p, q]); } } }
-    for (let y = Y0; y < Y0 + H; y++) for (let x = X0; x < X0 + W; x++) if (seen[spot(x, y)]) for (let j = -8; j < 9; j++) for (let i = -9; i < 10; i++) if (inside(x + i, y + j)) near[spot(x + i, y + j)] = 1;
-    const [gc, g] = canvas(W * 16, H * 16), [oc, o] = canvas(W * 16, H * 16), over = new Set(), objects = [], cells = [], zones = [], used = new Map();
-    const open = wm.places.filter(p => !p.secret), zoneOf = (n, X, Y) => {             // 1, 2, ... into the list of encounters met here; 0 is safe
+    // the whole world, three continents with sea between them. Places are counted from `at` and go round, so that saves from the days of one continent still fit
+    const wm = db.maps.world, { at: [X0, Y0], size: [W, H], regions } = area, wx = x => (x + X0) % wm.w, lx = x => (x - X0 + wm.w) % wm.w, at2 = (x, y) => tileAt(wm, wx(x), y + Y0), solidAt = (x, y, by) => isSolid(wm, wx(x), y + Y0, T.PROPS, check, by);
+    const cells = [], zones = [], used = new Map(), open = wm.places.filter(p => !p.secret), zoneOf = (n, X, Y) => {             // 1, 2, ... into the list of encounters met here; 0 is safe
       const near = open.reduce((a, b) => (Math.hypot(b.at[0] - X, b.at[1] - Y) < Math.hypot(a.at[0] - X, a.at[1] - Y) ? b : a)).id, z = n === 'gloom' ? wm.glooms.reduce((a, b) => (Math.hypot(b.at[0] - X, b.at[1] - Y) < Math.hypot(a.at[0] - X, a.at[1] - Y) ? b : a)) : wm.encounters.find(e => e.tiles.includes(n) && (!e.near || e.near.includes(near)));
       if (z?.text && !z.lines) z.lines = z.text.map(s => U.wrap(s, 212));
       if (z && !used.has(z)) used.set(z, used.size + 1); return z ? used.get(z) : 0;
     };
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const X = x + X0, Y = y + Y0, d = tileAt(wm, X, Y); cells.push(!seen[y * W + x] ? 0x80 : (isSolid(wm, X, Y, T.PROPS, check) ? 0x80 : 0) + (d.land ? 0 : 0x40)); zones.push(seen[y * W + x] ? zoneOf(d.name, X, Y) : 0);
-      if (!near[y * W + x]) continue;
-      T.drawGround(g, d, d.blend ? T.tileMask(wm, d, X, Y) : 0, X & 1, Y & 1, x * 16, y * 16, 0);      // fewer variants than on the web, so that the tiles fit
-      if (T.isTall(d)) { const [tc, t] = canvas(48, 64); T.drawTall(t, d, X & 1, Y & 1, 16, 48); objects.push([y * 16 + 15, tc, x * 16 - 16, y * 16 - 48]); }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {       // $80 solid, $40 not open ground, both: a strider gets through
+      const d = at2(x, y), s = solidAt(x, y), c = s ? (solidAt(x, y, 'bird') ? 0x80 : 0xc0) : d.land ? 0 : 0x40; cells.push(c); zones.push(c & 0x80 && c !== 0xc0 ? 0 : zoneOf(d.name, wx(x), y + Y0));
     }
-    for (const p of wm.props) if (check(p.if) && inside(...p.at) && near[spot(...p.at)]) { const q = placed(p); objects.push([q.bottom - 1, q.cv, q.x - X0 * 16, q.y - Y0 * 16]); }
-    objects.sort((a, b) => a[0] - b[0]);
-    for (const [key, cv, x0, y0] of objects) {
-      o.drawImage(cv, x0, y0); const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-      for (let y = 0; y < cv.height; y++) { const Y = y0 + y; if (Y >= 0 && key > (Y >> 4) * 16 + 15) for (let x = 0; x < cv.width; x++) if (px[(y * cv.width + x) * 4 + 3]) over.add((Y >> 3) * W * 2 + (x0 + x >> 3)); }
-    }
-    const world = { music: wm.music, w: W, h: H, at: [X0, Y0], ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over], cells, zones, encounters: [...used.keys()], triggers: wm.triggers.filter(t => inside(...t.at) && seen[spot(...t.at)]).map(r => ({ ...r, size: r.size || [1, 1] })), places: wm.places };
+    const pieces = regions.map(([rx, ry, rw, rh]) => {               // what a region shows: everything no further than a screen from where one can stand
+      const near = new Uint8Array(rw * rh), here = (x, y) => x >= rx && y >= ry && x < rx + rw && y < ry + rh, spot = (x, y) => (y - ry) * rw + x - rx;
+      for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) if (cells[y * W + x] !== 0x80 || at2(x, y).name !== 'deep') for (let j = -8; j < 9; j++) for (let i = -9; i < 10; i++) if (here(x + i, y + j)) near[spot(x + i, y + j)] = 1;
+      const [gc, g] = canvas(rw * 16, rh * 16), [oc, o] = canvas(rw * 16, rh * 16), over = new Set(), objects = [];
+      for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) {
+        if (!near[spot(x, y)]) continue; const d = at2(x, y), X = wx(x), Y = y + Y0, px = (x - rx) * 16, py = (y - ry) * 16;
+        T.drawGround(g, d, d.blend ? T.tileMask(wm, d, X, Y) : 0, X & 1, Y & 1, px, py, 0);      // fewer variants than on the web, so that the tiles fit
+        if (T.isTall(d)) { const [tc, t] = canvas(48, 64); T.drawTall(t, d, X & 1, Y & 1, 16, 48); objects.push([py + 15, tc, px - 16, py - 48]); }
+      }
+      const marks = []; for (const p of wm.props) { const x = lx(p.at[0]), y = p.at[1] - Y0; if (!check(p.if) || !here(x, y) || !near[spot(x, y)]) continue; const q = placed(p), dx = (x - rx - p.at[0]) * 16, dy = (-ry - Y0) * 16; objects.push([q.bottom - 1 + dy, q.cv, q.x + dx, q.y + dy]); marks.push([q.x + dx + rx * 16, q.y + dy + ry * 16, q.cv.width, q.cv.height]); }
+      objects.sort((a, b) => a[0] - b[0]);
+      for (const [key, cv, x0, y0] of objects) {
+        o.drawImage(cv, x0, y0); const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+        for (let y = 0; y < cv.height; y++) { const Y = y0 + y; if (Y >= 0 && key > (Y >> 4) * 16 + 15) for (let x = 0; x < cv.width; x++) if (px[(y * cv.width + x) * 4 + 3]) over.add((Y >> 3) * rw * 2 + (x0 + x >> 3)); }
+      }
+      return { rect: [rx, ry, rw, rh], ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over], near: Array.from(near).join(''), marks };
+    });
+    const sea = (() => { const [c, g] = canvas(16, 16), d = at2(0, 0); T.drawGround(g, d, d.blend ? T.tileMask(wm, d, wx(0), Y0) : 0, 0, 0, 0, 0, 0); return c.toDataURL(); })();
+    const world = { music: wm.music, w: W, h: H, at: [X0, Y0], pieces, sea, cells, zones, mooring: [lx(wm.airship[0]), wm.airship[1] - Y0], encounters: [...used.keys()], triggers: wm.triggers.map(t => ({ ...t, local: [lx(t.at[0]), t.at[1] - Y0], size: t.size || [1, 1] })), places: wm.places };
+    // the airship: from behind, level and leaning, from the side, a sky that goes round, and what is said on board
+    const sheetOf = (cvs, w, h) => { const [c, g] = canvas(w * cvs.length, h); cvs.forEach((v, i) => g.drawImage(v, i * w + (w - v.width >> 1), h - v.height)); return c.toDataURL(); };
+    const ship = { rear: sheetOf([-1, 0, 1].map(V.shipRear), 80, 64), side: sheetOf([V.shipSide()], 48, 48) };
+    { const [c, k] = canvas(256, 64), B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], ramp = ['#3878c8', '#5090d8', '#70a8e0', '#90c0e8', '#a8cfea', '#b8d6ec'];
+      for (let y = 0; y < 64; y++) for (let x = 0; x < 256; x++) { k.fillStyle = ramp[Math.max(0, Math.min(5, Math.floor(y / 60 * 6 + B[(y & 3) * 4 + (x & 3)] / 16 - .5)))]; k.fillRect(x, y, 1, 1); }
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) for (const wrap of [-256, 0, 256]) { const x = i * 43 + j * 9 + wrap, y = 32 + (i * 13) % 18 - (j % 3) * 3, r = 5 + (i + j * 2) % 5; for (const [col, dy] of [['#d8e8f4', 2], ['#fff', 0]]) { k.fillStyle = col; k.fillRect(x - r, y + dy, r * 2.4 | 0, 3); k.fillRect(x - r * .6 | 0, y + dy - 3, r * 1.4 | 0, 3); } }
+      ship.sky = c.toDataURL(); }
+    ship.notes = ['Up flies, Left and Right turn, A lands', 'Nowhere to land here'].map(s => { const [c, g] = canvas(256, 24), w = U.textWidth(s) + 20; U.win(g, 256 - w >> 1, 2, w, 20); U.text(g, s, 128, 8, undefined, 'center'); return c.toDataURL(); });
     // dialogue, already broken into lines of the box
     const WIDTH = 212, dialogues = {}, lines = s => U.wrap(story.withDirections(keys(s)), WIDTH);
     for (const [id, d] of Object.entries(db.dialogues)) dialogues[id] = { start: d.start, nodes: Object.fromEntries(Object.entries(d.nodes).map(([n, v]) => [n, { ...v, text: v.text?.map(lines), choices: v.choices?.map(c => ({ ...c, width: U.textWidth(c.text) })) }])) };
@@ -114,12 +127,12 @@ server.listen(0, async () => {
     const font = []; for (let ch = 32; ch < 127; ch++) { const s = String.fromCharCode(ch), fw = U.textWidth(s) - 1, [, f] = canvas(8, 10); U.text(f, s, 0, 0, '#ffffff'); const px = f.getImageData(0, 0, 8, 8).data, rows = []; for (let y = 0; y < 8; y++) { let b = 0; for (let x = 0; x < 8; x++) if (px[(y * 8 + x) * 4] === 255) b |= 128 >> x; rows.push(b); } font.push([fw, ...rows]); }
     const chapters = story.chapters().slice(0, 5).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
     // the map page: the same piece of the world at three quarters of a pixel a square. Rivers and roads are thin, so they win over what lies next to them
-    const pic = F.worldPicture(wm), pc = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height).data, px = pic.width / wm.w, N = 192, [mv, mc] = canvas(N, N), thin = ['bridge', 'river', 'path'];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const at = []; for (const j of new Set([Math.floor(y * H / N), Math.ceil((y + 1) * H / N) - 1])) for (const i of new Set([Math.floor(x * W / N), Math.ceil((x + 1) * W / N) - 1])) at.push([i + X0, j + Y0]);
-      const [i, j] = thin.map(n => at.find(([i, j]) => tileAt(wm, i, j).name === n)).find(Boolean) || at[0], o = (Math.floor(j * px) * pic.width + Math.floor(i * px)) * 4; mc.fillStyle = `rgb(${pc[o]},${pc[o + 1]},${pc[o + 2]})`; mc.fillRect(x, y, 1, 1);
-    }
-    return { maps, world, mapPicture: mv.toDataURL(), glooms: wm.glooms.filter(z => inside(...z.at)).map(({ id, name, at }) => ({ id, name, at })), chapters, dialogues, sprites, belts: ev.toDataURL(), birds: bv.toDataURL(), battle: { heroes, foes, scenes, ui: uv.toDataURL(), words: drawn }, party: db.game.party.map(p => db.characters[p].sprite), title: tv.toDataURL(), font, start: db.game.start, gold: db.game.gold, items: db.game.items,
+    const pic = F.worldPicture(wm), pc = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height).data, px = pic.width / wm.w, thin = ['bridge', 'river', 'path'];
+    const mapOf = (N, M, w, h) => { const [mv, mc] = canvas(N, M); for (let y = 0; y < M; y++) for (let x = 0; x < N; x++) {
+      const at = []; for (const j of new Set([Math.floor(y * h / M), Math.ceil((y + 1) * h / M) - 1])) for (const i of new Set([Math.floor(x * w / N), Math.ceil((x + 1) * w / N) - 1])) at.push([wx(i), j + Y0]);
+      const [i, j] = (w < 300 ? thin : []).map(n => at.find(([i, j]) => tileAt(wm, i, j).name === n)).find(Boolean) || at[0], o = (Math.floor(j * px) * pic.width + Math.floor(i * px)) * 4; mc.fillStyle = `rgb(${pc[o]},${pc[o + 1]},${pc[o + 2]})`; mc.fillRect(x, y, 1, 1);
+    } return mv.toDataURL(); };
+    return { maps, world, mapPicture: mapOf(192, 192, 256, 256), worldPicture: mapOf(192, 144, W, H), cornerPicture: mapOf(64, 48, W, H), ship, glooms: wm.glooms.map(({ id, name, at }) => ({ id, name, at })), chapters, dialogues, sprites, belts: ev.toDataURL(), birds: bv.toDataURL(), battle: { heroes, foes, scenes, ui: uv.toDataURL(), words: drawn }, party: db.game.party.map(p => db.characters[p].sprite), title: tv.toDataURL(), font, start: db.game.start, gold: db.game.gold, items: db.game.items,
       itemNames: Object.fromEntries([...Object.entries(db.items), ...Object.entries(db.equipment)].map(([i, v]) => [i, v.name])) };
   }, SHIP);
   fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true }); fs.writeFileSync(path.join(__dirname, 'build/export.json'), JSON.stringify(out));

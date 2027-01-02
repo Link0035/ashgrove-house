@@ -4,19 +4,13 @@
     "saltmere", "salt_inn", "salt_gear", "salt_item", "salt_magic", "light_1", "light_0", "light_2", "light_t1", "light_t2", "light_t3", "light_bell", "light_3",
     "millrace", "mill_inn", "mill_gear", "mill_item", "mill_magic", "ml_yard", "ml_sluice", "ml_looms", "ml_loft", "ml_under", "ml_pit",
     "emberholt", "ember_inn", "ember_gear", "ember_item", "ember_magic", "foundry_1", "fy_belts", "fy_sort", "fy_moulds", "foundry_2"],
-  "world": { "at": [10, 0], "size": [256, 256] },
+  "world": { "at": [10, 0], "size": [512, 384], "regions": [[0, 0, 256, 264], [246, 0, 266, 264], [0, 256, 512, 128]] },
   "later": ["chapter8_done", "chicks_done", "post_done", "dead_done", "wren_done", "wren_1", "room_done", "guest_down", "room_took", "note_fern", "note_salt", "note_ember", "tobb_home", "u_w_arm", "light_took", "map_took", "holes_cut"],
-  "skip": ["nell", "sable#letter1", "wren#night", "wren#lamp", "hob_ask", "perrin_ask", "bex_ask", "maeve#wen", "bram#night", "ilse", "marl_ask", "dell_ask", "sable#night", "sable#letter2", "liss_ask", "maeve#night", "corin_ask", "dag_ask", "ember_gear_1"],
-  "still": ["has_airship"],
+  "skip": ["nell", "sable#letter1", "wren#night", "wren#lamp", "hob_ask", "perrin_ask", "bex_ask", "maeve#wen", "bram#night", "ilse", "marl_ask", "dell_ask", "sable#night", "sable#letter2", "liss_ask", "maeve#night", "corin_ask", "dag_ask"],
+  "still": [],
   "never": [["ml_w2", "ml_w3"]],
   "moved": { "mr_edda": { "map": "mill_inn", "at": [7, 7], "facing": "right" } },
-  "nodes": {
-    "emberholt#hull": { "branch": [{ "if": { "has_airship": true }, "goto": "hull_done" }, { "goto": "hull_start" }] },
-    "emberholt#hull_start": { "text": ["The hull of an airship, on blocks. Somebody has carved four small notches by the rail, at four different heights."] },
-    "emberholt#hull_done": { "text": ["The Skylantern, with her coil humming and her cloth half full. She pulls at her ropes, very gently, like a dog that has heard the word \"walk\"."] },
-    "emberholt#onward": { "speaker": "Ottoline", "portrait": "ottoline", "text": ["He left a list. Four places across the sea, all gone dark. The Conclave. Oathkeep. The Unwritten Library. And a spire that is not on any map I own.", "She is yours. But the glue has to dry before I let anybody take her up, and I will not be hurried about glue."] },
-    "emberholt#after": { "speaker": "Ottoline", "portrait": "ottoline", "text": ["Do not touch the glue. She flies when it is dry, and it is not dry. Go and get strong. You will want to be, over there."] }
-  },
+  "nodes": {},
   "been": { "wickhollow": "heard_why", "cinder_cave": "chapter1_done", "fernreach": "met_juna", "fern_hollow": "fern_open" },
   "keys": [["Press Z", "Press A"], ["press Z", "press A"], ["and Z again", "and A again"], ["Hold X", "Hold B"]]
 }

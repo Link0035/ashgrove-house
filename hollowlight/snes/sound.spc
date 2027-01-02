@@ -532,6 +532,10 @@ play:
   mov a, !bits+6+x
   or a, non
   mov non, a
+  mov a, vd             ; the chip still reads a sample underneath, and goes silent when that ends: give it one that never does
+  or a, #4
+  mov $f2, a
+  mov $f3, #0
   bra @set
 @tone:
   mov a, #0

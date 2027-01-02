@@ -324,7 +324,7 @@ static void setUp(void) {
   for (i = 0; i < 4; ++i) unit[4 + i][SPD] = 1;
   for (i = 0; i < foes_; ++i) {
     foeOf[i] = BT[i]; for (k = 0, many = 0; k < i; ++k) if (foeOf[k] == foeOf[i]) { ++many; tileOf[i] = tileOf[k]; shownAs[i] = shownAs[k]; kind[i] = kind[k]; acts[i] = acts[k]; phases[i] = phases[k]; weights[i] = weights[k]; }
-    if (!many) unpack(i, BT[i], kinds); f = kind[i]; on[4 + i] = 1; look[i] = f->w; aim[i] = 255; maxhp[i] = ehp[i] = (u32)f->hp * BT[7] / 20; for (k = 0; k < 5; ++k) unit[4 + i][STR + k] = k < 2 ? (u16)f->stat[k] * BT[7] / 20 : f->stat[k];
+    if (!many) unpack(i, BT[i], kinds); f = kind[i]; on[4 + i] = 1; look[i] = f->w; aim[i] = 255; maxhp[i] = ehp[i] = (u32)f->hp * BT[7] / 20; for (k = 0; k < 5; ++k) unit[4 + i][STR + k] = k < 2 ? ((u16)f->stat[k] << f->strong) * BT[7] / 20 : f->stat[k];
     weak[4 + i] = f->weak; resist[4 + i] = f->resist; pure[4 + i] = f->pure; bosses |= f->boss; ux[4 + i] = at[i * 2]; uy[4 + i] = at[i * 2 + 1];
     begin(); add(f->name); if (!many) for (k = i + 1; k < foes_; ++k) if (BT[k] == foeOf[i]) { add(" A"); break; } if (many) add(many == 1 ? " B" : " C"); for (k = 0; k <= bufn; ++k) ename[i][k] = buf[k];
     if (!many) {

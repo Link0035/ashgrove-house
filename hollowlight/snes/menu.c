@@ -159,7 +159,7 @@ static void goalPage(void) {
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
   n = chapterNow();
   text(88, 8, chapterName[n]); text(88, 24, n == 5 ? (const char *)"Over the Sea" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
-  para(88, 44, 156, 12, n == 5 ? (const char *)"The Skylantern is built, and Chapter 5 is done. She flies in a later version of this cartridge, and the story goes on across the sea. Until then the whole west is open to ride, hunt and grow strong in." :
+  para(88, 44, 156, 12, n == 5 ? (const char *)"The Skylantern is built, and Chapter 5 is done. Face her and press A to go aboard. Chapter 6 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in." :
     n == 4 && FLAGS[F_COIL] ? (const char *)"You have the heart coil. Bring it to Ottoline in Emberholt." : n == 4 && FLAGS[F_GOLEM] ? (const char *)"The furnace is cold. The heart coil is in the chest behind it." :
     n == 3 && FLAGS[F_UNDERTOW] ? (const char *)"The wheel turns again. Tamsin is waiting in the yard of the mill." :
     n == 1 && FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : !n && FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[n + n + 1]);
@@ -167,32 +167,38 @@ static void goalPage(void) {
 }
 /* The world map: every place the party knows, where the story goes next, and where the party is. */
 static void load(const Far *f, u16 len, u16 to, u8 what) { arg[0] = f->at; arg[1] = f->bank; arg[2] = len; arg[3] = to; eng(what); }
-static u8 shown(u8 i, u8 goal) { static const Place *p; p = &places[i]; return FLAGS[p->seen] || (p->been != NOTHING && FLAGS[p->been]) || p->goal & goal; }
+static u8 whole;                                                   /* 1 while the map page shows the whole world */
+static u8 px(const Place *p) { return whole ? p->wx : p->x; }
+static u8 py(const Place *p) { return whole ? p->wy : p->y; }
+static u8 shown(u8 i, u8 goal) { static const Place *p; p = &places[i]; if (px(p) == 255 || py(p) == 255) return 0; return FLAGS[p->seen] || (p->been != NOTHING && FLAGS[p->been]) || p->goal & goal; }
 static u8 apart(u8 a, u8 b) { return a > b ? a - b : b - a; }
 /* The nearest place in the direction of the pad. */
 static u8 toward(u8 from, u16 pad, u8 goal) {
   static u8 i, best, dx, dy; static u16 d, least; static const Place *a, *b; best = from; least = 65535u; a = &places[from];
   for (i = 0; i < PLACES; ++i) {
-    b = &places[i]; if (i == from || !shown(i, goal)) continue; dx = apart(a->x, b->x); dy = apart(a->y, b->y);
-    if (pad & (BTN_LEFT | BTN_RIGHT)) { if (dy / 3 >= dx || (pad & BTN_LEFT ? b->x > a->x : b->x < a->x)) continue; d = dx + dy + dy; } else { if (dx / 3 >= dy || (pad & BTN_UP ? b->y > a->y : b->y < a->y)) continue; d = dy + dx + dx; }
+    b = &places[i]; if (i == from || !shown(i, goal)) continue; dx = apart(px(a), px(b)); dy = apart(py(a), py(b));
+    if (pad & (BTN_LEFT | BTN_RIGHT)) { if (dy / 3 >= dx || (pad & BTN_LEFT ? px(b) > px(a) : px(b) < px(a))) continue; d = dx + dy + dy; } else { if (dx / 3 >= dy || (pad & BTN_UP ? py(b) > py(a) : py(b) < py(a))) continue; d = dy + dx + dx; }
     if (d < least) { least = d; best = i; }
   }
   return best;
 }
 static void mapPage(void) {
-  static u8 i, at, old, goal, x, y; static const Place *p; goal = 1 << chapterNow(); at = NOTHING;
-  wipe(); eng(E_HIDE); load(&mapTiles, MAP_TILES, 0x2000, E_VRAM); load(&mapWords, 2048, 0x3c00, E_VRAM); load(&mapPal, 32, 32, E_CGRAM);
+  static u8 i, at, old, goal, x, y, here_; static const Place *p; static const MapPic *m; goal = 1 << chapterNow(); whole = W_MAP == WORLD && (W_X > 255 || W_Y > 255);
+again:
+  at = NOTHING; m = &mapPics[whole]; here_ = 1;
+  wipe(); eng(E_HIDE); load(&m->tiles, m->len, 0x2000, E_VRAM); load(&m->map, 2048, 0x3c00, E_VRAM); load(&m->pal, 32, 32, E_CGRAM);
   box(0, 0, 200, 200); fill(4, 4, 192, 192, 0); box(200, 0, 56, 200); box(0, 200, 256, 24);
-  text(218, 12, "You"); text(218, 28, "Next"); text(218, 44, "Known"); text(218, 60, "Gloom"); CAMX = -4; CAMY = -3;
-  if (W_MAP == WORLD) { x = (u16)W_X * 3 / 4; y = (u16)W_Y * 3 / 4; } else { i = here[W_MAP]; x = places[i].x; y = places[i].y; if (i != NOTHING) at = i; }
-  if (at == NOTHING) { static u16 d, least; least = 65535u; for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { d = apart(places[i].x, x); d += apart(places[i].y, y); if (d < least) { least = d; at = i; } } }
+  text(218, 12, "You"); text(218, 28, "Next"); text(218, 44, "Known"); text(218, 60, "Gloom"); CAMX = -4; CAMY = -3; if (FLAGS[F_SHIP]) { text(206, 164, "Press A"); text(206, 180, whole ? "West" : "World"); }
+  if (W_MAP == WORLD) { if (whole) { x = W_X * 3 / 8; y = 24 + W_Y * 3 / 8; } else if (W_X < 256 && W_Y < 256) { x = W_X * 3 / 4; y = W_Y * 3 / 4; } else { here_ = 0; x = y = 96; } } else { i = here[W_MAP]; x = px(&places[i]); y = py(&places[i]); if (i != NOTHING) at = i; }
+  if (at == NOTHING) { static u16 d, least; least = 65535u; for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; d = apart(px(p), x); d += apart(py(p), y); if (d < least) { least = d; at = i; } } }
   arg[0] = 1; eng(E_LAYER); old = NOTHING;
   for (;;) {
     if (old != at) { fill(8, 204, 240, 16, 1); if (at != NOTHING) { p = &places[at]; text(12, 207, p->name); right(244, 207, p->goal & goal ? "The story goes on here" : p->gloom ? "Strong enemies" : ""); } eng(E_FLUSH); if (old == NOTHING) eng(E_IN); old = at; }
-    eng(E_HIDE); if (at != NOTHING) hand(places[at].x - 15 + (FRAME >> 4 & 1), places[at].y);
-    if (FRAME & 16) sprite(x + 1, y + 1, UI(T_DOT_YOU), 0);
-    for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; sprite(p->x + 1, p->y + 1, p->goal & goal ? UI(T_DOT_NEXT) : p->gloom ? UI(T_DOT_GLOOM) : UI(T_DOT_KNOWN), 0); }
+    eng(E_HIDE); if (at != NOTHING) { p = &places[at]; hand(px(p) - 15 + (FRAME >> 4 & 1), py(p)); }
+    if (here_ && FRAME & 16) sprite(x + 1, y + 1, UI(T_DOT_YOU), 0);
+    for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; sprite(px(p) + 1, py(p) + 1, p->goal & goal ? UI(T_DOT_NEXT) : p->gloom ? UI(T_DOT_GLOOM) : UI(T_DOT_KNOWN), 0); }
     sprite(207, 12, UI(T_DOT_YOU), 0); sprite(207, 28, UI(T_DOT_NEXT), 0); sprite(207, 44, UI(T_DOT_KNOWN), 0); sprite(207, 60, UI(T_DOT_GLOOM), 0); tick();
+    if (pressed & BTN_A && FLAGS[F_SHIP]) { SFX(SND_cursor); eng(E_OUT); whole ^= 1; goto again; }
     if (pressed & (BTN_A | BTN_B | BTN_START | BTN_SELECT)) break; if (pressed & 0x0f00 && at != NOTHING) { at = toward(at, pressed, goal); if (at != old) SFX(SND_cursor); }
   }
   SFX(SND_cancel); eng(E_OUT); eng(E_HIDE); arg[0] = 0; eng(E_LAYER); CAMX = CAMY = 0;

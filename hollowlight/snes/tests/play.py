@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Plays Chapters 1 to 5 on the ROM, from power-on to the finished airship, and checks what happens.
-Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, map; without one it plays all fourteen in a row.
+"""Plays Chapters 1 to 5 on the ROM, from power-on to the finished airship, flies her round the world, and checks what happens.
+Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, map; without one it plays all fifteen in a row.
 moves tries everything one can do in a fight, and losing one. plain plays without cheats, to see that the chapter is neither a walk nor a wall.
 A part that runs alone starts from the battery that the part before it left in build/ (so run the whole thing in snes9x once first)."""
-import json, sys
+import json, math, sys
 from collections import deque
 from drive import DIR, Play, SNES
-args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
+args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
 def check(what, ok): print(('ok   ' if ok else 'FAIL ') + what, flush=True); assert ok, what
 def menu(g): g.press('start'); g.run(130); assert g.mode == 'menu' and g.word(8) == 15, 'the menu did not open'
 def entry(g, n):
@@ -113,7 +113,7 @@ def hollow(g=None):
     check('Juna hands over the whistle: Chapter 2 is done', g.flag('has_strider') == 1 and g.item('strider_whistle') == 1); g.shot('fern_biscuit'); menu(g); entry(g, 4); g.shot('story3'); g.press('b', 2, 60); leave(g); saved(g, 'fern'); return g
 
 def ride(g=None):
-    g = g or begin('fern'); tune = lambda n: g.word(0x984) == g.names['songs'][n]; raw = lambda x, y: g.world_cells[y * 256 + x]; g.go(11, 21); g.steady(); g.go(76, 86); g.press('a', 2, 20); check('A calls the striders, with a tune of their own', g.riding == 1 and tune('ride')); g.shot('riding'); n = g.fights
+    g = g or begin('fern'); tune = lambda n: g.word(0x984) == g.names['songs'][n]; raw = lambda x, y: g.world_cells[y * 512 + x]; g.go(11, 21); g.steady(); g.go(76, 86); g.press('a', 2, 20); check('A calls the striders, with a tune of their own', g.riding == 1 and tune('ride')); g.shot('riding'); n = g.fights
     g.press('a', 2, 20); check('  and sends them away', g.riding == 0 and tune('world')); g.press('a', 2, 20)
     row = next((x, y) for y in range(70, 110) for x in range(40, 110) if all(raw(x + i, y) == 0 for i in range(20)) and g.way(x, y)); g.go(*row)
     for keys, fast in ((('right',), 4), (('b', 'right'), 8)):
@@ -130,7 +130,7 @@ def ride(g=None):
 def salt(g=None):
     g = g or begin('fern')
     if g.where[0] == 'fernreach': g.go(11, 21); g.steady()
-    g.go(*g.nearest(lambda x, y: g.world_cells[y * 256 + x] == 0))
+    g.go(*g.nearest(lambda x, y: g.world_cells[y * 512 + x] == 0))
     if not g.riding: g.press('a', 2, 20)
     g.go(120, 48); g.steady(); check('Saltmere, and the striders wait outside', g.where[0] == 'saltmere' and not g.riding and g.word(0x984) == g.names['songs']['town']); g.shot('salt_dark')
     g.go(13, 11); g.use('right', 1, 2, 0); check('Pell: two questions, then a promise', g.flag('met_pell') == 1 and g.flag('heard_looked') == 1)
@@ -244,7 +244,63 @@ def coil(g=None):
     g = g or begin('ember'); g.shot('moulds'); g.go(5, 13); g.use('down'); g.go(22, 14); g.use('up'); g.go(13, 8); g.steady(); check(f'the Founder falls silent ({g.log[-1][1]} turns)', g.flag('founder_down') == 1); g.through = [(x, 8) for x in range(9, 18)]; g.go(5, 6); g.use('up'); check('  the quiet bell', g.item('quiet_bell') == 1)
     g.go(13, 2); g.steady(); check('the heart of the foundry', g.where[0] == 'foundry_2'); g.shot('heart'); g.go(11, 8); g.use('up', 0); g.go(8, 5); g.steady(); check(f'the Furnace Golem goes cold ({g.log[-1][1]} turns)', g.flag('golem_down') == 1); g.shot('heart_cold'); g.through = [(8, 5), (9, 5)]; g.go(9, 2); g.use('up'); check('  the heart coil', g.item('heart_coil') == 1); g.go(3, 12); g.use('left'); check('  the storm staff', g.item('storm_staff') == 1)
     menu(g); entry(g, 4); g.shot('story_coil'); g.press('b', 2, 60); leave(g); g.go(4, 7); g.use('left', 0); g.steady(); check('up with the coal hoist', g.where[0] == 'foundry_1'); g.go(8, 12); g.steady(); g.press('a', 2, 20); g.go(198, 75); g.steady(); g.go(13, 15); g.use('up'); check('The Skylantern is built: Chapter 5 is done', g.flag('has_airship') == 1 and not any(g.item(i) for i in ('great_lens', 'heart_coil', 'lampcloth'))); g.shot('built')
-    g.use('up'); g.go(15, 14); g.use('up'); g.go(16, 6); g.steady(); g.go(*keeper(g)); g.face('up'); g.press('a'); g.talk(); until(g, 'menu'); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g, 'emberholt'); menu(g); entry(g, 4); g.shot('story6'); g.press('b', 2, 60); entry(g, 1); g.run(60); until(g, 'menu'); g.run(6); g.shot('map5'); g.press('b', 2, 80); leave(g); saved(g, 'coil'); return g
+    g.use('up'); check('  and the hull has left the yard', not any(g.cell(x, 13) for x in (14, 15, 16))); g.go(15, 14); g.shot('yard'); g.go(16, 6); g.steady(); g.go(*keeper(g)); g.face('up'); g.press('a'); g.talk(); until(g, 'menu'); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g, 'emberholt'); menu(g); entry(g, 4); g.shot('story6'); g.press('b', 2, 60); entry(g, 1); g.run(60); until(g, 'menu'); g.run(6); g.shot('map5'); g.press('b', 2, 80); leave(g); saved(g, 'coil'); return g
+
+def over(g): return g.word(0xe02) / 8, g.word(0xe06) / 8                                     # the square below the ship
+def steer(g, tx, ty, hook=None):
+    """Fly there by the shortest way round the world, and stop above it."""
+    was = None; slow = 0
+    for i in range(6000):
+        x, y = over(g); dx, dy = (tx + .5 - x + 256) % 512 - 256, (ty + .5 - y + 192) % 384 - 192; far = math.hypot(dx, dy); want = round(math.atan2(dx, -dy) * 128 / math.pi) % 256; off = (want - g.word(0xe46) + 128) % 256 - 128
+        if far < .6 and not g.word(0xe08): g.hold(); return
+        speed = g.word(0xe08); speed -= 65536 * (speed > 32767); keys = ['left' if off < 0 else 'right'] if abs(off) > 2 and far > .6 else []; brake = (speed / 64) ** 2 / 8 * 2 / 8 * 8 + .3
+        if abs(off) < 24 and far > max(.5, brake) and (far > 3 or speed < 30): keys += ['up'] + ['b'] * (far > 20)
+        g.hold(*keys); g.run(); n = over(g)
+        if was: slow += g.word(0) == was
+        was = g.word(0)
+        if hook: hook(i)
+    raise AssertionError(f'never got to {tx},{ty}, last at {over(g)}')
+def ground(g, x0, y0, x1, y1, events=0):
+    """A square to land on with open ground all round."""
+    raw = lambda x, y: g.world_cells[y * 512 + x]; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return min(((x, y) for y in range(y0, y1) for x in range(x0, x1) if all(raw(x + i, y + j) == 0 for i in range(-2, 3) for j in range(-2, 3))), key=lambda p: abs(p[0] - cx) + abs(p[1] - cy))
+def airborne(g):
+    for _ in range(600):
+        g.run()
+        if g.word(0xbfc) == 1 and g.word(8) == 15 and g.word(0xe0a) == 256: return
+    raise AssertionError('she never got up')
+def land(g): g.press('a', 2, 2); assert g.word(0xe0e), f'no landing at {over(g)}'; g.run(60); g.steady()
+def aboard(g):
+    """Walk to the ship and go up."""
+    x, y = g.ship
+    for d, at in (('up', (x, y + 1)), ('down', (x, y - 1)), ('right', (x - 1, y)), ('left', (x + 1, y))):
+        if g.where[1:] == at or g.way(*at): g.go(*at); g.face(d); g.press('a', 2, 2); airborne(g); return
+    raise AssertionError('no way to the ship')
+def fly(g=None):
+    g = g or begin('coil'); tune = lambda n: g.word(0x984) == g.names['songs'][n]; (g.go(10, 19), g.steady()) if g.where[0] == 'emberholt' else None; home = g.ship; check(f'the Skylantern waits outside Emberholt at {home}', g.where[0] == 'world' and home == (201, 77)); g.go(home[0], home[1] + 1); g.shot('moored'); at = g.where; g.face('up'); g.hold('up'); g.run(40); g.hold(); g.steady(); check('  nobody walks through her', g.where == at)
+    g.press('a', 2, 2); g.run(70); g.shot('takeoff'); airborne(g); g.shot('air0'); check('A goes aboard, with a tune of her own', g.word(0x7ee) == 2 and tune('flight')); d = g.word(0xe46); g.hold('right'); g.run(32); g.hold(); g.run(2); check('  she turns on the spot', g.word(0xe46) - d == 32 and over(g) == (home[0] + .5, home[1] + .5)); g.shot('air_turn')
+    steer(g, 250, 100); g.press('a', 2, 4); check('nobody lands on the sea', not g.word(0xe0e) and g.word(0xe16) == 128); g.shot('air_sea'); east = ground(g, 262, 20, 440, 240); n = g.frames; steer(g, *east, lambda i: g.shot(f'air_far{i // 60}') if i % 60 == 30 and i < 400 else None); print('     across the sea in', (g.frames - n) // 60, 'seconds'); g.shot('air_east'); land(g); g.shot('east'); check(f'down in the east at {g.where}', g.where[1:] == (east[0], east[1] + 1) and g.riding == 0 and tune('world') and g.word(0xbfa) == 1 and g.ship == east)
+    west = {g.zones(x, y) for y in range(256) for x in range(256)}; n = g.fights; spots = [(east[0] + a, east[1] + b) for a, b in ((2, 1), (-2, 1))]
+    for i in range(60):
+        g.go(*spots[i % 2])
+        if g.fights > n: break
+    check('  strangers live here', g.fights > n and g.log[-1][2] != 2 and g.zones(*g.where[1:]) not in west)
+    door = min((p for p in ((x, y) for y in range(8, 250) for x in range(262, 500)) if g.world_cells[p[1] * 512 + p[0]] & 0xbf and not g.world_cells[p[1] * 512 + p[0]] & 0x80), key=lambda p: len(g.way(*p) or '.' * 999)); g.go(*door); g.talk(); g.steady(); check(f'  a town that is still being drawn, at {door}', g.where == ('world', *door)); g.shot('east_town')
+    aboard(g); check('up again', g.word(0xbfc) == 1); steer(g, 250, 250); g.press('start'); until(g, 'menu'); g.run(6); g.shot('air_menu'); entry(g, 6); g.press('a', 2, 90); g.press('b', 2, 60); entry(g, 1) if 0 else None
+    for _ in range(4):
+        if g.word(0xbfc): break
+        g.press('b', 2, 90)
+    check('the menu opens up there, and she goes on', g.word(0xbfc) == 1); g.lib.retro_reset(); g.run(150); g.press('a'); airborne(g); check(f'  saved in the air: Continue flies on over {over(g)}', max(abs(over(g)[0] - 250), abs(over(g)[1] - 250)) < 2 and tune('flight')); g.press('select'); until(g, 'menu'); g.run(6); g.shot('air_map'); g.press('a', 2, 90); g.run(60); g.shot('air_map2'); g.press('b', 2, 90); airborne(g)
+    south = ground(g, 60, 262, 450, 360); steer(g, *south); g.shot('air_south'); land(g); g.shot('south'); check(f'down in the south at {g.where}', g.word(0xbfa) == 2 and g.where[2] > 255); saved(g, 'fly'); g.lib.retro_reset(); g.run(150); g.press('a'); g.run(90); g.steady(); check('  Continue finds party and ship there', g.where[1:] == (south[0], south[1] + 1) and g.ship == south); g.shot('south_again')
+    n = g.fights; spots = [(south[0] + a, south[1] + b) for a, b in ((2, 1), (-2, 1))]; g.poke(0x7e8, 0)
+    def doomed():
+        for i in range(4): g.poke(0x794 + i * 20, 1); g.poke(0x795 + i * 20, 0)
+    for i in range(60):
+        g.go(*spots[i % 2], doomed)
+        if g.fights > n or g.where[0] != 'world': break
+    print('     a fight with one hit point each:', g.log[-1]); g.steady(); g.talk(); g.steady()
+    if g.log[-1][2] == 2: check(f'  after a defeat everybody is home in {g.where[0]}, and so is the ship', g.ship == home and g.where[0] != 'world')
+    return g
 
 def worldmap(g=None):
     g = g or begin('tower'); pal = lambda: [g.word(a) for a in (0x784, 0x786)]; place = g.where; g.press('select'); until(g, 'menu'); g.run(6); g.shot('map1'); seen = {bytes(g.image().tobytes())}
@@ -298,8 +354,8 @@ def plain(g=None):
     while g.hero(0)['level'] < 4: g.go(28, 165); g.go(18, 172)
     print('     level 4 after', len(g.log), 'fights,', g.gold, 'gold,', g.frames // 3600, 'minutes; lost', sum(r == 2 for *_, r in g.log)); check('without cheats the first levels take a while, and can be won', 4 <= len(g.log) < 40 and sum(r == 2 for *_, r in g.log) < 2); return g
 
-if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, map=worldmap, moves=moves, plain=plain)[only]()
+if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, map=worldmap, moves=moves, plain=plain)[only]()
 else:
     g = town()
-    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, worldmap): g = f(g)
+    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, worldmap): g = f(g)
 print(f'{core}: all good after {g.frames} frames and {g.fights} fights')

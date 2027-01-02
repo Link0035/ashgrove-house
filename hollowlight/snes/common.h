@@ -5,12 +5,13 @@ typedef struct { u8 type, a, b, c; } Effect;                   /* see effect() i
 typedef struct { const char *name, *desc, *tell; u8 target, fx, delay, mp, school, n; Effect fxs[2]; } Act;
 typedef struct { const char *name, *desc; u8 kind, who; u16 price; u8 use; s8 stat[7]; u8 element, resist, pure; } Thing;
 typedef struct { const char *name, *job; u16 base[7], growth[7]; u8 gear[3], spell[12]; const char *cmd, *cmdDesc, *story; } HeroDef;
-typedef struct { const char *name; u8 x, y, seen, been, goal, gloom; } Place;     /* on the map page; goal: one bit for each chapter */
+typedef struct { const char *name; u8 x, y, wx, wy, seen, been, goal, gloom; } Place;     /* on the map page of the west (255 = not there) and on that of the whole world; goal: one bit for each chapter */
+typedef struct { Far tiles, map, pal; u16 len; } MapPic;
 typedef struct { const char *name; u8 magic; const u8 *stock; } Shop;
 typedef struct { Far pose[6]; u16 mask[6]; Far face, pal; } HeroArt;
 typedef struct { u16 len; Far tiles, pal, map; } Scene;
 typedef struct { u8 until; const char *say; u8 stat[5], weak, resist, first, n, pattern[8]; } Phase;
-typedef struct { const char *name; u16 hp; u8 stat[5]; u16 exp, gold; u8 weak, resist, pure, boss, w, h; Far tiles, icon, pal; u8 none, n, all, phases, drop[4]; } Foe;
+typedef struct { const char *name; u16 hp; u8 stat[5]; u16 exp, gold; u8 weak, resist, pure, boss, w, h; Far tiles, icon, pal; u8 strong, n, all, phases, drop[4]; } Foe;
 typedef struct { Far at; u16 len; } Pack;                      /* an enemy as tables.py packs it: Foe, phases, actions, weights, words */
 enum { HP, MP, STR, MAG, DEF, RES, SPD };
 enum { KEY, USE, WEAPON, ARMOR, CHARM };
@@ -39,8 +40,8 @@ void __fastcall__ sound(u8 n);
 #define CAMX (*(s16 *)0x0e)
 #define CAMY (*(s16 *)0x10)
 #define W_MAP (*(u8 *)0x782)
-#define W_X (*(u8 *)0x784)
-#define W_Y (*(u8 *)0x786)
+#define W_X (*(u16 *)0x784)
+#define W_Y (*(u16 *)0x786)
 #define MAP_FLAGS (BT[13])
 #define BTN_A 0x0080
 #define BTN_B 0x8000

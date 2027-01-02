@@ -39,11 +39,15 @@ H.append('const unsigned expFor[] = {0, ' + ', '.join(f'{round(18 * l ** 1.7)}u'
 H[things_at] = f'#define THINGS {len(items)}\nconst Thing things[] = {{\n' + ',\n'.join(thing(n) for n in items) + '};'
 
 # the map page
-spot = lambda at: f'{(at[0] - X["world"]["at"][0]) * 3 // 4}, {(at[1] - X["world"]["at"][1]) * 3 // 4}'; been = SHIP['been']
+local_ = lambda at: ((at[0] - X['world']['at'][0]) % 512, at[1] - X['world']['at'][1]); spot = lambda at: (lambda x, y: f'{x * 3 // 4 if x < 256 and y < 256 else 255}, {y * 3 // 4 if y < 256 else 255}, {x * 3 // 8}, {24 + y * 3 // 8}')(*local_(at)); been = SHIP['been']
 H.append('#ifdef MENU\nconst Place places[] = {' + ', '.join([f'{{{cs(s["name"])}, {spot(s["at"])}, {flag("seen_" + s["id"])}, {flag(been[s["id"]]) if s["id"] in been else 255}, {sum(1 << k for k, c in enumerate(X["chapters"]) if s["id"] in c["places"])}, 0}}' for s in SPOTS] + [f'{{{cs(g["name"])}, {spot(g["at"])}, {flag("seen_" + g["id"])}, 255, 0, 1}}' for g in X['glooms'] if 'seen_' + g['id'] in flags]) + f'}};\n#define PLACES (sizeof places / sizeof *places)\n#define WORLD {ids["world"]}\nconst unsigned char here[] = {{255, ' + ', '.join(str(SPOTS.index(inside[n])) if n in inside else '255' for n in by_id) + '};')
-pic = reduce([to15(image(X['mapPicture'])[..., :3])], 15)[0]; u_, inv, n_ = np.unique(pic.reshape(24, 8, 24, 8).swapaxes(1, 2).reshape(-1, 64), axis=0, return_inverse=True, return_counts=True)
-pic = u_[thin(u_, n_, 380)[inv.reshape(-1)]].reshape(24, 24, 8, 8).swapaxes(1, 2).reshape(192, 192); PALS = 1; t_, cg, mp = backgrounds('map page', [pic]); PALS = 7; assert len(t_) <= 384 * 32, 'the map page has too many pieces'
-H.append(f'const Far mapTiles = {far(put(t_))}, mapPal = {far(put(cg[:32]))}, mapWords = {far(put(screen(mp[0] + 0x400)[:1024].tobytes()))};\n#define MAP_TILES {len(t_)}u\n#endif')
+def map_page(name, url, top):
+    """A picture 192 wide for the map page, `top` rows of sea above and below."""
+    global PALS
+    im = image(url)[..., :3]; im = np.concatenate([np.tile(im[:1], (top, 1, 1)), im, np.tile(im[-1:], (top, 1, 1))]); pic = reduce([to15(im)], 15)[0]; u_, inv, n_ = np.unique(pic.reshape(24, 8, 24, 8).swapaxes(1, 2).reshape(-1, 64), axis=0, return_inverse=True, return_counts=True)
+    pic = u_[thin(u_, n_, 380)[inv.reshape(-1)]].reshape(24, 24, 8, 8).swapaxes(1, 2).reshape(192, 192); PALS = 1; t_, cg, mp = backgrounds(name, [pic]); PALS = 7; assert len(t_) <= 384 * 32, 'the map page has too many pieces'
+    return f'{{{far(put(t_))}, {far(put(screen(mp[0] + 0x400)[:1024].tobytes()))}, {far(put(cg[:32]))}, {len(t_)}u}}'
+H.append(f'const MapPic mapPics[] = {{{map_page("map page", X["mapPicture"], 0)}, {map_page("map of the world", X["worldPicture"], 24)}}};\n#endif')
 
 # shops and the story so far
 H.append('#ifdef MENU')
@@ -80,9 +84,9 @@ for n in foes:
         global words
         if not s: return 0
         o = at + len(words) + 1; words += s.encode('ascii') + b'\0'; return o
-    five = lambda s: bytes(s[k] for k in STAT[2:]); dr = [v for d in e.get('drops', [])[:2] for v in (item(d['item']), min(255, round(d['chance'] * 256)))]; dr += [255, 0] * ((4 - len(dr)) // 2)
+    strong = max(st['str'], st['mag']) > 255; five = lambda s: bytes(s[k] // 2 if strong and k in ('str', 'mag') else s[k] for k in STAT[2:]); assert not (strong and ph); dr = [v for d in e.get('drops', [])[:2] for v in (item(d['item']), min(255, round(d['chance'] * 256)))]; dr += [255, 0] * ((4 - len(dr)) // 2)
     o = struct.pack('<HH5sHH6B', put_word(e['name']), st['hp'], five(st), e['exp'], e['gold'], mask(e['weak']), mask(e['resist']), int('poison' in (e.get('immune') or [])), int(bool(e.get('boss'))), w // 8, h // 8)
-    o += farb(put(tiles_of(pic))) + farb(put(tiles_of(icon))) + farb(put(bytes_of(cols))) + bytes([0, len(e['actions']), len(al), len(ph)]) + bytes(dr); first = len(e['actions']); assert len(o) == 36
+    o += farb(put(tiles_of(pic))) + farb(put(tiles_of(icon))) + farb(put(bytes_of(cols))) + bytes([int(strong), len(e['actions']), len(al), len(ph)]) + bytes(dr); first = len(e['actions']); assert len(o) == 36
     for p in ph:
         pa = p.get('pattern') or list(range(len(p['actions']))); assert len(pa) <= 8
         o += struct.pack('<BH5s4B', round(p['until'] * 100), put_word(p.get('message')), five({**st, **p.get('stats', {})}), mask(p.get('weak', e['weak'])), mask(p.get('resist', e['resist'])), first, len(pa)) + bytes(pa + [0] * (8 - len(pa))); first += len(p['actions'])

@@ -10,21 +10,24 @@
 
 **Phase 6: Chapter 4.** Millrace with its inn and three shops, and the Stilled Mill on six floors: three basins that share one river, the weaving floor with its red and blue cloths, the drying loft and its hole, three brakes, the Seamstress and the Undertow. Edda, when she is home, is met at the inn: a town map holds four people beside the party.
 
-**Phase 7, this version: Chapter 5.** Emberholt with its inn and three shops, and the Old Foundry: the belt hall and the sorting floor with belts that run and carry the party, levers that turn them round, a gate key to cast, the mould loft with the Founder, the heart with the Furnace Golem, and the finished airship. She stays on her blocks for now: flying is a phase of its own. What is said differently until then stands in `ship.json` under `nodes`.
+**Phase 7: Chapter 5.** Emberholt with its inn and three shops, and the Old Foundry: the belt hall and the sorting floor with belts that run and carry the party, levers that turn them round, a gate key to cast, the mould loft with the Founder, the heart with the Furnace Golem, and the finished airship.
 
-Not in yet: flying, side stories and errands, and everything from Chapter 6 on.
+**Phase 8, this version: flying.** The Skylantern waits outside Emberholt. Mode 7 draws the whole world below her, all three continents and the sea between them (512x384 squares), with a turning sky, a small map and a tune of her own. She lands on any open ground that has room to step off, and stays where she was left. Menu, map and saving work in the air, and **Continue** flies on. East and south have their own ground, colours and strangers; their towns and caves say that they are still being drawn. With the ship, **A** turns the map page from the west to the whole world. After a lost fight she is back at Emberholt. To make room, pictures and maps are packed now.
 
-Controls: D-pad walks, **B** runs and cancels, **A** talks and confirms, and on open ground calls the striders or sends them away, **Start** or **X** opens the menu, **Select** the map. Saving: at blue lamps, and from the menu in towns and on the overworld. Saves from phases 2 to 6 go on working; those from phase 1 do not.
+Not in yet: the towns and caves of the east and the south, side stories and errands, and everything from Chapter 6 on.
+
+Controls: D-pad walks, **B** runs and cancels, **A** talks and confirms, and on open ground calls the striders or sends them away. Facing the airship, **A** goes aboard; in the air the D-pad steers and flies, **B** flies faster and **A** lands. On foot and in the air **Start** or **X** opens the menu, **Select** the map. Saving: at blue lamps, and from the menu in towns and on the overworld. Saves from phases 2 to 7 go on working; those from phase 1 do not.
 
 ## How it is made
 
 | File | What it does |
 | --- | --- |
-| `ship.json` | What goes on the cartridge: maps, the piece of the world, dialogue left for later |
+| `ship.json` | What goes on the cartridge: maps, the continents, dialogue left for later |
 | `saves.json` | What the numbers in a save stand for. The build adds to it and never reorders it, so old saves keep working; commit it |
 | `export.cjs` | Runs the web game's own drawing code and dumps maps, world, enemies, heroes, font and dialogue |
 | `build.py`, `tables.py` | Turn them into tiles, palettes, script bytes and C tables, then assemble, compile and link |
 | `main.s` | The engine, in 65816 assembly: pictures, walking, scrolling world, dialogue, saving |
+| `fly.s` | The airship: mode 7, steering, landing |
 | `battle.c`, `menu.c`, `common.*` | Fights, menus and shops, in C (cc65), each in a bank of its own with a second one for its tables |
 | `sound.cjs`, `sound.py` | Take songs and effects out of the web game's `js/audio.js` and make note lists and instruments for the sound processor |
 | `sound.spc`, `spc.py` | The sound driver in SPC700 assembly, and a small assembler for it |
@@ -32,4 +35,4 @@ Controls: D-pad walks, **B** runs and cancels, **A** talks and confirms, and on 
 | `tests/play.py`, `tests/drive.py` | Play the five chapters in a real emulator core and check what happens |
 
 Build: `node export.cjs && python3 build.py` (needs Playwright, Python with numpy and Pillow, and cc65).
-Test: `python3 tests/play.py snes9x`, then the parts `town`, `mine`, `queen`, `fern`, `hollow`, `ride`, `salt`, `tower`, `race`, `sluice`, `wheel`, `ember`, `coil`, `map`, `moves` and `plain`, side by side if you like; then `python3 tests/sound.py snes9x`; the same with `bsnes` (needs `libretro-snes9x` and `libretro-bsnes-mercury-accuracy`).
+Test: `python3 tests/play.py snes9x`, then the parts `town`, `mine`, `queen`, `fern`, `hollow`, `ride`, `salt`, `tower`, `race`, `sluice`, `wheel`, `ember`, `coil`, `fly`, `map`, `moves` and `plain`, side by side if you like; then `python3 tests/sound.py snes9x`; the same with `bsnes` (needs `libretro-snes9x` and `libretro-bsnes-mercury-accuracy`).

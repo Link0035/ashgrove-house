@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Step 2 of the SNES build: pictures -> 4bpp tiles and palettes, dialogue -> script bytes, then assemble, link and add a checksum."""
-import base64, hashlib, io, pickle, json, os, re, subprocess, sys
+import base64, hashlib, io, math, pickle, json, os, re, subprocess, sys
 sys.dont_write_bytecode = True
 import numpy as np
 from PIL import Image
@@ -23,6 +23,32 @@ def kept(f):
         if os.path.exists(p): return pickle.load(open(p, 'rb'))
         r = f(*a); os.makedirs(f'{B}/kept', exist_ok=True); pickle.dump(r, open(p, 'wb')); return r
     return g
+def squeeze(data):
+    """For unpack in main.s: 1-127 that many bytes as they are; 128-254 four or more bytes again from a distance; 255 the same with a long length; 0 the end."""
+    out, lit, seen, i, n = bytearray(), bytearray(), {}, 0, len(data)
+    def flush():
+        for k in range(0, len(lit), 127): out.append(len(lit[k:k + 127])); out.extend(lit[k:k + 127])
+        lit.clear()
+    while i < n:
+        k = data[i:i + 4]; best = at = 0
+        for p in seen.get(k, ())[-6:] if len(k) == 4 else ():
+            l = 4; step = 64
+            while step: 
+                if i + l + step <= n and data[p + l:p + l + step] == data[i + l:i + l + step]: l += step
+                else: step >>= 1
+            if l > best: best, at = l, i - p
+        if best:
+            flush(); best = min(best, 32768); out.extend(bytes([124 + best]) if best <= 130 else b'\xff' + (best - 1).to_bytes(2, 'little')); out.extend(at.to_bytes(2, 'little'))
+            for j in range(i, min(i + best, n - 3), 1 if best < 40 else 7): seen.setdefault(data[j:j + 4], []).append(j)
+            i += best
+        else: lit.append(data[i]); seen.setdefault(k, []).append(i); i += 1
+    flush(); out.append(0); q, j = bytearray(), 0      # and straight back, to be sure
+    while out[j]:
+        t = out[j]; j += 1
+        if t < 128: q += out[j:j + t]; j += t; continue
+        l = t - 124 if t < 255 else out[j] + out[j + 1] * 256 + 1; j += 2 * (t == 255); d = out[j] + out[j + 1] * 256; j += 2
+        for _ in range(l): q.append(q[-d])
+    assert q == data; return bytes(out)
 def image(url): return np.array(Image.open(io.BytesIO(base64.b64decode(url.split(',')[1]))).convert('RGBA')).astype(np.int32)
 def to15(rgb): c = np.clip((rgb + 4) >> 3, 0, 31); return c[..., 0] | c[..., 1] << 5 | c[..., 2] << 10
 def rgb_of(v): return np.array([(v & 31) * 8, (v >> 5 & 31) * 8, (v >> 10 & 31) * 8])
@@ -126,6 +152,8 @@ def screen(words):
         for x, v in enumerate(r): out[slot(x, y)] = v
     return out
 
+squeeze = kept(squeeze); SAVED = [0, 0]
+def pack_(data): r = squeeze(bytes(data)); SAVED[0] += len(data); SAVED[1] += len(r); return put(r)
 # ---- dialogue compiler ----
 # saves.json: what a number in a save means. It only ever grows, so that old saves go on working.
 OLD = json.load(open(f'{HERE}/saves.json')); flags, items = ({n: i for i, n in enumerate(OLD[k])} for k in ('flags', 'items')); shops, strings, scripts, conds, queue = {}, {}, {}, {}, []
@@ -213,7 +241,7 @@ def compile_node(k):
 
 # ---- sound ----
 import sound
-SONGS = list(dict.fromkeys([m['music'] for m in X['maps']] + [X['world']['music'], 'ride', 'battle', 'boss'])); music, music_go, song_no, sound_no = sound.make(SONGS)
+SONGS = list(dict.fromkeys([m['music'] for m in X['maps']] + [X['world']['music'], 'ride', 'flight', 'battle', 'boss'])); music, music_go, song_no, sound_no = sound.make(SONGS)
 TITLE_SONG = 'town'
 # ---- maps ----
 gen = [f'SOUND_AT = {put(music)}\nSOUND_LEN = {len(music)}\nSOUND_GO = {music_go}\nSOUND_END = {(len(music) + 1) % 256 or 1}'] + [f'SND_{k} = {v}' for k, v in sound_no.items()]; ids = dict(OLD['maps']); [ids.setdefault(m['id'], len(ids) + 1) for m in X['maps']]; assert all(m in ids for m in OLD['maps']); people = list(dict.fromkeys(X['party'] + [n['sprite'] for m in X['maps'] for n in m['npcs']]))
@@ -232,9 +260,8 @@ def zone(z):
 def door(to, kind='stairs'):
     snd = sound_no['door' if kind == 'door' else 'stairs']
     if to['map'] in ids:
-        x, y = to['at'] if to['map'] != 'world' else (to['at'][0] - X['world']['at'][0], to['at'][1] - X['world']['at'][1]); return f'.byte 1, {ids[to["map"]]}, {x}, {y}, {FACE[to["facing"]]}, {snd}, 0, 0'
+        x, y = to['at'] if to['map'] != 'world' else ((to['at'][0] - X['world']['at'][0]) % 512, to['at'][1] - X['world']['at'][1]); return f'.byte 1, {ids[to["map"]]}, {x & 255}, {y & 255}, {FACE[to["facing"]]}, {snd}, {x >> 8}, {y >> 8}'
     return f'.byte 2\n.word {custom("scr_road", say([["Nobody answers. This place is still", "being drawn. It comes in a later", "version of this cartridge."]]) + [".byte 0"])}\n.byte 0, 0, 0, 0, 0'
-META_LEN = []
 def header(i, m):
     lights = m.get('light') or [{}]; base = next(l for l in lights if not l.get('if')); other = next((l for l in lights if l.get('if') and possible(l['if'])), None)
     shade = shade_of(base.get('ambient')); layers = []; looks = [m['base']] + m['variants']; w = m['w']; free = [j for l in looks for j, c in enumerate(l['cells']) if not c & 1]; wide_ = max(j % w for j in free) > 31 or max(j // w for j in free) > 31; S = 64 if wide_ else 32; h, cut = min(m['h'], S), min(w, S)      # a wall column further right than 32 is left off; what is bigger is streamed like the world
@@ -301,13 +328,12 @@ def header(i, m):
                 for d, x in cs: b[d] = x
         new, c2 = top(len(looks) + k), cells_of(v); diff, cd = np.nonzero(new != a)[0], np.nonzero(c2 != b)[0]
         if len(diff) + len(cd): patches.append((f'patch_{i}_p{k}', cond(v['if']), [(int(d) * 2, int(new[d])) for d in diff], [(int(d), int(c2[d])) for d in cd]))
-    meta = b''.join(squares); META_LEN.append(len(meta)); assert len(meta) <= 0x8000
+    meta = b''.join(squares); assert len(meta) <= 0x8000
     alt = cg
     if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
     npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert len(npcs) <= 4, m['id']
-    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(bg1.tobytes())}, {put(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {put(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}')
-    gen.append(f'ev{i}:\n' + '\n'.join(events)); gen.append(f'pt{i}: ' + ''.join(f'\n.word {p[0]}' for p in patches) + '\n.word 0')
-    for l, f, ws, cs in patches: gen.append(f'{l}: .word {f}\n.word {len(ws)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in ws) + f'\n.word {len(cs)}\n' + '\n'.join(f'.word ${a:04x}, ${v:04x}' for a, v in cs))
+    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(bg1.tobytes())}, {pack_(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {pack_(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}')
+    gen.append(f'ev{i}:\n' + '\n'.join(events)); two = lambda l: b''.join(int(v).to_bytes(2, 'little') for v in l); gen.append(f'pt{i}: ' + ''.join(f'\n.word {f}\n.faraddr {put(two([len(ws)] + [v for p in ws for v in p] + [len(cs)] + [v for p in cs for v in p]))}' for _, f, ws, cs in patches) + '\n.word 0')
     gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"])}' for n in npcs))
     zs = [zone(z) for z in m['encounters']]; gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
 
@@ -320,39 +346,103 @@ def thin(tiles, count, n):
         near = d.min(1); cost = np.where(alive, near * count, 1e18); i = int(cost.argmin()); j = int(d[i].argmin()); to[to == i] = j; count[j] += count[i]; alive[i] = False; d[i, :] = 1e12; d[:, i] = 1e12
     return to
 def wide(data): return [put(data[k:k + 0x8000]) for k in range(0, len(data), 0x8000)][0]     # whole banks, one after the other
-def keep_world(c): global world_cells; world_cells = wide(c.tobytes()); return world_cells
 @kept
-def world_tiles(ground, objects, w, h):
-    """Every different 8x8 piece of the world's two layers, where it goes, and how often."""
-    g, o = image(ground), image(objects); col, seen = solidify(o, g); flat = []
-    blocks = lambda l: np.ascontiguousarray(l.astype('<i2').reshape(h * 2, 8, w * 2, 8).swapaxes(1, 2)).reshape(-1, 64)
-    for l in (to15(g[..., :3]), np.where(seen, to15(col), -1)):
-        b = blocks(l); _, at, inv, n = np.unique(b.view('V128').reshape(-1), return_index=True, return_inverse=True, return_counts=True); flat.append((b[at].astype(int), inv.reshape(-1), n))
-    return flat
+def layers_of(ground, objects, shade=1.):
+    """The two layers of a picture as 15-bit colours."""
+    g, o = image(ground), image(objects); col, seen = solidify(o, g); return to15(g[..., :3]), np.where(seen, to15(col), -1)
+def squares8(l, h, w): return np.ascontiguousarray(l.astype('<i2').reshape(h * 2, 8, w * 2, 8).swapaxes(1, 2)).reshape(-1, 64)
+class Chunks:
+    """The world in pieces of 16x16 squares. Each different piece is kept once, and there is a great deal of sea."""
+    def __init__(self, first, per_bank): self.known, self.data, self.per = {}, [], per_bank; self.add(first)
+    def add(self, arrays):
+        k = tuple(a.tobytes() for a in arrays)
+        if k not in self.known: self.known[k] = len(self.data); self.data.append(k)
+        return self.known[k]
+    def put(self, j): return wide(b''.join(d[j] for d in self.data))
+def region(i, k, m, p):
+    """One continent: its own tiles and colours. Returns the numbers of its different squares, as large as the world."""
+    rx, ry, w, h = p['rect']; flat = []
+    for l in layers_of(p['ground'], p['objects']):
+        q = squares8(l, h, w); _, at, inv, n = np.unique(q.view('V128').reshape(-1), return_index=True, return_inverse=True, return_counts=True); flat.append((q[at].astype(int), inv.reshape(-1), n))
+    print(f'  continent {k}:', *(len(u) for u, _, _ in flat), 'pieces')
+    t = [thin(u, n, lim) for (u, _, n), lim in zip(flat, (530, 225))]; tiles, cg, maps = backgrounds(f'continent {k}', [u[t].reshape(-1, 8) for (u, _, _), t in zip(flat, t)])
+    words = [mp.reshape(-1)[inv].reshape(h * 2, w * 2) for mp, (_, inv, _) in zip(maps, flat)]; top = words[1].reshape(-1); top[p['over']] |= 0x2000
+    meta = np.concatenate([l.reshape(h, 2, w, 2).swapaxes(1, 2).reshape(-1, 4) for l in (words[1], words[0])], 1); near = np.array(list(p['near']), int) > 0; meta[~near] = 0
+    u, inv = np.unique(np.concatenate([np.zeros((1, 8), int), meta]), axis=0, return_inverse=True); inv = inv.reshape(-1)[1:]; assert not u[0].any() and len(u) <= 2048; print(f'  continent {k}: {len(u)} different squares')
+    gen.append(f'map{i}_{k}: .byte 0, 0\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, 0, {pack_(u.astype("<u2").tobytes())}, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 255\n.faraddr 0\n.word 0')
+    out, seen = np.zeros((384, 512), int), np.zeros((384, 512), bool); out[ry:ry + h, rx:rx + w] = inv.reshape(h, w); seen[ry:ry + h, rx:rx + w] = near.reshape(h, w); return out, seen
 def world(i, m):
-    h, w = m['h'], m['w']; flat = world_tiles(m['ground'], m['objects'], w, h); print('  world:', *(len(u) for u, _, _ in flat), 'pieces')
-    k = [thin(u, n, lim) for (u, _, n), lim in zip(flat, (545, 215))]; tiles, cg, maps = backgrounds('world', [u[t].reshape(-1, 8) for (u, _, _), t in zip(flat, k)])
-    words = [mp.reshape(-1)[inv].reshape(h * 2, w * 2) for mp, (_, inv, _) in zip(maps, flat)]; top = words[1].reshape(-1); top[m['over']] |= 0x2000
-    meta = np.concatenate([l.reshape(h, 2, w, 2).swapaxes(1, 2).reshape(-1, 4) for l in (words[1], words[0])], 1); u, inv = np.unique(meta, axis=0, return_inverse=True); print(f'  world: {len(u)} different squares'); assert len(u) <= 2048
-    events = []; cells = np.array(m['cells'], np.uint8)
+    h, w = m['h'], m['w']; assert (w, h) == (512, 384); cells = np.array(m['cells'], np.uint8).reshape(h, w); zones = np.array(m['zones'], np.uint8).reshape(h, w); events, rows, full = np.zeros((h, w), np.uint8), [], cells.copy()
     for t in m['triggers']:
-        events.append(door(t['to'])); x, y = t['at'][0] - m['at'][0], t['at'][1] - m['at'][1]
-        for b in range(t['size'][1]):
-            for a in range(t['size'][0]): cells[(y + b) * w + x + a] |= len(events)
-    assert len(events) < 64 and w == h == 256       # the engine counts on it: rows of 256, map words 64 rows to a bank, the rest 128
-    zs = [zone(z) for z in m['encounters']]
-    META_LEN.append(len(u) * 16); gen.append(f'META_LEN = {max(META_LEN)}\nWORLD_MAP = {wide(inv.reshape(-1).astype("<u2").tobytes())}\nWORLD_CELLS = {keep_world(cells)}\nWORLD_ZONES = {wide(bytes(m["zones"]))}\nWORLD = {i}')
-    gen.append(f'map{i}: .byte 0, 0\n.word {len(tiles)}\n.faraddr {put(tiles)}, 0, {put(u.astype("<u2").tobytes())}, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 255\n.faraddr 0\n.word 0\nev{i}:\n' + '\n'.join(events) + f'\nnp{i}: .byte 0\npt{i}: .word 0')
-    gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
+        e = door(t.get('to') or {'map': t['dialogue']})
+        if e not in rows: rows.append(e)
+        x, y = t['local']; events[y:y + t['size'][1], x:x + t['size'][0]] = rows.index(e) + 1
+    assert len(rows) < 64; full |= events; what = np.where(events > 0, events | 0x80, np.where(cells == 0x80, 0, zones)).astype(np.uint8); assert zones.max() < 128
+    open(f'{B}/world.bin', 'wb').write(full.tobytes() + np.where(events > 0, 0, zones).astype(np.uint8).tobytes())          # for the tests
+    chunks = Chunks((np.full((16, 16), 0x8000, '<u2'), np.zeros((16, 16), np.uint8)), 64); table = np.zeros((3, 32, 32), '<u2')
+    for k, p in enumerate(m['pieces']):
+        ids_, seen = region(i, k, m, p); word = np.where(seen, ids_ | (cells.astype(int) & 0xc0) << 8, 0x8000).astype('<u2')
+        for cy in range(24):
+            for cx in range(32): s_ = np.s_[cy * 16:cy * 16 + 16, cx * 16:cx * 16 + 16]; table[k, cy, cx] = chunks.add((np.ascontiguousarray(word[s_]), np.ascontiguousarray(np.where(seen, what, 0).astype(np.uint8)[s_])))
+    print(f'  world: {len(chunks.data)} different pieces of 16x16 squares'); assert len(chunks.data) < 1024; zs = [zone(z) for z in m['encounters']]
+    gen.append(f'WORLD_TABLE = {put(table.tobytes())}\nWORLD_WORDS = {chunks.put(0)}\nWORLD_BYTES = {chunks.put(1)}\nWORLD = {i}\nMOOR_X = {m["mooring"][0]}\nMOOR_Y = {m["mooring"][1]}\nmap{i} = map{i}_0\nworldmaps: .word map{i}_0, map{i}_1, map{i}_2')
+    gen.append(f'ev{i}:\n' + '\n'.join(rows) + f'\nnp{i}: .byte 0\npt{i}: .word 0'); gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs)); flight(m)
+
+# ---- flying ---- the same world once more for mode 7: eight pixels a square, 256 different tiles, 96 colours
+SKY, HORIZON, SHIP_AT, NEAR = 60, 36, 151, .6       # the first line of the ground, where it would meet the sky, the line the ship flies over, how many pixels of ground one pixel shows there
+@kept
+def seen_from_above(pieces, sea):
+    half = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2, 3).mean((1, 3)); pic = np.tile(half(image(sea)[..., :3].astype(float)), (384, 512, 1)).astype(np.float32); boost = np.ones((384, 512), np.int32)
+    for p in pieces:
+        rx, ry, w, h = p['rect']; g, o = image(p['ground']), image(p['objects']); col, seen = solidify(o, g); a = half(np.where(seen[..., None], col, g[..., :3]).astype(float)); near = np.array(list(p['near']), int).reshape(h, w) > 0
+        big = near.repeat(8, 0).repeat(8, 1)[..., None]; s_ = np.s_[ry * 8:(ry + h) * 8, rx * 8:(rx + w) * 8]; pic[s_] = np.where(big, a, pic[s_])
+        for x, y, mw, mh in p['marks']: boost[max(0, int(y) // 16):(int(y) + mh - 1) // 16 + 1, max(0, int(x) // 16):(int(x) + mw - 1) // 16 + 1] = 400      # towns and caves are rare, and matter
+    flat = Image.fromarray(pic.clip(0, 255).astype(np.uint8)).quantize(96, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE); pal = np.array(flat.getpalette()[:288]).reshape(-1, 3); idx = np.array(flat)
+    b = np.ascontiguousarray(idx.reshape(384, 8, 512, 8).swapaxes(1, 2)).reshape(-1, 64); _, at, inv = np.unique(b.view('V64').reshape(-1), return_index=True, return_inverse=True); inv = inv.reshape(-1); n = np.bincount(inv, weights=boost.reshape(-1)); u = b[at]
+    print(f'  from above: {len(u)} different squares'); few = n.argsort()[::-1][:4500]; low = to15(pal.astype(int))[u]
+    if len(u) > 4500:                          # the rarest ones go to their nearest neighbour first
+        f = pal[u].reshape(len(u), -1).astype(np.float32); d = lambda a, b_: (a ** 2).sum(1)[:, None] + (b_ ** 2).sum(1)[None] - 2 * a @ b_.T; to = np.concatenate([few[d(f[k:k + 2000], f[few]).argmin(1)] for k in range(0, len(u), 2000)]); to[few] = few; inv = to[inv]; n = np.bincount(inv, weights=boost.reshape(-1), minlength=len(u))
+    t = thin(low[few], n[few], 256); keep = np.unique(t); num = np.zeros(len(u), int); num[few] = np.searchsorted(keep, t); return (u[few][keep] + 32).astype(np.uint8).tobytes(), to15(pal.astype(int)).tolist(), num[inv].astype(np.uint8).reshape(384, 512)
+def flight(m):
+    global PALS
+    tiles, pal, grid = seen_from_above(m['pieces'], m['sea']); tiles = tiles.ljust(16384, b'\0'); ch = Chunks((np.ascontiguousarray(grid[:16, :16]),), 128); table = np.zeros((32, 32), '<u2')
+    for cy in range(24):
+        for cx in range(32): table[cy, cx] = ch.add((np.ascontiguousarray(grid[cy * 16:cy * 16 + 16, cx * 16:cx * 16 + 16]),))
+    print(f'  from above: {len(ch.data)} different pieces'); ship = X['ship']; word = lambda l: b''.join(int(v).to_bytes(2, 'little') for v in l)
+    old, PALS = PALS, 1; st, scg, smp = backgrounds('sky', [to15(image(ship['sky'])[..., :3])]); PALS = old; assert len(st) <= 192 * 32, len(st)
+    notes = [image(n) for n in ship['notes']]; ls = reduce([np.where(n[..., 3] > 127, to15(n[..., :3]), -1) for n in notes], 3); cols = sorted({int(v) for l in ls for v in np.unique(l) if v >= 0}); two, known, nmap = [bytes(16)], {}, np.zeros((32, 32), '<u2')
+    for k, l in enumerate(ls):
+        ix = np.where(l < 0, 0, np.searchsorted(cols, np.maximum(l, 0)) + 1)
+        for y in range(3):
+            for x in range(32):
+                t = bytes(v for r in ix[y * 8:y * 8 + 8, x * 8:x * 8 + 8] for v in (int(sum((int(c) & 1) << 7 - j for j, c in enumerate(r))), int(sum((int(c) >> 1) << 7 - j for j, c in enumerate(r)))))
+                if t not in known: known[t] = len(two) if any(t) else 0; two += [t] if any(t) else []
+                nmap[(k + 1) * 8 + y, x] = known[t] | 0x2000
+    # the sprites: 16x16 pieces, eight to a row of video memory
+    def pal_of(pics):
+        ls_ = [np.where(p[..., 3] > 127, to15(p[..., :3]), -1) for p in pics]
+        if len({int(v) for l in ls_ for v in np.unique(l) if v >= 0}) > 15: ls_ = reduce(ls_, 15)
+        c = sorted({int(v) for l in ls_ for v in np.unique(l) if v >= 0}); return [np.where(l < 0, 0, np.searchsorted(c, np.maximum(l, 0)) + 1) for l in ls_], [0] + c + [0] * (15 - len(c))
+    (rear,), c0 = pal_of([image(ship['rear'])]); (corner,), c1 = pal_of([image(X['cornerPicture'])]); (side,), c5 = pal_of([image(ship['side'])]); small = np.zeros((16, 112), int); yy, xx = np.mgrid[0:16, 0:80]; small[:, :80] = np.where(((xx - 39.5) / 38) ** 2 + ((yy - 7.5) / 6) ** 2 < 1, np.where((xx + yy) & 1, 1, 0), 0)
+    small[0:5, 80:85] = 1; small[1:4, 81:84] = 2; small[0:5, 96:101] = 1; small[1:4, 97:100] = 3; blocks = [rear[y:y + 16, f * 80 + x:f * 80 + x + 16] for f in range(3) for y in range(0, 64, 16) for x in range(0, 80, 16)] + [corner[y:y + 16, x:x + 16] for y in range(0, 48, 16) for x in range(0, 64, 16)] + [small[:, x:x + 16] for x in range(0, 112, 16)]
+    sheet = np.zeros((16 * -(-len(blocks) // 8), 128), int)
+    for k, b_ in enumerate(blocks): sheet[k // 8 * 16:k // 8 * 16 + 16, k % 8 * 16:k % 8 * 16 + 16] = b_
+    tl = lambda a: b''.join(planar(a[y:y + 8, x:x + 8]) for y in range(0, a.shape[0], 8) for x in range(0, a.shape[1], 8)); wide_side = np.zeros((48, 128), int); wide_side[:, :48] = side
+    cg = word([0] + cols + [0] * (12 + 0)) + scg[:32] + word(pal) + word([0] * (96 - len(pal))) + word(c0 + c1 + [0, int(to15(np.array([16, 24, 48]))), 0x7fff, int(to15(np.array([248, 64, 56])))] + [0] * 12)
+    obj = tl(sheet); assert len(obj) <= 16384; raw = dict(fly_m7=tiles, fly_sky=st, fly_note=b''.join(two), fly_obj=obj, side_obj=tl(wide_side)); gen.append(''.join(f'{k} = {pack_(v)}\n{k}_len = {len(v)}\n' for k, v in raw.items()) + f'fly_smap = {pack_(smp[0].astype("<u2").tobytes() + bytes(2048 - smp[0].size * 2))}\nfly_nmap = {pack_(nmap.tobytes())}\nfly_cg = {put(cg)}\nfly_cg_len = {len(cg)}\nside_pal = {put(word(c5))}\nM7_TABLE = {put(table.tobytes())}\nM7_BYTES = {ch.put(0)}')
+    lines = [NEAR * (SHIP_AT - HORIZON) / (l - HORIZON) for l in range(SKY, 224)]; assert len(lines) == 164
+    def table_of(a): v = [int(round(math.cos(a * math.pi / 128) * s * 256)) & 65535 for s in lines]; return bytes([SKY, 0, 0, 255]) + word(v[:127]) + bytes([0x80 + 37]) + word(v[127:]) + b'\0'
+    gen.append('costab: .faraddr ' + ', '.join(put(table_of(a)) for a in range(256))); gen.append('sintab: .byte ' + ', '.join(str(min(255, round(abs(math.sin(a * math.pi / 128)) * 255))) for a in range(256)))
+    haze = [(3, round(17 * (1 - k / 15) ** 1.5), round(9 * (1 - k / 15) ** 1.5)) for k in range(15)]; gen.append(f'hazetab: .byte {SKY}, $e0, $e0\n' + '\n'.join(f'.byte {n}, {0x60 | a}, {0x80 | b_}' for n, a, b_ in haze) + f'\n.byte 1, $e0, $e0, 0\nmodetab: .byte {SKY}, $09, 1, $07, 0\nSHIP_LINE = {SHIP_AT}')
 
 title = image(X['title'])[..., :3]
 tiles, cg, maps = backgrounds('title', [to15(title)])
-gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {put(tiles)}, {put(screen(maps[0]).tobytes())}, {put(bytes(8192))}, {put(cg)}, {put(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\n.word 0\nnp0: .byte 0\npt0: .word 0')
+gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(screen(maps[0]).tobytes())}, {pack_(bytes(8192))}, {put(cg)}, {pack_(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\n.word 0\nnp0: .byte 0\npt0: .word 0')
 for m in X['maps']: header(ids[m['id']], m)
 # ---- places on the map page ---- found by their doors in the world; the map numbers say where the party is while it is inside
-SPOTS = [dict(id=p['id'], name=p['name'], at=p['at'], maps=[]) for p in X['world']['places'] if any(t['at'] == p['at'] and t['to']['map'] in ids for t in X['world']['triggers']) or p['id'] in X['chapters'][-1]['places']]; inside = {}
+SPOTS = [dict(id=p['id'], name=p['name'], at=p['at'], maps=[]) for p in X['world']['places'] if any(t['at'] == p['at'] and 'to' in t and t['to']['map'] in ids for t in X['world']['triggers']) or p['id'] in X['chapters'][-1]['places']]; inside = {}
 for s in SPOTS:
-    todo = [t['to']['map'] for t in X['world']['triggers'] if t['at'] == s['at'] and t['to']['map'] in ids]
+    todo = [t['to']['map'] for t in X['world']['triggers'] if t['at'] == s['at'] and 'to' in t and t['to']['map'] in ids]
     while todo:
         n = todo.pop()
         if n == 'world' or n in inside: continue
@@ -361,7 +451,7 @@ by_id = sorted(ids, key=ids.get); gen.append('mapseen: .byte 255, ' + ', '.join(
 world(ids['world'], X['world'])
 custom('scr_ride_no', [f'.byte 15, {sound_no["deny"]}'] + say([['The striders will not stop here.']]) + ['.byte 0'])
 custom('scr_call_no', [f'.byte 15, {sound_no["deny"]}'] + say([['You whistle. Nothing comes. The', 'striders know better.']]) + ['.byte 0'])
-gen.append(f'F_STRIDER = {flag("has_strider")}\nSONG_ride = {song_no["ride"]}')
+gen.append(f'F_STRIDER = {flag("has_strider")}\nF_SHIP = {flag("has_airship")}\nSONG_ride = {song_no["ride"]}\nSONG_flight = {song_no["flight"]}')
 custom('scr_title', [f'.byte 4, 2\n.word {cond({"@save": True})}, {text("Continue")}, scr_continue\n.word 0, {text("New game")}, scr_new', '.byte 0'])
 custom('scr_new', ['.byte 10, 1', '.byte 0']); custom('scr_continue', ['.byte 10, 2', '.byte 0'])
 custom('scr_woke', say([['You wake by the Great Lamp. Someone', 'carried you here, and kept half your', 'gold for the trouble.']]) + ['.byte 0'])
@@ -402,6 +492,7 @@ assert len(flags) < 255 and len(items) <= 128
 first, room = 0, 0x6000                         # two banks of strings; an address below $8000 means the second
 for s_ in strings: room -= len(s_) + 1; first += room >= 0
 open(f'{B}/strings.inc', 'w').write('\n'.join(gen2[:first]) + '\n'); open(f'{B}/strings2.inc', 'w').write('\n'.join(l.replace('str', 'far_str', 1) + f'\n{l.split(":")[0]} = .loword(far_{l.split(":")[0]}) & $7fff' for l in gen2[first:]) + '\n')
+print(f'  packed: {SAVED[0] // 1024} KB became {SAVED[1] // 1024}')
 gen = [re.sub(r'^(\w+:)\s*(\.word)', r'\1\n\2', l) for g in gen for l in g.split('\n')]
 open(f'{B}/gen.inc', 'w').write('\n'.join(('.word' + re.sub(r'(?<![$\w])([a-z]\w*)', r'.loword(\1)', l[5:]) if l.startswith('.word') else l) for g in gen for l in g.split('\n')) + '\n')
 
@@ -419,5 +510,5 @@ rom[0x7fd7] = size.bit_length() - 11; rom[0x7fdc:0x7fe0] = b'\xff\xff\0\0'; tota
 rom[0x7fdc:0x7fe0] = (total ^ 0xffff).to_bytes(2, 'little') + total.to_bytes(2, 'little')
 open(f'{HERE}/hollowlight.sfc', 'wb').write(rom); used = lambda k: int(re.search(rf'{k}\s+\w+\s+\w+\s+(\w+)', open(f'{B}/map.txt').read().split('Segment list')[1])[1], 16)
 open(f'{HERE}/saves.json', 'w').write('{\n' + ',\n'.join(f'  "{k}": {json.dumps(v)}' for k, v in dict(maps=ids, flags=list(flags), items=list(items), values={str(k): v for k, v in VALUES.items()}, spells=spells).items()) + '\n}\n')
-json.dump(dict(songs=song_no, sounds=sound_no, flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, world=X['world']['at'], cells=int(world_cells[1:], 16), glooms=[k + 1 for k, z in enumerate(X['world']['encounters']) if 'power' in z]), open(f'{B}/names.json', 'w'))
+json.dump(dict(songs=song_no, sounds=sound_no, flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, world=X['world']['at'], mooring=X['world']['mooring'], glooms=[k + 1 for k, z in enumerate(X['world']['encounters']) if 'power' in z]), open(f'{B}/names.json', 'w'))
 print(f'hollowlight.sfc: {size // 1024} KB, pictures {len(blob) // 1024} KB, engine {used("CODE")}, scripts {used("SCRIPT")} and strings {used("STRINGS")} + {used("STRINGS2")} of 32768 bytes, {len(scripts)} dialogue nodes, {len(flags)} flags, {len(items)} things')

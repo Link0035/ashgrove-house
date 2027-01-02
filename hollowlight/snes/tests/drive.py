@@ -5,7 +5,7 @@ DIR = dict(down=(0, 1), up=(0, -1), left=(-1, 0), right=(1, 0))
 class Play(Emu):
     shots = None
     def __init__(self, core, **k):
-        super().__init__(core, **k); rom = open(f'{SNES}/hollowlight.sfc', 'rb').read(); at = self.names['cells']; at = (at >> 16) * 0x8000 + (at & 0x7fff); self.world_cells = rom[at:at + 0x10000]; self.world_zones = rom[at + 0x10000:at + 0x20000]; self.glooms = self.names['glooms']; self.fights = 0; self.log = []
+        super().__init__(core, **k); raw = open(f'{SNES}/build/world.bin', 'rb').read(); self.world_cells = raw[:512 * 384]; self.world_zones = raw[512 * 384:]; self.glooms = self.names['glooms']; self.fights = 0; self.log = []
     def shot(self, n):
         if self.shots: self.image().save(f'{self.shots}/snes_{n}.png')
     def steady(self, limit=700):
@@ -15,7 +15,7 @@ class Play(Emu):
             if self.mode == 'map' and self.word(8) == 15 and not self.word(0x8e0) and self.word(0x54) + 1: return
         raise AssertionError('the screen never came back')
     def cell(self, x, y):
-        if self.where[0] == 'world': c = self.world_cells[y * 256 + x] if 0 <= x < 256 and 0 <= y < 256 else 0x80; return c & 0x3f if c & 0xc0 == 0xc0 and self.riding else c
+        if self.where[0] == 'world': c = self.world_cells[y * 512 + x] if 0 <= x < 512 and 0 <= y < 384 and (x, y) != self.ship else 0x80; return c & 0x3f if c & 0xc0 == 0xc0 and self.riding else c
         n = 64 if self.word(0x958) else 32; return self.byte(0x10000 + y * n + x) if 0 <= x < n and 0 <= y < n else 0x80
     def npc(self, x, y): return any(self.word(0x800 + i) and (self.word(0x860 + i), self.word(0x880 + i)) == (x, y) for i in range(8, 16, 2))
     def nearest(self, good):
@@ -39,7 +39,12 @@ class Play(Emu):
         path = []; p = (tx, ty)
         while came[p]: p, d = came[p]; path.append(d)
         return path[::-1]
-    def zones(self, x, y): return self.world_zones[y * 256 + x]
+    def zones(self, x, y): return self.world_zones[y * 512 + x]
+    @property
+    def ship(self):
+        """Where the airship is moored, if it is."""
+        if not self.byte(0x600 + self.names['flags']['has_airship']): return None
+        at = (self.word(0x7f0), self.word(0x7f2)); return at if any(at) else tuple(self.names['mooring'])
     @property
     def riding(self): return self.word(0x7ee)
     through = ()

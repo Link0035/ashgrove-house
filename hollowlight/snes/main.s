@@ -162,7 +162,7 @@ W_MAP  = $0782
 W_X    = $0784
 W_Y    = $0786
 W_FACE = $0788
-RIDE   = $07EE                            ; 1 on a strider, which only happens out in the world
+RIDE   = $07EE                            ; 1 on a strider, 2 in the airship: both only happen out in the world
 MAGIC  = $07FE
 ; actors: 0 hero, 1-3 followers, 4-7 townspeople; one word each
 NACT   = 8
@@ -191,7 +191,10 @@ RIDEY  = $0952
 RIDEF  = $0954
 RIDEW  = $0956
 MKIND  = $0958                            ; 0 a map that fits into video memory, 4 the world, 8 a wide map: both of these are streamed
-MLIM   = $095A                            ; squares in a row of it: 32, 256, 64
+MLIM   = $095A                            ; squares in a row of it: 32, 512, 64
+LITRUN = $0BE0                            ; unpack writes two small routines here: copy from the cartridge, copy again what is there
+AGAIN  = $0BE4
+REGN   = $0BFA                            ; which continent is loaded: 0 west, 1 east, 2 south
 AN_LEN = $095C                          ; tiles that are sent again and again: how much, where to, where from
 AN_DST = $095E
 AN_SRC = $098C
@@ -283,24 +286,7 @@ fast:
   sta $2101                               ; 8x8 and 16x16 sprites at $6000
   lda #$80
   sta bright
-  lda #$03
-  ldx #$00
-@h: sta $4320,x                             ; six gradient channels write a colour number and a colour
-  lda #$21
-  sta $4321,x
-  lda #SCR
-  sta $4324,x
-  lda #$03
-  pha
-  A16
-  txa
-  clc
-  adc #$10
-  tax
-  A8
-  pla
-  cpx #$60
-  bne @h
+  jsr gradients
   jsr send_sound
   lda #$81
   sta $4200
@@ -372,8 +358,13 @@ title:
   bra @go
 @old: jsr load_state
 @go: jsr fade_out
-  jsr enter_where
-  jsr fade_in
+  lda RIDE                                ; saved in the air?
+  cmp #2
+  bne :+
+  jsr fly_again
+  bra @in
+: jsr enter_where
+@in: jsr fade_in
 
 ; ---- walking about ----
 main:
@@ -485,6 +476,28 @@ eng_call:
   .i16
 engtab: .addr wait_frame, e_fill, e_text, e_attr, flush, e_sprite, hide_sprites, e_cell, e_vram, e_cgram, e_place, fade_up, fade_out, random, save_state, e_picture, e_colours, e_clear, e_actor, e_gold, e_copy, e_layer
 
+gradients:
+  .a8
+  lda #$03
+  ldx #$00
+@h: sta $4320,x                             ; six gradient channels write a colour number and a colour
+  lda #$21
+  sta $4321,x
+  lda #SCR
+  sta $4324,x
+  lda #$03
+  pha
+  A16
+  txa
+  clc
+  adc #$10
+  tax
+  A8
+  pla
+  cpx #$60
+  bne @h
+  rts
+  .a16
 ; ---- three ways to use the screen ---- A = 0 walking, 1 menu, 2 fight. The screen must be dark
 set_video:
   stz AN_LEN
@@ -519,6 +532,10 @@ set_video:
   bne @g
   plx
   A8
+  phx
+  jsr gradients
+  plx
+  stz $2131
   lda #$09
   sta $2105                               ; mode 1, text layer in front of everything
   lda f:$000008,x
@@ -572,6 +589,12 @@ set_video:
   sta m3flag
   jmp wait_frame
 @full:
+  LONG_A uitiles                          ; out in the world the airship lies there
+  lda #4096
+  sta dlen
+  lda #V_OBJ + 384*16
+  sta ddst
+  jsr dma_vram
   LONG_A uipal                            ; colours of the small things
   lda #32
   sta dlen
@@ -1290,14 +1313,14 @@ build_strip:
   asl
   asl
   tay
+  lda MKIND
+  and #8
+  beq @far
   lda lx
   ora ly
   cmp MLIM
   bcc *+5
   jmp @void
-  lda MKIND
-  and #8
-  beq @far
   lda ly
   asl
   asl
@@ -1311,22 +1334,16 @@ build_strip:
   lda f:MAP1,x
   bra @known
 @far:
-  lda ly                                  ; two bytes each, 64 rows to a bank
-  asl
-  asl
-  xba
-  and #3
-  clc
-  adc #^WORLD_MAP
-  sta cp_+2
+  lda lx
+  cmp #512
+  bcc *+5
+  jmp @void
   lda ly
-  and #$3f
-  xba
-  ora lx
-  asl
-  ora #$8000
-  sta cp_
-  lda [cp_]
+  cmp #384
+  bcc *+5
+  jmp @void
+  jsr world_word
+  and #$07ff
 @known:
   asl
   asl
@@ -1417,8 +1434,7 @@ ambush:
   lda W_MAP
   cmp #WORLD
   bne @small
-  lda #^WORLD_ZONES
-  jsr world_byte
+  jsr world_zone
   bra @z
 @small:
   jsr small_index
@@ -1578,6 +1594,8 @@ run_battle:
   clc
   rts
 @lost:
+  stz AIR_X                               ; somebody brings the ship home as well
+  stz AIR_Y
   lsr GOLD+2
   ror GOLD
   jsr heal_all
@@ -1643,10 +1661,6 @@ settle:
   jsr world_window
   jmp fade_in
 @same:
-  lda hdma
-  pha
-  stz hdma
-  jsr wait_frame
   ldx mptr
   inx
   inx
@@ -1666,8 +1680,6 @@ settle:
   plb
   plx
 : jsr map_copy
-  pla
-  sta hdma
   lda MKIND
   bne @strips
   lda #2
@@ -1731,13 +1743,11 @@ light_now:
 ; X = place of the upper layer in the map's header: fresh copies of it and of the cells, then every change that has happened
 map_copy:
   jsr far_src
-  lda #$2000
-  sta dlen
   lda #.loword(MAP1)
   sta ddst
   lda #1
   sta t0
-  jsr dma_wram
+  jsr unpack
   inx
   inx
   inx
@@ -1745,17 +1755,75 @@ map_copy:
   inx
   inx
   jsr far_src
-  lda #2048
-  ldy MKIND
-  beq :+
-  lda #8192
-: sta dlen
   lda #.loword(CELLS)
   sta ddst
   lda #1
   sta t0
-  jsr dma_wram
+  jsr unpack
   jmp apply_patches
+
+; dsrc -> ddst in bank t0 (0 = $7E, 1 = $7F), packed by squeeze in build.py. Leaves X and Y alone
+unpack:
+  phx
+  phy
+  phb
+  lda t0
+  and #1
+  ora #$7e
+  A8
+  sta LITRUN+1
+  sta AGAIN+1
+  sta AGAIN+2
+  lda dsrc+2
+  sta LITRUN+2
+  lda #$54                                ; mvn to, from
+  sta LITRUN
+  sta AGAIN
+  lda #$60                                ; rts
+  sta LITRUN+3
+  sta AGAIN+3
+  A16
+  ldx dsrc
+  ldy ddst
+@l: A8
+  lda dsrc+2                              ; every copy leaves the data bank at its target
+  pha
+  plb
+  lda a:$0000,x
+  inx
+  A16
+  and #$ff
+  beq @end
+  bit #$80
+  bne @far
+  dec
+  jsr LITRUN
+  bra @l
+@far: cmp #$ff
+  beq @long
+  sbc #124                                ; (the carry is clear, which makes it one less)
+  bra @go
+@long: lda a:$0000,x
+  inx
+  inx
+@go: sta t1
+  lda a:$0000,x
+  inx
+  inx
+  phx
+  sta t2
+  tya
+  sec
+  sbc t2
+  tax
+  lda t1
+  jsr AGAIN
+  plx
+  bra @l
+@end: plb
+  ply
+  plx
+  rts
 
 ; ---- interrupts ----
 nmi:
@@ -1790,7 +1858,13 @@ nmi:
   stx $4305
   lda #1
   sta $420b
-  lda camx
+  lda FLY
+  beq :+
+  A16
+  jsr air_nmi
+  A8
+  jmp @no_m1
+: lda camx
   sta $210d
   lda camx+1
   sta $210d
@@ -2108,13 +2182,22 @@ load_map:
   tax
   lda f:maptable,x
   sta mptr
+  cpx #WORLD*2                            ; one header for every continent
+  bne :+
+  lda W_X
+  ldx W_Y
+  jsr region_of
+  asl
   tax
+  lda f:worldmaps,x
+  sta mptr
+: ldx mptr
   ldy #32
   lda f:$010000+27,x
   and #12
   sta MKIND
   beq :+
-  ldy #256
+  ldy #512
   cmp #4
   beq :+
   ldy #64
@@ -2137,13 +2220,23 @@ load_map:
   asl
   asl
   sta mh
-  lda f:$010000+2,x
-  sta dlen
+  lda MKIND
+  cmp #4
+  bne :+
+  lda #512*16
+  sta mw
+  lda #384*16
+  sta mh
+: lda f:$010000+2,x
+  sta i0
   inx
   inx
   inx
   inx
   jsr far_src
+  jsr unpack_
+  lda i0
+  sta dlen
   stz ddst
   jsr dma_vram
   lda MKIND
@@ -2157,13 +2250,11 @@ load_map:
   adc #3
   tax
   jsr far_src
-  lda #META_LEN
-  sta dlen
   lda #.loword(META)
   sta ddst
   lda #1
   sta t0
-  jsr dma_wram
+  jsr unpack
   plx
   bra @palette
 @fits:
@@ -2180,6 +2271,9 @@ load_map:
   inx
   inx
   jsr far_src
+  jsr unpack_
+  lda #$2000
+  sta dlen
   lda #V_BG2
   sta ddst
   jsr dma_vram
@@ -2295,75 +2389,69 @@ load_map:
   lda #128+64
   sta ddst
   jsr dma_cgram
+  jmp load_moored
 @towns: rts
+; dsrc -> free RAM, and dsrc says where
+unpack_:
+  lda #$8000
+  sta ddst
+  stz t0
+  jsr unpack
+  LONG_A $7E8000
+  rts
 
 ; Things that look different once a flag is set. mptr = map
 apply_patches:
   ldx mptr
-  lda f:$010000+23,x                    ; list of patches
+  lda f:$010000+23,x                    ; list of patches: a condition each, and where the changes are kept
   tax
-@next: lda f:$010000,x
+@next: lda f:$010000,x                     ; the condition
   beq @end
-  phx                                     ; the place in the list
-  pha                                     ; the patch itself
-  tax
-  lda f:$010000,x                         ; under which conditions
+  phx
   jsr check_cond
   plx
-  bcc @no
   inx
   inx
-  jsr patch                               ; of the picture
-  lda f:$010000,x
-  sta t1
+  bcs @yes
   inx
-  inx
-  lda t1
-  beq @no
-@cell: lda f:$010000+2,x
-  pha
-  lda f:$010000,x
-  txy
-  tax
-  pla
-  A8
-  sta f:CELLS,x
-  A16
-  tyx
-  inx
-  inx
-  inx
-  inx
-  dec t1
-  bne @cell
-@no: plx
   inx
   inx
   bra @next
-@end: rts
-patch:                                    ; X = how many, then places and words; X moves past them
-  lda f:$010000,x
-  inx
-  inx
+@yes: jsr far_src
+  phx
+  ldy #0
+  jsr @word                               ; of the picture: how many, then places and words
   sta t1
-  cmp #0
-  beq @end
-@l: lda f:$010000+2,x
-  pha
-  lda f:$010000,x
-  txy
+  beq @cells
+@l: jsr @word
   tax
-  pla
+  lda [dsrc],y
+  iny
+  iny
   sta f:MAP1,x
-  tyx
-  inx
-  inx
-  inx
-  inx
   dec t1
   bne @l
+@cells: jsr @word                         ; the same for what is solid
+  sta t1
+  beq @done
+@cell: jsr @word
+  tax
+  lda [dsrc],y
+  iny
+  iny
+  A8
+  sta f:CELLS,x
+  A16
+  dec t1
+  bne @cell
+@done: plx
+  bra @next
 @end: rts
-
+@word: lda [dsrc],y
+  iny
+  iny
+  cmp #0
+  rts
 ; ---- people ---- A = person, Y = actor*2
 load_party:
   ldy #0
@@ -2549,20 +2637,102 @@ small_index:
 : ora nx
   tax
   rts
-; A = first bank of a table with a byte for every square -> the byte at nx,ny
-world_byte:
-  sta cp_+2
-  lda ny
-  bit #$80
-  beq :+
-  inc cp_+2
-: and #$7f
+; the world is kept in pieces of 16x16 squares, and a table for each continent says which one is where
+world_piece:                              ; lx,ly -> A = number of the piece, and Y = the square in it
+  lda REGN
   xba
-  ora nx
+  asl
+  asl
+  asl                                     ; 2 KB each
+  sta cp_
+  lda ly
+  and #$1f0
+  asl
+  asl
+  ora cp_
+  sta cp_
+  lda lx
+  lsr
+  lsr
+  lsr
+  and #$3e
+  ora cp_
+  tax
+  lda ly
+  and #15
+  asl
+  asl
+  asl
+  asl
+  sta cp_
+  lda lx
+  and #15
+  ora cp_
+  tay
+  lda f:WORLD_TABLE,x
+  rts
+world_word:                               ; lx,ly -> what it looks like, and in the top two bits solid and not open. Keeps Y
+  phy
+  jsr world_piece
+  pha
+  and #63
+  xba
+  asl                                     ; 64 pieces of 512 bytes to a bank
   ora #$8000
   sta cp_
-  lda [cp_]
+  pla
+  asl
+  asl
+  xba
   and #$ff
+  clc
+  adc #^WORLD_WORDS
+  sta cp_+2
+  tya
+  asl
+  tay
+  lda [cp_],y
+  ply
+  rts
+world_byte:                               ; lx,ly -> below $80 who lives there, above an event
+  phy
+  jsr world_piece
+  pha
+  and #127
+  xba
+  ora #$8000
+  sta cp_
+  pla
+  asl
+  xba
+  and #$ff
+  clc
+  adc #^WORLD_BYTES
+  sta cp_+2
+  lda [cp_],y
+  ply
+  and #$ff
+  rts
+world_zone:                               ; at nx,ny, 0 = nobody
+  lda nx
+  sta lx
+  lda ny
+  sta ly
+  jsr world_byte
+  cmp #$80
+  bcc :+
+  lda #0
+: cmp #0
+  rts
+region_of:                                ; A, X = a square -> the continent it belongs to
+  cpx #256
+  bcs @south
+  cmp #256
+  lda #0
+  rol
+  bra :+
+@south: lda #2
+: sta REGN
   rts
 ; what is at tile nx,ny? A = its byte; outside the map everything is solid
 cell_at:
@@ -2581,11 +2751,26 @@ cell_at:
   rts
 @world:
   lda nx
-  ora ny
-  cmp #256                                ; also catches anything below zero
+  cmp #512                                ; also catches anything below zero
   bcs @out
-  lda #^WORLD_CELLS
-  jmp world_byte
+  sta lx
+  lda ny
+  cmp #384
+  bcs @out
+  sta ly
+  jsr world_word
+  xba
+  and #$c0
+  pha
+  jsr world_byte
+  bit #$80
+  beq :+
+  and #63
+  ora 1,s
+  plx
+  rts
+: pla
+  rts
 @out: lda #$80
   rts
 ; townsperson at nx,ny? carry set and Y = actor*2
@@ -2788,7 +2973,12 @@ hero_update:
   cmp #$c0
   bne @wall
 @open:
-  jsr npc_at
+  lda W_MAP
+  cmp #WORLD
+  bne :+
+  jsr ship_at
+  bcs @wall
+: jsr npc_at
   bcc @free
 @wall: lda bumpw
   bne @w2
@@ -2934,9 +3124,17 @@ step_event:                               ; carry set if something happened
   lda f:$010000+2,x
   and #$ff
   sta W_X
+  lda f:$010000+6,x                       ; the world is wider than a byte
+  and #$ff
+  xba
+  tsb W_X
   lda f:$010000+3,x
   and #$ff
   sta W_Y
+  lda f:$010000+7,x
+  and #$ff
+  xba
+  tsb W_Y
   lda f:$010000+4,x
   and #$ff
   sta W_FACE
@@ -2957,8 +3155,7 @@ whistle:
   sta nx
   lda A_CY
   sta ny
-  lda #^WORLD_ZONES                       ; not in the gloom
-  jsr world_byte
+  jsr world_zone                          ; not in the gloom
   beq @light
   asl
   ldx mptr
@@ -3014,7 +3211,13 @@ interact:
   lda W_MAP
   cmp #WORLD
   bne @here
-  lda FLAGS+F_STRIDER
+  lda RIDE
+  bne :+
+  jsr ahead
+  jsr ship_at
+  bcc :+
+  jmp board
+: lda FLAGS+F_STRIDER
   and #$ff
   beq :+
   jmp whistle
@@ -3156,7 +3359,11 @@ draw_scene:
   iny
   bra @s
 @sorted:
-  stz i0
+  lda W_MAP
+  cmp #WORLD
+  bne :+
+  jsr draw_moored
+: stz i0
 @draw: ldx i0
   cpx i1
   bcs @out
@@ -4334,6 +4541,8 @@ load_state:
   dex
   bpl @l
   rts
+
+.include "fly.s"
 
 dirx: .word 0, 0, .loword(-1), 1
 diry: .word 1, .loword(-1), 0, 0
