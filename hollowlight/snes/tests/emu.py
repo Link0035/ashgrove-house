@@ -13,7 +13,7 @@ class Emu:
     def __init__(self, core='snes9x', rom=f'{SNES}/hollowlight.sfc', sram=None):
         self.lib = L = C.CDLL(CORES[core]); self.syms, self.held, self.fmt, self.pic, self.frames = {}, set(), 0, None, 0
         L.retro_get_memory_data.restype = C.c_void_p; L.retro_get_memory_size.restype = C.c_size_t
-        self.cb = [ENV(self.env), VID(self.video), AUD(lambda l, r: None), AUDB(lambda d, n: n), POLL(lambda: None), INP(lambda p, d, i, b: int(p == 0 and b in self.held))]
+        self.cb = [ENV(self.env), VID(self.video), AUD(self.one), AUDB(self.heard), POLL(lambda: None), INP(lambda p, d, i, b: int(p == 0 and b in self.held))]
         for f, c in zip(('environment', 'video_refresh', 'audio_sample', 'audio_sample_batch', 'input_poll', 'input_state'), self.cb): getattr(L, f'retro_set_{f}')(c)
         L.retro_init(); data = open(rom, 'rb').read(); self.buf = C.create_string_buffer(data, len(data)); info = Info(rom.encode(), C.cast(self.buf, C.c_void_p), len(data), None)
         assert L.retro_load_game(C.byref(info)), 'the core refused the ROM'
@@ -27,6 +27,12 @@ class Emu:
         return False
     def video(self, data, w, h, pitch):
         if data: self.raw = (C.string_at(data, pitch * h), w, h, pitch, self.fmt)
+    def one(self, l, r):
+        if self.tape is not None: self.tape += (l & 65535 | (r & 65535) << 16).to_bytes(4, 'little')
+    def heard(self, d, n):
+        if self.tape is not None: self.tape += C.string_at(d, n * 4)
+        return n
+    tape = None                                    # a bytearray here records the sound: 16 bit, stereo
     def run(self, n=1):
         for _ in range(n): self.lib.retro_run(); self.frames += 1
     def press(self, b, frames=3, rest=3): self.held = {BUTTONS[b]}; self.run(frames); self.held = set(); self.run(rest)

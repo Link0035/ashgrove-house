@@ -37,9 +37,9 @@ static u8 pick(u8 n, u8 x, u8 y0, u8 w, u8 rows, u8 step, u8 cur) {
     }
     hx = x; hy = n ? y0 + (cur - top) * step : 0; frame();
     if (!pressed && old != cur) { if (descH) { fill(descX, descY, descW, descH, 1); if (n && desc[cur]) para(descX, descY, descW, 12, desc[cur]); } if (hook) hooked(cur); old = cur; eng(E_FLUSH); continue; }
-    if (pressed & BTN_B) { hy = 0; return NOTHING; } if (sides && pressed & (BTN_LEFT | BTN_RIGHT)) { hy = 0; return SIDE; }
-    if (!n) continue; if (pressed & BTN_A && !off[cur]) { hy = 0; return cur; }
-    if (pressed & BTN_DOWN) cur = cur + 1 < n ? cur + 1 : 0; else if (pressed & BTN_UP) cur = cur ? cur - 1 : n - 1; else continue;
+    if (pressed & BTN_B) { SFX(SND_cancel); hy = 0; return NOTHING; } if (sides && pressed & (BTN_LEFT | BTN_RIGHT)) { SFX(SND_cursor); hy = 0; return SIDE; }
+    if (!n) continue; if (pressed & BTN_A) { if (off[cur]) SFX(SND_deny); else { SFX(SND_confirm); hy = 0; return cur; } }
+    if (pressed & BTN_DOWN) cur = cur + 1 < n ? cur + 1 : 0; else if (pressed & BTN_UP) cur = cur ? cur - 1 : n - 1; else continue; SFX(SND_cursor);
     if (cur < top || cur >= top + rows) { top = cur < top ? cur : cur - rows + 1; old = 255; }
   }
 }
@@ -47,7 +47,7 @@ static u8 pick(u8 n, u8 x, u8 y0, u8 w, u8 rows, u8 step, u8 cur) {
 static u8 who(u8 cur, u8 x, u8 y0, u8 step, u8 which) {
   if (!which) return NOTHING; while (!(which & 1 << cur)) cur = (cur + 1) & 3;
   for (;;) {
-    hx = x; hy = y0 + cur * step; frame(); if (pressed & BTN_B) { hy = 0; return NOTHING; } if (pressed & BTN_A) { hy = 0; return cur; }
+    hx = x; hy = y0 + cur * step; frame(); if (pressed & BTN_B) { SFX(SND_cancel); hy = 0; return NOTHING; } if (pressed & BTN_A) { SFX(SND_confirm); hy = 0; return cur; } if (pressed & 0x0f00) SFX(SND_cursor);
     if (pressed & (BTN_DOWN | BTN_RIGHT)) do cur = (cur + 1) & 3; while (!(which & 1 << cur)); else if (pressed & (BTN_UP | BTN_LEFT)) do cur = (cur + 3) & 3; while (!(which & 1 << cur));
   }
 }
@@ -75,7 +75,7 @@ static void listBag(u8 selling) {
   static u8 i; static const Thing *t; heldN = 0; for (i = 0; i < THINGS && heldN < MOST; ++i) if (ITEMS[i]) { t = &things[i]; if (selling && !t->price) continue; held_[heldN] = i; lab[heldN] = t->name; ++heldN; }
   clearList(heldN); for (i = 0; i < heldN; ++i) { t = &things[held_[i]]; desc[i] = t->desc; if (selling) val[i] = t->price / 2; else { val[i] = ITEMS[held_[i]]; off[i] = t->kind != USE || !helps(&uses[t->use]); } }
 }
-static void recovered(u8 h, u16 n, u8 mana) { begin(); add(heroes[h].name); add(" recovered "); add(small(n)); add(mana ? " MP." : " HP."); note(buf); }
+static void recovered(u8 h, u16 n, u8 mana) { SFX(SND_heal); begin(); add(heroes[h].name); add(" recovered "); add(small(n)); add(mana ? " MP." : " HP."); note(buf); }
 static void itemsPage(void) {
   static u8 r, h, cur, id; static u16 n; static const Effect *e; cur = 0;
   for (;;) {
@@ -83,7 +83,7 @@ static void itemsPage(void) {
     faces = 0; box(76, 0, 180, 178); box(76, 178, 180, 46); paint(10, 0, 22, 28, 0); before = "x"; descX = 86; descY = 188; descW = 160; descH = 30;
     /* entries that cannot be used here may still be read: B leaves */
     r = pick(heldN, 82, 10, 168, 12, 14, cur); if (r == NOTHING) return; cur = r; id = held_[r]; e = mainEffect(&uses[things[id].use]); drawParty(); eng(E_FLUSH); h = 0;
-    while (ITEMS[id]) { h = who(h, 78, 24, 56, 15); if (h == NOTHING) break; n = support(e, &PARTY[h], 0); if (n) { --ITEMS[id]; recovered(h, n, e->type == MANA); } else note("It would have no effect."); drawParty(); eng(E_FLUSH); }
+    while (ITEMS[id]) { h = who(h, 78, 24, 56, 15); if (h == NOTHING) break; n = support(e, &PARTY[h], 0); if (n) { --ITEMS[id]; recovered(h, n, e->type == MANA); } else SFX(SND_deny), note("It would have no effect."); drawParty(); eng(E_FLUSH); }
   }
 }
 static void listSpells(u8 h) { static u8 i; static const Act *a; learnt(h); clearList(knownN); for (i = 0; i < knownN; ++i) { a = &spells[known[i]]; lab[i] = a->name; desc[i] = a->desc; val[i] = a->mp; off[i] = !helps(a) || a->mp > PARTY[h].mp || !PARTY[h].hp; } }
@@ -96,7 +96,7 @@ static void magicPage(void) {
       before = 0; descX = 86; descY = 188; descW = 160; descH = 30; r = pick(knownN, 82, 28, 168, 10, 15, cur); if (r == NOTHING) break; cur = r; a = &spells[known[r]]; drawParty(); eng(E_FLUSH); measure(h, PARTY[h].gear); m = stats[MAG]; t = h;
       while (PARTY[h].mp >= a->mp) {
         t = who(t, 78, 24, 56, 15); if (t == NOTHING) break; n = 0; if (a->target == ALLIES) { for (i = 0; i < 4; ++i) n += support(mainEffect(a), &PARTY[i], m); } else n = support(mainEffect(a), &PARTY[t], m);
-        if (n) { PARTY[h].mp -= a->mp; if (a->target == ALLIES) note("The party feels better."); else recovered(t, n, 0); } else note("It would have no effect."); drawParty(); eng(E_FLUSH);
+        if (n) { PARTY[h].mp -= a->mp; if (a->target == ALLIES) SFX(SND_heal), note("The party feels better."); else recovered(t, n, 0); } else SFX(SND_deny), note("It would have no effect."); drawParty(); eng(E_FLUSH);
       }
     }
   }
@@ -133,7 +133,7 @@ static void showStats(u8 compare) {
   for (i = 0; i < 7; ++i) { y = 80 + i * 13; text(154, y, statName[i]); right(222, y, small(stats[i])); if (stats[i] > now[i]) { begin(); add("+"); add(small(stats[i] - now[i])); right(248, y, buf); } if (stats[i] < now[i]) { begin(); add("-"); add(small(now[i] - stats[i])); right(248, y, buf); } }
 }
 static void drawSlots(void) { static u8 i; fill(66, 8, 184, 54, 1); for (i = 0; i < 3; ++i) { text(70, 12 + i * 16, slotName[i]); text(126, 12 + i * 16, PARTY[eqHero].gear[i] == 255 ? (const char *)"Empty" : things[PARTY[eqHero].gear[i]].name); } }
-static void wear(u8 h, u8 slot, u8 id) { static u8 old; old = PARTY[h].gear[slot]; if (old != 255) ++ITEMS[old]; if (id != 255) --ITEMS[id]; PARTY[h].gear[slot] = id; settle(h); }
+static void wear(u8 h, u8 slot, u8 id) { static u8 old; SFX(SND_guard); old = PARTY[h].gear[slot]; if (old != 255) ++ITEMS[old]; if (id != 255) --ITEMS[id]; PARTY[h].gear[slot] = id; settle(h); }
 static void equipPage(void) {
   static u8 r, i, k; eqHero = 0;
   for (;;) {
@@ -143,8 +143,8 @@ static void equipPage(void) {
       drawSlots(); showStats(0); fill(4, 76, 138, 98, 1); fill(8, 184, 240, 34, 1); r = PARTY[eqHero].gear[eqSlot]; if (r != 255) para(12, 188, 230, 12, things[r].desc);
       listGear(eqHero, eqSlot); for (i = 0; i < choiceN && i < 6; ++i) text(20, 80 + i * 15, lab[i]); eng(E_FLUSH);
       for (;;) { hx = 54; hy = 12 + eqSlot * 16; frame(); if (pressed & (BTN_A | BTN_B)) break; if (pressed & BTN_DOWN) { eqSlot = eqSlot == 2 ? 0 : eqSlot + 1; break; } if (pressed & BTN_UP) { eqSlot = eqSlot ? eqSlot - 1 : 2; break; } }
-      if (pressed & BTN_B) break; if (!(pressed & BTN_A)) continue;
-      if (!choiceN) { note("Nothing else fits there."); box(0, 70, 146, 108); box(146, 70, 110, 108); continue; }
+      if (pressed & BTN_B) { SFX(SND_cancel); break; } if (!(pressed & BTN_A)) { SFX(SND_cursor); continue; } SFX(SND_confirm);
+      if (!choiceN) { SFX(SND_deny); note("Nothing else fits there."); box(0, 70, 146, 108); box(146, 70, 110, 108); continue; }
       hook = 1; before = "x"; descX = 12; descY = 188; descW = 230; descH = 30; k = pick(choiceN, 6, 80, 136, 6, 15, 0); hook = 0; if (k != NOTHING) wear(eqHero, eqSlot, choice[k]);
     }
     drawRoot();
@@ -164,8 +164,8 @@ static void cheatsPage(void) {
   for (;;) {
     fill(96, 26, 150, 36, 1); for (i = 0; i < 2; ++i) { text(100, 28 + i * 16, i ? "Gold" : "EXP"); begin(); add("x "); add(small(times[CHEATS[i]])); right(240, 28 + i * 16, buf); } eng(E_FLUSH);
     for (;;) {
-      hx = 82; hy = 28 + c * 16; frame(); d = 0; if (pressed & BTN_B) { hy = 0; return; } if (pressed & (BTN_UP | BTN_DOWN)) c ^= 1;
-      if (pressed & (BTN_A | BTN_RIGHT)) d = 1; if (pressed & BTN_LEFT) d = 5; if (d) { CHEATS[c] = (CHEATS[c] + d) % 6; break; }
+      hx = 82; hy = 28 + c * 16; frame(); d = 0; if (pressed & BTN_B) { SFX(SND_cancel); hy = 0; return; } if (pressed & (BTN_UP | BTN_DOWN)) { SFX(SND_cursor); c ^= 1; }
+      if (pressed & (BTN_A | BTN_RIGHT)) d = 1; if (pressed & BTN_LEFT) d = 5; if (d) { SFX(SND_cursor); CHEATS[c] = (CHEATS[c] + d) % 6; break; }
     }
   }
 }
@@ -218,13 +218,13 @@ static void shopping(void) {
     listShop(); fill(4, 28, 150, 18, 1); if (sides) { text(12, 32, selling ? "  Buy   < SELL >" : "< BUY >   Sell"); } else text(12, 32, "Learn");
     r = pick(wareN, 6, 50, 148, 8, 15, cur); if (r == NOTHING) return; if (r == SIDE) { selling ^= 1; cur = 0; continue; }
     cur = r; id = ware[r]; price = val[r]; fill(8, 180, 240, 40, 1);
-    if (shop->magic) { text(12, 184, "Who learns it?"); eng(E_FLUSH); h = who(0, 158, 38, 36, learners(id)); if (h == NOTHING) continue; pay(price, 0); PARTY[h].learned |= 1 << bitOf(id); begin(); add(heroes[h].name); add(" learned "); add(spells[id].name); add("."); note(buf); drawShop(); continue; }
+    if (shop->magic) { text(12, 184, "Who learns it?"); eng(E_FLUSH); h = who(0, 158, 38, 36, learners(id)); if (h == NOTHING) continue; pay(price, 0); PARTY[h].learned |= 1 << bitOf(id); SFX(SND_light); begin(); add(heroes[h].name); add(" learned "); add(spells[id].name); add("."); note(buf); drawShop(); continue; }
     n = 1; most = selling ? ITEMS[id] : 99 - ITEMS[id]; if (!selling && price && GOLD / price < most) most = (u8)(GOLD / price);
     for (;;) {
       fill(8, 180, 240, 40, 1); begin(); add(selling ? "Sell " : "Buy "); add(small(n)); add(" for "); add(number((u32)price * n)); add(" gold?"); text(12, 184, buf); text(12, 200, "Left and right: how many"); eng(E_FLUSH);
-      do frame(); while (!pressed); if (pressed & (BTN_A | BTN_B)) break; if (pressed & (BTN_RIGHT | BTN_UP)) n = n < most ? n + 1 : 1; if (pressed & (BTN_LEFT | BTN_DOWN)) n = n > 1 ? n - 1 : most;
+      do frame(); while (!pressed); if (pressed & (BTN_A | BTN_B)) break; if (pressed & (BTN_RIGHT | BTN_UP)) n = n < most ? n + 1 : 1; if (pressed & (BTN_LEFT | BTN_DOWN)) n = n > 1 ? n - 1 : most; SFX(SND_cursor);
     }
-    if (pressed & BTN_B) continue; while (n--) { pay(price, selling); if (selling) --ITEMS[id]; else ++ITEMS[id]; }
+    if (pressed & BTN_B) { SFX(SND_cancel); continue; } SFX(SND_coin); while (n--) { pay(price, selling); if (selling) --ITEMS[id]; else ++ITEMS[id]; }
     if (selling || things[id].kind < WEAPON) continue;
     m = 0; for (h = 0; h < 4; ++h) if (fits(h, id) && PARTY[h].gear[things[id].kind - WEAPON] != id) m |= 1 << h; if (!m) continue;
     fill(8, 180, 240, 40, 1); text(12, 184, "Who puts it on? B: into the bag."); eng(E_FLUSH); h = who(0, 158, 38, 36, m); if (h != NOTHING) wear(h, things[id].kind - WEAPON, id);

@@ -169,8 +169,10 @@ def compile_node(k):
     if g.get('item'): out.append(f'.byte 7, {item(g["item"])}, {g["count"]}'); notes.append([f'Received {X["itemNames"][g["item"]]} x{g["count"]}.'])
     if g.get('gold'): out.append(f'.byte 11\n.word {g["gold"]}'); notes.append([f'Received {g["gold"]} gold.'])
     if v.get('save'): out.append('.byte 9')
+    if v.get('pay'): out.append(f'.byte 15, {sound_no["coin"]}')
+    if v.get('sfx'): out.append(f'.byte 15, {sound_no[v["sfx"]]}')
     out += say([p for t in v['text'] for p in chunk(t)], v.get('speaker'))
-    for t in notes: out += say([t])
+    for t in notes: out += [f'.byte 15, {sound_no["chest"]}'] + say([t])
     if v.get('heal'): out.append(f'.byte 12, {int(v["heal"] == "hp")}')
     if v.get('shop'): out.append(f'.byte 13, {shops.setdefault(v["shop"], len(shops))}')
     if v.get('rest'): out.append('.byte 8')
@@ -181,8 +183,12 @@ def compile_node(k):
     elif v.get('goto'): out.append(f'.byte 2\n.word {ref(v["goto"], f)}')
     return out + ['.byte 0']
 
+# ---- sound ----
+import sound
+SONGS = list(dict.fromkeys([m['music'] for m in X['maps']] + [X['world']['music'], 'battle', 'boss'])); music, music_go, song_no, sound_no = sound.make(SONGS)
+TITLE_SONG = 'town'
 # ---- maps ----
-gen = []; ids = {m['id']: i + 1 for i, m in enumerate(X['maps'])}; ids['world'] = len(ids) + 1; people = list(dict.fromkeys(X['party'] + [n['sprite'] for m in X['maps'] for n in m['npcs']]))
+gen = [f'SOUND_AT = {put(music)}\nSOUND_LEN = {len(music)}\nSOUND_GO = {music_go}\nSOUND_END = {(len(music) + 1) % 256 or 1}'] + [f'SND_{k} = {v}' for k, v in sound_no.items()]; ids = {m['id']: i + 1 for i, m in enumerate(X['maps'])}; ids['world'] = len(ids) + 1; people = list(dict.fromkeys(X['party'] + [n['sprite'] for m in X['maps'] for n in m['npcs']]))
 extra = {}                                     # hand-made scripts
 def custom(name, lines): extra[name] = lines; return name
 def solidify(obj, ground):                      # blend soft shadows into the ground colour
@@ -193,11 +199,12 @@ groups, foes, SCENES = {}, {}, list(X['battle']['scenes'])
 def foe(n): return foes.setdefault(n, len(foes))
 def zone(z):
     gl = 'power' in z; gs = [[foe(e) for e in g] for g in z['groups']]
-    scr = custom(f'scr_gloom_{z["id"]}', say([p for t in z['lines'] for p in chunk(t)]) + ['.byte 0']) if gl else 0
+    scr = custom(f'scr_gloom_{z["id"]}', [f'.byte 15, {sound_no["fall"]}'] + say([p for t in z['lines'] for p in chunk(t)]) + ['.byte 0']) if gl else 0
     return f'.byte {round(z["rate"] * 256)}, {SCENES.index("gloom" if gl else z["backdrop"])}, {round(z["power"] * 20) if gl else 20}, {round(z["bonus"] * 10) if gl else 10}, {z["level"] if gl else 0}, {flag("seen_" + z["id"]) if gl else 0}\n.word {scr}\n.byte {len(gs)}\n.word ' + ', '.join(group_of(g) for g in gs)
-def door(to):
+def door(to, kind='stairs'):
+    snd = sound_no['door' if kind == 'door' else 'stairs']
     if to['map'] in ids:
-        x, y = to['at'] if to['map'] != 'world' else (to['at'][0] - X['world']['at'][0], to['at'][1] - X['world']['at'][1]); return f'.byte 1, {ids[to["map"]]}, {x}, {y}, {FACE[to["facing"]]}, 0, 0, 0'
+        x, y = to['at'] if to['map'] != 'world' else (to['at'][0] - X['world']['at'][0], to['at'][1] - X['world']['at'][1]); return f'.byte 1, {ids[to["map"]]}, {x}, {y}, {FACE[to["facing"]]}, {snd}, 0, 0'
     return f'.byte 2\n.word {custom("scr_road", say([["Nobody answers. This place is still", "being drawn. It comes in a later", "version of this cartridge."]]) + [".byte 0"])}\n.byte 0, 0, 0, 0, 0'
 def header(i, m):
     lights = m.get('light') or [{}]; base = next(l for l in lights if not l.get('if')); other = next((l for l in lights if l.get('if') and possible(l['if'])), None)
@@ -216,11 +223,11 @@ def header(i, m):
     for t in m['triggers']:
         if t['kind'] == 'battle':
             b = t['battle']; fixed.append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), 1)}, {ref(t["after"])}')))
-        else: fixed.append((t['at'], t['size'], event(id(t), door(t['to']))))
+        else: fixed.append((t['at'], t['size'], event(id(t), door(t['to'], t['kind']))))
     for k, c in enumerate(m['chests']):
         what = f'{c["gold"]} gold' if c.get('gold') else c['name'] + (f' x{c["count"]}' if c['count'] > 1 else '')
         get = f'.byte 6\n.word {c["gold"]}' if c.get('gold') else f'.byte 7, {item(c["item"])}, {c["count"]}'
-        fixed.append((c['at'], [1, 1], event(id(c), f'.byte 4\n.word {custom(f"scr_chest_{i}_{k}", [f".byte 5, {flag(c["flag"])}, 1", get] + say([[f"Found {what}."]]) + [".byte 0"])}\n.byte {flag(c["flag"])}, 0, 0, 0, 0')))
+        fixed.append((c['at'], [1, 1], event(id(c), f'.byte 4\n.word {custom(f"scr_chest_{i}_{k}", [f".byte 5, {flag(c["flag"])}, 1", get, f".byte 15, {sound_no['chest']}"] + say([[f"Found {what}."]]) + [".byte 0"])}\n.byte {flag(c["flag"])}, 0, 0, 0, 0')))
     def cells_of(l):
         cells = np.full(1024, 0x80, np.uint8)
         for j, c in enumerate(l['cells']):
@@ -283,6 +290,7 @@ custom('scr_new', ['.byte 10, 1', '.byte 0']); custom('scr_continue', ['.byte 10
 custom('scr_woke', say([['You wake by the Great Lamp. Someone', 'carried you here, and kept half your', 'gold for the trouble.']]) + ['.byte 0'])
 body = []
 while queue: k = queue.pop(0); body.append((k, compile_node(k)))
+gen.append(f'mapsong: .byte ' + ', '.join(str(song_no[k]) for k in [TITLE_SONG] + [m['music'] for m in X['maps']] + [X['world']['music']]))
 gen.append('maptable: .word ' + ', '.join(f'map{i}' for i in range(len(ids) + 1)))
 for g, l in groups.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, g)))
 
@@ -318,7 +326,7 @@ open(f'{B}/gen.inc', 'w').write('\n'.join(('.word' + re.sub(r'(?<![$\w])([a-z]\w
 run = lambda *a: subprocess.run(a, check=True, cwd=HERE)
 banks = bytearray()
 for m, bank in (('battle', 3), ('menu', 4)):     # the C parts: each has a bank to itself
-    run('cc65', '-t', 'none', '--cpu', '6502', '-Oirs', '-Cl', '-I', 'build', f'{m}.c', '-o', f'build/{m}.s'); asm = open(f'{B}/{m}.s').read(); open(f'{B}/{m}.s', 'a').write(''.join(f'.export {n}\n' for n in re.findall(r'^(_\w+):\s*\.res', asm, re.M)))      # so that the tests can look
+    run('cc65', '-t', 'none', '--cpu', '6502', '-Or', '-Cl', '-I', 'build', f'{m}.c', '-o', f'build/{m}.s'); asm = open(f'{B}/{m}.s').read(); open(f'{B}/{m}.s', 'a').write(''.join(f'.export {n}\n' for n in re.findall(r'^(_\w+):\s*\.res', asm, re.M)))      # so that the tests can look
     run('ca65', f'build/{m}.s', '-o', f'build/{m}.o'); run('ca65', 'crt.s', '-o', 'build/crt.o')
     run('ld65', '-C', 'bank.cfg', '-o', f'build/{m}.bin', '-m', f'build/{m}.map', '-Ln', f'build/{m}.lbl', 'build/crt.o', f'build/{m}.o', 'none.lib'); b = open(f'{B}/{m}.bin', 'rb').read(); assert len(b) == 0x8000, (m, len(b)); banks += b
     mp = open(f'{B}/{m}.map').read().split('Segment list')[1]; use = {k: int(re.search(rf'^{k}\s+\w+\s+\w+\s+(\w+)', mp, re.M)[1], 16) if re.search(rf'^{k}\s', mp, re.M) else 0 for k in ('CODE', 'RODATA', 'DATA', 'BSS')}; assert not use['DATA'], 'C variables may not have a starting value'; print(f'  {m}.c: {use["CODE"]} code, {use["RODATA"]} tables, {use["BSS"]} RAM')
@@ -328,5 +336,5 @@ rom += banks + blob; size = 1 << max(18, (len(rom) - 1).bit_length()); rom += b'
 rom[0x7fd7] = size.bit_length() - 11; rom[0x7fdc:0x7fe0] = b'\xff\xff\0\0'; total = sum(rom) & 0xffff
 rom[0x7fdc:0x7fe0] = (total ^ 0xffff).to_bytes(2, 'little') + total.to_bytes(2, 'little')
 open(f'{HERE}/hollowlight.sfc', 'wb').write(rom); used = lambda k: int(re.search(rf'{k}\s+\w+\s+\w+\s+(\w+)', open(f'{B}/map.txt').read().split('Segment list')[1])[1], 16)
-json.dump(dict(flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, world=X['world']['at'], cells=int(world_cells[1:], 16)), open(f'{B}/names.json', 'w'))
+json.dump(dict(songs=song_no, sounds=sound_no, flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, world=X['world']['at'], cells=int(world_cells[1:], 16)), open(f'{B}/names.json', 'w'))
 print(f'hollowlight.sfc: {size // 1024} KB, pictures {len(blob) // 1024} KB, engine {used("CODE")}, scripts {used("SCRIPT")} and strings {used("STRINGS")} of 32768 bytes, {len(scripts)} dialogue nodes, {len(flags)} flags, {len(items)} things')

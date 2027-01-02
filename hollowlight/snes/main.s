@@ -20,6 +20,11 @@
   sta dsrc+2
 .endmacro
 
+.macro SOUND n
+  lda #n
+  sta SFX
+.endmacro
+
 SCR = 1                                   ; bank of scripts, maps and font
 STR = 2                                   ; bank of everything people say
 
@@ -174,6 +179,10 @@ RNG    = $0970
 SAVESP = $0972
 LADR   = $0974                            ; where the eight pieces of a world strip go
 CGBUF  = $0990
+SONG   = $0984                            ; the tune that should be playing, 0 = none
+SFX    = $0986                            ; an effect for the next frame
+SFXT   = $0988
+bumpw  = $098A
 LINE   = $0C00                            ; a strip of the world, 512 bytes (C keeps its variables here while it runs)
 
 TB     = $7E2000                          ; text canvas: columns of 2bpp tiles
@@ -275,6 +284,7 @@ fast:
   pla
   cpx #$60
   bne @h
+  jsr send_sound
   lda #$81
   sta $4200
   A16
@@ -292,6 +302,43 @@ fast:
   lda #0
   jsr set_video
   jsr load_party
+
+  jmp title
+
+; the whole sound program goes over at the start, byte by byte, the way the sound processor's own ROM wants it
+send_sound:
+  .a8
+: ldx $2140
+  cpx #$bbaa
+  bne :-
+  ldx #$0200
+  stx $2142
+  lda #1
+  sta $2141
+  lda #$cc
+  sta $2140
+: cmp $2140
+  bne :-
+  ldx #0
+@b: lda f:SOUND_AT,x
+  sta $2141
+  txa
+  sta $2140
+: cmp $2140
+  bne :-
+  inx
+  cpx #SOUND_LEN
+  bne @b
+  ldx #SOUND_GO
+  stx $2142
+  stz $2141
+  lda #SOUND_END
+  sta $2140
+: cmp $2140
+  bne :-
+  stz $2140
+  stz $2141
+  rts
 
 title:
   A16
@@ -329,6 +376,7 @@ main:
   bra main
 : bit #BTN_START|BTN_X
   beq main
+  SOUND SND_confirm
   jsr stand_still
   jsr fade_out
   lda #1
@@ -1425,6 +1473,8 @@ set_fight:
   rts
 ; comes back dark and on the map; carry set after a defeat, when it is all over and the party has woken up
 run_battle:
+  SOUND SND_encounter
+  stz SONG
   jsr stand_still
   lda #6
   sta safe
@@ -1772,6 +1822,16 @@ nmi:
   sta $2100
   lda hdma
   sta $420c
+  lda SONG
+  sta $2141
+  lda SFX
+  beq @joy
+  stz SFX
+  ora SFXT
+  sta $2140
+  lda SFXT
+  eor #$80
+  sta SFXT
 @joy: lda $4212
   and #1
   bne @joy
@@ -1890,6 +1950,11 @@ far_src:
 
 ; ---- maps ---- A = number of the map. The screen must be dark.
 load_map:
+  tax
+  lda f:mapsong,x
+  and #$ff
+  sta SONG
+  txa
   asl
   tax
   lda f:maptable,x
@@ -2442,6 +2507,7 @@ hero_update:
   inx
   bit #BTN_RIGHT
   bne @go
+@still: stz bumpw
 @stand:
   stz A_DIST
   stz A_DIST+2
@@ -2453,9 +2519,17 @@ hero_update:
   jsr ahead
   jsr cell_at
   bit #$80
-  bne @stand
+  bne @wall
   jsr npc_at
-  bcs @stand
+  bcc @free
+@wall: lda bumpw
+  bne @w2
+  SOUND SND_bump
+  lda #24
+  sta bumpw
+@w2: dec bumpw
+  bra @stand
+@free: stz bumpw
   ; followers step into the tile the one ahead is leaving
   lda A_CX
   sta trx
@@ -2580,6 +2654,9 @@ step_event:                               ; carry set if something happened
 @over: sec
   rts
 @door:
+  lda f:$010000+5,x
+  and #$ff
+  sta SFX
   jsr stand_still
   jsr fade_out
   ldx evp
@@ -3253,6 +3330,12 @@ show_text:
   beq :+
   ldy #4
 : phy
+  lda frame                               ; letters tick
+  and #3
+  bne @letter
+  lda SFX
+  bne @letter
+  SOUND SND_blip
 @letter:
   lda [tp_]
   and #$ff
@@ -3322,7 +3405,7 @@ next_op:
   asl
   tax
   jmp (ops,x)
-ops: .addr op_end, op_text, op_goto, op_branch, op_choice, op_set, op_gold, op_item, op_rest, op_save, op_result, op_gift, op_heal, op_shop, op_travel
+ops: .addr op_end, op_text, op_goto, op_branch, op_choice, op_set, op_gold, op_item, op_rest, op_save, op_result, op_gift, op_heal, op_shop, op_travel, op_sound
 
 op_end: jmp close_box
 op_text:
@@ -3399,6 +3482,10 @@ op_shop:
   lda #STR
   sta textb
   jmp next_op
+op_sound:
+  jsr getb
+  sta SFX
+  jmp next_op
 op_travel:
   jsr close_box
   jsr fade_out
@@ -3431,20 +3518,27 @@ op_item:
   A16
   jmp next_op
 op_rest:
+  lda SONG
+  pha
+  stz SONG
+  SOUND SND_rest
   jsr heal_all
   jsr close_box
   jsr fade_out
-  ldy #50
+  ldy #130
 : phy
   jsr wait_frame
   ply
   dey
   bne :-
+  pla
+  sta SONG
   lda #0
   sta bright
   jsr fade_in
   jmp next_op
 op_save:
+  SOUND SND_save
   jsr save_state
   jmp next_op
 op_result:
@@ -3497,6 +3591,7 @@ op_choice:
   jsr open_box
   lda #1
   sta asking
+  SOUND SND_cursor
 @wait:
   jsr wait_frame
   lda padn
@@ -3519,6 +3614,7 @@ op_choice:
   bcc @moved
   lda #0
 @moved: sta chi
+  SOUND SND_cursor
   ; wipe the cursor's column and draw it again
   ldx #0
   lda #$00ff
@@ -3532,6 +3628,7 @@ op_choice:
   jsr send_part
   bra @wait
 @pick:
+  SOUND SND_confirm
   stz asking
   ldx chi
   lda chgo,x

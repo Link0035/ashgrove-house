@@ -29,6 +29,7 @@ def town():
     g = Play(core); g.run(150); g.shot('title'); check('title, without "Continue" on an empty battery', g.word(0x92) == 1 and g.word(0x4e) == 2)
     g.press('a'); g.run(60); g.steady(); check('a new game starts in Wickhollow', g.where[0] == 'wickhollow' and g.gold == 60 and g.item('herb') > 0 and [g.hero(i)['hp'] for i in range(4)] == [62, 48, 74, 42])
     g.go(13, 15); g.press('up'); g.press('a'); g.run(70); g.shot('osric')
+    tune = lambda n: g.word(0x984) == g.names['songs'].get(n, 0); check('the town tune plays', tune('town'))
     herbs = g.item('herb'); g.talk(1, 0); check('Osric: a question, then the promise', g.flag('heard_why') == 1 and g.flag('osric_deal') > 1 and g.item('herb') == herbs + 3)
     g.go(20, 7); g.steady(); oil = g.item('lamp_oil'); g.go(9, 6); g.use('down'); g.shot('chest_open'); check("the chest in Osric's house", g.item('lamp_oil') == oil + 2)
     g.press('a'); g.run(20); check('  only opens once', not g.box and g.item('lamp_oil') == oil + 2); g.go(5, 8); g.steady()
@@ -37,7 +38,7 @@ def town():
     for _ in range(5): g.press('right', 2, 20)
     g.press('down', 2, 8); g.press('left', 2, 20); check('the cheats page multiplies EXP and gold, up to x20', (g.byte(0x7e8), g.byte(0x7e9)) == (5, 5)); g.press('b', 2, 60); leave(g)
     # out into the world
-    g.go(12, 23); g.steady(); check('through the gate, out into the world', g.where[0] == 'world'); g.shot('world')
+    g.go(12, 23); g.steady(); check('through the gate, out into the world', g.where[0] == 'world' and tune('world')); g.shot('world')
     for _ in range(12):
         g.go(28, 165); g.go(18, 172)
         if g.fights > 3: break
@@ -67,7 +68,7 @@ def steady_talk(g):
 Play.steady_talk = steady_talk
 
 def mine(g=None):
-    g = g or begin('town'); g.go(12, 23); g.steady(); g.go(48, 127); g.steady(); check('over the bridge to Cinder Cave', g.where[0] == 'cinder_cave'); g.shot('cave')
+    g = g or begin('town'); g.go(12, 23); g.steady(); g.go(48, 127); g.steady(); check('over the bridge to Cinder Cave', g.where[0] == 'cinder_cave' and g.word(0x984) == g.names['songs']['cave']); g.shot('cave')
     g.go(14, 3); g.use('up'); check('an iron sabre in a chest', g.item('iron_sabre') == 1)
     menu(g); entry(g, 1); g.press('a', 2, 60); g.press('a', 2, 60); g.shot('equip'); g.press('a', 2, 60); check('the menu puts it on Wren', g.hero(0)['gear'][0] == g.names['items']['iron_sabre']); g.press('b', 2, 60); g.press('b', 2, 60); leave(g)
     g.go(15, 2); g.steady(); check('down to the galleries', g.where[0] == 'cinder_galleries'); g.shot('galleries')
@@ -87,7 +88,7 @@ def queen(g=None):
     menu(g); entry(g, 4); g.shot('story'); g.press('b', 2, 60); leave(g); return g
 
 def moves(g=None):
-    g = begin('town'); g.go(12, 23); g.steady(); seen = set()
+    g = begin('town'); g.go(12, 23); g.steady(); seen, tunes = set(), set()
     def ready():                                                # give back what was spent, so that the fight goes on
         for i in range(4):
             a = 0x790 + i * 20; g.poke(a + 4, g.byte(a + 8)); g.poke(a + 5, g.byte(a + 9)); g.poke(a + 6, g.byte(a + 10)); g.poke(a + 7, g.byte(a + 11))
@@ -95,6 +96,7 @@ def moves(g=None):
         for k in range(4):
             if g.word(e + 2 * k): g.poke(e + 2 * k, 232); g.poke(e + 2 * k + 1, 3)
     def think(g, u):
+        tunes.add(g.word(0x984))
         todo = [t for t in plan if t[0] == u and t not in seen]
         if len(seen) == len(plan): return False
         if not todo: g.choose(4); g.settle(); return True
@@ -112,7 +114,7 @@ def moves(g=None):
         g.go(28, 165); g.go(18, 172)
         if len(seen) == len(plan): break
     Play.fight = whole; print('     not seen:', [p for p in plan if p not in seen], g.log[-9:]); check(f'every kind of move, in {g.fights} fights', len(seen) == len(plan) and all(r == 0 for *_, r in g.log))
-    fled = []
+    check('with the battle tune, and then the old one', tunes == {g.names['songs']['battle']} and g.word(0x984) == g.names['songs']['world']); fled = []
     def run(self, u): fled.append(u); ready(); self.press('up', 2, 8); self.press('a', 2, 8); self.settle(); return True
     Play.fight = lambda self: whole(self, run); n = g.fights
     while g.fights < n + 3: g.go(28, 165); g.go(18, 172)

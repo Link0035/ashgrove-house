@@ -1,5 +1,5 @@
 # Part of build.py: battle art as tiles, and heroes, gear, magic, shops and enemies as C tables (build/gen.h).
-CH, EQ, IT, AB, EN, SH = (data(n) for n in ('characters', 'equipment', 'items', 'abilities', 'enemies', 'shops')); PARTY = list(CH)[1:] if '$schema' in CH else list(CH); H = []
+CH, EQ, IT, AB, EN, SH = (data(n) for n in ('characters', 'equipment', 'items', 'abilities', 'enemies', 'shops')); PARTY = list(CH)[1:] if '$schema' in CH else list(CH); H = [f'#define SND_{k} {v}' for k, v in sound_no.items()] + [f'#define SONG_{k} {v}' for k, v in song_no.items()]
 K = ('id', 'level', 'item', 'chance'); STAT = ['hp', 'mp', 'str', 'mag', 'def', 'res', 'spd']; ELEMENT = ['none', 'fire', 'ice', 'light']; FX = ['slash', 'hurt', 'fire', 'ice', 'light', 'heal', 'guard', 'dust']
 TARGET = ['enemy', 'enemies', 'ally', 'allies', 'self', 'fallen']; SCHOOL = ['', 'black', 'white', 'blade']; cs = lambda s: json.dumps(s) if s else '0'; far = lambda a: f'{{0x{int(a[1:], 16) & 65535:04x}, {int(a[1:], 16) >> 16}}}'
 mask = lambda l: sum(1 << ELEMENT.index(e) for e in l or [] if e in ELEMENT)

@@ -1,4 +1,5 @@
 // Step 1 of the SNES build: runs the web game's own drawing code and dumps maps, the world, people, battle art and dialogue to build/export.json.
+require('./sound.cjs');
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), SHIP = JSON.parse(fs.readFileSync(path.join(__dirname, 'ship.json')));
 const TYPES = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
@@ -46,7 +47,7 @@ server.listen(0, async () => {
       const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k);
       const names = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) names.push(tileAt(m, x, y).name);
       const base = look(m), variants = [...flags].map(f => { game.flags[f] = true; const v = { flag: f, ...look(m) }; delete game.flags[f]; return v; });
-      return { id, name: m.name, w: m.w, h: m.h, base, variants, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
+      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, names, light: m.light, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
     // the corner of the world that can be walked to: everything further away than a screen is left out
@@ -72,7 +73,7 @@ server.listen(0, async () => {
       o.drawImage(cv, x0, y0); const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
       for (let y = 0; y < cv.height; y++) { const Y = y0 + y; if (Y >= 0 && key > (Y >> 4) * 16 + 15) for (let x = 0; x < cv.width; x++) if (px[(y * cv.width + x) * 4 + 3]) over.add((Y >> 3) * W * 2 + (x0 + x >> 3)); }
     }
-    const world = { w: W, h: H, at: [X0, Y0], ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over], cells, zones, encounters: [...used.keys()], triggers: wm.triggers.filter(t => inside(...t.at) && seen[spot(...t.at)]).map(r => ({ ...r, size: r.size || [1, 1] })), places: wm.places };
+    const world = { music: wm.music, w: W, h: H, at: [X0, Y0], ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over], cells, zones, encounters: [...used.keys()], triggers: wm.triggers.filter(t => inside(...t.at) && seen[spot(...t.at)]).map(r => ({ ...r, size: r.size || [1, 1] })), places: wm.places };
     // dialogue, already broken into lines of the box
     const WIDTH = 212, dialogues = {}, lines = s => U.wrap(story.withDirections(s), WIDTH);
     for (const [id, d] of Object.entries(db.dialogues)) dialogues[id] = { start: d.start, nodes: Object.fromEntries(Object.entries(d.nodes).map(([n, v]) => [n, { ...v, text: v.text?.map(lines), choices: v.choices?.map(c => ({ ...c, width: U.textWidth(c.text) })) }])) };

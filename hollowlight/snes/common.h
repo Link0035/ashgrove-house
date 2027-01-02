@@ -29,6 +29,9 @@ typedef struct { u8 level, gear[3]; u16 hp, mp, maxhp, maxmp; u32 exp; u16 learn
 /* ---- asked by the engine ---- */
 #define BT ((u8 *)0x960)
 #define CGBUF ((u16 *)0x990)
+void __fastcall__ sound(u8 n);
+#define SFX(n) sound(n)                            /* a sound at the next frame; the last one asked for wins */
+#define SONG (*(u16 *)0x984)                                   /* the tune, 0 = silence */
 #define PAD (*(u16 *)0x02)
 #define PRESSED (*(u16 *)0x06)
 #define FRAME (*(u8 *)0x00)

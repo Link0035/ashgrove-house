@@ -72,7 +72,7 @@ static void place(u8 e, u8 seen) {
   arg[0] = seen ? tileOf[e] | 5 + shownAs[e] << 10 : 0; arg[1] = (ux[e + 4] >> 3) - (look[e] >> 1); arg[2] = (uy[e + 4] >> 3) - kind[e]->h; arg[3] = look[e]; arg[4] = kind[e]->h; arg[5] = seen; eng(E_PLACE);
 }
 static void dissolve(u8 e) {
-  static u8 s, r, c, h; h = kind[e]->h;
+  static u8 s, r, c, h; SFX(SND_fall); h = kind[e]->h;
   for (s = 0; s < 8; ++s) { for (r = 0; r < h; ++r) for (c = (s + r * 3) & 7; c < look[e]; c += 8) { arg[0] = 0; arg[1] = (ux[e + 4] >> 3) - (look[e] >> 1) + c; arg[2] = (uy[e + 4] >> 3) - h + r; arg[3] = 1; arg[4] = 1; arg[5] = 0; eng(E_PLACE); } frame(); frame(); }
 }
 /* The line under the turn order. 0 takes it away. */
@@ -144,8 +144,9 @@ static void effect(u8 u, const Act *a, const Effect *e, u8 t, u8 raw) {
   else { n = support(e, &PARTY[t], unit[u][MAG]); if (n && e->type == REVIVE) { poison[t] = guard[t] = 0; ct[t] = turnOf(t); } }
   if (n) pop(t, n, e->type == MANA ? (u8)T_DIGITS_BLUE : (u8)T_DIGITS_GREEN, 0, 0); else if (a->n == 1) pop(t, 0, (u8)T_W_MISS, 6, 0);
 }
+static const u8 fxSound[] = {SND_slash, SND_hurt, SND_fire, SND_ice, SND_light, SND_heal, SND_guard, SND_fall};
 static void sparks(u8 kind) {
-  static u8 i; fxKind = kind; for (i = 0; i < 3; ++i) CGBUF[i] = fxCols[kind * 3 + i]; arg[0] = 6; arg[1] = 128 + 64 + 13; eng(E_COLOURS);
+  static u8 i; fxKind = kind; SFX(fxSound[kind]); for (i = 0; i < 3; ++i) CGBUF[i] = fxCols[kind * 3 + i]; arg[0] = 6; arg[1] = 128 + 64 + 13; eng(E_COLOURS);
   fxOn = 1; for (fxT = 0; fxT < 26; ++fxT) { if (kind == LIGHT && fxT < 12 && fxT & 2) CGBUF[3] = 0; frame(); } fxOn = 0;
 }
 static void perform(u8 u, const Act *a, u8 raw) {
@@ -158,6 +159,7 @@ static void perform(u8 u, const Act *a, u8 raw) {
   }
   sparks(a->fx);
   for (i = 0; i < a->n; ++i) for (j = 0; j < tn; ++j) effect(u, a, &a->fxs[i], tl[j], raw);
+  if (a->fxs[0].type == DAMAGE && tl[0] < 4) SFX(SND_hurt);
   panel(); eng(E_FLUSH);
   if (a->fxs[0].type == DAMAGE) for (i = 0; i < 6; ++i) { for (j = 0; j < tn; ++j) if (tl[j] > 3) place(tl[j] - 4, i & 1); else { gone[tl[j]] = !(i & 1); if (!j) CAMX = i & 1 ? 0 : 2; } wait(3); }
   CAMX = 0; wait(20);
@@ -184,9 +186,9 @@ static u8 pick(u8 n, u8 x, u8 w, u8 rows, u8 step, u8 cur) {
     }
     hx = x; hy = 54 + 104 + (cur - top) * step; frame();
     if (!pressed && old != cur) { banner(desc[cur]); order(dl[cur]); old = cur; continue; }      /* the hand first, then the words */
-    if (pressed & BTN_A && !off[cur]) { hy = 0; banner(0); return cur; }
-    if (pressed & BTN_B) { hy = 0; banner(0); return 255; }
-    if (pressed & BTN_DOWN) cur = cur + 1 < n ? cur + 1 : 0; else if (pressed & BTN_UP) cur = cur ? cur - 1 : n - 1; else continue;
+    if (pressed & BTN_A) { if (off[cur]) SFX(SND_deny); else { SFX(SND_confirm); hy = 0; banner(0); return cur; } }
+    if (pressed & BTN_B) { SFX(SND_cancel); hy = 0; banner(0); return 255; }
+    if (pressed & BTN_DOWN) cur = cur + 1 < n ? cur + 1 : 0; else if (pressed & BTN_UP) cur = cur ? cur - 1 : n - 1; else continue; SFX(SND_cursor);
     if (cur < top || cur >= top + rows) { top = cur < top ? cur : cur - rows + 1; old = 255; } else old = 254;
   }
 }
@@ -200,8 +202,8 @@ static u8 target(u8 kind, u8 u) {
     if (all_) { for (k = 0; k < n; ++k) tl[k] = side[k]; tn = n; banner(kind == ENEMIES ? "All enemies" : "Whole party"); }
     else { tl[0] = side[i]; tn = 1; begin(); add(nameOf(tl[0])); if (tl[0] > 3 && PARTY[3].hp) { k = tl[0] - 4; add(" is planning: "); add(plan[k]->name); if (plan[k]->target == ENEMY) { add(" > "); add(heroes[aim[k]].name); } else if (plan[k]->target == ENEMIES) add(" > all"); } banner(buf); }      /* Maeve's foresight */
     for (;;) {
-      frame(); if (pressed & BTN_A) { hands = 0; banner(0); return 1; } if (pressed & BTN_B) { hands = 0; banner(0); return 0; }
-      if (all_) continue; if (pressed & (BTN_DOWN | BTN_RIGHT)) { i = i + 1 < n ? i + 1 : 0; break; } if (pressed & (BTN_UP | BTN_LEFT)) { i = i ? i - 1 : n - 1; break; }
+      frame(); if (pressed & BTN_A) { SFX(SND_confirm); hands = 0; banner(0); return 1; } if (pressed & BTN_B) { SFX(SND_cancel); hands = 0; banner(0); return 0; }
+      if (all_) continue; if (pressed & 0x0f00) SFX(SND_cursor); if (pressed & (BTN_DOWN | BTN_RIGHT)) { i = i + 1 < n ? i + 1 : 0; break; } if (pressed & (BTN_UP | BTN_LEFT)) { i = i ? i - 1 : n - 1; break; }
     }
   }
 }
@@ -253,7 +255,7 @@ static u8 heroTurn(u8 u) {
     }
     if (r == 4) { if (!guard[u]) guard[u] = 1; names(); tl[0] = u; tn = 1; begin(); add(heroes[u].name); add(" braces."); banner(buf); sparks(GUARD); wait(12); banner(0); delay = 6; break; }
     { static s16 a1, b1; static u8 na, nb; names(); a1 = b1 = 0; na = nb = 0; for (i = 0; i < 4; ++i) { if (up(i)) { a1 += unit[i][SPD]; ++na; } if (up(4 + i)) { b1 += unit[4 + i][SPD]; ++nb; } }
-      chance = 55 + (a1 / na - b1 / nb) * 3 + flee++ * 15 - (BT[10] ? 25 : 0); i = (s16)rnd(100) < chance; tell(i ? "Got away!" : "Couldn't get away!", 44); if (i) return 1; break; }
+      chance = 55 + (a1 / na - b1 / nb) * 3 + flee++ * 15 - (BT[10] ? 25 : 0); i = (s16)rnd(100) < chance; SFX(i ? SND_stairs : SND_deny); tell(i ? "Got away!" : "Couldn't get away!", 44); if (i) return 1; break; }
   }
   if (!u) momentum = offensive ? momentum < 3 ? momentum + 1 : 3 : 0;
   i = delay * 2; i = i > hurry[u] + 4 ? i - hurry[u] : 4; hurry[u] = 0; ct[u] = turnOf(u) / 20 * i; return 0;
@@ -281,7 +283,7 @@ static u8 fight(void) {
     alive = 0; for (i = 0; i < 4; ++i) alive |= up(i); if (!alive) return 2;
     for (i = 0; i < foes_; ++i) if (up(4 + i)) {                /* a boss may change its ways */
       aimAt(i); f = kind[i]; if (!f->phases || phase[i] + 1 >= f->phases || ehp[i] > (u32)maxhp[i] * phases[i][phase[i]].until / 100) continue;
-      ++phase[i]; enterPhase(i); for (b = 0; b < 10; ++b) { CAMX = b & 1 ? 3 : 0; wait(2); } CAMX = 0; if (phases[i][phase[i]].say) tell(phases[i][phase[i]].say, 110); think(i);
+      ++phase[i]; SFX(SND_encounter); enterPhase(i); for (b = 0; b < 10; ++b) { CAMX = b & 1 ? 3 : 0; wait(2); } CAMX = 0; if (phases[i][phase[i]].say) tell(phases[i][phase[i]].say, 110); think(i);
     }
   }
 }
@@ -291,16 +293,16 @@ static void rewards(void) {
   for (i = 0; i < foes_; ++i) { xp += kind[i]->exp; gold += kind[i]->gold; }
   if (BT[10]) { lesson = 0; for (i = 0; i < 4; ++i) lesson += PARTY[i].level; lesson = lesson / 4 - BT[9]; if (lesson < 0) lesson = 0; lesson = BT[8] * 10 - lesson * 35; if (lesson < 20) lesson = 20; xp = xp * lesson / 100; }
   xp *= times[CHEATS[0]]; gold *= times[CHEATS[1]]; arg[0] = (u16)gold; arg[1] = (u16)(gold >> 16); eng(E_GOLD);
-  begin(); add("Victory! "); add(number(xp)); add(" EXP, "); add(number(gold)); add(" gold."); confirm(buf);
-  for (i = 0; i < foes_; ++i) for (k = 0; k < 4; k += 2) { lv = kind[i]->drop[k]; if (lv != 255 && (kind[i]->drop[k + 1] == 255 || rnd(256) < kind[i]->drop[k + 1]) && ITEMS[lv] < 99) { ++ITEMS[lv]; begin(); add("Found "); add(things[lv].name); add("."); confirm(buf); } }
+  SONG = 0; SFX(SND_victory); begin(); add("Victory! "); add(number(xp)); add(" EXP, "); add(number(gold)); add(" gold."); confirm(buf);
+  for (i = 0; i < foes_; ++i) for (k = 0; k < 4; k += 2) { lv = kind[i]->drop[k]; if (lv != 255 && (kind[i]->drop[k + 1] == 255 || rnd(256) < kind[i]->drop[k + 1]) && ITEMS[lv] < 99) { ++ITEMS[lv]; SFX(SND_chest); begin(); add("Found "); add(things[lv].name); add("."); confirm(buf); } }
   for (i = 0; i < 4; ++i) {
     p = &PARTY[i]; if (!p->hp) { p->hp = 1; continue; }          /* the fallen limp home, without EXP */
     lv = p->level; learnt(i); beforeN = knownN; for (k = 0; k < knownN; ++k) before[k] = known[k];
     p->exp += xp; while (p->level < 99 && p->exp >= expFor[p->level]) { p->exp -= expFor[p->level]; ++p->level; }
     if (p->level == lv) continue;
     oldhp = p->maxhp; oldmp = p->maxmp; settle(i); p->hp += p->maxhp - oldhp; p->mp += p->maxmp - oldmp; drawHero(i);
-    begin(); add(heroes[i].name); add(" reached level "); add(small(p->level)); add("!"); confirm(buf);
-    learnt(i); for (k = 0; k < knownN; ++k) { for (lv = 0; lv < beforeN; ++lv) if (before[lv] == known[k]) break; if (lv == beforeN) { begin(); add(heroes[i].name); add(" learned "); add(spells[known[k]].name); add("!"); confirm(buf); } }
+    SFX(SND_save); begin(); add(heroes[i].name); add(" reached level "); add(small(p->level)); add("!"); confirm(buf);
+    learnt(i); for (k = 0; k < knownN; ++k) { for (lv = 0; lv < beforeN; ++lv) if (before[lv] == known[k]) break; if (lv == beforeN) { SFX(SND_light); begin(); add(heroes[i].name); add(" learned "); add(spells[known[k]].name); add("!"); confirm(buf); } }
   }
 }
 
@@ -335,7 +337,7 @@ static void setUp(void) {
 void main(void) {
   static u8 i; lastpad = PAD; setUp(); active = 255; text(4, 8, "Next"); paint(0, 0, 32, 3, DIM << 10); paint(0, 3, 32, 3, FRONT); all();
   for (i = 0; i < 5; ++i) { eng(E_HIDE); frame(); }
-  eng(E_IN); i = fight(); ending = i == 0; facesOn = 0; for (active = 0; active < 8; ++active) poison[active] = guard[active] = 0; oath = 0; active = 255; momentum = 0; all();
-  if (i == 0) rewards(); else if (i == 2) confirm("The dark closes in..."); else for (active = 0; active < 4; ++active) if (!PARTY[active].hp) PARTY[active].hp = 1;
+  SONG = BT[6] ? SONG_boss : SONG_battle; eng(E_IN); i = fight(); ending = i == 0; facesOn = 0; for (active = 0; active < 8; ++active) poison[active] = guard[active] = 0; oath = 0; active = 255; momentum = 0; all();
+  if (i == 0) rewards(); else if (i == 2) SONG = 0, confirm("The dark closes in..."); else for (active = 0; active < 4; ++active) if (!PARTY[active].hp) PARTY[active].hp = 1;
   BT[11] = i; eng(E_OUT);
 }
