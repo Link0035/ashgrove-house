@@ -44,7 +44,7 @@ LOW_   = 77                               ; the height at which she starts and l
 ; ---- moored ----
 ; nx,ny: is the ship there? carry set if so
 ship_at:
-  lda FLAGS+F_SHIP
+  lda a:F_SHIP
   and #$ff
   beq @no
   jsr moored
@@ -75,7 +75,7 @@ moored:                                   ; -> t0, t1
   rts
 ; the ship beside the party, as nine sprites
 draw_moored:
-  lda FLAGS+F_SHIP
+  lda a:F_SHIP
   and #$ff
   bne :+
   rts

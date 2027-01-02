@@ -40,7 +40,7 @@ class Emu:
     def sram(self): return C.string_at(self.lib.retro_get_memory_data(0), self.lib.retro_get_memory_size(0))
     def word(self, at): p = C.cast(self.lib.retro_get_memory_data(2), C.POINTER(C.c_ubyte)); return p[at] | p[at + 1] << 8
     def byte(self, at): return self.word(at) & 255
-    def flag(self, n): return self.byte(0x600 + self.names['flags'][n])
+    def flag(self, n): return self.byte(self.names['at'][n])
     def item(self, n): return self.byte(0x700 + self.names['items'][n])
     @property
     def where(self): n = self.word(0x782); return next((k for k, v in self.names['maps'].items() if v == n), 'title'), self.word(0x860), self.word(0x880)

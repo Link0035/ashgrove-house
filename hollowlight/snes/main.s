@@ -26,8 +26,8 @@
 .endmacro
 
 SCR = 1                                   ; bank of scripts, maps and font
-STR = 2                                   ; bank of everything people say
-STR2 = 7                                  ; and of the rest of it
+STR = 2                                   ; bank of the table that says where every text is
+TALK = 7                                  ; bank of everything that happens in talks, and of the conditions
 
 ; ---- buttons ----
 BTN_A = $0080
@@ -149,9 +149,9 @@ cgdst  = $FE
 
 ; ---- low RAM ----
 OAM    = $0200
-; saved to the cartridge battery: $0600-$07FF
+; saved to the cartridge battery: $0600-$07FF, and MORE. A flag is known everywhere by its address, 0 = no flag
 STATE  = $0600
-FLAGS  = $0600
+MORE   = $1C00                            ; the flags from number 256 on; the stack begins above them
 ITEMS  = $0700
 PARTY  = $0790                            ; four heroes of 20 bytes, see common.h
 GOLD   = $07E0                            ; 32 bits, like the clock
@@ -197,6 +197,8 @@ AGAIN  = $0BE4
 TWIN   = $0BF6                            ; a mirror room: where its record is, 0 = no mirror here
 ALONE  = $0BF4                            ; not 0: one hero's own fight, which may be tried again
 LASTG  = $0BF8                            ; the group that is being fought
+WONF   = $0BFE                            ; the flag to set when this fight is won, 0 = none
+PUSHR  = $0BF2                            ; a room with trolleys: where its record is, 0 = none here
 REGN   = $0BFA                            ; which continent is loaded: 0 west, 1 east, 2 south
 AN_LEN = $095C                          ; tiles that are sent again and again: how much, where to, where from
 AN_DST = $095E
@@ -217,8 +219,8 @@ SRAM   = $700000
 .include "gen.inc"
 .segment "STRINGS"
 .include "strings.inc"
-.segment "STRINGS2"
-.include "strings2.inc"
+.segment "TALKS"
+.include "talks.inc"
 .segment "GATE"
   jmp eng_call                            ; C comes in at $808000
 
@@ -234,7 +236,7 @@ reset:
   .byte $80
 fast:
   rep #$38
-  ldx #$1fff
+  ldx #$1fff                              ; down to MORE: half a kilobyte of stack
   txs
   lda #0
   tcd
@@ -1458,23 +1460,22 @@ ambush:
   lda f:$010000,x
   tax
   stx evp
-  lda f:$010000+6,x                       ; the gloom has something to say, once
+  lda f:$010000+7,x                       ; the gloom has something to say, once
   beq @quiet
   lda f:$010000+5,x
-  and #$ff
   tay
-  lda FLAGS,y
+  lda a:0,y
   and #$ff
   bne @quiet
   A8
   lda #1
-  sta FLAGS,y
+  sta a:0,y
   A16
   lda #3
   sta safe
   jsr stand_still
   ldx evp
-  lda f:$010000+6,x
+  lda f:$010000+7,x
   jsr run_script
   sec
   rts
@@ -1497,7 +1498,7 @@ ambush:
 @no: clc
   rts
 @fight:
-  lda f:$010000+8,x
+  lda f:$010000+9,x
   and #$ff
   sta t1
   jsr random
@@ -1513,7 +1514,7 @@ ambush:
   clc
   adc t0
   tax
-  lda f:$010000+9,x
+  lda f:$010000+10,x
   jsr set_fight
   ldx evp
   A8
@@ -1547,7 +1548,7 @@ set_fight:
   and #$ff
   ora #20*256
   sta BT+6
-  and #$f0
+  and #$f4                                ; or one against an ending: that, too, is tried again
   sta ALONE
   lda #10
   sta BT+8
@@ -1588,13 +1589,11 @@ run_battle:
   lda BT+11                               ; a story fight won: its flag first, so that the map shows it
   and #$ff
   bne :+
-  lda BT+12
-  and #$ff
+  ldx WONF
   beq :+
-  tax
   A8
   lda #1
-  sta FLAGS,x
+  sta a:0,x
   A16
 : jsr back_to_map
   clc
@@ -1762,10 +1761,10 @@ light_now:
   ldx mptr
   lda f:$010000+28,x
   and #$ff
-  cmp #255
   beq @n
+  lda f:$010000+41,x
   tay
-  lda FLAGS,y
+  lda a:0,y
   and #$ff
   beq @n
   lda #1
@@ -2436,9 +2435,12 @@ unpack_:
 ; the reflection in a mirror room is the last of the actors, half see-through
 load_twin:
   stz TWIN
+  stz PUSHR
   lda MKIND
   bne @plain
   ldx mptr
+  lda f:$010000+43,x
+  sta PUSHR
   lda f:$010000+39,x
   beq @plain
   sta TWIN
@@ -2534,30 +2536,29 @@ on_seals:
   ldx TWIN
   beq @no
   lda f:$010000+3,x
-  and #$ff
   tay
-  lda FLAGS,y
+  lda a:0,y
   and #$ff
-  bne @no
-  lda f:$010000+4,x
-  and #$ff
-  cmp A_CX
   bne @no
   lda f:$010000+5,x
   and #$ff
-  cmp A_CY
+  cmp A_CX
   bne @no
   lda f:$010000+6,x
   and #$ff
-  cmp A_CX+14
+  cmp A_CY
   bne @no
   lda f:$010000+7,x
+  and #$ff
+  cmp A_CX+14
+  bne @no
+  lda f:$010000+8,x
   and #$ff
   cmp A_CY+14
   bne @no
   A8
   lda #1
-  sta FLAGS,y
+  sta a:0,y
   A16
   inc dirty
   SOUND SND_chest
@@ -2734,15 +2735,14 @@ enter_where:
   cmp #WORLD                              ; striders wait outside
   beq :+
   stz RIDE
-: tax                                     ; remembered for the map page
+: asl                                     ; remembered for the map page
+  tax
   lda f:mapseen,x
-  and #$ff
-  cmp #$ff
   beq :+
   tax
   A8
   lda #1
-  sta FLAGS,x
+  sta a:0,x
   A16
 : lda W_MAP
     jsr load_map
@@ -3059,6 +3059,9 @@ hero_update:
   beq :+
   ldx #14
   jsr slide
+: lda PUSHR
+  beq :+
+  jsr roll
 : lda MKIND                               ; on ice nobody moves their feet
   bne :+
   lda A_CX
@@ -3183,6 +3186,11 @@ hero_update:
   bcs @wall
 : jsr npc_at
   bcc @free
+  lda PUSHR
+  beq @wall
+  jsr shove
+  bcc @wall
+  jmp settle
 @wall: lda bumpw
   bne @w2
   SOUND SND_bump
@@ -3250,6 +3258,101 @@ hero_update:
   jmp reflect
 : jmp stream
 
+; the hero walks into a trolley, actor Y: it rolls on by one square if nothing is there. Carry set if that was the last one in its place
+shove:
+  lda A_MOVE,y
+  beq :+
+  jmp @busy
+:
+  lda A_FACE
+  asl
+  tax
+  lda nx
+  clc
+  adc f:dirx,x
+  sta nx
+  lda ny
+  clc
+  adc f:diry,x
+  sta ny
+  ldx PUSHR                               ; once they are all in place they are locked
+  lda f:$010000,x
+  tax
+  lda a:0,x
+  and #$ff
+  bne @no
+  phy
+  jsr cell_at
+  and #$bf                                ; neither into things nor into doors
+  bne @full
+  jsr npc_at
+  bcs @full
+  ply
+  lda nx
+  sta A_CX,y
+  lda ny
+  sta A_CY,y
+  lda #1
+  sta A_MOVE,y
+  SOUND SND_bump
+  lda #24
+  sta bumpw
+  ; is there one on every plate?
+  ldx PUSHR
+  lda #2
+  sta t0
+@plate:
+  lda f:$010000+2,x
+  and #$ff
+  sta nx
+  lda f:$010000+3,x
+  and #$ff
+  sta ny
+  jsr npc_at
+  bcc @no
+  inx
+  inx
+  dec t0
+  bne @plate
+  ldx PUSHR
+  lda f:$010000,x
+  tax
+  A8
+  lda #1
+  sta a:0,x
+  A16
+  inc dirty
+  SOUND SND_chest
+  jsr @roll                               ; let it arrive before the picture changes
+  sec
+  rts
+@full: ply
+@no: clc
+  rts
+@busy: lda #2                             ; no noise while it is rolling
+  sta bumpw
+  clc
+  rts
+@roll: lda A_MOVE+8
+  ora A_MOVE+10
+  beq @done
+  jsr roll
+  jsr draw_scene
+  jsr wait_frame
+  bra @roll
+@done: rts
+roll:                                     ; the trolleys go where they have been pushed
+  ldx #8
+: lda A_ON,x
+  beq :+
+  jsr slide
+  stz A_DIST,x
+: inx
+  inx
+  cpx #12
+  bne :--
+  rts
+
 ; ---- events ---- A = number from the cell -> evp = its record
 find_event:
   dec
@@ -3282,10 +3385,11 @@ step_event:                               ; carry set if something happened
   sec
   rts
 @boss:
-  lda f:$010000+1,x                       ; already won?
-  and #$ff
+  lda f:$010000+6,x
+  tax
+  lda f:$010000+2,x                       ; already won?
   tay
-  lda FLAGS,y
+  lda a:0,y
   and #$ff
   beq :+
   clc
@@ -3300,12 +3404,13 @@ step_event:                               ; carry set if something happened
   phx
   lda f:$010000+4,x
   jsr set_fight
-  lda f:$010000+1,x
-  and #$ff
-  sta BT+12
+  lda f:$010000+6,x
+  tax
+  lda f:$010000+2,x
+  sta WONF
   jsr run_battle
   plx
-  stz BT+12
+  stz WONF
   bcs @over
   phx
   jsr fade_in
@@ -3314,6 +3419,8 @@ step_event:                               ; carry set if something happened
   and #$ff
   bne @over
   lda f:$010000+6,x
+  tax
+  lda f:$010000,x
   jsr run_script
 @over: sec
   rts
@@ -3371,7 +3478,7 @@ whistle:
   tax
   lda f:$010000,x
   tax
-  lda f:$010000+6,x
+  lda f:$010000+7,x
   beq @light
   lda #.loword(scr_call_no)
   ldx RIDE
@@ -3424,7 +3531,7 @@ interact:
   jsr ship_at
   bcc :+
   jmp board
-: lda FLAGS+F_STRIDER
+: lda a:F_STRIDER
   and #$ff
   beq :+
   jmp whistle
@@ -3449,6 +3556,8 @@ interact:
 @near:
   jsr npc_at
   bcc @thing
+  lda A_TALK,y                            ; a trolley has nothing to say
+  beq @none
   lda A_FACE
   eor #1                                  ; face each other
   sta A_FACE,y
@@ -3472,16 +3581,15 @@ interact:
   jmp run_script
 @chest:
   lda f:$010000+3,x
-  and #$ff
   tay
-  lda FLAGS,y
+  lda a:0,y
   and #$ff
   bne @none
   lda f:$010000+1,x
   pha
   A8
   lda #1
-  sta FLAGS,y
+  sta a:0,y
   A16
   inc dirty
   jsr settle
@@ -4142,18 +4250,19 @@ draw_string:
   bra @l
 @e: rts
 
-; A = a text in a script: below $8000 it is in the second bank -> A = address, textb = bank
+; A = number of a text -> A = address, textb = bank
 find_text:
-  cmp #$8000
-  bcs @one
-  ora #$8000
+  phx
   pha
-  lda #STR2
-  bra @set
-@one: pha
-  lda #STR
-@set: sta textb
+  asl
+  adc 1,s
+  tax
   pla
+  lda f:texts+2,x
+  and #$ff
+  sta textb
+  lda f:texts,x
+  plx
   rts
 
 ; the box: tiles 1-8 are the border, the canvas starts at TEXTCOL
@@ -4346,10 +4455,8 @@ getw:
   rts
 run_script:
   sta sp_
-  lda #SCR
+  lda #TALK
   sta sp_+2
-  lda #STR
-  sta textb
   stz result
 next_op:
   jsr getb
@@ -4376,11 +4483,11 @@ op_branch:
   jsr getw
   bra next_op
 op_set:
-  jsr getb
+  jsr getw
   tax
   jsr getb
   A8
-  sta FLAGS,x
+  sta a:0,x
   A16
   inc dirty
   bra next_op
@@ -4443,10 +4550,8 @@ op_shop:
   jsr fade_in
   pla
   sta sp_
-  lda #SCR
+  lda #TALK
   sta sp_+2
-  lda #STR
-  sta textb
   jmp next_op
 op_sound:
   jsr getb
@@ -4469,7 +4574,7 @@ op_travel:
   jsr fade_in
   pla
   sta sp_
-  lda #SCR
+  lda #TALK
   sta sp_+2
   jmp next_op
 times: .byte 1, 2, 4, 8, 10, 20
@@ -4622,7 +4727,7 @@ check_cond:
   cmp #0
   beq @yes
   sta cp_
-  lda #SCR
+  lda #TALK
   sta cp_+2
 @l: jsr @byte
   beq @yes
@@ -4635,9 +4740,11 @@ check_cond:
   jsr has_save                            ; 5: is there a saved game?
   bra @bool
 @flag:
-  jsr @byte
+  lda [cp_]
+  inc cp_
+  inc cp_
   tax
-  lda FLAGS,x
+  lda a:0,x
   and #$ff
   sta t0
   jsr @byte
@@ -4681,6 +4788,7 @@ check_cond:
 new_game:
   ldx #$01fe
 @c: stz STATE,x
+  stz MORE,x
   dex
   dex
   bpl @c
@@ -4718,7 +4826,7 @@ new_game:
 @e: stz arg
   lda #4
   jmp call_c                              ; the four heroes
-; sum over the saved half kilobyte -> t0
+; sum over a saved half kilobyte -> t0
 checksum:
   stz t0
   ldx #$01fe
@@ -4731,24 +4839,47 @@ checksum:
   dex
   bpl @l
   rts
+checksum2:
+  stz t0
+  ldx #$01fe
+@l: lda f:SRAM+$400,x
+  clc
+  adc t0
+  inc
+  sta t0
+  dex
+  dex
+  bpl @l
+  rts
 save_state:
-  lda #$4d48                              ; "HM"
+  lda #$4e48                              ; "HN"; "HM" is a save from before there were more than 256 flags
   sta MAGIC
   ldx #$01fe
 @l: lda STATE,x
   sta f:SRAM,x
+  lda MORE,x
+  sta f:SRAM+$400,x
   dex
   dex
   bpl @l
   jsr checksum
   lda t0
   sta f:SRAM+$200
+  jsr checksum2
+  lda t0
+  sta f:SRAM+$202
   rts
 has_save:                                 ; carry set if the battery holds a good one
   lda f:SRAM+$1fe
   cmp #$4d48
+  beq @old
+  cmp #$4e48
   bne @no
-  jsr checksum
+  jsr checksum2
+  lda t0
+  cmp f:SRAM+$202
+  bne @no
+@old: jsr checksum
   lda t0
   cmp f:SRAM+$200
   bne @no
@@ -4760,10 +4891,20 @@ load_state:
   ldx #$01fe
 @l: lda f:SRAM,x
   sta STATE,x
+  lda f:SRAM+$400,x
+  sta MORE,x
   dex
   dex
   bpl @l
-  rts
+  lda MAGIC
+  cmp #$4d48
+  bne @new
+  ldx #$01fe                              ; none of these had happened yet
+@z: stz MORE,x
+  dex
+  dex
+  bpl @z
+@new: rts
 
 .include "fly.s"
 

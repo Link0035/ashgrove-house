@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Plays Chapters 1 to 7 on the ROM, from power-on to the beacon of Oathkeep, flies round the world, and checks what happens.
-Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, ilse, keep, gate, map; without one it plays all twenty-one in a row.
+"""Plays Chapters 1 to 8 on the ROM, from power-on to the last page of the library, flies round the world, and checks what happens.
+Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, ilse, keep, gate, wen, books, page, map; without one it plays all twenty-four in a row.
 moves tries everything one can do in a fight, and losing one. plain plays without cheats, to see that the chapter is neither a walk nor a wall.
 A part that runs alone starts from the battery that the part before it left in build/ (so run the whole thing in snes9x once first)."""
 import json, math, sys
 from collections import deque
 from drive import DIR, Play, SNES
-args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'letters', 'conclave', 'court', 'ilse', 'keep', 'gate', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
-WEB = lambda n: json.load(open(f'{SNES}/../data/maps/{n}.json')); DOORS = {m: [(t['at'], t['to']['map']) for t in WEB(m)['triggers'] if t.get('to')] for m in ('wickhollow', 'cn_mirror_2', 'cn_mirror_3')}; TWINS = {f'cn_mirror_{i}': WEB(f'cn_mirror_{i}')['twin'] for i in (1, 2, 3)}
+args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'letters', 'conclave', 'court', 'ilse', 'keep', 'gate', 'wen', 'books', 'page', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
+WEB = lambda n: json.load(open(f'{SNES}/../data/maps/{n}.json')); DOORS = {m: [(t['at'], t['to']['map']) for t in WEB(m)['triggers'] if t.get('to')] for m in ('wickhollow', 'fernreach', 'emberholt', 'cn_mirror_2', 'cn_mirror_3')}; TWINS = {f'cn_mirror_{i}': WEB(f'cn_mirror_{i}')['twin'] for i in (1, 2, 3)}
 def check(what, ok): print(('ok   ' if ok else 'FAIL ') + what, flush=True); assert ok, what
 def menu(g): g.press('start'); g.run(130); assert g.mode == 'menu' and g.word(8) == 15, 'the menu did not open'
 def entry(g, n):
@@ -45,7 +45,7 @@ def town():
         g.go(28, 165); g.go(18, 172)
         if g.fights > 3: break
     lv = g.hero(0)['level']; check(f'{g.fights} fights won on foot: level {lv}, {g.gold} gold', g.fights > 3 and all(r == 0 for _, _, r in g.log) and lv > 3 and g.gold > 400)
-    menu(g); entry(g, 6); check('the menu saves outdoors', g.sram()[0x1fe:0x200] == b'HM'); g.run(100); leave(g)
+    menu(g); entry(g, 6); check('the menu saves outdoors', g.sram()[0x1fe:0x200] == b'HN'); g.run(100); leave(g)
     g.go(23, 168); g.steady(); check('and back into town', g.where[0] == 'wickhollow')
     # a night at the inn
     g.go(20, 17); g.steady(); gold = g.gold; g.go(3, 5); g.use('up', 0); h = [g.hero(i) for i in range(4)]; check('a night at the inn costs 10 gold and heals everybody', g.gold == gold - 10 and all(x['hp'] == x['maxhp'] and x['mp'] == x['maxmp'] for x in h)); way_out(g)
@@ -79,7 +79,7 @@ def mine(g=None):
     check('down to the works', g.where[0] == 'cinder_works'); g.go(6, 15); g.use('up', 0); g.go(8, 16); g.use('right', 0); g.steady(); check('the first lever sends the cart to the office', g.where == ('cinder_works', 14, 8)); g.shot('works')
     n = g.fights; g.through = [(17, y) for y in range(3, 11)]; g.go(19, 5); check(f'the Foreman is beaten ({g.log[-1][1]} turns)', g.flag('foreman_down') == 1 and g.fights > n); g.use('up', 0); check('  and his lever pulled', g.flag('cw_s2') == 1)
     g.go(14, 7); g.through = (); g.use('left', 0); g.steady(); g.go(8, 16); g.use('right', 0); g.steady(); check('the cart goes down', g.where == ('cinder_works', 24, 17))
-    g.go(26, 15); g.use('up', 0); keep(g, 'mine'); check('saved by the lamp', g.sram()[0x1fe:0x200] == b'HM'); return g
+    g.go(26, 15); g.use('up', 0); keep(g, 'mine'); check('saved by the lamp', g.sram()[0x1fe:0x200] == b'HN'); return g
 
 def queen(g=None):
     g = g or begin('mine'); g.go(29, 15); g.steady(); check('down to the depths', g.where[0] == 'cinder_depths'); g.go(7, 8); g.use('up'); h = [g.hero(i) for i in range(4)]; check('the warm spring heals', all(x['hp'] == x['maxhp'] and x['mp'] == x['maxmp'] for x in h)); g.shot('depths')
@@ -233,7 +233,7 @@ def ember(g=None):
             if g.gold < gold: break
             g.press('down', 2, 20)
         check(f'  the {n} shop sells something', g.gold < gold); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g, 'emberholt')
-    g.go(5, 6); g.steady(); g.shot('banked'); g.go(3, 5); gold = g.gold; g.use('up', 0); check('a night at the Banked Fire', gold - g.gold == 40); way_out(g, 'emberholt')
+    g.go(5, 6); g.steady(); g.shot('banked'); g.go(3, 5); gold = g.gold; g.use('up', 0, 0); check('a night at the Banked Fire, with Maeve reading', gold - g.gold == 40 and g.flag('night_maeve') == g.names['values']['read']); way_out(g, 'emberholt')
     g.go(10, 19); g.steady(); g.press('a', 2, 20); g.go(213, 58); g.steady(); check('the Old Foundry', g.where[0] == 'foundry_1'); g.shot('foundry'); g.go(12, 3); g.use('up'); check('  a plate of somebody else', g.item('husk_plate') == 1); g.go(3, 2); g.steady(); check('the belt hall', g.where[0] == 'fy_belts'); g.shot('belts0')
     n = carried(g, 1, 17); g.use('up'); check('  the crucible wants metal', not g.flag('fy_key'))
     for at, d, f in (((21, 17), 'up', 'fy_copper'), ((28, 19), 'right', 'fy_tin'), ((29, 10), 'up', 'fy_wax')): n += carried(g, *at, 'belts_ride'); g.use(d); check(f'  {f[3:]}', g.flag(f) == 1)
@@ -451,6 +451,59 @@ def gate(g=None):
     Play.move = hold; g.answers = [0]; g.go(10, 7); g.talk(); g.steady(); Play.move = move; Play.fight = whole; g.answers = (); print('     ', g.log[-1], 'enemy turns seen', turns[-1]); check('the gate is held for twelve turns: Chapter 7 is done', g.flag('gate_held') == 1 and g.flag('chapter6_done') == 1 and g.item('wardens_plate') == 1 and g.item('bent_plate') == 0 and turns[-1] in (10, 11)); check('  his name goes back up', g.flag('bram_path') == g.names['values']['post'] and g.hero(0)['hp'] == g.hero(0)['maxhp'])
     g.through = [(x, 7) for x in (9, 10, 11)]; g.shot('thaw'); g.go(10, 6) if g.where[2] != 6 else None; g.use('up'); g.go(13, 2); g.use('up'); menu(g); entry(g, 4); g.shot('story8'); g.press('b', 2, 60); entry(g, 4); g.press('down', 2, 8); g.press('down', 2, 8); g.press('a', 2, 60); g.shot('bram_page'); g.press('b', 2, 60); g.press('b', 2, 60); leave(g); g.go(10, 14); g.steady(); saved(g, 'gate'); return g
 
+def wares(g, n): until(g, 'menu'); g.press('b', 2, 60); g.press('b', 2, 60); g.steady_talk(); way_out(g, n)
+def wen(g=None):
+    """Two copies of a book that is not finished, and a night at the Anvil: what leads up to the library."""
+    g = g or begin('gate'); (g.go(10, 14), g.steady()) if g.where[0] == 'oathkeep' else None; shipto(g, 'fernreach', 60, 74, 96, 104, (76, 84)); g.go(*next(d for d in DOORS['fernreach'] if d[1] == 'fern_magic')[0]); g.steady(); g.go(*keeper(g)); g.face('up'); g.press('a'); g.answers = [0]; g.talk(); g.answers = (); check('Wen: something on the third shelf asks for Maeve, and she tells them how it ends', g.flag('maeve_1') == 1 and g.flag('maeve_told') == 1); wares(g, 'fernreach'); g.go(11, 21); g.steady()
+    shipto(g, 'emberholt', 185, 66, 215, 92, (198, 75)); g.go(*next(d for d in DOORS['emberholt'] if d[1] == 'ember_magic')[0]); g.steady(); g.go(*keeper(g)); g.face('up'); g.press('a'); g.talk(); check('Cole has the second copy', g.flag('maeve_2') == 1); wares(g, 'emberholt')
+    g.go(5, 6); g.steady(); g.go(3, 5); g.use('up', *([0] if g.flag('night_maeve') else [0, 0])); check('  a night in Emberholt: Maeve reads them the best part', g.flag('night_maeve') == g.names['values']['read']); g.shot('ember_morning'); way_out(g, 'emberholt'); g.go(10, 19); g.steady(); saved(g, 'wen'); return g
+def trolley(g, moves, shot=None):
+    """Push them about: '3,4R' is the one at 3,4 to the right."""
+    for k, m in enumerate(moves.split()):
+        x, y = map(int, m[:-1].split(',')); d = dict(R='right', L='left', U='up', D='down')[m[-1]]; dx, dy = DIR[d]; assert g.npc(x, y), f'no trolley at {x},{y}'; g.go(x - dx, y - dy); g.hold(d)
+        for _ in range(90):
+            g.run()
+            if g.npc(x + dx, y + dy): break
+        g.hold(); g.run(20); g.steady(); assert g.npc(x + dx, y + dy), f'{m}: it did not move'
+        if k == 2 and shot: g.shot(shot)
+def books(g=None):
+    g = g or begin('wen'); shipto(g, 'library', 393, 116, 430, 146, (411, 130)); g.shot('library'); g.go(8, 2); g.use('up'); check('  three bolts hold the door', g.where[0] == 'library'); g.go(17, 3); g.use('up'); check('  bright oil in the corner', g.flag('chest_library') == 1)
+    for n, x, y in (('wren', 3, 6), ('sable', 16, 9), ('bram', 5, 12)): g.go(x, y); g.use('up', 0); check(f'  a book about {n.title()} that never happened is shut', g.flag(f'bk_{n}_shut') == 1)
+    g.shot('library_shut'); menu(g); entry(g, 4); g.shot('story_books'); g.press('b', 2, 60); leave(g); g.go(8, 2); g.use('up'); g.steady(); check('the returns room', g.where[0] == 'lb_returns'); g.shot('returns'); g.go(4, 9); x = [(g.word(0x868 + i), g.word(0x888 + i)) for i in (0, 2)]; g.press('up', 8, 20); g.steady(); check('  a trolley rolls one square', sorted(x) == [(3, 4), (4, 8)] and g.npc(4, 7) and not g.npc(4, 8)); g.press('a'); g.run(30); check('  and has nothing to say', not g.box)
+    g.go(5, 11); g.steady(); g.go(8, 2); g.use('up'); g.steady(); check('  going out puts everything back', g.npc(3, 4) and g.npc(4, 8)); trolley(g, '3,4R 4,4R 4,8U 4,7U 4,6R 5,4R 5,6R 6,4R 6,6R', 'trolley'); check('both trolleys on their plates: the grate opens', g.flag('lb_1') == 1 and not g.cell(6, 3) & 0x80 and g.npc(7, 4) and g.npc(7, 6)); g.shot('returns_open'); g.go(6, 2); g.steady(); check('the early drafts', g.where[0] == 'lb_drafts'); g.shot('drafts')
+    for n, at, d, what in (('ribbon_rapier', (3, 3), 'left', 1), ('goldherb', (19, 4), 'right', 2), ('bookmark', (28, 19), 'right', 1)): b = g.item(n); g.go(*at); g.use(d); check(f'  a chest: {n}', g.item(n) == b + what)
+    g.go(8, 15); g.use('up'); g.go(28, 3); g.steady(); check('the reshelving room', g.where[0] == 'lb_reshelving'); g.shot('reshelving'); trolley(g, '4,6L 3,6D 3,7D 3,8D 3,9D 3,10L 2,10D 4,7R 5,7R 6,7R 7,7R 8,7R 9,7D 9,8D 9,9L'); check('  and again: the second grate is open', g.flag('lb_2') == 1 and not g.cell(4, 3) & 0x80); g.go(4, 2); g.steady(); check('the bindery', g.where[0] == 'lb_bindery'); g.shot('bindery')
+    g.go(20, 16); g.use('down'); g.go(9, 15); g.use('up', 0); keep(g, 'books'); return g
+def page(g=None):
+    g = g or begin('books'); pics = [0]; whole = Play.fight; move = Play.move
+    def watch(self, think=None):
+        k = [0]; pics[0] += 1
+        def t(s, u): k[0] += 1; s.shot(f'page_{pics[0]}_{k[0]}') if k[0] in (2, 5) else None; return think(s, u) if think else None
+        return whole(self, t)
+    Play.fight = watch; n = g.fights; g.go(12, 9); check(f'the Unbound falls shut ({g.log[-1][1]} turns)', g.flag('unbound_down') == 1 and g.fights == n + 1); menu(g); entry(g, 4); g.shot('story_unbound'); g.press('b', 2, 60); leave(g); g.through = [(x, 9) for x in range(8, 17)]; g.go(6, 7); g.go(3, 6); g.use('up'); g.go(21, 6); g.use('up'); check('  an unfinished staff and a paper robe', g.item('unfinished_staff') == 1 and g.item('paper_robe') == 1); g.go(12, 3); g.steady(); check('the last page', g.where[0] == 'library_page'); g.shot('last_page'); gold = g.gold; left = []
+    def idle(self, u): left.append(self.b('lines')); [(self.poke(0x794 + i * 20, 255), self.poke(0x795 + i * 20, 3)) for i in range(4) if self.word(0x794 + i * 20)]; self.choose(4); self.run(8)      # only wait for the end
+    Play.move = idle; n = g.fights; g.go(7, 7); g.talk(); g.steady(); check(f'it writes itself to the end ({sorted(set(left))} lines left seen): nothing taken, rested, and once more', g.fights == n + 1 and g.last == 2 and g.where == ('library_page', 7, 9) and g.gold == gold and min(left) == 1 and max(left) == 9 and not g.flag('page_fought') and all(g.hero(i)['hp'] == g.hero(i)['maxhp'] for i in range(4)))
+    back = []
+    def strike(self, u):
+        a = self.b('lines')
+        if u == 3 and a < 8 and len(back) < 2: self.choose(1); self.settle(); self.press('a', 2, 30); back.append(self.b('lines') - a); self.shot('strike'); self.run(8)
+        elif len(back) < 2: idle(self, u)
+        else: move(self, u)
+    Play.move = strike; g.answers = [1]; g.go(7, 7); g.talk(); g.steady(); Play.move = move; Play.fight = whole; g.answers = (); print('     ', g.log[-1]); check('the page settles: Chapter 8 is done', g.flag('page_fought') == 1 and g.flag('chapter7_done') == 1 and g.item('blank_book') == 1); check(f'  Rewrite struck out {back} lines', back and all(b == 2 for b in back)); check('  they write the rest together', g.flag('maeve_path') == g.names['values']['shared']); g.shot('page_after')
+    g.through = [(x, 7) for x in range(1, 14)]; g.go(8, 3); g.use('left'); g.go(7, 11); g.steady(); check('  out into the stacks', g.where[0] == 'library'); g.shot('library_after'); menu(g); entry(g, 4); g.shot('story9'); g.press('b', 2, 60); entry(g, 4); [g.press('down', 2, 8) for _ in range(3)]; g.press('a', 2, 60); g.shot('maeve_page'); g.press('b', 2, 60); g.press('b', 2, 60); leave(g)
+    g.go(8, 2); g.use('up', 0); g.steady(); check('  the door remembers the short way', g.where[0] == 'library_page'); g.go(7, 11); g.steady()
+    def four(self, think=None):
+        def t(s, u):
+            if u != 3 or s.hero(3)['mp'] < 8 or seen: return None
+            a = [s.word(s.c('battle', 'ct') + 8 + 2 * i) for i in range(4) if s.byte(s.c('battle', 'on') + 4 + i)]; s.choose(1); s.settle(); tn = s.b('tn'); s.press('a', 2, 20); s.shot('four_hands'); s.run(20); seen.append((len(a), tn)); return True
+        return whole(self, t)
+    seen = []; Play.fight = four
+    for i in range(60):
+        g.go(*((3, 12), (14, 12))[i & 1])
+        if seen and seen[-1][0] > 1: break
+        seen.clear()
+    Play.fight = whole; check(f'  Four Hands reaches every enemy {seen}', seen and seen[-1][0] == seen[-1][1]); g.go(9, 15); g.steady(); saved(g, 'page'); return g
+
 def worldmap(g=None):
     g = g or begin('tower'); pal = lambda: [g.word(a) for a in (0x784, 0x786)]; place = g.where; g.press('select'); until(g, 'menu'); g.run(6); g.shot('map1'); seen = {bytes(g.image().tobytes())}
     for d in ('down', 'down', 'left', 'left', 'up', 'up', 'up', 'right', 'right', 'right'): g.press(d, 2, 30); g.shot(f'map_{d}'); seen.add(bytes(g.image().crop((8, 200, 250, 224)).tobytes()))
@@ -503,8 +556,8 @@ def plain(g=None):
     while g.hero(0)['level'] < 4: g.go(28, 165); g.go(18, 172)
     print('     level 4 after', len(g.log), 'fights,', g.gold, 'gold,', g.frames // 3600, 'minutes; lost', sum(r == 2 for *_, r in g.log)); check('without cheats the first levels take a while, and can be won', 4 <= len(g.log) < 40 and sum(r == 2 for *_, r in g.log) < 2); return g
 
-if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, letters=letters, conclave=conclave, court=court, ilse=ilse, keep=oathkeep, gate=gate, map=worldmap, moves=moves, plain=plain)[only]()
+if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, letters=letters, conclave=conclave, court=court, ilse=ilse, keep=oathkeep, gate=gate, wen=wen, books=books, page=page, map=worldmap, moves=moves, plain=plain)[only]()
 else:
     g = town()
-    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, ilse, oathkeep, gate, worldmap): g = f(g)
+    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, ilse, oathkeep, gate, wen, books, page, worldmap): g = f(g)
 print(f'{core}: all good after {g.frames} frames and {g.fights} fights')

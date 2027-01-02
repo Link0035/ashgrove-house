@@ -41,9 +41,9 @@ static void measure(u8 h, const u8 *g) {
   for (k = 0; k < 7; ++k) { v = (d->base[k] + d->growth[k] * l) / 10; for (i = 0; i < 3; ++i) if (g[i] != 255) { t = &things[g[i]]; v += t->stat[k]; } stats[k] = v < 1 ? 1 : v; }
 }
 static void settle(u8 h) { static Hero *p; p = &PARTY[h]; measure(h, p->gear); p->maxhp = stats[HP]; p->maxmp = stats[MP]; if (p->hp > p->maxhp) p->hp = p->maxhp; if (p->mp > p->maxmp) p->mp = p->maxmp; }
-/* What Sable (1) and Bram (2) made of their own stories: 0 not decided, 1 or 2 the way they chose. Their commands follow it. */
-static u8 path(u8 h) { static u8 v; v = FLAGS[wayFlag[h - 1]]; return !v ? 0 : v == wayValue[h - 1][0] ? 1 : 2; }
-static u8 hasWay(u8 h) { return h == 1 || h == 2; }
+/* What Sable (1), Bram (2) and Maeve (3) made of their own stories: 0 not decided, 1 or 2 the way they chose. Their commands follow it. */
+static u8 path(u8 h) { static u8 v; v = FLAG(wayFlag[h - 1]); return !v ? 0 : v == wayValue[h - 1][0] ? 1 : 2; }
+static u8 hasWay(u8 h) { return h != 0; }
 static const char *cmdName(u8 h) { return hasWay(h) ? wayCmd[h - 1][path(h)] : heroes[h].cmd; }
 static const char *cmdDesc_(u8 h) { return hasWay(h) ? wayDesc[h - 1][path(h)] : heroes[h].cmdDesc; }
 /* Spells hero h knows -> known, knownN */

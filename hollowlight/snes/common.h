@@ -5,9 +5,9 @@ typedef struct { u8 type, a, b, c; } Effect;                   /* see effect() i
 typedef struct { const char *name, *desc, *tell; u8 target, fx, delay, mp, school, n; Effect fxs[2]; } Act;
 typedef struct { const char *name, *desc; u8 kind, who; u16 price; u8 use; s8 stat[7]; u8 element, resist, pure; } Thing;
 typedef struct { const char *name, *job; u16 base[7], growth[7]; u8 gear[3], spell[12]; const char *cmd, *cmdDesc, *story; } HeroDef;
-typedef struct { const char *name; u8 x, y, wx, wy, seen, been, goal, gloom; } Place;     /* on the map page of the west (255 = not there) and on that of the whole world; goal: one bit for each chapter */
+typedef struct { const char *name; u8 x, y, wx, wy; u16 seen, been, goal; u8 gloom; } Place;     /* on the map page of the west (255 = not there) and on that of the whole world; goal: one bit for each chapter */
 typedef struct { Far tiles, map, pal; u16 len; } MapPic;
-typedef struct { const char *name; u8 magic; const u8 *stock; } Shop;
+typedef struct { const char *name; u8 magic; const u16 *stock; } Shop;
 typedef struct { Far pose[6]; u16 mask[6]; Far face, pal; } HeroArt;
 typedef struct { u16 len; Far tiles, pal, map; } Scene;
 typedef struct { u8 until; const char *say; u8 stat[5], weak, resist, first, n, pattern[8]; } Phase;
@@ -22,7 +22,7 @@ enum { SLASH, HURT, FIRE, ICE, LIGHT, HEALING, GUARD, DUST };
 
 /* ---- saved on the cartridge ---- */
 typedef struct { u8 level, gear[3]; u16 hp, mp, maxhp, maxmp; u32 exp; u16 learned; u16 spare; } Hero;
-#define FLAGS ((u8 *)0x600)
+#define FLAG(at) (*(u8 *)(at))                                 /* flags are known by their addresses, 0 = none */
 #define ITEMS ((u8 *)0x700)
 #define PARTY ((Hero *)0x790)
 #define GOLD (*(u32 *)0x7e0)

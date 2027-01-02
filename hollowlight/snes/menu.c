@@ -152,19 +152,21 @@ static void equipPage(void) {
 }
 
 /* ---- the story so far, saving, cheats ---- */
-static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8"};
-static u8 chapterNow(void) { return FLAGS[F_OATH] ? 7 : FLAGS[F_CONCLAVE] ? 6 : FLAGS[F_SHIP] ? 5 : FLAGS[F_MILL] ? 4 : FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
+static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8", "Chapter 9"};
+static u8 chapterNow(void) { return FLAG(F_LIBRARY) ? 8 : FLAG(F_OATH) ? 7 : FLAG(F_CONCLAVE) ? 6 : FLAG(F_SHIP) ? 5 : FLAG(F_MILL) ? 4 : FLAG(F_LIGHT) ? 3 : FLAG(F_STRIDER) ? 2 : FLAG(F_DONE) != 0; }
 static void goalPage(void) {
-  static u8 n;
+  static const u16 books[] = F_BOOKS; static u8 n;
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
   n = chapterNow();
-  text(88, 8, chapterName[n]); text(88, 24, n == 7 ? (const char *)"To Be Continued" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
-  para(88, 44, 156, 12, n == 7 ? (const char *)"The sixth lamp is burning, and Chapter 7 is done. Chapter 8 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in. Somebody left prizes in the Closed Stacks." :
-    n == 6 && FLAGS[F_BEACON] ? (const char *)"The fire is laid, and Sable needs time. Somebody has to stand in the gate of Oathkeep. Bram will do it alone." :
-    n == 5 && FLAGS[F_INVIG] ? (const char *)"The Invigilator has let you pass. The court is at the top of the stairs behind it. Sable will have to go in alone." :
-    n == 4 && FLAGS[F_COIL] ? (const char *)"You have the heart coil. Bring it to Ottoline in Emberholt." : n == 4 && FLAGS[F_GOLEM] ? (const char *)"The furnace is cold. The heart coil is in the chest behind it." :
-    n == 3 && FLAGS[F_UNDERTOW] ? (const char *)"The wheel turns again. Tamsin is waiting in the yard of the mill." :
-    n == 1 && FLAGS[F_FOUND] ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : !n && FLAGS[F_EMBER] ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[n + n + 1]);
+  text(88, 8, chapterName[n]); text(88, 24, n == 8 ? (const char *)"To Be Continued" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
+  para(88, 44, 156, 12, n == 8 ? (const char *)"The seventh lamp is burning, and Chapter 8 is done. Chapter 9 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in. Somebody left prizes in the Closed Stacks." :
+    n == 7 && FLAG(F_UNBOUND) ? (const char *)"The Unbound is asleep. Up the stairs behind it, somebody is writing the last page." :
+    n == 7 && FLAG(books[0]) && FLAG(books[1]) && FLAG(books[2]) ? (const char *)"The three books are shut, and the door behind the stacks is open. Somewhere below, a pen is scratching." :
+    n == 6 && FLAG(F_BEACON) ? (const char *)"The fire is laid, and Sable needs time. Somebody has to stand in the gate of Oathkeep. Bram will do it alone." :
+    n == 5 && FLAG(F_INVIG) ? (const char *)"The Invigilator has let you pass. The court is at the top of the stairs behind it. Sable will have to go in alone." :
+    n == 4 && FLAG(F_COIL) ? (const char *)"You have the heart coil. Bring it to Ottoline in Emberholt." : n == 4 && FLAG(F_GOLEM) ? (const char *)"The furnace is cold. The heart coil is in the chest behind it." :
+    n == 3 && FLAG(F_UNDERTOW) ? (const char *)"The wheel turns again. Tamsin is waiting in the yard of the mill." :
+    n == 1 && FLAG(F_FOUND) ? (const char *)"Biscuit is on his way home. Go back to Juna in Fernreach." : !n && FLAG(F_EMBER) ? (const char *)"You have the ember. Bring it home to Osric in Wickhollow." : chapter[n + n + 1]);
   eng(E_FLUSH); hy = 0; do frame(); while (!(pressed & (BTN_A | BTN_B)));
 }
 /* The world map: every place the party knows, where the story goes next, and where the party is. */
@@ -172,10 +174,10 @@ static void load(const Far *f, u16 len, u16 to, u8 what) { arg[0] = f->at; arg[1
 static u8 whole;                                                   /* 1 while the map page shows the whole world */
 static u8 px(const Place *p) { return whole ? p->wx : p->x; }
 static u8 py(const Place *p) { return whole ? p->wy : p->y; }
-static u8 shown(u8 i, u8 goal) { static const Place *p; p = &places[i]; if (px(p) == 255 || py(p) == 255) return 0; return FLAGS[p->seen] || (p->been != NOTHING && FLAGS[p->been]) || p->goal & goal; }
+static u8 shown(u8 i, u16 goal) { static const Place *p; p = &places[i]; if (px(p) == 255 || py(p) == 255) return 0; return FLAG(p->seen) || (p->been && FLAG(p->been)) || p->goal & goal; }
 static u8 apart(u8 a, u8 b) { return a > b ? a - b : b - a; }
 /* The nearest place in the direction of the pad. */
-static u8 toward(u8 from, u16 pad, u8 goal) {
+static u8 toward(u8 from, u16 pad, u16 goal) {
   static u8 i, best, dx, dy; static u16 d, least; static const Place *a, *b; best = from; least = 65535u; a = &places[from];
   for (i = 0; i < PLACES; ++i) {
     b = &places[i]; if (i == from || !shown(i, goal)) continue; dx = apart(px(a), px(b)); dy = apart(py(a), py(b));
@@ -185,13 +187,13 @@ static u8 toward(u8 from, u16 pad, u8 goal) {
   return best;
 }
 static void mapPage(void) {
-  static u8 i, at, old, goal, x, y, here_; static const Place *p; static const MapPic *m; goal = 1 << chapterNow(); i = here[W_MAP]; whole = W_MAP == WORLD ? W_X > 255 || W_Y > 255 : i != NOTHING && places[i].x == 255;
-  if (FLAGS[F_SHIP]) for (i = 0; i < PLACES; ++i) if (places[i].goal & goal && places[i].x == 255) whole = 1;      /* the story goes on far away */
+  static u8 i, at, old, x, y, here_; static u16 goal; static const Place *p; static const MapPic *m; goal = 1 << chapterNow(); i = here[W_MAP]; whole = W_MAP == WORLD ? W_X > 255 || W_Y > 255 : i != NOTHING && places[i].x == 255;
+  if (FLAG(F_SHIP)) for (i = 0; i < PLACES; ++i) if (places[i].goal & goal && places[i].x == 255) whole = 1;      /* the story goes on far away */
 again:
   at = NOTHING; m = &mapPics[whole]; here_ = 1;
   wipe(); eng(E_HIDE); load(&m->tiles, m->len, 0x2000, E_VRAM); load(&m->map, 2048, 0x3c00, E_VRAM); load(&m->pal, 32, 32, E_CGRAM);
   box(0, 0, 200, 200); fill(4, 4, 192, 192, 0); box(200, 0, 56, 200); box(0, 200, 256, 24);
-  text(218, 12, "You"); text(218, 28, "Next"); text(218, 44, "Known"); text(218, 60, "Gloom"); CAMX = -4; CAMY = -3; if (FLAGS[F_SHIP]) { text(206, 164, "Press A"); text(206, 180, whole ? "West" : "World"); }
+  text(218, 12, "You"); text(218, 28, "Next"); text(218, 44, "Known"); text(218, 60, "Gloom"); CAMX = -4; CAMY = -3; if (FLAG(F_SHIP)) { text(206, 164, "Press A"); text(206, 180, whole ? "West" : "World"); }
   if (W_MAP == WORLD) { if (whole) { x = W_X * 3 / 8; y = 24 + W_Y * 3 / 8; } else if (W_X < 256 && W_Y < 256) { x = W_X * 3 / 4; y = W_Y * 3 / 4; } else { here_ = 0; x = y = 96; } } else { i = here[W_MAP]; if (i != NOTHING) { x = px(&places[i]); y = py(&places[i]); } if (i == NOTHING || x == 255) { here_ = 0; x = y = 96; } else at = i; }
   if (at == NOTHING) { static u16 d, least; least = 65535u; for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; d = apart(px(p), x); d += apart(py(p), y); if (d < least) { least = d; at = i; } } }
   arg[0] = 1; eng(E_LAYER); old = NOTHING;
@@ -201,7 +203,7 @@ again:
     if (here_ && FRAME & 16) sprite(x + 1, y + 1, UI(T_DOT_YOU), 0);
     for (i = 0; i < PLACES; ++i) if (shown(i, goal)) { p = &places[i]; sprite(px(p) + 1, py(p) + 1, p->goal & goal ? UI(T_DOT_NEXT) : p->gloom ? UI(T_DOT_GLOOM) : UI(T_DOT_KNOWN), 0); }
     sprite(207, 12, UI(T_DOT_YOU), 0); sprite(207, 28, UI(T_DOT_NEXT), 0); sprite(207, 44, UI(T_DOT_KNOWN), 0); sprite(207, 60, UI(T_DOT_GLOOM), 0); tick();
-    if (pressed & BTN_A && FLAGS[F_SHIP]) { SFX(SND_cursor); eng(E_OUT); whole ^= 1; goto again; }
+    if (pressed & BTN_A && FLAG(F_SHIP)) { SFX(SND_cursor); eng(E_OUT); whole ^= 1; goto again; }
     if (pressed & (BTN_A | BTN_B | BTN_START | BTN_SELECT)) break; if (pressed & 0x0f00 && at != NOTHING) { at = toward(at, pressed, goal); if (at != old) SFX(SND_cursor); }
   }
   SFX(SND_cancel); eng(E_OUT); eng(E_HIDE); arg[0] = 0; eng(E_LAYER); CAMX = CAMY = 0;
@@ -252,10 +254,10 @@ static void hooked(u8 cur) {
 static void drawPurse2(void) { fill(150, 6, 98, 12, 1); begin(); add(number(GOLD)); add(" gold"); right(246, 8, buf); }
 static void drawShop(void) { wipe(); box(0, 0, 256, 24); box(0, 24, 160, 150); box(160, 24, 96, 150); box(0, 174, 256, 50); text(10, 8, shop->name); paint(0, 1, 18, 1, GOLDEN << 10); drawPurse2(); faces = 15; faceX = 166; faceY = 40; faceStep = 36; }
 static void listShop(void) {
-  static const u8 *s; static u8 i; static u16 price;
+  static const u16 *s; static u8 i; static u16 price;
   if (selling) { listBag(1); wareN = heldN; for (i = 0; i < heldN; ++i) ware[i] = held_[i]; }
   else {
-    wareN = 0; for (s = shop->stock; *s != 255; s += 2) if (s[1] == 255 || FLAGS[s[1]]) { ware[wareN] = *s; lab[wareN++] = shop->magic ? spells[*s].name : things[*s].name; }
+    wareN = 0; for (s = shop->stock; *s != 255; s += 2) if (!s[1] || FLAG(s[1])) { ware[wareN] = *s; lab[wareN++] = shop->magic ? spells[*s].name : things[*s].name; }
     clearList(wareN); for (i = 0; i < wareN; ++i) { price = shop->magic ? spellPrice[ware[i]] : things[ware[i]].price; val[i] = price; desc[i] = shop->magic ? spells[ware[i]].desc : things[ware[i]].desc; off[i] = price > GOLD || (shop->magic ? !learners(ware[i]) : ITEMS[ware[i]] > 98); }
   }
   hook = 2; sides = !shop->magic; descX = 12; descY = 184; descW = 232; descH = 30;

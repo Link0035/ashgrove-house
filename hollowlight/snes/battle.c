@@ -9,7 +9,7 @@ static u16 ct[8], unit[8][7], maxhp[4], ehp[4];
 static u8 poison[8], guard[8], ux[8], uy[8], gone[8], weak[8], resist[8], pure[8], on[8];
 static u8 oath, momentum, primed, hurry[4], beat[4], phase[4], aim[4], foeOf[4], look[4], flee, bosses, foes_, active, ending, spare;
 static u8 parcel[3][700]; static Foe *kind[4]; static Act *acts[4]; static Phase *phases[4]; static u8 *weights[4];
-static const char *studied[4], *learns[4], *doing; static u8 solo, hold, held_; static u16 away[4];      /* what a boss has seen last; who fights alone, and the others' health meanwhile */
+static const char *studied[4], *learns[4], *doing; static u8 solo, hold, held_, lines, swept; static u16 away[4];      /* what a boss has seen last; who fights alone, and the others' health meanwhile */
 static const Act *plan[4]; static char ename[4][22]; static u16 tileOf[4]; static u8 shownAs[4];
 static u8 tl[4], tn;                                            /* whom an action is aimed at */
 static u8 pose[4], posed[4], ord[9], ordN; static s8 dx[4], dy[4];
@@ -59,6 +59,7 @@ static void frame(void) {
     }
     held = 0;
   }
+  if (lines) { sprite(130 + T_W_LINES_LEN * 8, 140, UI((lines < 4 ? T_DIGITS_PURPLE : T_DIGITS_WHITE) + lines), 0); for (k = 0; k < T_W_LINES_LEN; ++k) sprite(136 + k * 8, 140, UI(T_W_LINES + k), 0); }      /* what the page still has to write */
   if (facesOn) for (i = 0; i < ordN; ++i) { k = ord[i]; k = k < 4 ? k : 4 + shownAs[k - 4]; sprite(34 + i * 23 + (i ? 4 : 0), 4, 0x3000 | 192 + k * 2 | (k < 4 ? k : k + 1) << 9, 1); }
   for (i = 0; i < 4; ++i) {
     if (!gone[i]) { static const Far *f; static u8 want; want = !PARTY[i].hp ? 3 : pose[i] ? pose[i] : ending ? 4 + (FRAME >> 4 & 1) : guard[i] || PARTY[i].hp < PARTY[i].maxhp / 4 ? 2 : 0;
@@ -139,7 +140,8 @@ static void effect(u8 u, const Act *a, const Effect *e, u8 t, u8 raw) {
   if (!up(t) && e->type != REVIVE) return;
   switch (e->type) {
     case STATUS: if (e->c != 255 && rnd(256) >= e->c) return; if (!e->a) { if (pure[t]) return; poison[t] = e->b; pop(t, 0, (u8)T_W_POISON, 4, 16); } else if (e->a == 1) { guard[t] = e->b; pop(t, 0, (u8)T_W_GUARD, 5, 0); } return;
-    case DELAY: push(t, e->a); pop(t, 0, (u8)T_W_PUSHED, 5, 20); return;
+    case DELAY: push(t, e->a); if (t > 3 && plan[t - 4]->mp) plan[t - 4] = &stunned;      /* some things fall apart when they are interrupted */
+       pop(t, 0, (u8)T_W_PUSHED, 5, 20); return;
     case HASTEN: if (t == u) hurry[u] = e->a; else { n = turnOf(t) / 20 * e->a; ct[t] = ct[t] > n ? ct[t] - n : 0; } pop(t, 0, (u8)T_W_HASTE, 5, 0); return;
     case CURE: if (poison[t]) { poison[t] = 0; pop(t, 0, (u8)T_W_CURED, 4, 0); } else if (a->n == 1) pop(t, 0, (u8)T_W_MISS, 6, 0); return;
   }
@@ -222,6 +224,7 @@ static u8 spell(u8 u, u8 school) {
 }
 static u8 wearing(u8 u) { static u8 i; for (i = 0; i < 3; ++i) if (PARTY[u].gear[i] != 255 && things[PARTY[u].gear[i]].element) return things[PARTY[u].gear[i]].element; return 0; }
 
+static const u8 rewrites[3] = {6, 4, 8};                        /* what Maeve pays for it */
 /* One hero's turn. 1 = the party got away. */
 static u8 heroTurn(u8 u) {
   static u8 r, cur, i, n, delay, offensive, sp1, sp2, t1, n1, list[24], keep[4]; static const Act *a; static s16 chance; static Hero *p;
@@ -230,7 +233,7 @@ static u8 heroTurn(u8 u) {
     for (i = 0; i < 6; ++i) { off[i] = 0; val[i] = 255; dl[i] = 10; desc[i] = 0; }
     lab[0] = "Attack"; lab[1] = cmdName(u); lab[2] = "Ability"; lab[3] = "Item"; lab[4] = "Defend"; lab[5] = "Flee"; desc[1] = cmdDesc_(u); desc[4] = "Halve damage. The next turn comes sooner.";
     dl[1] = u == 0 ? 11 : u == 1 ? (path(1) == 1 ? 10 : 15) : u == 2 ? 12 : 10; dl[3] = 8; dl[4] = 6; off[5] = bosses;
-    if (!u) off[1] = !momentum; if (u == 2) off[1] = p->mp < 3; if (u == 3) off[1] = p->mp < 6;
+    if (!u) off[1] = !momentum; if (u == 2) off[1] = p->mp < 3; if (u == 3) off[1] = p->mp < rewrites[path(3)];
     if (u == 1) { learnt(1); n = 0; for (i = 0; i < knownN; ++i) { a = &spells[known[i]]; if (a->mp <= p->mp && a->school < 3) n |= a->school; } off[1] = n != 3; }
     n = 0; for (i = 0; i < THINGS; ++i) if (ITEMS[i] && things[i].kind == USE && n < 24) list[n++] = i; off[3] = !n;
     box(0, 48, 92, 72); paint(0, 7, 12, 8, 0); delay = 10; offensive = 0;
@@ -246,7 +249,12 @@ static u8 heroTurn(u8 u) {
       tn = n; perform(1, &spells[sp2], 0); primed = 0; delay = path(1) == 1 ? 10 : 15; break;
     }
     if (r == 1 && u == 2) { p->mp -= 3; oath = 1; guard[2] = 1; if (path(2) == 2) for (i = 0; i < 4; ++i) if (up(i) && !guard[i]) guard[i] = 1; names(); tl[0] = 2; tn = 1; banner("Bram swears to stand first."); sparks(GUARD); wait(16); banner(0); delay = 12; break; }
-    if (r == 1) { if (!target(ENEMY, u)) continue; p->mp -= 6; names(); i = tl[0]; push(i, 12); begin(); if (!bosses) { plan[i - 4] = &stunned; add(nameOf(i)); add(" forgets what it was doing."); } else { add(nameOf(i)); add(" shrugs off the words, but slows."); } banner(buf); sparks(LIGHT); wait(24); banner(0); break; }
+    if (r == 1) {                                               /* Rewrite; Strike Out pushes further, Four Hands reaches them all. Against an ending, two lines come off it */
+      if (!target(path(3) == 2 ? ENEMIES : ENEMY, u)) continue; p->mp -= rewrites[path(3)]; names(); i = tl[0]; for (n = 0; n < tn; ++n) { push(tl[n], path(3) == 1 ? 20 : 12); if (!bosses) plan[tl[n] - 4] = &stunned; }
+      swept = lines ? DOOM_LINES - lines : 0; if (swept > 2) swept = 2; lines += swept;
+      begin(); if (swept) { add("Maeve strikes out "); add(swept == 1 ? "1 line!" : "2 lines!"); } else if (bosses) { add(nameOf(i)); add(" shrugs off the words, but slows."); } else if (tn > 1) add("They all forget what they were doing."); else { add(nameOf(i)); add(" forgets what it was doing."); }
+      banner(buf); sparks(LIGHT); wait(24); banner(0); break;
+    }
     if (r == 2) {
       sp1 = spell(u, 0); if (sp1 == 255) continue; a = &spells[sp1]; if (!target(a->target, u)) continue;
       n = cost(u, a); p->mp -= n; names(); perform(u, a, 0); offensive = a->fxs[0].type == DAMAGE; delay = a->delay;
@@ -267,7 +275,10 @@ static u8 heroTurn(u8 u) {
 static void foeTurn(u8 e) {
   static u8 i, k; static const Act *a; a = plan[e]; aimAt(e); tn = 0; k = e;
   if (a->target == ENEMIES) { for (i = 0; i < 4; ++i) if (PARTY[i].hp) tl[tn++] = i; } else { tl[0] = a->target == SELF ? e + 4 : aim[e]; tn = 1; }
-  ++held_; perform(e + 4, a, 0); aim[k] = 255; if (!up(k + 4)) return; think(k); ct[k + 4] = turnOf(k + 4) / 10 * a->delay;
+  ++held_; perform(e + 4, a, 0); aim[k] = 255; if (!up(k + 4)) return;
+  if (lines && !--lines) {                                      /* it has come to the end */
+    SFX(SND_encounter); for (i = 0; i < 14; ++i) { CAMX = i & 1 ? 3 : 0; wait(2); } CAMX = 0; tell(DOOM_END, 110); for (i = 0; i < 4; ++i) PARTY[i].hp = 0; return;
+  } think(k); ct[k + 4] = turnOf(k + 4) / 10 * a->delay;
 }
 
 /* 0 won, 1 got away, 2 lost */
@@ -321,7 +332,7 @@ static void unpack(u8 e, u8 n, u8 k) {
 }
 static void setUp(void) {
   static u8 i, k, many, kinds; static u16 tile; static const Foe *f; static const Scene *s; static const u8 *at;
-  solo = BT[6] >> 4; --solo; hold = BT[6] & 8; held_ = 0; BT[6] &= 7;                 /* (read before any loop: cc65 loses the pointer in one) */
+  solo = BT[6] >> 4; --solo; hold = BT[6] & 8; lines = BT[6] & 4 ? DOOM_LINES : 0; held_ = 0; BT[6] &= 3;                 /* (read before any loop: cc65 loses the pointer in one) */
   s = &scenes[BT[5]]; send(&s->tiles, s->len, 0, E_VRAM); send(&s->pal, 96, 32, E_CGRAM); send(&s->map, 2048, 0x5800, E_VRAM); tile = s->len / 32; kinds = 0; foes_ = BT[4]; at = spots[foes_ - 1];
   if (solo != 255) for (i = 0; i < 4; ++i) { PARTY[i].hp = PARTY[i].maxhp; PARTY[i].mp = PARTY[i].maxmp; }      /* one's own trial begins rested */
   for (i = 0; i < 4; ++i) { studied[i] = learns[i] = 0; if (solo != 255 && solo != i) { away[i] = PARTY[i].hp; PARTY[i].hp = 0; gone[i] = 1; } }

@@ -10,7 +10,7 @@ MAX_TILES, PALS = 768, 7                       # video memory left for backgroun
 FACE = dict(down=0, up=1, left=2, right=3)
 
 # ---- data banks: nothing may cross a 32 KB bank ----
-blob = bytearray(); FIRST_BANK = 8            # 0 engine, 1 scripts, 2 strings, 3 battle, 4 menus, 5 and 6 the tables of those two, 7 more strings
+blob = bytearray(); FIRST_BANK = 8            # 0 engine, 1 scripts, 2 where the texts are, 3 battle, 4 menus, 5 and 6 the tables of those two, 7 talks
 def put(data):
     if len(blob) % 0x8000 + len(data) > 0x8000: blob.extend(b'\0' * (-len(blob) % 0x8000))
     at = len(blob); blob.extend(data); return f'${(FIRST_BANK + at // 0x8000) << 16 | 0x8000 + at % 0x8000:06x}'
@@ -160,10 +160,11 @@ OLD = json.load(open(f'{HERE}/saves.json')); flags, items = ({n: i for i, n in e
 def item(n): return items.setdefault(n, len(items))
 VALUES = {{'False': False, 'True': True}.get(k, k): n for k, n in OLD['values'].items()}
 def value(v): return VALUES.setdefault(v, len(VALUES))
-def flag(n): return flags.setdefault(n, len(flags))
+def flag(n): k = flags.setdefault(n, len(flags)); return 0x600 + k if k < 256 else 0x1b00 + k        # its address
+def set_(n, v): return f'.byte 5\n.word {flag(n)}\n.byte {v}'
 def text(s):
     for c in s: assert ord(c) < 127, s
-    return strings.setdefault(s, f'str{len(strings)}')
+    return strings.setdefault(s, len(strings) + 1)
 NOT_YET, SKIP = set(SHIP['later']), set(SHIP['skip'])      # things that cannot have happened in this build, and people whose errands lead out of it
 def possible(c): return not any(v is not False and k in NOT_YET for k, v in (c or {}).items())
 def cond(c):
@@ -173,7 +174,7 @@ def cond(c):
         if k.startswith('item:'): b += [3, item(k[5:]), int(v)]
         elif k.startswith('gold:'): b += [4, int(k[5:]) & 255, int(k[5:]) >> 8, int(v)]
         elif k == '@save': b += [5, int(v)]
-        else: b += [1, flag(k), value(v)]
+        else: b += [1, flag(k) & 255, flag(k) >> 8, value(v)]
     return conds.setdefault(tuple(b + [0]), f'cond{len(conds)}')
 def ref(r, home=None):
     f, _, n = r.partition('#') if '#' in r or home is None else (home, '', r)
@@ -186,7 +187,7 @@ def never_set():
     """Flags that nothing in this build can set (their errands are left out): whatever asks for them is left out too."""
     dead = []
     while True:
-        can, asked, todo, done = {'seen_' + p['id'] for p in X['world']['places']}, {}, [], set()
+        can, asked, todo, done = {'seen_' + p['id'] for p in X['world']['places']} | {m['push']['flag'] for m in X['maps'] if m.get('push')}, {}, [], set()
         def ask(c, by):
             for k, v in (c or {}).items():
                 if v is not False and ':' not in k and k[0] != '@': asked.setdefault(k, by)
@@ -195,7 +196,7 @@ def never_set():
                 if t['kind'] == 'battle': can.add(t['flag']); todo += [t['before'], t['after']]
             can |= {c['flag'] for c in m['chests']}; todo += [t['dialogue'] for l in [m['base']] + m['variants'] if possible(l.get('if')) for t in l['talk']]
             for n in m['npcs']:
-                if possible(n.get('if')) and n['id'] not in SKIP: ask(n.get('if'), m['id']); todo.append(n['dialogue'])
+                if possible(n.get('if')) and n['id'] not in SKIP: ask(n.get('if'), m['id']); todo.append(n['dialogue']) if n['dialogue'] else None
         while todo:
             f, _, n = todo.pop().partition('#')
             if (f, n) in done: continue
@@ -218,7 +219,7 @@ def compile_node(k):
             if possible(b.get('if')) and b['goto'] not in SKIP: out.append(f'.byte 3\n.word {cond(b.get("if"))}, {ref(b["goto"], f)}')
         return out + ['.byte 0']
     v = d['nodes'][n]; notes = []
-    for a, b in (v.get('set') or {}).items(): out.append(f'.byte 5, {flag(a)}, {value(b)}')
+    for a, b in (v.get('set') or {}).items(): out.append(set_(a, value(b)))
     if v.get('pay'): out.append(f'.byte 6\n.word {-v["pay"] & 65535}')
     if v.get('take'): out.append(f'.byte 7, {item(v["take"]["item"])}, {-v["take"]["count"] & 255}')
     g = v.get('give') or {}
@@ -236,7 +237,7 @@ def compile_node(k):
     if v.get('rest'): out.append('.byte 8')
     if v.get('choices'):
         cs = [c for c in v['choices'] if possible(c.get('if'))]; assert len(cs) <= 4 and all(c['width'] < 210 for c in cs), k
-        out.append(f'.byte 4, {len(cs)}'); out += [f'.word {cond(c.get("if"))}, {text(c["text"])}, {ref(c["goto"], f) if not c.get("set") else custom(f"{scripts[k]}_{j}", [f".byte 5, {flag(a)}, {value(b)}" for a, b in c["set"].items()] + [f".byte 2\n.word {ref(c['goto'], f)}"])}' for j, c in enumerate(cs)]
+        out.append(f'.byte 4, {len(cs)}'); out += [f'.word {cond(c.get("if"))}, {text(c["text"])}, {ref(c["goto"], f) if not c.get("set") else custom(f"{scripts[k]}_{j}", [set_(a, value(b)) for a, b in c["set"].items()] + [f".byte 2\n.word {ref(c['goto'], f)}"])}' for j, c in enumerate(cs)]
     elif v.get('travel'): t = v['travel']; assert t['map'] in ids, (k, 'leads to', t['map']); out.append(f'.byte 14, {ids[t["map"]]}, {t["at"][0]}, {t["at"][1]}, {FACE[t["facing"]]}')
     elif v.get('goto'): out.append(f'.byte 2\n.word {ref(v["goto"], f)}')
     return out + ['.byte 0']
@@ -254,16 +255,19 @@ def solidify(obj, ground):                      # blend soft shadows into the gr
 def shade_of(c): return .4 + .6 * np.array([int(c[j:j + 2], 16) for j in (1, 3, 5)]) / 255 if c else np.ones(3)
 def group_of(ids, scene=0, boss=0): return groups.setdefault((*ids, *[0] * (4 - len(ids)), len(ids), scene, boss), f'group{len(groups)}')
 groups, foes, SCENES, again = {}, {}, list(X['battle']['scenes']), {}
-HOLD = {}                                      # a fight that is won by lasting so many turns
-def trial(t, g):                               # a fight for one hero alone: where everybody stands after losing it, and what is said then
+HOLD, DOOM = {}, {}                            # a fight that is won by lasting so many turns, and one that is lost by it
+def trial(t, g):                               # a fight that may be tried again: where everybody stands after losing it, and what is said then
     if t['battle'].get('hold'): assert HOLD in ({}, t['battle']['hold']); HOLD.update(t['battle']['hold'])
-    if t['battle'].get('party'): r = t['retry']; assert len(t['battle']['party']) == 1; again[g] = f'\n.byte {r["at"][0]}, {r["at"][1]}, {FACE[r["facing"]]}\n.word {ref(r["dialogue"])}'
+    if t['battle'].get('doom'): assert DOOM in ({}, t['battle']['doom']); DOOM.update(t['battle']['doom'])
+    if t['battle'].get('party') or t['battle'].get('doom'): r = t['retry']; assert len(t['battle'].get('party') or [1]) == 1; again[g] = f'\n.byte {r["at"][0]}, {r["at"][1]}, {FACE[r["facing"]]}\n.word {ref(r["dialogue"])}'
     return g
+def after(t): k = f'after{len(afters)}'; afters.append(f'{k}: .word {ref(t["after"])}, {flag(t["flag"])}'); return k      # a story fight: what is said when it is won, and its flag
+afters = []
 def foe(n): return foes.setdefault(n, len(foes))
 def zone(z):
     gl = 'power' in z; gs = [[foe(e) for e in g] for g in z['groups']]
     scr = custom(f'scr_gloom_{z["id"]}', [f'.byte 15, {sound_no["fall"]}'] + say([p for t in z['lines'] for p in chunk(t)]) + ['.byte 0']) if gl else 0
-    return f'.byte {round(z["rate"] * 256)}, {SCENES.index("gloom" if gl else z["backdrop"])}, {round(z["power"] * 20) if gl else 20}, {round(z["bonus"] * 10) if gl else 10}, {z["level"] if gl else 0}, {flag("seen_" + z["id"]) if gl else 0}\n.word {scr}\n.byte {len(gs)}\n.word ' + ', '.join(group_of(g) for g in gs)
+    return f'.byte {round(z["rate"] * 256)}, {SCENES.index("gloom" if gl else z["backdrop"])}, {round(z["power"] * 20) if gl else 20}, {round(z["bonus"] * 10) if gl else 10}, {z["level"] if gl else 0}\n.word {flag("seen_" + z["id"]) if gl else 0}, {scr}\n.byte {len(gs)}\n.word ' + ', '.join(group_of(g) for g in gs)
 def door(to, kind='stairs'):
     snd = sound_no['door' if kind == 'door' else 'stairs']
     if to['map'] in ids:
@@ -303,12 +307,12 @@ def header(i, m):
     waiting, fixed = [], []                                 # (place, size, number) of everything that never changes
     for t in m['triggers']:
         if t['kind'] == 'battle':
-            b = t['battle']; (waiting if t.get('if') else fixed).append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {trial(t, group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), (1 if b.get("music") == "boss" else 2) + 8 * bool(b.get("hold")) + 16 * (1 + X["party"].index(b["party"][0]) if b.get("party") else 0)))}, {ref(t["after"])}')))
+            b = t['battle']; (waiting if t.get('if') else fixed).append((t['at'], t['size'], event(id(t), f'.byte 5, 0\n.word {ref(t["before"])}, {trial(t, group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), (1 if b.get("music") == "boss" else 2) + 8 * bool(b.get("hold")) + 4 * bool(b.get("doom")) + 16 * (1 + X["party"].index(b["party"][0]) if b.get("party") else 0)))}, {after(t)}')))
         elif not t.get('if'): fixed.append((t['at'], t['size'], event(id(t), door(t['to'], t['kind']))))
     for k, c in enumerate(m['chests']):
         what = f'{c["gold"]} gold' if c.get('gold') else c['name'] + (f' x{c["count"]}' if c['count'] > 1 else '')
         get = f'.byte 6\n.word {c["gold"]}' if c.get('gold') else f'.byte 7, {item(c["item"])}, {c["count"]}'
-        fixed.append((c['at'], [1, 1], event(id(c), f'.byte 4\n.word {custom(f"scr_chest_{i}_{k}", [f".byte 5, {flag(c["flag"])}, 1", get, f".byte 15, {sound_no['chest']}"] + say([[f"Found {what}."]]) + [".byte 0"])}\n.byte {flag(c["flag"])}, 0, 0, 0, 0')))
+        fixed.append((c['at'], [1, 1], event(id(c), f'.byte 4\n.word {custom(f"scr_chest_{i}_{k}", [set_(c["flag"], 1), get, f".byte 15, {sound_no['chest']}"] + say([[f"Found {what}."]]) + [".byte 0"])}\n.word {flag(c["flag"])}\n.byte 0, 0, 0')))
     def cells_of(l):
         cells = np.full(S * S, 0x80, np.uint8)
         for j, c in enumerate(l['cells']):
@@ -339,10 +343,11 @@ def header(i, m):
     alt = cg
     if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
     npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert max(sum(all(bool(v) == (k in on) for k, v in (n.get('if') or {}).items()) for n in npcs) for on in [set()] + [{k for k, v in (n.get('if') or {}).items() if v} for n in npcs]) <= 4, m['id']     # at the same time
-    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(bg1.tobytes())}, {pack_(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {pack_(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}\n.word {f"tw{i}" if m.get("twin") else 0}')
-    if m.get('twin'): t = m['twin']; gen.append(f'tw{i}: .byte ' + ', '.join(map(str, [*t['at'], int(t['axis'] == 'xy'), flag(t['flag']), *t['seals'][0], *t['seals'][1]])))
+    gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(bg1.tobytes())}, {pack_(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {pack_(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {int(bool(other))}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}\n.word {f"tw{i}" if m.get("twin") else 0}, {flag(next(iter(other["if"]))) if other else 0}, {f"pu{i}" if m.get("push") else 0}')
+    if m.get('twin'): t = m['twin']; gen.append(f'tw{i}: .byte ' + ', '.join(map(str, [*t['at'], int(t['axis'] == 'xy')])) + f'\n.word {flag(t["flag"])}\n.byte ' + ', '.join(map(str, [*t['seals'][0], *t['seals'][1]])))
+    if m.get('push'): t = m['push']; assert not wide_ and len(t['at']) == len(t['plates']) == 2; gen.append(f'pu{i}: .word {flag(t["flag"])}\n.byte ' + ', '.join(str(v) for p in t['plates'] for v in p))
     gen.append(f'ev{i}:\n' + '\n'.join(events)); two = lambda l: b''.join(int(v).to_bytes(2, 'little') for v in l); gen.append(f'pt{i}: ' + ''.join(f'\n.word {f}\n.faraddr {put(two([len(ws)] + [v for p in ws for v in p] + [len(cs)] + [v for p in cs for v in p]))}' for _, f, ws, cs in patches) + '\n.word 0')
-    gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"])}' for n in npcs))
+    gen.append(f'np{i}: .byte {len(npcs)}' + ''.join(f'\n.byte {n["at"][0]}, {n["at"][1]}, {FACE[n["facing"]]}, {people.index(n["sprite"])}\n.word {cond(n.get("if"))}, {ref(n["dialogue"]) if n["dialogue"] else 0}' for n in npcs))
     zs = [zone(z) for z in m['encounters']]; gen.append(f'zn{i}: .word 0' + ''.join(f', zone_{i}_{k}' for k in range(len(zs)))); gen.extend(f'zone_{i}_{k}:\n{z}' for k, z in enumerate(zs))
 
 @kept
@@ -377,7 +382,7 @@ def region(i, k, m, p):
     words = [mp.reshape(-1)[inv].reshape(h * 2, w * 2) for mp, (_, inv, _) in zip(maps, flat)]; top = words[1].reshape(-1); top[p['over']] |= 0x2000
     meta = np.concatenate([l.reshape(h, 2, w, 2).swapaxes(1, 2).reshape(-1, 4) for l in (words[1], words[0])], 1); near = np.array(list(p['near']), int) > 0; meta[~near] = 0
     u, inv = np.unique(np.concatenate([np.zeros((1, 8), int), meta]), axis=0, return_inverse=True); inv = inv.reshape(-1)[1:]; assert not u[0].any() and len(u) <= 2048; print(f'  continent {k}: {len(u)} different squares')
-    gen.append(f'map{i}_{k}: .byte 0, 0\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, 0, {pack_(u.astype("<u2").tobytes())}, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 255\n.faraddr 0\n.word 0')
+    gen.append(f'map{i}_{k}: .byte 0, 0\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, 0, {pack_(u.astype("<u2").tobytes())}, {put(cg)}, 0\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte 5, 0\n.faraddr 0\n.word 0')
     out, seen = np.zeros((384, 512), int), np.zeros((384, 512), bool); out[ry:ry + h, rx:rx + w] = inv.reshape(h, w); seen[ry:ry + h, rx:rx + w] = near.reshape(h, w); return out, seen
 def world(i, m):
     h, w = m['h'], m['w']; assert (w, h) == (512, 384); cells = np.array(m['cells'], np.uint8).reshape(h, w); zones = np.array(m['zones'], np.uint8).reshape(h, w); events, rows, full = np.zeros((h, w), np.uint8), [], cells.copy()
@@ -445,7 +450,7 @@ def flight(m):
 
 title = image(X['title'])[..., :3]
 tiles, cg, maps = backgrounds('title', [to15(title)])
-gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(screen(maps[0]).tobytes())}, {pack_(bytes(8192))}, {put(cg)}, {pack_(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 255\n.faraddr 0\n.word 0, 0\n.faraddr 0\n.word 0\nnp0: .byte 0\npt0: .word 0')
+gen.append(f'map0: .byte 16, 14\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(screen(maps[0]).tobytes())}, {pack_(bytes(8192))}, {put(cg)}, {pack_(bytes([0x80] * 1024 + [0] * 1024))}\n.word 0, np0, pt0, 0\n.byte 0, 0\n.faraddr 0\n.word 0, 0\n.faraddr 0\n.word 0, 0, 0\nnp0: .byte 0\npt0: .word 0')
 for m in X['maps']: header(ids[m['id']], m)
 # ---- places on the map page ---- found by their doors in the world; the map numbers say where the party is while it is inside
 SPOTS = [dict(id=p['id'], name=p['name'], at=p['at'], maps=[]) for p in X['world']['places'] if any(t['at'] == p['at'] and 'to' in t and t['to']['map'] in ids for t in X['world']['triggers']) or p['id'] in X['chapters'][-1]['places']]; inside = {}
@@ -458,7 +463,7 @@ for s in SPOTS:
 for _ in X['maps']:                            # and what is only reached through a talk, by its way back
     for m in X['maps']:
         if m['id'] not in inside: s = next((inside[t['to']['map']] for t in m['triggers'] if 'to' in t and t['to']['map'] in inside), None); inside.update({m['id']: s} if s else {})
-by_id = sorted(ids, key=ids.get); gen.append('mapseen: .byte 255, ' + ', '.join(str(flag('seen_' + inside[n]['id'])) if n in inside else '255' for n in by_id))
+by_id = sorted(ids, key=ids.get); gen.append('mapseen: .word 0, ' + ', '.join(str(flag('seen_' + inside[n]['id'])) if n in inside else '0' for n in by_id))
 world(ids['world'], X['world'])
 custom('scr_ride_no', [f'.byte 15, {sound_no["deny"]}'] + say([['The striders will not stop here.']]) + ['.byte 0'])
 custom('scr_call_no', [f'.byte 15, {sound_no["deny"]}'] + say([['You whistle. Nothing comes. The', 'striders know better.']]) + ['.byte 0'])
@@ -470,6 +475,7 @@ body = []
 while queue: k = queue.pop(0); body.append((k, compile_node(k)))
 gen.append(f'mapsong: .byte ' + ', '.join(str(song_no[k]) for k in [TITLE_SONG] + [{**{m['id']: m['music'] for m in X['maps']}, 'world': X['world']['music']}[n] for n in sorted(ids, key=ids.get)]))
 gen.append('maptable: .word ' + ', '.join(f'map{i}' for i in range(len(ids) + 1)))
+gen += afters
 for g, l in groups.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, g)) + again.get(l, ''))
 
 def person(id):
@@ -479,11 +485,12 @@ def person(id):
 bird = image(X['birds']); c = to15(bird[..., :3]); cols = sorted(set(int(v) for v in np.unique(c[bird[..., 3] > 127]))); assert len(cols) <= 15; idx = np.where(bird[..., 3] > 127, np.searchsorted(cols, c) + 1, 0)
 gen.append(f'birds = {put(b"".join(planar(idx[y:y + 8, x:x + 8]) for y in range(0, 96, 8) for x in range(0, 128, 8)))}\nbirdpal = {put(b"".join(int(v).to_bytes(2, "little") for v in [0] + cols + [0] * (15 - len(cols))))}')
 gen.append('people:\n' + '\n'.join(person(p) for p in people))
-for k, l in scripts.items(): gen.append(f'{l}:  ; {"#".join(k)}\n' + '\n'.join(dict(body)[k]))
-for l, c in extra.items(): gen.append(f'{l}:\n' + '\n'.join(c))
-for c, l in conds.items(): gen.append(f'{l}: .byte ' + ', '.join(map(str, c)))
+talks = []                                     # a bank of its own
+for k, l in scripts.items(): talks.append(f'{l}:  ; {"#".join(k)}\n' + '\n'.join(dict(body)[k]))
+for l, c in extra.items(): talks.append(f'{l}:\n' + '\n'.join(c))
+for c, l in conds.items(): talks.append(f'{l}: .byte ' + ', '.join(map(str, c)))
 open(f'{B}/widths.h', 'w').write(', '.join(str(g[0] + 1) for g in X['font']))
-gen2 = [f'{l}: .byte ' + ', '.join(str(ord(c)) for c in s + chr(0)) for s, l in strings.items()]
+texts = '\n'.join(['texts: .faraddr 0'] + [f'.faraddr {put(s.encode() + bytes(1))}' for s in strings]) + '\n'
 gen.append('font: ' + '\n'.join('.byte ' + ', '.join(map(str, g)) for g in X['font']))
 
 
@@ -499,13 +506,11 @@ for n, idx in (('grad1', 1), ('grad5', 5)):
 s = X['start']; gen.append(f'START_MAP = {ids[s["map"]]}\nSTART_X = {s["at"][0]}\nSTART_Y = {s["at"][1]}\nSTART_FACE = {FACE[s["facing"]]}\nSTART_GOLD = {X["gold"]}')
 gen.append('startitems: .byte ' + ', '.join(f'{item(i)}, {n}' for i, n in X['items'].items()) + ', 255')
 exec(open(f'{HERE}/tables.py').read())          # battle art, and rules and goods as C tables
-assert len(flags) < 255 and len(items) <= 128
-first, room = 0, 0x6000                         # two banks of strings; an address below $8000 means the second
-for s_ in strings: room -= len(s_) + 1; first += room >= 0
-open(f'{B}/strings.inc', 'w').write('\n'.join(gen2[:first]) + '\n'); open(f'{B}/strings2.inc', 'w').write('\n'.join(l.replace('str', 'far_str', 1) + f'\n{l.split(":")[0]} = .loword(far_{l.split(":")[0]}) & $7fff' for l in gen2[first:]) + '\n')
+assert len(flags) < 766 and '' not in flags and len(items) <= 128 and len(strings) < 10900
+open(f'{B}/strings.inc', 'w').write(texts)
 print(f'  packed: {SAVED[0] // 1024} KB became {SAVED[1] // 1024}')
-gen = [re.sub(r'^(\w+:)\s*(\.word)', r'\1\n\2', l) for g in gen for l in g.split('\n')]
-open(f'{B}/gen.inc', 'w').write('\n'.join(('.word' + re.sub(r'(?<![$\w])([a-z]\w*)', r'.loword(\1)', l[5:]) if l.startswith('.word') else l) for g in gen for l in g.split('\n')) + '\n')
+def words_right(l): return '\n'.join(('.word' + re.sub(r'(?<![$\w])([a-z]\w*)', r'.loword(\1)', x[5:]) if x.startswith('.word') else x) for g in l for h in g.split('\n') for x in re.sub(r'^(\w+:)\s*(\.word)', r'\1\n\2', h).split('\n')) + '\n'
+open(f'{B}/gen.inc', 'w').write(words_right(gen)); open(f'{B}/talks.inc', 'w').write(words_right(talks))
 
 run = lambda *a: subprocess.run(a, check=True, cwd=HERE)
 banks, tables = bytearray(), bytearray()
@@ -521,5 +526,5 @@ rom[0x7fd7] = size.bit_length() - 11; rom[0x7fdc:0x7fe0] = b'\xff\xff\0\0'; tota
 rom[0x7fdc:0x7fe0] = (total ^ 0xffff).to_bytes(2, 'little') + total.to_bytes(2, 'little')
 open(f'{HERE}/hollowlight.sfc', 'wb').write(rom); used = lambda k: int(re.search(rf'{k}\s+\w+\s+\w+\s+(\w+)', open(f'{B}/map.txt').read().split('Segment list')[1])[1], 16)
 open(f'{HERE}/saves.json', 'w').write('{\n' + ',\n'.join(f'  "{k}": {json.dumps(v)}' for k, v in dict(maps=ids, flags=list(flags), items=list(items), values={str(k): v for k, v in VALUES.items()}, spells=spells).items()) + '\n}\n')
-json.dump(dict(songs=song_no, sounds=sound_no, flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, world=X['world']['at'], mooring=X['world']['mooring'], glooms=[k + 1 for k, z in enumerate(X['world']['encounters']) if 'power' in z]), open(f'{B}/names.json', 'w'))
-print(f'hollowlight.sfc: {size // 1024} KB, pictures {len(blob) // 1024} KB, engine {used("CODE")}, scripts {used("SCRIPT")} and strings {used("STRINGS")} + {used("STRINGS2")} of 32768 bytes, {len(scripts)} dialogue nodes, {len(flags)} flags, {len(items)} things')
+json.dump(dict(songs=song_no, sounds=sound_no, flags=flags, maps=ids, values={str(k): v for k, v in VALUES.items()}, items=items, foes=foes, at={k: flag(k) for k in flags}, world=X['world']['at'], mooring=X['world']['mooring'], glooms=[k + 1 for k, z in enumerate(X['world']['encounters']) if 'power' in z]), open(f'{B}/names.json', 'w'))
+print(f'hollowlight.sfc: {size // 1024} KB, pictures {len(blob) // 1024} KB, engine {used("CODE")}, maps {used("SCRIPT")}, talks {used("TALKS")} of 32768 bytes, {len(strings)} texts, {len(scripts)} dialogue nodes, {len(flags)} flags, {len(items)} things')

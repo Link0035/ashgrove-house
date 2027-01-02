@@ -35,15 +35,15 @@ H.append('#ifdef BATTLE\n#define ONLY_MENU(s) 0\n#else\n#define ONLY_MENU(s) s\n
 
 # heroes
 H.append('const HeroDef heroes[] = {\n' + ',\n'.join(f'{{{cs(CH[p]["name"])}, ONLY_MENU({cs(CH[p]["class"])}), {{{", ".join(str(round(CH[p]["base"][s] * 10)) for s in STAT)}}}, {{{", ".join(str(round(CH[p]["growth"][s] * 10)) for s in STAT)}}}, {{{", ".join(str(item(g)) if g else "255" for g in CH[p]["equipment"].values())}}}, {{{", ".join(f"{spells.index(a[K[0]])}, {a[K[1]]}" for a in CH[p]["abilities"])}, 255}}, {cs(CH[p]["command"]["name"])}, {cs(CH[p]["command"]["desc"])}, ONLY_MENU({cs(CH[p]["story"])})}}' for p in PARTY).replace('""', '0') + '};')
-PATHS = {'sable': ('chair', 'free'), 'bram': ('post', 'gate')}; tales_ = data('tales'); told = lambda who, k: [CH[who]['command'][k] if k != 'story' else CH[who]['story']] + [tales_[who]['paths'][p]['command'][k] if k != 'story' else tales_[who]['paths'][p]['story'] for p in PATHS[who]]
+PATHS = {'sable': ('chair', 'free'), 'bram': ('post', 'gate'), 'maeve': ('torn', 'shared')}; tales_ = data('tales'); told = lambda who, k: [CH[who]['command'][k] if k != 'story' else CH[who]['story']] + [tales_[who]['paths'][p]['command'][k] if k != 'story' else tales_[who]['paths'][p]['story'] for p in PATHS[who]]
 pick_ = lambda k: '{' + ', '.join('{' + ', '.join(map(cs, told(w, k))) + '}' for w in PATHS) + '}'
-H.append('const unsigned char wayFlag[] = {' + ', '.join(str(flag(f'{w}_path')) for w in PATHS) + '}, wayValue[][2] = {' + ', '.join('{' + ', '.join(str(value(v)) for v in PATHS[w]) + '}' for w in PATHS) + f'}};\nconst char *const wayCmd[][3] = {pick_("name")};\nconst char *const wayDesc[][3] = {pick_("desc")};\n#ifdef MENU\nconst char *const wayStory[][3] = {pick_("story")};\n#endif\n#ifdef BATTLE\n#define HOLD_TURNS {HOLD["turns"]}\n#define HOLD_LABEL {cs(HOLD["label"] + " ")}\n#define HOLD_END {cs(HOLD["end"])}\n#endif')
+H.append('const unsigned wayFlag[] = {' + ', '.join(str(flag(f'{w}_path')) for w in PATHS) + '};\nconst unsigned char wayValue[][2] = {' + ', '.join('{' + ', '.join(str(value(v)) for v in PATHS[w]) + '}' for w in PATHS) + f'}};\nconst char *const wayCmd[][3] = {pick_("name")};\nconst char *const wayDesc[][3] = {pick_("desc")};\n#ifdef MENU\nconst char *const wayStory[][3] = {pick_("story")};\n#endif\n#ifdef BATTLE\n#define HOLD_TURNS {HOLD["turns"]}\n#define HOLD_LABEL {cs(HOLD["label"] + " ")}\n#define HOLD_END {cs(HOLD["end"])}\n#define DOOM_LINES {DOOM["lines"]}\n#define DOOM_END {cs(DOOM["end"])}\n#endif')
 H.append('const unsigned expFor[] = {0, ' + ', '.join(f'{round(18 * l ** 1.7)}u' for l in range(1, 100)) + '};')
 H[things_at] = f'#define THINGS {len(items)}\nconst Thing things[] = {{\n' + ',\n'.join(thing(n) for n in items) + '};'
 
 # the map page
 local_ = lambda at: ((at[0] - X['world']['at'][0]) % 512, at[1] - X['world']['at'][1]); spot = lambda at: (lambda x, y: f'{x * 3 // 4 if x < 256 and y < 256 else 255}, {y * 3 // 4 if y < 256 else 255}, {x * 3 // 8}, {24 + y * 3 // 8}')(*local_(at)); been = SHIP['been']
-H.append('#ifdef MENU\nconst Place places[] = {' + ', '.join([f'{{{cs(s["name"])}, {spot(s["at"])}, {flag("seen_" + s["id"])}, {flag(been[s["id"]]) if s["id"] in been else 255}, {sum(1 << k for k, c in enumerate(X["chapters"]) if s["id"] in c["places"])}, 0}}' for s in SPOTS] + [f'{{{cs(g["name"])}, {spot(g["at"])}, {flag("seen_" + g["id"])}, 255, 0, 1}}' for g in X['glooms'] if 'seen_' + g['id'] in flags]) + f'}};\n#define PLACES (sizeof places / sizeof *places)\n#define WORLD {ids["world"]}\nconst unsigned char here[] = {{255, ' + ', '.join(str(SPOTS.index(inside[n])) if n in inside else '255' for n in by_id) + '};')
+H.append('#ifdef MENU\nconst Place places[] = {' + ', '.join([f'{{{cs(s["name"])}, {spot(s["at"])}, {flag("seen_" + s["id"])}, {flag(been[s["id"]]) if s["id"] in been else 0}, {sum(1 << k for k, c in enumerate(X["chapters"]) if s["id"] in c["places"])}, 0}}' for s in SPOTS] + [f'{{{cs(g["name"])}, {spot(g["at"])}, {flag("seen_" + g["id"])}, 0, 0, 1}}' for g in X['glooms'] if 'seen_' + g['id'] in flags]) + f'}};\n#define PLACES (sizeof places / sizeof *places)\n#define WORLD {ids["world"]}\nconst unsigned char here[] = {{255, ' + ', '.join(str(SPOTS.index(inside[n])) if n in inside else '255' for n in by_id) + '};')
 def map_page(name, url, top):
     """A picture 192 wide for the map page, `top` rows of sea above and below."""
     global PALS
@@ -54,9 +54,9 @@ H.append(f'const MapPic mapPics[] = {{{map_page("map page", X["mapPicture"], 0)}
 
 # shops and the story so far
 H.append('#ifdef MENU')
-for k, n in enumerate(shops): s = SH[n]; rows = [(g, 255) for g in s['stock']] + [(g, flag(next(iter(l['if'])))) for l in s.get('later', []) if possible(l['if']) for g in l['stock']]; H.append(f'const unsigned char stock{k}[] = {{' + ', '.join(f'{spells.index(g) if s["kind"] == "magic" else items[g]}, {f}' for g, f in rows) + ', 255};')
+for k, n in enumerate(shops): s = SH[n]; rows = [(g, 0) for g in s['stock']] + [(g, flag(next(iter(l['if'])))) for l in s.get('later', []) if possible(l['if']) for g in l['stock']]; H.append(f'const unsigned stock{k}[] = {{' + ', '.join(f'{spells.index(g) if s["kind"] == "magic" else items[g]}, {f}' for g, f in rows) + ', 255};')
 H.append('const Shop shops[] = {' + ', '.join(f'{{{cs(SH[n]["name"])}, {int(SH[n]["kind"] == "magic")}, stock{k}}}' for k, n in enumerate(shops)) + '};')
-H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\n#define F_UNDERTOW {flag("undertow_down")}\n#define F_MILL {flag("mill_done")}\n#define F_SHIP {flag("has_airship")}\n#define F_GOLEM {flag("golem_down")}\n#define F_COIL {flag("chest_coil")}\n#define F_CONCLAVE {flag("chapter5_done")}\n#define F_INVIG {flag("invigilator_down")}\n#define F_OATH {flag("chapter6_done")}\n#define F_BEACON {flag("beacon_laid")}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
+H.append(f'#define F_DONE {flag("chapter1_done")}\n#define F_EMBER {flag("chest_ember")}\n#define F_STRIDER {flag("has_strider")}\n#define F_FOUND {flag("biscuit_found")}\n#define F_LIGHT {flag("chapter3_done")}\n#define F_UNDERTOW {flag("undertow_down")}\n#define F_MILL {flag("mill_done")}\n#define F_SHIP {flag("has_airship")}\n#define F_GOLEM {flag("golem_down")}\n#define F_COIL {flag("chest_coil")}\n#define F_CONCLAVE {flag("chapter5_done")}\n#define F_INVIG {flag("invigilator_down")}\n#define F_OATH {flag("chapter6_done")}\n#define F_BEACON {flag("beacon_laid")}\n#define F_LIBRARY {flag("chapter7_done")}\n#define F_UNBOUND {flag("unbound_down")}\n#define F_BOOKS {{{flag("bk_wren_shut")}, {flag("bk_sable_shut")}, {flag("bk_bram_shut")}}}\nconst char *const chapter[] = {{' + ', '.join(f'{cs(c["title"])}, {cs(c["goal"])}' for c in X['chapters']) + '};\n#endif')
 
 # ---- art ----
 def bytes_of(cols): return b''.join(int(v).to_bytes(2, 'little') for v in [0] + cols + [0] * (15 - len(cols)))
@@ -94,7 +94,7 @@ for n in foes:
         pa = p.get('pattern') or list(range(len(p['actions']))); assert len(pa) <= 8
         o += struct.pack('<BH5s4B', round(p['until'] * 100), put_word(p.get('message')), five({**st, **p.get('stats', {})}), mask(p.get('weak', e['weak'])), mask(p.get('resist', e['resist'])), first, len(pa)) + bytes(pa + [0] * (8 - len(pa))); first += len(p['actions'])
     for x in al:
-        fx = x['effects']; assert len(fx) <= 2; f4 = sum([nums(effect(f)) for f in fx], []); o += struct.pack('<HHH6B', put_word(x['name']), 0, put_word(x.get('tell')), TARGET.index(x['target']), FX.index(x['fx']), round(x.get('delay', 1) * 10), 0, 0, len(fx)) + bytes(f4 + [0] * (8 - len(f4)))
+        fx = x['effects']; assert len(fx) <= 2; f4 = sum([nums(effect(f)) for f in fx], []); o += struct.pack('<HHH6B', put_word(x['name']), 0, put_word(x.get('tell')), TARGET.index(x['target']), FX.index(x['fx']), round(x.get('delay', 1) * 10), int(bool(x.get('breakable'))), 0, len(fx)) + bytes(f4 + [0] * (8 - len(f4)))
     o += bytes(weights) + words; assert len(o) <= 700, (n, len(o)); packs.append(f'{{{far(put(o))}, {len(o)}}}')
 H.append('const Pack packs[] = {' + ', '.join(packs) + '};\n#endif')
 
@@ -108,7 +108,7 @@ for j, n in enumerate(('white', 'green', 'blue', 'purple')): sit('digits_' + n, 
 def dot(c): d = np.zeros((8, 8, 4), int); d[0:7, 0:7] = (24, 24, 40, 255); d[1:6, 1:6] = [int(c[j:j + 2], 16) for j in (1, 3, 5)] + [255]; return d
 for n, c in (('known', '#f8f8f8'), ('next', '#f8d860'), ('you', '#58a0f8'), ('gloom', '#c890f0')): sit('dot_' + n, dot(c))
 for n, u, w in F['words']: sit('w_' + n, image(u)[:8, :w * 8])
-H.append('#define T_W_KNOWN_LEN ' + str(next(w for n, u, w in F['words'] if n == 'known')))
+H += [f'#define T_W_{k.upper()}_LEN {next(w for n, u, w in F["words"] if n == k)}' for k in ('known', 'lines')]
 (small,), cols = art([sheet], 'small things', 11); uipal = [0] + cols + [0] * (15 - len(cols))
 SPARKS = ['...1.......1......121....11211111121.....121......1.......1.....', '................................111....121.....111..............', '...3.......32.....332....3322...32113..321113..21112....211.....', '........................3.......32.....312.....211......1.......',
     '......11.....111....111....113....113....113....111.....11......', '11......111......111......311......311......311......111......11', '..3333...32222.332...2332......32......32......332...2.332222...', '1.......2.......................................................']

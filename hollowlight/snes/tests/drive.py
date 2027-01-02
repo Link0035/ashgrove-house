@@ -43,7 +43,7 @@ class Play(Emu):
     @property
     def ship(self):
         """Where the airship is moored, if it is."""
-        if not self.byte(0x600 + self.names['flags']['has_airship']): return None
+        if not self.flag('has_airship'): return None
         at = (self.word(0x7f0), self.word(0x7f2)); return at if any(at) else tuple(self.names['mooring'])
     @property
     def riding(self): return self.word(0x7ee)
