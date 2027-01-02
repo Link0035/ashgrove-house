@@ -83,6 +83,10 @@ Every tale ends in a fight with its own rule, set on the `battle` trigger of the
 
 `retry` on a battle trigger puts the party back at a given spot after a defeat, rested and with their gold.
 
+## Cheats
+
+**Cheats** in the menu multiplies the EXP and the gold from fights and thankful people by 2, 4, 8, 10 or 20, each on its own (`times` in `js/party.js`). It is kept in the save file, and `x 1` is the game as it was balanced. Chests and selling stay the same.
+
 ## Saving
 
 Maps with `"save": true` (every town with its houses, and the overworld) let the party save from the menu at any time, also while riding or flying. Everywhere else it takes a save lamp: a `savelamp` prop with `"dialogue": "signs#save"`. There is one in each town square and one before each big dungeon fight. In dialogue, a node with `"save": true` writes the save file.

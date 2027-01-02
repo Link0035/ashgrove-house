@@ -70,6 +70,11 @@ export const check = cond => Object.entries(cond || {}).every(([k, v]) => (k.sta
 
 export function addItem(id, n) { game.items[id] = (game.items[id] || 0) + n; if (game.items[id] <= 0) delete game.items[id]; }
 
+/** The cheats page of the menu: what EXP and gold won in fights and given as thanks are multiplied by. Part of the save file. */
+export const TIMES = [1, 2, 4, 8, 10, 20];
+export const times = k => (TIMES.includes(game.cheats?.[k]) ? game.cheats[k] : 1);
+export function setTimes(k, step) { game.cheats = { exp: times('exp'), gold: times('gold') }; game.cheats[k] = TIMES[(TIMES.indexOf(times(k)) + step + TIMES.length) % TIMES.length]; }
+
 /** Add experience. Returns true when the hero gained at least one level. */
 export function gainExp(h, n) {
   let up = false; h.exp += n;

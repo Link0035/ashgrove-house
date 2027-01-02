@@ -182,6 +182,13 @@ const SCENARIOS = {
     const n = await g.p.evaluate(async () => { const { input, pollInput } = await import('/hollowlight/js/input.js'); hollowlight.machine.update = () => {}; input.clear(); let n = 0; const poll = () => { pollInput(); if (input.pressed('down')) n++; }; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })); poll(); poll(); document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })); poll(); poll(); document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowDown', bubbles: true })); return n; });
     assert.equal(n, 2);
   },
+  async 'menu: cheats multiply EXP and gold, and are saved'(g) {
+    await g.start(); await g.idle(); await g.p.evaluate(() => { Math.random = () => .99; });
+    const win = async () => { const was = await g.p.evaluate(() => { const h = hollowlight, id = Object.keys(h.db.enemies).find(k => h.db.enemies[k].exp && !h.db.enemies[k].phases), e = h.db.enemies[id]; Object.assign(e.stats, { hp: 1, str: 1, mag: 1, spd: 1 }); const p = h.party.game; p.party.forEach(x => { x.level = 30; x.exp = 0; }); h.machine.push('BATTLE', { enemies: [id], backdrop: 'field' }); return { gold: p.gold, e: e.exp, g: e.gold }; }); await g.fight(); const [gold, exp] = await g.p.evaluate(() => [hollowlight.party.game.gold, hollowlight.party.game.party[0].exp]); return [exp / was.e, (gold - was.gold) / was.g]; };
+    assert.deepEqual(await win(), [1, 1]); await g.tap('c'); await g.entry('Cheats'); await g.tap('ArrowLeft'); await g.tap('ArrowDown'); for (let i = 0; i < 3; i++) await g.tap('z'); await g.shot('cheats'); await g.tap('x'); await g.entry('Save'); await g.tap('x'); assert.deepEqual(await win(), [20, 8]);
+    await g.start('#continue'); await g.idle(); assert.deepEqual(await g.p.evaluate(() => ({ ...hollowlight.party.game.cheats })), { exp: 20, gold: 8 });
+    await g.p.evaluate(() => { for (let i = 0; i < 5; i++) hollowlight.party.gainExp(hollowlight.party.game.party[0], 1e6); }); assert.equal(await g.p.evaluate(() => hollowlight.party.game.party[0].level), 99);
+  },
   async 'menu, save and continue'(g) {
     await g.start(); await g.idle(); await g.walk(10, 12); await g.p.evaluate(() => { hollowlight.party.game.party[0].hp = 10; });
     await g.tap('c'); assert.equal(await g.state(), 'MENU'); await g.tap('ArrowDown'); await g.tap('ArrowDown'); await g.tap('z'); await g.tap('z'); await g.tap('z');

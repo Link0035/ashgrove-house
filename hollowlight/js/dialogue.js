@@ -3,7 +3,7 @@ import { ctx, W, H, State, machine, fade, stats } from './engine.js';
 import { input } from './input.js';
 import { sfx, music } from './audio.js';
 import { dialogueRef } from './data.js';
-import { game, check, addItem, itemDef, restParty, saveGame, gainExp, charOf } from './party.js';
+import { game, check, addItem, itemDef, restParty, saveGame, gainExp, times, charOf } from './party.js';
 import { withDirections } from './story.js';
 import { startRace } from './race.js';
 import { drawPortrait } from './sprites.js';
@@ -31,8 +31,8 @@ function open(n) {
   const notes = [], saved = n.save && saveGame(); if (n.save) sfx(saved ? 'save' : 'deny');
   if (n.take) addItem(n.take.item, -n.take.count);
   if (n.give?.item) { addItem(n.give.item, n.give.count); notes.push(`Received ${itemDef(n.give.item).name} x${n.give.count}.`); }
-  if (n.give?.gold) { game.gold += n.give.gold; notes.push(`Received ${n.give.gold} gold.`); }
-  if (n.give?.exp) { notes.push(`Everyone gained ${n.give.exp} EXP.`); for (const h of game.party) if (gainExp(h, n.give.exp)) notes.push(`${charOf(h).name} reached level ${h.level}!`); }
+  if (n.give?.gold) { const gold = n.give.gold * times('gold'); game.gold += gold; notes.push(`Received ${gold} gold.`); }
+  if (n.give?.exp) { const exp = n.give.exp * times('exp'); notes.push(`Everyone gained ${exp} EXP.`); for (const h of game.party) if (gainExp(h, exp)) notes.push(`${charOf(h).name} reached level ${h.level}!`); }
   const width = BOX.w - 24 - (n.portrait ? 42 : 0);
   pages = (n.save && !saved ? ['This browser is blocking saves.'] : n.text).flatMap(t => chunk(wrap(withDirections(t), width)).map(lines => ({ lines, n })));
   notes.forEach(t => pages.push({ lines: [t], n: {}, note: true }));
