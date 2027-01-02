@@ -254,7 +254,9 @@ def solidify(obj, ground):                      # blend soft shadows into the gr
 def shade_of(c): return .4 + .6 * np.array([int(c[j:j + 2], 16) for j in (1, 3, 5)]) / 255 if c else np.ones(3)
 def group_of(ids, scene=0, boss=0): return groups.setdefault((*ids, *[0] * (4 - len(ids)), len(ids), scene, boss), f'group{len(groups)}')
 groups, foes, SCENES, again = {}, {}, list(X['battle']['scenes']), {}
+HOLD = {}                                      # a fight that is won by lasting so many turns
 def trial(t, g):                               # a fight for one hero alone: where everybody stands after losing it, and what is said then
+    if t['battle'].get('hold'): assert HOLD in ({}, t['battle']['hold']); HOLD.update(t['battle']['hold'])
     if t['battle'].get('party'): r = t['retry']; assert len(t['battle']['party']) == 1; again[g] = f'\n.byte {r["at"][0]}, {r["at"][1]}, {FACE[r["facing"]]}\n.word {ref(r["dialogue"])}'
     return g
 def foe(n): return foes.setdefault(n, len(foes))
@@ -298,10 +300,10 @@ def header(i, m):
     def event(key, row):
         if key not in known: events.append(row); known[key] = len(events); assert len(events) < 64, m['id']
         return known[key]
-    fixed = []                                 # (place, size, number) of everything that never changes
+    waiting, fixed = [], []                                 # (place, size, number) of everything that never changes
     for t in m['triggers']:
         if t['kind'] == 'battle':
-            b = t['battle']; fixed.append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {trial(t, group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), (1 if b.get("music") == "boss" else 2) + 16 * (1 + X["party"].index(b["party"][0]) if b.get("party") else 0)))}, {ref(t["after"])}')))
+            b = t['battle']; (waiting if t.get('if') else fixed).append((t['at'], t['size'], event(id(t), f'.byte 5, {flag(t["flag"])}\n.word {ref(t["before"])}, {trial(t, group_of([foe(e) for e in b["enemies"]], SCENES.index(b["backdrop"]), (1 if b.get("music") == "boss" else 2) + 8 * bool(b.get("hold")) + 16 * (1 + X["party"].index(b["party"][0]) if b.get("party") else 0)))}, {ref(t["after"])}')))
         elif not t.get('if'): fixed.append((t['at'], t['size'], event(id(t), door(t['to'], t['kind']))))
     for k, c in enumerate(m['chests']):
         what = f'{c["gold"]} gold' if c.get('gold') else c['name'] + (f' x{c["count"]}' if c['count'] > 1 else '')
@@ -310,8 +312,8 @@ def header(i, m):
     def cells_of(l):
         cells = np.full(S * S, 0x80, np.uint8)
         for j, c in enumerate(l['cells']):
-            if j % w < cut and j // w < h: cells[j // w * S + j % w] = (0x80 if c & 1 else 0) | (0x40 if c & 2 else 0)
-        for at, size, n in fixed + [(t['at'], t['size'], event((t['dialogue'], *t['at']), f'.byte 3\n.word {ref(t["dialogue"])}\n.byte 0, 0, 0, 0, 0')) for t in l['talk']] + [([x, y], [1, 1], event(('belt', d), f'.byte 6, {FACE[d]}, 0, 0, 0, 0, 0, 0')) for x, y, d in l['belts']] + [(t['at'], t['size'], event(id(t), door(t['to'], t['kind']))) for t, on in zip(m['triggers'], l['open']) if on and t['kind'] != 'battle' and t.get('if')]:
+            if j % w < cut and j // w < h: cells[j // w * S + j % w] = (0x80 if c & 1 else 0) | (0x40 if c & 2 or c & 5 == 4 else 0)      # a counter, or, where one can walk, ice
+        for at, size, n in fixed + [(t['at'], t['size'], event((t['dialogue'], *t['at']), f'.byte 3\n.word {ref(t["dialogue"])}\n.byte 0, 0, 0, 0, 0')) for t in l['talk']] + [([x, y], [1, 1], event(('belt', d), f'.byte 6, {FACE[d]}, 0, 0, 0, 0, 0, 0')) for x, y, d in l['belts']] + [(t['at'], t['size'], event(id(t), door(t['to'], t['kind'])) if t['kind'] != 'battle' else next(e for a, s, e in waiting if a == t['at'])) for t, on in zip(m['triggers'], l['open']) if on and t.get('if')]:
             for y in range(at[1], min(h, at[1] + size[1])):
                 for x in range(at[0], min(cut, at[0] + size[0])):
                     if not cells[y * S + x] & 63: cells[y * S + x] |= n
@@ -336,7 +338,7 @@ def header(i, m):
     meta = b''.join(squares); assert len(meta) <= 0x8000
     alt = cg
     if other: c = np.frombuffer(cg, '<u2').astype(int); k = shade_of(other['ambient']) / shade; alt = np.stack([np.clip((c >> 5 * j & 31) * k[j] + .5, 0, 31).astype(int) << 5 * j for j in range(3)]).sum(0).astype('<u2').tobytes()
-    npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert len(npcs) <= 4, m['id']
+    npcs = [n for n in m['npcs'] if possible(n.get('if')) and n['id'] not in SKIP]; assert max(sum(all(bool(v) == (k in on) for k, v in (n.get('if') or {}).items()) for n in npcs) for on in [set()] + [{k for k, v in (n.get('if') or {}).items() if v} for n in npcs]) <= 4, m['id']     # at the same time
     gen.append(f'map{i}: .byte {cut}, {h}\n.word {len(tiles)}\n.faraddr {pack_(tiles)}, {pack_(bg1.tobytes())}, {pack_(meta if wide_ else screen(maps[0]).tobytes())}, {put(cg)}, {pack_(cells.tobytes() + zones.tobytes())}\n.word ev{i}, np{i}, pt{i}, zn{i}\n.byte {m["save"] + 2 * m["rest"] + 8 * wide_}, {flag(next(iter(other["if"]))) if other else 255}\n.faraddr {put(alt)}\n.word {512 if belts else 0}, {len(tiles) // 2 - 256}\n.faraddr {put(turn) if belts else 0}\n.word {f"tw{i}" if m.get("twin") else 0}')
     if m.get('twin'): t = m['twin']; gen.append(f'tw{i}: .byte ' + ', '.join(map(str, [*t['at'], int(t['axis'] == 'xy'), flag(t['flag']), *t['seals'][0], *t['seals'][1]])))
     gen.append(f'ev{i}:\n' + '\n'.join(events)); two = lambda l: b''.join(int(v).to_bytes(2, 'little') for v in l); gen.append(f'pt{i}: ' + ''.join(f'\n.word {f}\n.faraddr {put(two([len(ws)] + [v for p in ws for v in p] + [len(cs)] + [v for p in cs for v in p]))}' for _, f, ws, cs in patches) + '\n.word 0')

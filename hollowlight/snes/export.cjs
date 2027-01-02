@@ -41,24 +41,26 @@ server.listen(0, async () => {
       return { ground: gc.toDataURL(), objects: oc.toDataURL(), over: [...over] };
     }
     const size = r => r.size || T.PROPS[r.type]?.solid?.map(v => v || 1) || [1, 1];
+    /** What a trigger waits for. A fight that is over is the engine's own affair. */
+    const waits = t => { const c = { ...t.if }; if (t.kind === 'battle') delete c[t.flag]; return Object.keys(c).length ? c : undefined; };
     /** How a map looks and behaves with the flags as they are. */
     function look(m) {
-      const cells = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) cells.push((isSolid(m, x, y, T.PROPS, check) ? 1 : 0) + (tileAt(m, x, y).counter ? 2 : 0));
-      return { ...picture(m), cells, belts: m.props.filter(p => p.type === 'belt' && check(p.if)).map(p => [...p.at, p.state.find(s => check(s.if)).state]), open: m.triggers.map(t => t.kind === 'battle' || check(t.if)), talk: [...m.props, ...m.spots].filter(p => p.dialogue && check(p.if)).map(p => ({ at: p.at, size: size(p), dialogue: p.dialogue })) };
+      const cells = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) cells.push((isSolid(m, x, y, T.PROPS, check) ? 1 : 0) + (tileAt(m, x, y).counter ? 2 : 0) + (tileAt(m, x, y).slick ? 4 : 0));
+      return { ...picture(m), cells, belts: m.props.filter(p => p.type === 'belt' && check(p.if)).map(p => [...p.at, p.state.find(s => check(s.if)).state]), open: m.triggers.map(t => check(waits(t))), talk: [...m.props, ...m.spots].filter(p => p.dialogue && check(p.if)).map(p => ({ at: p.at, size: size(p), dialogue: p.dialogue })) };
     }
     // people who stand somewhere else here, because a map holds four of them beside the party
     for (const [who, { map, at, facing }] of Object.entries(moved)) for (const m of Object.values(db.maps)) { const n = m.npcs.find(n => n.id === who); if (n && m.id !== map) { m.npcs.splice(m.npcs.indexOf(n), 1); db.maps[map].npcs.push({ ...n, at, facing }); break; } }
     const maps = ids.map(id => {
-      const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k); for (const t of m.triggers) if (t.kind !== 'battle') for (const k of Object.keys(t.if || {})) flags.add(k);
+      const m = db.maps[id], flags = new Set(); for (const p of m.props) for (const k of [...Object.keys(p.if || {}), ...(p.state || []).flatMap(s => Object.keys(s.if)), ...(p.item ? [p.flag] : [])]) flags.add(k); for (const t of m.triggers) for (const k of Object.keys(waits(t) || {})) flags.add(k);
       const names = []; for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) names.push(tileAt(m, x, y).name);
       const base = look(m), team = new Map([...flags].filter(f => !later.includes(f) && !still.includes(f)).map(f => [f, [f]]));
-      for (const c of [...m.props.flatMap(p => [p.if, ...(p.state || []).map(s => s.if)]), ...m.triggers.map(t => t.kind !== 'battle' && t.if)]) { const k = Object.keys(c || {}).filter(f => team.has(f)); for (const f of k) { const all = [...new Set([...team.get(k[0]), ...team.get(f)])]; for (const g of all) team.set(g, all); } }
+      for (const c of [...m.props.flatMap(p => [p.if, ...(p.state || []).map(s => s.if)]), ...m.triggers.map(waits)]) { const k = Object.keys(c || {}).filter(f => team.has(f)); for (const f of k) { const all = [...new Set([...team.get(k[0]), ...team.get(f)])]; for (const g of all) team.set(g, all); } }
       const teams = [...new Set(team.values())], states = t => Array.from({ length: (1 << t.length) - 1 }, (_, n) => Object.fromEntries(t.map((f, i) => [f, !!(n + 1 >> i & 1)]))).filter(on => !never.some(l => l.every(f => on[f])));
       const seenWith = on => { Object.assign(game.flags, on); const v = { if: on, ...look(m) }; for (const f in on) delete game.flags[f]; return v; }, variants = teams.flatMap(states).map(seenWith);
       // two things on one square that change for different reasons: a chest under water
       const wants = t => m.props.filter(p => [p.item && p.flag, ...Object.keys(p.if || {})].some(f => t.includes(f))).map(p => String(p.at));
       const pairs = teams.flatMap((a, i) => teams.slice(i + 1).filter(b => { const at = new Set(wants(a)); return wants(b).some(p => at.has(p)); }).flatMap(b => states(a).flatMap(x => states(b).map(y => seenWith({ ...x, ...y })))));
-      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, pairs, names, light: m.light, twin: m.twin, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, size: r.size || [1, 1] })),
+      return { id, music: m.music, name: m.name, w: m.w, h: m.h, base, variants, pairs, names, light: m.light, twin: m.twin, save: !!m.save, rest: !!m.rest, npcs: m.npcs, encounters: m.encounters, triggers: m.triggers.map(r => ({ ...r, if: waits(r), size: r.size || [1, 1] })),
         chests: m.props.filter(p => p.item || p.gold).map(c => ({ at: c.at, flag: c.flag, item: c.item, gold: c.gold, count: c.count || 1, name: c.item && party.itemDef(c.item).name })) };
     });
     // the whole world, three continents with sea between them. Places are counted from `at` and go round, so that saves from the days of one continent still fit
@@ -125,7 +127,7 @@ server.listen(0, async () => {
     db.game.party.forEach((p, i) => S.drawFrame(t, db.characters[p].sprite, 'dn0', 80 + i * 27, 118));
     // font: width and eight rows per character
     const font = []; for (let ch = 32; ch < 127; ch++) { const s = String.fromCharCode(ch), fw = U.textWidth(s) - 1, [, f] = canvas(8, 10); U.text(f, s, 0, 0, '#ffffff'); const px = f.getImageData(0, 0, 8, 8).data, rows = []; for (let y = 0; y < 8; y++) { let b = 0; for (let x = 0; x < 8; x++) if (px[(y * 8 + x) * 4] === 255) b |= 128 >> x; rows.push(b); } font.push([fw, ...rows]); }
-    const chapters = story.chapters().slice(0, 6).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
+    const chapters = story.chapters().slice(0, 7).map(c => ({ places: c.places, title: c.title, goal: story.withDirections(c.goal) }));
     // the map page: the same piece of the world at three quarters of a pixel a square. Rivers and roads are thin, so they win over what lies next to them
     const pic = F.worldPicture(wm), pc = pic.getContext('2d').getImageData(0, 0, pic.width, pic.height).data, px = pic.width / wm.w, thin = ['bridge', 'river', 'path'];
     const mapOf = (N, M, w, h) => { const [mv, mc] = canvas(N, M); for (let y = 0; y < M; y++) for (let x = 0; x < N; x++) {

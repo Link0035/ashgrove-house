@@ -9,7 +9,7 @@ static u16 ct[8], unit[8][7], maxhp[4], ehp[4];
 static u8 poison[8], guard[8], ux[8], uy[8], gone[8], weak[8], resist[8], pure[8], on[8];
 static u8 oath, momentum, primed, hurry[4], beat[4], phase[4], aim[4], foeOf[4], look[4], flee, bosses, foes_, active, ending, spare;
 static u8 parcel[3][700]; static Foe *kind[4]; static Act *acts[4]; static Phase *phases[4]; static u8 *weights[4];
-static const char *studied[4], *learns[4], *doing; static u8 solo; static u16 away[4];      /* what a boss has seen last; who fights alone, and the others' health meanwhile */
+static const char *studied[4], *learns[4], *doing; static u8 solo, hold, held_; static u16 away[4];      /* what a boss has seen last; who fights alone, and the others' health meanwhile */
 static const Act *plan[4]; static char ename[4][22]; static u16 tileOf[4]; static u8 shownAs[4];
 static u8 tl[4], tn;                                            /* whom an action is aimed at */
 static u8 pose[4], posed[4], ord[9], ordN; static s8 dx[4], dy[4];
@@ -93,7 +93,9 @@ static void drawHero(u8 i) {
   begin(); if (poison[i]) add("Poison "); if (i == 2 && oath) add("Oath"); else if (guard[i]) add("Guard "); if (i == 0) for (r = 0; r < momentum; ++r) add("* "); if (i == 1 && primed) add(primed == 1 ? "Black free" : "White free");
   if (bufn) { text(101, y + 8, buf); } paint(12, 8 + i * 2, 20, 1, DIM << 10);
 }
-static void panel(void) { static u8 i; box(92, 48, 164, 72); for (i = 0; i < 4; ++i) drawHero(i); paint(0, 6, 32, 1, 0); }
+static void panel(void) { static u8 i; box(92, 48, 164, 72); for (i = 0; i < 4; ++i) drawHero(i); paint(0, 6, 32, 1, 0);
+  if (hold) { begin(); add(HOLD_LABEL); add(small(held_)); add(" of "); add(small(HOLD_TURNS)); text(101, 64, buf); paint(12, 8, 19, 1, GOLDEN << 10); }      /* only in a fight of one, where these lines are free */
+}
 static void names(void) {
   static u8 i, y; box(0, 48, 92, 72); paint(0, 7, 12, 8, 0); y = 56;
   for (i = 0; i < foes_; ++i) if (up(4 + i)) { text(8, y, ename[i]); paint(0, y >> 3, 12, 1, (active == i + 4 ? GOLDEN : WHITE) << 10); y += 16; }
@@ -128,7 +130,7 @@ static void hurt(u8 u, const Effect *e, u8 t, u8 raw) {
   n -= unit[t][e->b ? RES : DEF] / 2; m = 1 << e->c; if (e->c && weak[t] & m) { n = n * 8 / 5; tag = 1; } if (e->c && resist[t] & m) { n /= 2; tag = 2; }
   if (guard[t]) n /= 2; if (t > 3 && kind[t - 4]->strong & 2) { if (studied[t - 4] == doing) { n /= 5; tag = 3; } learns[t - 4] = doing; } if (n < 1) n = 1; if (n > 9999) n = 9999;
   pop(t, (u16)n, (u8)T_DIGITS_WHITE, 0, 0); if (tag) pop(t, 0, tag == 1 ? (u8)T_W_WEAK : tag == 2 ? (u8)T_W_RESIST : (u8)T_W_KNOWN, tag == 3 ? T_W_KNOWN_LEN : 4, 16);
-  if (t < 4) { PARTY[t].hp = PARTY[t].hp > (u16)n ? PARTY[t].hp - (u16)n : 0; } else ehp[t - 4] = ehp[t - 4] > (u16)n ? ehp[t - 4] - (u16)n : 0;
+  if (t < 4) { PARTY[t].hp = PARTY[t].hp > (u16)n ? PARTY[t].hp - (u16)n : 0; } else if (!hold) ehp[t - 4] = ehp[t - 4] > (u16)n ? ehp[t - 4] - (u16)n : 0;
   if (!up(t)) { poison[t] = guard[t] = 0; if (t == 2) oath = 0; }
 }
 static void effect(u8 u, const Act *a, const Effect *e, u8 t, u8 raw) {
@@ -170,7 +172,7 @@ static void perform(u8 u, const Act *a, u8 raw) {
   if (u < 4) while (dx[u]) { dx[u] += 2; frame(); }
   if (a->tell) tell(a->tell, 70);
   if (cover == 2 && oath && up(2) && up(u)) {                   /* and strikes back with light */
-    made = attackAct; made.name = "Counter"; made.fx = LIGHT; made.fxs[0].a = 11; made.fxs[0].c = 3; tl[0] = u; tn = 1; was = u; cover = 255;
+    made = attackAct; made.name = "Counter"; made.fx = LIGHT; made.fxs[0].a = path(2) == 1 ? 20 : 11; made.fxs[0].c = 3; tl[0] = u; tn = 1; was = u; cover = 255;
     banner(made.name); for (i = 0; i < 8; ++i) { dx[2] -= 2; frame(); } pose[2] = 1; sparks(LIGHT); hurt(2, &made.fxs[0], was, 0); wait(24); pose[2] = 0; if (!up(was)) { dissolve(was - 4); on[was] = 0; } while (dx[2]) { dx[2] += 2; frame(); } banner(0);
   }
 }
@@ -227,7 +229,7 @@ static u8 heroTurn(u8 u) {
   for (;;) {
     for (i = 0; i < 6; ++i) { off[i] = 0; val[i] = 255; dl[i] = 10; desc[i] = 0; }
     lab[0] = "Attack"; lab[1] = cmdName(u); lab[2] = "Ability"; lab[3] = "Item"; lab[4] = "Defend"; lab[5] = "Flee"; desc[1] = cmdDesc_(u); desc[4] = "Halve damage. The next turn comes sooner.";
-    dl[1] = u == 0 ? 11 : u == 1 ? (path() == 1 ? 10 : 15) : u == 2 ? 12 : 10; dl[3] = 8; dl[4] = 6; off[5] = bosses;
+    dl[1] = u == 0 ? 11 : u == 1 ? (path(1) == 1 ? 10 : 15) : u == 2 ? 12 : 10; dl[3] = 8; dl[4] = 6; off[5] = bosses;
     if (!u) off[1] = !momentum; if (u == 2) off[1] = p->mp < 3; if (u == 3) off[1] = p->mp < 6;
     if (u == 1) { learnt(1); n = 0; for (i = 0; i < knownN; ++i) { a = &spells[known[i]]; if (a->mp <= p->mp && a->school < 3) n |= a->school; } off[1] = n != 3; }
     n = 0; for (i = 0; i < THINGS; ++i) if (ITEMS[i] && things[i].kind == USE && n < 24) list[n++] = i; off[3] = !n;
@@ -238,12 +240,12 @@ static u8 heroTurn(u8 u) {
     if (r == 1 && u == 1) {
       sp1 = spell(1, 4); if (sp1 == 255) continue; if (!target(spells[sp1].target, 1)) continue; n1 = tn; for (i = 0; i < 4; ++i) keep[i] = tl[i];
       sp2 = spell(1, 3 - spells[sp1].school); if (sp2 == 255) continue; if (!target(spells[sp2].target, 1)) continue;
-      n = cost(1, &spells[sp1]); p->mp -= path() == 2 ? (n + 1) >> 1 : n; names(); t1 = tn; for (i = 0; i < 4; ++i) { n = tl[i]; tl[i] = keep[i]; keep[i] = n; } tn = n1; perform(1, &spells[sp1], 0);
+      n = cost(1, &spells[sp1]); p->mp -= path(1) == 2 ? (n + 1) >> 1 : n; names(); t1 = tn; for (i = 0; i < 4; ++i) { n = tl[i]; tl[i] = keep[i]; keep[i] = n; } tn = n1; perform(1, &spells[sp1], 0);
       n = 0; for (i = 0; i < t1; ++i) if (up(keep[i]) || spells[sp2].target == FALLEN) tl[n++] = keep[i];
       if (!n) for (i = spells[sp2].target <= ENEMIES ? 4 : 0, t1 = i + 4; i < t1; ++i) if (up(i)) { tl[0] = i; n = 1; break; }
-      tn = n; perform(1, &spells[sp2], 0); primed = 0; delay = path() == 1 ? 10 : 15; break;
+      tn = n; perform(1, &spells[sp2], 0); primed = 0; delay = path(1) == 1 ? 10 : 15; break;
     }
-    if (r == 1 && u == 2) { p->mp -= 3; oath = 1; guard[2] = 1; names(); tl[0] = 2; tn = 1; banner("Bram swears to stand first."); sparks(GUARD); wait(16); banner(0); delay = 12; break; }
+    if (r == 1 && u == 2) { p->mp -= 3; oath = 1; guard[2] = 1; if (path(2) == 2) for (i = 0; i < 4; ++i) if (up(i) && !guard[i]) guard[i] = 1; names(); tl[0] = 2; tn = 1; banner("Bram swears to stand first."); sparks(GUARD); wait(16); banner(0); delay = 12; break; }
     if (r == 1) { if (!target(ENEMY, u)) continue; p->mp -= 6; names(); i = tl[0]; push(i, 12); begin(); if (!bosses) { plan[i - 4] = &stunned; add(nameOf(i)); add(" forgets what it was doing."); } else { add(nameOf(i)); add(" shrugs off the words, but slows."); } banner(buf); sparks(LIGHT); wait(24); banner(0); break; }
     if (r == 2) {
       sp1 = spell(u, 0); if (sp1 == 255) continue; a = &spells[sp1]; if (!target(a->target, u)) continue;
@@ -265,7 +267,7 @@ static u8 heroTurn(u8 u) {
 static void foeTurn(u8 e) {
   static u8 i, k; static const Act *a; a = plan[e]; aimAt(e); tn = 0; k = e;
   if (a->target == ENEMIES) { for (i = 0; i < 4; ++i) if (PARTY[i].hp) tl[tn++] = i; } else { tl[0] = a->target == SELF ? e + 4 : aim[e]; tn = 1; }
-  perform(e + 4, a, 0); aim[k] = 255; if (!up(k + 4)) return; think(k); ct[k + 4] = turnOf(k + 4) / 10 * a->delay;
+  ++held_; perform(e + 4, a, 0); aim[k] = 255; if (!up(k + 4)) return; think(k); ct[k + 4] = turnOf(k + 4) / 10 * a->delay;
 }
 
 /* 0 won, 1 got away, 2 lost */
@@ -283,6 +285,7 @@ static u8 fight(void) {
     facesOn = 0; active = 255; all();
     alive = 0; for (i = 4; i < 8; ++i) alive |= up(i); if (!alive) return 0;
     alive = 0; for (i = 0; i < 4; ++i) alive |= up(i); if (!alive) return 2;
+    if (hold && held_ >= HOLD_TURNS) { SFX(SND_light); tell(HOLD_END, 110); return 0; }
     for (i = 0; i < foes_; ++i) if (up(4 + i)) {                /* a boss may change its ways */
       aimAt(i); f = kind[i]; if (!f->phases || phase[i] + 1 >= f->phases || ehp[i] > (u32)maxhp[i] * phases[i][phase[i]].until / 100) continue;
       ++phase[i]; SFX(SND_encounter); enterPhase(i); for (b = 0; b < 10; ++b) { CAMX = b & 1 ? 3 : 0; wait(2); } CAMX = 0; if (phases[i][phase[i]].say) tell(phases[i][phase[i]].say, 110); think(i);
@@ -295,7 +298,7 @@ static void rewards(void) {
   for (i = 0; i < foes_; ++i) { xp += kind[i]->exp; gold += kind[i]->gold; }
   if (BT[10]) { lesson = 0; for (i = 0; i < 4; ++i) lesson += PARTY[i].level; lesson = lesson / 4 - BT[9]; if (lesson < 0) lesson = 0; lesson = BT[8] * 10 - lesson * 35; if (lesson < 20) lesson = 20; xp = xp * lesson / 100; }
   xp *= times[CHEATS[0]]; gold *= times[CHEATS[1]]; arg[0] = (u16)gold; arg[1] = (u16)(gold >> 16); eng(E_GOLD);
-  SONG = 0; SFX(SND_victory); begin(); add("Victory! "); add(number(xp)); add(" EXP, "); add(number(gold)); add(" gold."); confirm(buf);
+  SONG = 0; SFX(SND_victory); begin(); add(hold ? "You held. " : "Victory! "); add(number(xp)); add(" EXP, "); add(number(gold)); add(" gold."); confirm(buf);
   for (i = 0; i < foes_; ++i) for (k = 0; k < 4; k += 2) { lv = kind[i]->drop[k]; if (lv != 255 && (kind[i]->drop[k + 1] == 255 || rnd(256) < kind[i]->drop[k + 1]) && ITEMS[lv] < 99) { ++ITEMS[lv]; SFX(SND_chest); begin(); add("Found "); add(things[lv].name); add("."); confirm(buf); } }
   for (i = 0; i < 4; ++i) {
     p = &PARTY[i]; if (!p->hp) { if (solo == 255) p->hp = 1; continue; }          /* the fallen limp home, without EXP */
@@ -318,8 +321,9 @@ static void unpack(u8 e, u8 n, u8 k) {
 }
 static void setUp(void) {
   static u8 i, k, many, kinds; static u16 tile; static const Foe *f; static const Scene *s; static const u8 *at;
-  solo = BT[6] >> 4; --solo; BT[6] &= 15;                 /* (read before any loop: cc65 loses the pointer in one) */
+  solo = BT[6] >> 4; --solo; hold = BT[6] & 8; held_ = 0; BT[6] &= 7;                 /* (read before any loop: cc65 loses the pointer in one) */
   s = &scenes[BT[5]]; send(&s->tiles, s->len, 0, E_VRAM); send(&s->pal, 96, 32, E_CGRAM); send(&s->map, 2048, 0x5800, E_VRAM); tile = s->len / 32; kinds = 0; foes_ = BT[4]; at = spots[foes_ - 1];
+  if (solo != 255) for (i = 0; i < 4; ++i) { PARTY[i].hp = PARTY[i].maxhp; PARTY[i].mp = PARTY[i].maxmp; }      /* one's own trial begins rested */
   for (i = 0; i < 4; ++i) { studied[i] = learns[i] = 0; if (solo != 255 && solo != i) { away[i] = PARTY[i].hp; PARTY[i].hp = 0; gone[i] = 1; } }
   for (i = 0; i < 4; ++i) {
     measure(i, PARTY[i].gear); for (k = 0; k < 7; ++k) unit[i][k] = stats[k]; for (k = 0; k < 3; ++k) if (PARTY[i].gear[k] != 255) { resist[i] |= things[PARTY[i].gear[k]].resist; pure[i] |= things[PARTY[i].gear[k]].pure; }

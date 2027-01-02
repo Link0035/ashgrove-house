@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Plays Chapters 1 to 6 on the ROM, from power-on to the Conclave's lamp, flies round the world, and checks what happens.
-Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, map; without one it plays all eighteen in a row.
+"""Plays Chapters 1 to 7 on the ROM, from power-on to the beacon of Oathkeep, flies round the world, and checks what happens.
+Usage: play.py [snes9x|bsnes] [part] [folder for pictures]. Parts: town, mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, ilse, keep, gate, map; without one it plays all twenty-one in a row.
 moves tries everything one can do in a fight, and losing one. plain plays without cheats, to see that the chapter is neither a walk nor a wall.
 A part that runs alone starts from the battery that the part before it left in build/ (so run the whole thing in snes9x once first)."""
 import json, math, sys
 from collections import deque
 from drive import DIR, Play, SNES
-args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'letters', 'conclave', 'court', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
+args = [a for a in sys.argv[1:]]; core = next((a for a in args if a in ('snes9x', 'bsnes')), 'snes9x'); only = next((a for a in args if a in ('town', 'mine', 'queen', 'fern', 'hollow', 'ride', 'salt', 'tower', 'race', 'sluice', 'wheel', 'ember', 'coil', 'fly', 'letters', 'conclave', 'court', 'ilse', 'keep', 'gate', 'map', 'moves', 'plain')), None); Play.shots = next((a for a in args if '/' in a), None)
 WEB = lambda n: json.load(open(f'{SNES}/../data/maps/{n}.json')); DOORS = {m: [(t['at'], t['to']['map']) for t in WEB(m)['triggers'] if t.get('to')] for m in ('wickhollow', 'cn_mirror_2', 'cn_mirror_3')}; TWINS = {f'cn_mirror_{i}': WEB(f'cn_mirror_{i}')['twin'] for i in (1, 2, 3)}
 def check(what, ok): print(('ok   ' if ok else 'FAIL ') + what, flush=True); assert ok, what
 def menu(g): g.press('start'); g.run(130); assert g.mode == 'menu' and g.word(8) == 15, 'the menu did not open'
@@ -270,7 +270,7 @@ def airborne(g):
         g.run()
         if g.word(0xbfc) == 1 and g.word(8) == 15 and g.word(0xe0a) == 256: return
     raise AssertionError('she never got up')
-def land(g): g.press('a', 2, 2); assert g.word(0xe0e), f'no landing at {over(g)}'; g.run(60); g.steady()
+def land(g): g.press('a', 2, 2); assert g.word(0xe0e), f'no landing at {over(g)}'; [g.run() for _ in range(300) if g.word(0xbfc)]; g.run(30); g.steady()
 def aboard(g):
     """Walk to the ship and go up."""
     x, y = g.ship
@@ -379,8 +379,77 @@ def court(g=None):
         if h['hp'] < h['maxhp'] * .5 and h['mp'] >= 6: k = [a for a in range(12)]; self.choose(3) if self.item('herb') else self.choose(0); self.settle(); self.press('a', 2, 6); self.settle(); self.press('a', 2, 6)
         else: self.choose([0, 2][turn[0] % 2] if h['mp'] > 12 else 0); self.settle(); self.choose(0); self.settle(); self.press('a', 2, 6) if self.b('hands') else None
         self.run(4)
-    Play.move = alone; g.answers = [1, 0]; g.go(7, 7); g.talk(); g.steady(); Play.move = move; g.answers = (); Play.fight = whole; print('     ', g.log[-1]); check('the Examiner stops: Chapter 6 is done', g.flag('examined') == 1 and g.flag('chapter5_done') == 1 and g.item('twin_seal') == 1); check('  the others were not in it: as tired as before', g.hero(0)['hp'] == 50 and g.hero(0)['level'] == exp[0][0]); check('  she took the chair', g.flag('sable_path') == g.names['values']['chair']); g.shot('court_lamp')
+    Play.move = alone; g.answers = [1, 0]; g.go(7, 7); g.talk(); g.steady(); Play.move = move; g.answers = (); Play.fight = whole; print('     ', g.log[-1]); check('the Examiner stops: Chapter 6 is done', g.flag('examined') == 1 and g.flag('chapter5_done') == 1 and g.item('twin_seal') == 1); check('  the others were not in it: fully rested', g.hero(0)['hp'] == g.hero(0)['maxhp'] and g.hero(0)['level'] == exp[0][0]); check('  she took the chair', g.flag('sable_path') == g.names['values']['chair']); g.shot('court_lamp')
     g.through = [(x, 7) for x in range(1, 14)]; g.go(7, 4); g.use('up'); g.go(7, 11); g.steady(); check('  out to the hall', g.where[0] == 'conclave_hall'); g.shot('hall_after'); menu(g); entry(g, 4); g.shot('story7'); g.press('b', 2, 60); entry(g, 4); g.press('down', 2, 8); g.press('a', 2, 60); g.shot('sable_page'); g.press('b', 2, 60); g.press('b', 2, 60); leave(g); g.go(8, 2); g.use('up', 0); g.steady(); check('the doors lead to the court now', g.where[0] == 'conclave_court'); g.go(7, 11); g.steady(); g.go(8, 11); g.steady(); saved(g, 'court'); return g
+
+def ilse(g=None):
+    """The two talks that lead up to Oathkeep, and a night at the Perch."""
+    g = g or begin('court'); (g.go(8, 11), g.steady()) if g.where[0] == 'conclave_hall' else None; shipto(g, 'fernreach', 60, 74, 96, 104, (76, 84)); g.go(5, 7); g.steady(); g.go(6, 8); g.use('left', 0); check('Ilse knows the shield: Bram tells her the truth', g.flag('bram_1') == 1 and g.flag('bram_told') == 1)
+    k = next(i for i in range(8, 16, 2) if g.word(0x800 + i) and g.word(0x880 + i) == 3); g.go(g.word(0x860 + k), 5); g.use('up', 0, 0); check('  a night at the Perch: somebody sits down beside him', g.flag('night_bram') == g.names['values']['sit'] and g.byte(0x8e0) == 0); g.shot('perch_morning'); way_out(g); g.go(11, 21); g.steady()
+    shipto(g, 'emberholt', 185, 66, 215, 92, (198, 75)); g.go(5, 6); g.steady(); g.go(8, 8); g.use('up'); check('Ilse again, in Emberholt: a bent plate with a name on it', g.flag('bram_2') == 1 and g.item('bent_plate') == 1); way_out(g, 'emberholt'); g.go(10, 19); g.steady(); saved(g, 'ilse'); return g
+def skate(g, tx, ty, shot=None):
+    """Cross the ice: whoever steps onto it goes on until something is in the way."""
+    ice = lambda x, y: g.cell(x, y) & 0xc0 == 0x40; n = 0; m = g.where[0]
+    def after(p, d):
+        dx, dy = DIR[d]; n = (p[0] + dx, p[1] + dy)
+        if g.cell(*n) & 0x80 or (g.cell(*n) & 63 and n != (tx, ty)): return None
+        while ice(*n) and not g.cell(n[0] + dx, n[1] + dy) & 0x80: n = (n[0] + dx, n[1] + dy)
+        return n
+    for _ in range(60):
+        at = g.where[1:]; came = {at: None}; q = deque([at])
+        while q:
+            p = q.popleft()
+            for d in DIR:
+                e = after(p, d)
+                if e and e not in came: came[e] = (p, d); q.append(e)
+        assert (tx, ty) in came, f'no way over the ice to {tx},{ty} from {g.where}'; path = []; p = (tx, ty)
+        while came[p]: q_, d = came[p]; path.append((d, p)); p = q_
+        if not path: return n
+        d, want = path[-1]; k = g.fights; g.hold(d); g.run(4); g.hold()
+        for i in range(500):
+            if g.where[0] != m or g.fights != k or g.mode != 'map' or g.where[1:] == want and not g.word(0x8e0): break
+            if i == 40 and shot and n == 4: g.shot(shot)
+            g.run()
+        g.run(18); g.steady(); n += 1
+        if g.where[0] != m or g.where[1:] == (tx, ty): return n
+        assert g.fights != k or g.where[1:] == want, f'{d}: {g.where} instead of {want}'
+    raise AssertionError('skated too long')
+def oathkeep(g=None):
+    g = g or begin('ilse'); shipto(g, 'oathkeep', 372, 20, 412, 46, (393, 25)); g.shot('oathkeep'); g.go(3, 12); g.use('left'); check('  logs under the snow', g.flag('wood_1') == 1); g.go(13, 2); g.use('up'); g.go(9, 3); g.use('up'); check('  the beacon wants more', not g.flag('beacon_laid')); g.go(7, 5); g.use('down'); check('  nobody fights in the gate yet', not g.cell(10, 7) & 63); check('  there is no stair in the corner yet', not g.cell(1, 2) & 63); g.go(4, 4); g.use('up', 0)
+    g.go(19, 2); g.steady(); check('the frozen cistern', g.where[0] == 'ok_cistern'); g.shot('cistern'); n = skate(g, 3, 2, 'ice'); check(f'  over the ice in {n} moves', g.where[1:] == (3, 2)); g.use('left'); check('  a broken cart to burn', g.flag('wood_2') == 1); g.go(7, 2); g.steady(); check('the lower stores', g.where[0] == 'ok_stores'); g.shot('stores')
+    n = skate(g, *next(p for p in ((6, 12), (5, 11), (7, 11), (6, 10)) if reach(g, p))); g.face('up' if g.where[2] == 12 else 'down' if g.where[2] == 10 else 'right' if g.where[1] == 5 else 'left'); g.press('a'); g.run(12); g.talk(); check('  a greatcoat in the middle of the ice', g.item('garrison_greatcoat') == 1)
+    n = skate(g, 17, 2); g.steady(); check(f'  across in {n} moves, up to the old barracks', g.where[0] == 'ok_barracks'); g.shot('barracks'); g.go(4, 13); g.use('up', 0); keep(g, 'keep'); return g
+def reach(g, t):
+    try: seen = skate_seen(g); return t in seen
+    except AssertionError: return False
+def skate_seen(g):
+    ice = lambda x, y: g.cell(x, y) & 0xc0 == 0x40; seen = {g.where[1:]}; q = deque(seen)
+    while q:
+        p = q.popleft()
+        for dx, dy in DIR.values():
+            n = (p[0] + dx, p[1] + dy)
+            if g.cell(*n) & 0xbf: continue
+            while ice(*n) and not g.cell(n[0] + dx, n[1] + dy) & 0x80: n = (n[0] + dx, n[1] + dy)
+            if n not in seen: seen.add(n); q.append(n)
+    return seen
+def gate(g=None):
+    g = g or begin('keep'); pics = [0]; whole = Play.fight; move = Play.move
+    def watch(self, think=None):
+        k = [0]; pics[0] += 1
+        def t(s, u): k[0] += 1; s.shot(f'keep_{pics[0]}_{k[0]}') if k[0] in (2, 5) else None; return think(s, u) if think else None
+        return whole(self, t)
+    Play.fight = watch; g.go(6, 9); check(f'the Muster falls out ({g.log[-1][1]} turns)', g.flag('muster_down') == 1); g.through = [(x, 9) for x in (5, 6, 7)]; g.go(4, 4); g.use('up'); check('  an icebreaker', g.item('icebreaker') == 1); g.go(20, 6); g.use('right'); check('  benches to burn', g.flag('wood_3') == 1); g.go(24, 2); g.steady(); check('the short way up is open', g.where == ('oathkeep', 1, 3))
+    g.go(9, 3); g.use('up'); check('the beacon is laid', g.flag('beacon_laid') == 1); g.go(10, 5); gold = g.gold; menu(g); entry(g, 4); g.shot('story_beacon'); g.press('b', 2, 60); leave(g)
+    def lose(self, u): assert u == 2, 'only Bram may act'; self.poke(0x794 + 40, 1); self.poke(0x795 + 40, 0); self.choose(0); self.settle(); self.press('a', 2, 6); self.run(8)
+    Play.move = lose; n = g.fights; g.go(10, 7); g.talk(); g.steady(); check('Bram alone in the gate, and dragged back inside: nothing taken', g.fights == n + 1 and g.last == 2 and g.where == ('oathkeep', 10, 5) and g.gold == gold and not g.flag('gate_held') and all(g.hero(i)['hp'] == g.hero(i)['maxhp'] for i in range(4))); g.poke(0x794, 50); g.poke(0x795, 0); turns = []
+    def hold(self, u):
+        assert u == 2, 'only Bram may act'; h = self.hero(2); turns.append(self.b('held_'))
+        if h['hp'] < h['maxhp'] * .5 and self.item('herb'): self.choose(3); self.settle(); self.press('a', 2, 6); self.settle(); self.press('a', 2, 6)
+        elif h['mp'] >= 3 and len(turns) % 2: self.choose(1)
+        else: self.choose(4)
+        self.run(8)
+    Play.move = hold; g.answers = [0]; g.go(10, 7); g.talk(); g.steady(); Play.move = move; Play.fight = whole; g.answers = (); print('     ', g.log[-1], 'enemy turns seen', turns[-1]); check('the gate is held for twelve turns: Chapter 7 is done', g.flag('gate_held') == 1 and g.flag('chapter6_done') == 1 and g.item('wardens_plate') == 1 and g.item('bent_plate') == 0 and turns[-1] in (10, 11)); check('  his name goes back up', g.flag('bram_path') == g.names['values']['post'] and g.hero(0)['hp'] == g.hero(0)['maxhp'])
+    g.through = [(x, 7) for x in (9, 10, 11)]; g.shot('thaw'); g.go(10, 6) if g.where[2] != 6 else None; g.use('up'); g.go(13, 2); g.use('up'); menu(g); entry(g, 4); g.shot('story8'); g.press('b', 2, 60); entry(g, 4); g.press('down', 2, 8); g.press('down', 2, 8); g.press('a', 2, 60); g.shot('bram_page'); g.press('b', 2, 60); g.press('b', 2, 60); leave(g); g.go(10, 14); g.steady(); saved(g, 'gate'); return g
 
 def worldmap(g=None):
     g = g or begin('tower'); pal = lambda: [g.word(a) for a in (0x784, 0x786)]; place = g.where; g.press('select'); until(g, 'menu'); g.run(6); g.shot('map1'); seen = {bytes(g.image().tobytes())}
@@ -434,8 +503,8 @@ def plain(g=None):
     while g.hero(0)['level'] < 4: g.go(28, 165); g.go(18, 172)
     print('     level 4 after', len(g.log), 'fights,', g.gold, 'gold,', g.frames // 3600, 'minutes; lost', sum(r == 2 for *_, r in g.log)); check('without cheats the first levels take a while, and can be won', 4 <= len(g.log) < 40 and sum(r == 2 for *_, r in g.log) < 2); return g
 
-if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, letters=letters, conclave=conclave, court=court, map=worldmap, moves=moves, plain=plain)[only]()
+if only: g = dict(town=town, mine=mine, queen=queen, fern=fern, hollow=hollow, ride=ride, salt=salt, tower=tower, race=race, sluice=sluice, wheel=wheel, ember=ember, coil=coil, fly=fly, letters=letters, conclave=conclave, court=court, ilse=ilse, keep=oathkeep, gate=gate, map=worldmap, moves=moves, plain=plain)[only]()
 else:
     g = town()
-    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, worldmap): g = f(g)
+    for f in (mine, queen, fern, hollow, ride, salt, tower, race, sluice, wheel, ember, coil, fly, letters, conclave, court, ilse, oathkeep, gate, worldmap): g = f(g)
 print(f'{core}: all good after {g.frames} frames and {g.fights} fights')

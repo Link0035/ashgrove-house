@@ -2358,7 +2358,7 @@ load_map:
   sta i1
   inx
   ldy #4*2
-@npc: lda i1
+@npc: lda i1                            ; more may be listed than there is room for: never more than four at a time are there
   beq @done
   dec i1
   lda f:$010000+4,x                     ; present at all?
@@ -2398,9 +2398,9 @@ load_map:
   jsr load_person
   ply
   plx
-@skip: iny
   iny
-  txa
+  iny
+@skip: txa
   clc
   adc #8
   tax
@@ -3059,6 +3059,20 @@ hero_update:
   beq :+
   ldx #14
   jsr slide
+: lda MKIND                               ; on ice nobody moves their feet
+  bne :+
+  lda A_CX
+  sta nx
+  lda A_CY
+  sta ny
+  jsr cell_at
+  and #$c0
+  cmp #$40
+  bne :+
+  stz A_DIST
+  stz A_DIST+2
+  stz A_DIST+4
+  stz A_DIST+6
 :
   lda arrived
   beq @not
@@ -3093,6 +3107,19 @@ hero_update:
   lda A_CY
   sta ny
   jsr cell_at
+  sta t0
+  and #$c0                                ; and on ice one goes on the way one came
+  cmp #$40
+  bne @belt
+  jsr ahead
+  jsr cell_at
+  bit #$80
+  bne @choose
+  jsr npc_at
+  bcs @choose
+  ldx A_FACE
+  brl @go
+@belt: lda t0
   and #63
   beq @choose
   jsr find_event
@@ -3405,8 +3432,9 @@ interact:
 @here:
   jsr ahead
   jsr cell_at
-  bit #$40                                ; shopkeepers serve across the counter
-  beq @near
+  and #$c0                                ; shopkeepers serve across the counter
+  cmp #$c0
+  bne @near
   lda A_FACE
   asl
   tax

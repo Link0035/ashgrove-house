@@ -109,10 +109,10 @@ static void heroPage(void) {
     drawParty(); eng(E_FLUSH); h = who(h, 78, 24, 56, 15); if (h == NOTHING) return; clock_ = 0;
     for (;;) {
       p = &PARTY[h]; measure(h, p->gear); learnt(h); box(0, 0, 256, 224); paint(0, 0, 32, 28, 0); faces = 1 << h; faceX = 14; faceStep = 0; faceY = 18; hy = 0;
-      text(40, 8, heroes[h].name); paint(5, 1, 10, 1, GOLDEN << 10); text(40, 20, heroes[h].job); begin(); add("Level "); add(small(p->level)); if (p->level < 99) { add("   "); add(number(expFor[p->level] - p->exp)); add(" EXP to next"); } text(110, 8, buf);
+      text(40, 8, heroes[h].name); paint(5, 1, 10, 1, GOLDEN << 10); text(40, 20, heroes[h].job); begin(); add("Level "); add(small(p->level)); if (p->level < 99) { add("   "); add(number(expFor[p->level] - p->exp)); add(" EXP to next"); } right(245, 8, buf);
       for (i = 2; i < 7; ++i) { y = 24 + i * 12; text(14, y, statName[i]); right(96, y, small(stats[i])); }
       for (i = 0; i < knownN && i < 6; ++i) { y = 36 + i * 12; text(120, y, spells[known[i]].name); begin(); add(small(spells[known[i]].mp)); add(" MP"); right(244, y, buf); } if (knownN > 6) text(120, 108, "and more, under Magic");
-      text(14, 120, cmdName(h)); paint(0, 15, 32, 1, GOLDEN << 10); para(14, 131, 228, 11, cmdDesc_(h)); para(14, 176, 228, 12, h == 1 ? sableStory[path()] : heroes[h].story); paint(0, 22, 32, 4, DIM << 10); eng(E_FLUSH);
+      text(14, 120, cmdName(h)); paint(0, 15, 32, 1, GOLDEN << 10); para(14, 131, 228, 11, cmdDesc_(h)); para(14, 176, 228, 12, hasWay(h) ? wayStory[h - 1][path(h)] : heroes[h].story); paint(0, 22, 32, 4, DIM << 10); eng(E_FLUSH);
       do frame(); while (!(pressed & (BTN_A | BTN_B | BTN_LEFT | BTN_RIGHT))); if (pressed & (BTN_A | BTN_B)) break; h = (pressed & BTN_RIGHT ? h + 1 : h + 3) & 3;
     }
     old = 0; drawRoot(); 
@@ -152,14 +152,15 @@ static void equipPage(void) {
 }
 
 /* ---- the story so far, saving, cheats ---- */
-static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7"};
-static u8 chapterNow(void) { return FLAGS[F_CONCLAVE] ? 6 : FLAGS[F_SHIP] ? 5 : FLAGS[F_MILL] ? 4 : FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
+static const char *const chapterName[] = {"Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4", "Chapter 5", "Chapter 6", "Chapter 7", "Chapter 8"};
+static u8 chapterNow(void) { return FLAGS[F_OATH] ? 7 : FLAGS[F_CONCLAVE] ? 6 : FLAGS[F_SHIP] ? 5 : FLAGS[F_MILL] ? 4 : FLAGS[F_LIGHT] ? 3 : FLAGS[F_STRIDER] ? 2 : FLAGS[F_DONE] != 0; }
 static void goalPage(void) {
   static u8 n;
   faces = 0; box(76, 0, 180, 224); paint(10, 0, 22, 28, 0);
   n = chapterNow();
-  text(88, 8, chapterName[n]); text(88, 24, n == 6 ? (const char *)"To Be Continued" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
-  para(88, 44, 156, 12, n == 6 ? (const char *)"The fifth lamp is burning, and Chapter 6 is done. Chapter 7 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in. Somebody left prizes in the Closed Stacks." :
+  text(88, 8, chapterName[n]); text(88, 24, n == 7 ? (const char *)"To Be Continued" : chapter[n + n]); paint(10, 3, 21, 1, GOLDEN << 10);
+  para(88, 44, 156, 12, n == 7 ? (const char *)"The sixth lamp is burning, and Chapter 7 is done. Chapter 8 comes in a later version of this cartridge. Until then the whole world is open to fly over, hunt and grow strong in. Somebody left prizes in the Closed Stacks." :
+    n == 6 && FLAGS[F_BEACON] ? (const char *)"The fire is laid, and Sable needs time. Somebody has to stand in the gate of Oathkeep. Bram will do it alone." :
     n == 5 && FLAGS[F_INVIG] ? (const char *)"The Invigilator has let you pass. The court is at the top of the stairs behind it. Sable will have to go in alone." :
     n == 4 && FLAGS[F_COIL] ? (const char *)"You have the heart coil. Bring it to Ottoline in Emberholt." : n == 4 && FLAGS[F_GOLEM] ? (const char *)"The furnace is cold. The heart coil is in the chest behind it." :
     n == 3 && FLAGS[F_UNDERTOW] ? (const char *)"The wheel turns again. Tamsin is waiting in the yard of the mill." :
